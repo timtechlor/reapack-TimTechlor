@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<index version="1" name="TimTechlor ReaScripts" commit="a6c474f93572b509dff5b7c36fd9d58e942153eb">
+<index version="1" name="TimTechlor ReaScripts" commit="4c8fe748368f61225eb2c66144b11b54a111346d">
   <category name="MIDI Tools/TT-303PATGEN">
     <reapack name="TT-303PATGEN Print Song Chain.lua" type="script" desc="TT-303PATGEN Print Song Chain">
       <metadata>
@@ -962,6 +962,68 @@ Historie: Earlier first release: spectral ducking, 3 zones, SC pre-EQ, lookahead
         <source file="img/tt-freiraum/fr_v2_zones.png">https://github.com/timtechlor/reapack-TimTechlor/raw/95b30b0769441d05e3fea6b4ac579780516c1e00/Mix%20Tools/TT-FREIRAUM/img/tt-freiraum/fr_v2_zones.png</source>
         <source file="img/tt-freiraum/tt-freiraum-logo.png">https://github.com/timtechlor/reapack-TimTechlor/raw/95b30b0769441d05e3fea6b4ac579780516c1e00/Mix%20Tools/TT-FREIRAUM/img/tt-freiraum/tt-freiraum-logo.png</source>
       </version>
+      <version name="1.0.3" author="TimTechlor" time="2026-12-04T19:26:23Z">
+        <changelog><![CDATA[1.0.3 - Shared UI-kit corrections and one fix, no sound or parameter changes: the LEARN average and the three band activity values now snap to zero below a tiny threshold, so they cannot linger as denormal numbers after a long silence; image buffer number inside the documented range, value bars and drawn curves guarded against division by zero, a double-click that ends a drag resets the drag state, curve data and the stored preset-bank header checked more strictly when a state is loaded, theme command word compared exactly. Saved data is unchanged.
+1.0.2 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
+1.0.1 - FIX: MODE, BAND LOW and BAND HIGH changed while a hop is running reach the detector filters as soon as that hop ends.
+  - FIX: FIT/AUTO accumulate fresh hops once and pause measurement while hops stop.
+1.0.0 - First public release (Drop 06 of Acid Season). Review fixes from the final code review; everything from 0.10.0 below is part of it.
+1.7.5 - NEW: the package includes TT-FREIRAUM SEND, the sender for the GMEM link: put it on the sidechain source track and set SC SOURCE to GMEM here. FIX: the GMEM link no longer starts late or drops out. The offset to the sender now comes from the project time that both plug-ins stamp per block; before, a held maximum of the counter difference left the sidechain silent for up to 2.4 s after transport or render start and for single stretches later, and placed the ducking about 58 ms early. In renders the link is now bit-identical to the channels 3/4 path. During playback it matches channels 3/4 when ALIGN is on in TT-FREIRAUM SEND (default): the sender then reports 12288 samples of latency, so REAPER plays its track early like this one. With ALIGN off the ducking arrives late while you listen (measured 107 ms at 44.1 kHz, 128-sample blocks, LOOK 0). A burst of blocks at transport start no longer drops the link for a moment. The link is no longer marked experimental; channels 3/4 stay the recommended path. Clicking a crossover tab or line no longer moves the crossover; it follows the mouse from the click position, like the THR and RNG markers. After transport start the open display no longer brings back the spectrum of the previous run. A LEARN block with a non-finite header value is rejected instead of replacing the running profile. The pre-EQ curve tooltip says that the drawing is an approximation. Rectangles and rounded boxes sit on whole pixels (shared UI kit), so odd zoom steps show no hairline gaps. Audio over channels 3/4 unchanged (bit-identical).
+1.7.4 - LEARN off and on again takes a new snapshot even when a profile was just loaded. Knobs report a change only when the value moves, so a redraw no longer fights automation. SOLO, DELTA, SC LISTEN, LEARN and GMEM use the same on/off test as the audio path. A non-finite main sample is replaced before the delay and the transform. The spectrum starts at the display floor after transport start, a broken user-preset value falls back to its default, and the pre-EQ bell drawing uses the same frequency cap as the filter.
+1.7.3 - A non-finite sidechain sample is replaced before the pre-EQ, so it cannot stick in the LEARN average. A truncated LEARN block is kept out of the running profile. LEARN off between two hops arms a new snapshot again. AUDITION and ZONE SOLO snap to their integer steps. The LEARN remap takes its source rate as an argument.
+1.7.2 - The RNG marker no longer sits on top of the THR marker when THRESH is near 0 dB (they stack instead, so both stay clickable).
+  - The GMEM status text now reads NO SENDER (GMEM) and the changelog no longer names the sender plug-in (naming rule for unreleased products). Changelog order corrected. No audio change.
+1.7.1 - UI kit widgets (preset bar, OPTIONS) now use the flat style to match the 1.7.0 front (uk_flat).
+  - Presets Hard Duck and Fast DnB Bass: LOW attack 0.5 -> 3 ms. Removes the measurable click at kick onsets (same remedy as Kick Sub Tight in 1.6.3: about -14 dB high-pass residual at unchanged ducking depth); a dedicated listen test remains open for the user.
+1.7.0 - NEW: front redesigned in the flat style of the newer TimTechlor plug-ins. The spectral display is now the main control surface: crossover tabs (X1/X2) above the plot, a THR and an RNG marker on the right edge of the plot (drag up/down; the same values as the THRESH and RANGE knobs), a TRIM node per zone with a value tag, zone names in the plot (SOLO shows as a pill). Each zone has its own colour (derived from the colour scheme), used in the plot, the trim lane and the zone cards.
+  - The display shows what is removed: the area between the main curve and the curve after ducking is filled in the zone colour (the old gain-reduction bars from the top are gone). Zone cards show the live frequency range; the SC PRE-EQ panel shows the response of HPF, LPF and bell; AMOUNT/THRESH/RANGE/SMOOTH values carry their unit. Sound, parameters, presets and saved state unchanged.
+  - Fix: clicking the THR/RNG marker no longer changes the value when THRESH + RANGE lies above 0 dB (or THRESH below the display floor); dragging the markers is now tied to the mouse movement from the click position and uses 0.1 dB steps.
+1.6.3 - GMEM link marked experimental and not for critical work (tooltip; in single runs the depth fell to 1.3-3.1 dB of about 5.4 dB, including run q0432 with 2.90 dB minimum without CPU load; cause open; the default CH 3/4 production path is unchanged); pdc_delay value is remembered across @init (0 extra writes in fr_slider across 10 transport starts, 11 restorations in @init after ttsp_init; does not by itself prove REAPER skips internal PDC recalculation); descriptions state the function instead of naming other products (also in @about, the two GMEM tooltips and the code comments outside the shared modules); test-only hook for crossover changes inside a distributed hop (needs the test key, no effect otherwise). Latency and saved state unchanged; audio output bit-identical in all verified deterministic scenarios.
+  - CPU: a neutral SC pre-EQ is skipped once its states have settled to zero (O01), and the main-signal analysis FFTs and magnitudes are skipped while no zone, solo or open display needs them (O02/O03). Baseline on the reference test machine (subject to measurement variance): 5.00 % standard (CH 3/4), 2.97 % idle (requires closed plug-in window), 5.32 % GMEM, 5.67 % with automation of one core.
+  - Review fixes: pre-EQ and detector coefficients are only recalculated when their sliders or the sample rate change (automation of other controls no longer leaves the O01 fast path); hop gain caps hoisted out of the bin loop; main signal taken directly when no GMEM delay is active; the theme selector no longer calls sliderchange() with a bit mask.
+  - Preset Kick Sub Tight: LOW attack 0.5 -> 3 ms and lookahead 4 -> 3 ms. Reduces the click on low bass notes at kick onsets by about 14 dB (-36.3 -> -50.9 dBFS high-pass residual, q0419) at the same 12.8 dB ducking depth.
+  - NEW: SMOOTH control (AMOUNT panel, global, default 0 = off, not part of a preset): rounds the corners of the zone activity envelopes with two cascaded one-pole stages (about 0 to 2 ms per stage at 0.5 ms attack, growing with ATK), so very fast attacks no longer click at kick onsets. At 0 % the output is bit-identical to before. Measured on the bass with a kick sidechain (high-pass residual at kick onsets): Hard Duck -35.2 dBFS at 0 %, -58.5 at 25 %, -69.6 at 50 %, -80.1 at 100 %; Fast DnB Bass -39.5, -63.5, -74.5, -82.3 dBFS; ducking depth unchanged (at most 0.02 dB). THRESH and RANGE moved closer together to make room.
+1.6.2 - Front review: SC SOURCE buttons fit inside the MASTER panel; LOOK readout shows the effective, sample-rate-limited lookahead (at 192 kHz up to 18.7 ms). DSP and saved state unchanged.
+1.6.1 - Fixes from the code review: presets/LEARN profile of projects saved with 1.5.0 or older load their LEARN profile again (it was dropped after the preset bank); zone detector crossover follows the zone masks; reported latency in fr_slider is only written when its value changes; test-only preset index range matches the 32 slots.
+  - Zone masks and zone detector are valid right after loading (they were rebuilt one sample late). Shared UI kit module updated (v7 building blocks, no visible change).
+1.6.0 - 16 new practical factory presets for vocals, kick/bass, synths, percussion and FX returns (21 total); original five presets and user-bank format preserved; preset guide added.
+  - NEW: OPTIONS > AUTO FIT ON / OFF (default on): dragging the window edge rescales the UI to the new window size; the UI SIZE buttons still set a fixed zoom until the window changes again. UI SIZE now accepts 25 to 400 percent. Saved per instance.
+1.5.3 - Fixes from the code review: GMEM link reads only data the sender has confirmed (no stale ring data after DRY RING off/on, needs sender 1.2.3 markers, older senders keep the legacy limit); first SOLO after a pause fades in only once the solo frames are complete (no level dip); zone crossovers and SOURCE switches no longer mix two hop states (L/R identical); MAIN display shows the louder of L/R; GR readout now follows MIX (0 dB at MIX 0 %). Audio otherwise unchanged.
+1.5.2 - Font cap now via the shared UI kit (uk_fsmax); no visible change at steps 0..+2.
+1.5.1 - Fix: the LEARN profile saved with the project / FX chain / preset file (1.5.0) is now actually restored when the project, track template or FX chain loads and on undo (it was written but never read back)
+1.5.0 - LEARN profile is saved with the project / FX chain / preset file (older projects load as before); OUT and MIX glide over 10 ms; hop work spread over 13 steps (no CPU spike per hop) - reported latency now 4608 samples + LOOK (was 4096 + LOOK); LOOK reaches 20 ms up to 176.4 kHz (was ~93 kHz); LEARN averaging ~200 ms at every sample rate; lowest/highest bins (23 Hz) duck fully; sidechain channels 3/4 reported as undelayed (pdc_top_ch 2) so a second sidechain plug-in behind FREIRAUM stays aligned; zone SOLO switch while turning LOOK no longer fades in early; front texts grow up to FONT +2 (larger steps no longer overlap)
+1.4.5 - Persistent UI size and options; larger default, stable colours when zooming.
+1.4.4 - LEARN profile now survives transport start and render (and is mapped onto the new bins after a sample-rate change); output and dry exactly at the reported latency (were 1 sample early; renders lie 1 sample later than with 1.4.3); zone SOLO direct switch fades out, waits until the new zone is built and fades in (no jump to the full mix); dragging LOOK no longer drops the ducking; GMEM link never reads ring data the sender has not written yet; zone detector stays stable at low sample rates (24 kHz and below) with a high XOVER HIGH; header texts placed by measured width (FONT SIZE, small windows); preset bar / OPTIONS tooltips from the shared module; test commands need the test key
+1.4.3 - OPTIONS box: TOOLTIPS ON / OFF (per instance, saved with the project); tooltips on every control (knobs, toggles, display handles, preset bar, OPTIONS, header readouts); version shown on the front (after the SPECTRAL DUCKING subtitle); DSP/audio unchanged
+1.4.2 - review fixes: LOW-zone activity no longer corrupted by EQ coefficient writes (renamed shared temp); solo zone direct switch re-ramps instead of clicking; slider-writeback tolerance against float noise; biquad denormal flush; DSP/audio unchanged in normal operation
+1.4.1 - OPTIONS box: fully clamped inside the window incl. shadow; footer no longer overlaps the colour picker; user preset bank stays loadable when the chunk was saved with fewer slots; DSP/audio unchanged
+1.4.0 - UI ported to the current kit look: gradient ground, titled panels, v2 knobs and LED toggles; OPTIONS gains style options (font sizes, custom colours); same controls, parameters and sound
+1.3.0 - Preset bar in the header (left of OPTIONS): factory presets + 32 user slots, saved in the project / FX chain / native REAPER preset file
+1.2.0 - OPTIONS box with COLOR (10 colour schemes, per instance; factory scheme ACID)
+1.1.0 - Audio quality: 8x overlap (512-sample hop) and true zero-padded 8192-point transform (linear instead of circular filtering); the cut curve tracks moving sidechains more closely (residue -5 to -9 dB), ~3.5 % more CPU
+Historie: Earlier first release: spectral ducking, 3 zones, SC pre-EQ, lookahead, learn, delta/solo, gmem link
+0.10.0 - New from the small sibling: SYNC sets all release times from the project tempo (1/32 to 1/4, each zone within its own range), A/B compare in the header, a hint line at the bottom explains the control under the mouse, FIT sets the band from the sidechain (1 BAND mode), AUTO sets THRESH from it, a reduction history strip, and DELTA / SC LISTEN act only while held on a long press. Audio engine unchanged.
+0.9.0 - New 1 BAND mode ducks one adjustable frequency range with its own amount, attack, release and trim, and zone trims now reach -24 to +24 dB so a quieter sidechain can reach full reduction. Three-zone settings in the previous trim range sound the same.]]></changelog>
+        <source>https://github.com/timtechlor/reapack-TimTechlor/raw/4c8fe748368f61225eb2c66144b11b54a111346d/Mix%20Tools/TT-FREIRAUM/tt-freiraum.jsfx</source>
+        <source file="img/tt-ui-options/freiraum-front.png">https://github.com/timtechlor/reapack-TimTechlor/raw/4c8fe748368f61225eb2c66144b11b54a111346d/Mix%20Tools/TT-FREIRAUM/img/tt-ui-options/freiraum-front.png</source>
+        <source file="img/tt-ui-options/freiraum-options.png">https://github.com/timtechlor/reapack-TimTechlor/raw/4c8fe748368f61225eb2c66144b11b54a111346d/Mix%20Tools/TT-FREIRAUM/img/tt-ui-options/freiraum-options.png</source>
+        <source file="tt-freiraum_send.jsfx">https://github.com/timtechlor/reapack-TimTechlor/raw/4c8fe748368f61225eb2c66144b11b54a111346d/Mix%20Tools/TT-FREIRAUM/tt-freiraum_send.jsfx</source>
+        <source file="tt-freiraum-manual.html">https://github.com/timtechlor/reapack-TimTechlor/raw/4c8fe748368f61225eb2c66144b11b54a111346d/Mix%20Tools/TT-FREIRAUM/tt-freiraum-manual.html</source>
+        <source file="MODERNE_PRESETS.md">https://github.com/timtechlor/reapack-TimTechlor/raw/4c8fe748368f61225eb2c66144b11b54a111346d/Mix%20Tools/TT-FREIRAUM/MODERNE_PRESETS.md</source>
+        <source file="img/tt-freiraum/fr_send_off.png">https://github.com/timtechlor/reapack-TimTechlor/raw/4c8fe748368f61225eb2c66144b11b54a111346d/Mix%20Tools/TT-FREIRAUM/img/tt-freiraum/fr_send_off.png</source>
+        <source file="img/tt-freiraum/fr_send_on.png">https://github.com/timtechlor/reapack-TimTechlor/raw/4c8fe748368f61225eb2c66144b11b54a111346d/Mix%20Tools/TT-FREIRAUM/img/tt-freiraum/fr_send_on.png</source>
+        <source file="img/tt-freiraum/fr_v2_delta.png">https://github.com/timtechlor/reapack-TimTechlor/raw/4c8fe748368f61225eb2c66144b11b54a111346d/Mix%20Tools/TT-FREIRAUM/img/tt-freiraum/fr_v2_delta.png</source>
+        <source file="img/tt-freiraum/fr_v2_display.png">https://github.com/timtechlor/reapack-TimTechlor/raw/4c8fe748368f61225eb2c66144b11b54a111346d/Mix%20Tools/TT-FREIRAUM/img/tt-freiraum/fr_v2_display.png</source>
+        <source file="img/tt-freiraum/fr_v2_dropdown.png">https://github.com/timtechlor/reapack-TimTechlor/raw/4c8fe748368f61225eb2c66144b11b54a111346d/Mix%20Tools/TT-FREIRAUM/img/tt-freiraum/fr_v2_dropdown.png</source>
+        <source file="img/tt-freiraum/fr_v2_duck.png">https://github.com/timtechlor/reapack-TimTechlor/raw/4c8fe748368f61225eb2c66144b11b54a111346d/Mix%20Tools/TT-FREIRAUM/img/tt-freiraum/fr_v2_duck.png</source>
+        <source file="img/tt-freiraum/fr_v2_full.png">https://github.com/timtechlor/reapack-TimTechlor/raw/4c8fe748368f61225eb2c66144b11b54a111346d/Mix%20Tools/TT-FREIRAUM/img/tt-freiraum/fr_v2_full.png</source>
+        <source file="img/tt-freiraum/fr_v2_master.png">https://github.com/timtechlor/reapack-TimTechlor/raw/4c8fe748368f61225eb2c66144b11b54a111346d/Mix%20Tools/TT-FREIRAUM/img/tt-freiraum/fr_v2_master.png</source>
+        <source file="img/tt-freiraum/fr_v2_options.png">https://github.com/timtechlor/reapack-TimTechlor/raw/4c8fe748368f61225eb2c66144b11b54a111346d/Mix%20Tools/TT-FREIRAUM/img/tt-freiraum/fr_v2_options.png</source>
+        <source file="img/tt-freiraum/fr_v2_sceq.png">https://github.com/timtechlor/reapack-TimTechlor/raw/4c8fe748368f61225eb2c66144b11b54a111346d/Mix%20Tools/TT-FREIRAUM/img/tt-freiraum/fr_v2_sceq.png</source>
+        <source file="img/tt-freiraum/fr_v2_solo.png">https://github.com/timtechlor/reapack-TimTechlor/raw/4c8fe748368f61225eb2c66144b11b54a111346d/Mix%20Tools/TT-FREIRAUM/img/tt-freiraum/fr_v2_solo.png</source>
+        <source file="img/tt-freiraum/fr_v2_zones.png">https://github.com/timtechlor/reapack-TimTechlor/raw/4c8fe748368f61225eb2c66144b11b54a111346d/Mix%20Tools/TT-FREIRAUM/img/tt-freiraum/fr_v2_zones.png</source>
+        <source file="img/tt-freiraum/tt-freiraum-logo.png">https://github.com/timtechlor/reapack-TimTechlor/raw/4c8fe748368f61225eb2c66144b11b54a111346d/Mix%20Tools/TT-FREIRAUM/img/tt-freiraum/tt-freiraum-logo.png</source>
+      </version>
     </reapack>
   </category>
   <category name="Mix Tools/TT-FREIRAUM-MINI">
@@ -1003,6 +1065,17 @@ Historie: Earlier first release: spectral ducking, 3 zones, SC pre-EQ, lookahead
         <source>https://github.com/timtechlor/reapack-TimTechlor/raw/95b30b0769441d05e3fea6b4ac579780516c1e00/Mix%20Tools/TT-FREIRAUM-MINI/tt-freiraum-mini.jsfx</source>
         <source file="img/tt-ui-options/freiraummini-front.png">https://github.com/timtechlor/reapack-TimTechlor/raw/95b30b0769441d05e3fea6b4ac579780516c1e00/Mix%20Tools/TT-FREIRAUM-MINI/img/tt-ui-options/freiraummini-front.png</source>
         <source file="tt-freiraum-mini-manual.html">https://github.com/timtechlor/reapack-TimTechlor/raw/95b30b0769441d05e3fea6b4ac579780516c1e00/Mix%20Tools/TT-FREIRAUM-MINI/tt-freiraum-mini-manual.html</source>
+      </version>
+      <version name="1.0.3" author="TimTechlor" time="2026-12-04T19:26:23Z">
+        <changelog><![CDATA[1.0.3 - Shared UI-kit corrections and one fix, no sound or parameter changes: the LEARN average and the band activity value now snap to zero below a tiny threshold, so they cannot linger as denormal numbers after a long silence; image buffer number inside the documented range, value bars and drawn curves guarded against division by zero, a double-click that ends a drag resets the drag state, curve data and the stored preset-bank header checked more strictly when a state is loaded, theme command word compared exactly. Saved data is unchanged.
+1.0.2 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
+1.0.1 - FIX: CURVE, CURSOR and HINTS report the slider change to the host, so undo and automation see the switch.
+1.0.0 - First public release (Drop 06 of Acid Season), together with TT-FREIRAUM 1.0.0. FIT and AUTO now count only the time the window is open.
+0.10.0 - NEW front from a survey of eight AI agents. Display: the band is the only bright area, the sidechain is highlighted where it crosses THRESH, a triangle marks its recent peak, optional CURVE (reduction per frequency) and CURSOR (levels at the mouse), a HINTS line explains the control under the mouse. Band: drag the edges or tabs (Shift = third octaves, double-click = default), drag inside the band sideways to move it or up/down for THRESH, mouse wheel for the width, drag on empty space to draw a new band, quick chips SUB/KICK/BASS/MUD/VOX/AIR/FULL, FIT sets the band from the sidechain, AUTO sets THRESH from it (also double-click on the THRESH line). Controls: AMOUNT is the main knob with a live reduction ring; EASY lets AMOUNT set speed and range too; SPEED labels DRUM/PAD, can be split into attack and release, SYNC sets the release from the project tempo (1/32 to 1/4); RANGE (how far above THRESH until full ducking), MIX and OUT are now on the front; LOOK starts at 4 ms. DELTA and SC LISTEN latch on a click and act only while held on a long press, and a bar in the header shows that you are not hearing the normal output. Header: A/B compare, PIN keeps the band when loading presets. Presets named by job (Kick > Bass, Vocal > Pad ...) with a description in the HINTS line. Sidechain box: latency, reduction with a 3 s history and peak, a short setup guide while no sidechain arrives. Audio engine unchanged.
+0.9.0 - First version: one-band spectral ducking on the TT-FREIRAUM engine. AMOUNT, THRESH and SPEED (attack and release on one knob), HP/LP band edges as knobs and as handles in the spectrum, LOOK, SENS (-24 to +24 dB for quiet sidechains), DELTA, SC LISTEN, sidechain over channels 3/4 or the GMEM link, 9 factory presets, AUTO FIT and tooltips.]]></changelog>
+        <source>https://github.com/timtechlor/reapack-TimTechlor/raw/4c8fe748368f61225eb2c66144b11b54a111346d/Mix%20Tools/TT-FREIRAUM-MINI/tt-freiraum-mini.jsfx</source>
+        <source file="img/tt-ui-options/freiraummini-front.png">https://github.com/timtechlor/reapack-TimTechlor/raw/4c8fe748368f61225eb2c66144b11b54a111346d/Mix%20Tools/TT-FREIRAUM-MINI/img/tt-ui-options/freiraummini-front.png</source>
+        <source file="tt-freiraum-mini-manual.html">https://github.com/timtechlor/reapack-TimTechlor/raw/4c8fe748368f61225eb2c66144b11b54a111346d/Mix%20Tools/TT-FREIRAUM-MINI/tt-freiraum-mini-manual.html</source>
       </version>
     </reapack>
   </category>
@@ -2083,7 +2156,7 @@ Review 30.10.2026: FIX sample rebuild slot publication, truncated state rejectio
     </reapack>
   </category>
   <category name="Synths/TT-RUMBLER">
-    <reapack name="tt-rumbler.jsfx" type="effect" desc="TT-RUMBLER Rumble Machine v1.1.2">
+    <reapack name="tt-rumbler.jsfx" type="effect" desc="TT-RUMBLER Rumble Machine v1.1.3">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
@@ -2291,6 +2364,103 @@ M4/M5: 24 factory presets, lab-QA green; PITCH window phase-locks per kick.]]></
         <source file="img/tt-rumbler/rmb_v2_full.png">https://github.com/timtechlor/reapack-TimTechlor/raw/95b30b0769441d05e3fea6b4ac579780516c1e00/Synths/TT-RUMBLER/img/tt-rumbler/rmb_v2_full.png</source>
         <source file="img/tt-rumbler/rmb_v2_dropdown.png">https://github.com/timtechlor/reapack-TimTechlor/raw/95b30b0769441d05e3fea6b4ac579780516c1e00/Synths/TT-RUMBLER/img/tt-rumbler/rmb_v2_dropdown.png</source>
         <source file="img/tt-rumbler/rmb_v2_options.png">https://github.com/timtechlor/reapack-TimTechlor/raw/95b30b0769441d05e3fea6b4ac579780516c1e00/Synths/TT-RUMBLER/img/tt-rumbler/rmb_v2_options.png</source>
+      </version>
+      <version name="1.1.3" author="TimTechlor" time="2026-12-04T19:25:01Z">
+        <changelog><![CDATA[1.1.3 - Shared UI-kit corrections and two small fixes, no sound or parameter changes: the footer no longer draws the product name as font text (the name on the front stays the embedded image); the short description no longer promises separate kick and rumble outputs (kick and rumble are summed to the stereo output and have their own levels and mutes); image buffer number inside the documented range, value bars and drawn curves guarded against division by zero, a double-click that ends a drag resets the drag state, curve data and the stored preset-bank header checked more strictly when a state is loaded, theme command word compared exactly. Saved data is unchanged.
+1.1.2 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
+1.1.1 - FIX: the about text says 22 factory presets plus INIT, and the latency comment matches 4096 samples. Sound unchanged.
+v1.1.0 (2026-10-26) NEW: factory preset FAST 148 [VERB/MODAL] - short T60 2 s rumble with HC 120 Hz
+        for 145-150 BPM (START 8, ATT 45, HLD 60, REL 120 ms); appended as preset 22, the other numbers stay.
+        FIX (Review 30.10.2026): preserve bank/style on restore before init, validate before DSP seeds,
+        and cancel pending legacy time conversion when presets or FIT supply milliseconds. State format unchanged.
+v1.0.0 (2026-10-25) RELEASE: three factory presets removed after the user hearing round
+        (Abnahme matrix): SCHRANZ ("very noisy, no real rumble") and RUBBLE ROLL (failed) and GRAIN
+        SMEAR (failed). The bank is now INIT + 21 presets (8 VERB / 7 NOISE / 6 PITCH); later slots
+        shifted down by one or three, so a project that stored a factory preset by number loads a
+        different design than before - your own user presets are unaffected. The GRAIN window stays
+        available as an engine character. Sound of the remaining presets unchanged. Same state raises
+        the version to 1.0.0 for the Drop 04 release; UI kit 8, no other changes.
+        FIX (review round 6): the preset bar kept its old factory count (PBK_NF 25) and listed three
+        phantom "TONAL 41" entries after the removal; it now follows PSET_N (22 entries).
+v0.9.4 (2026-10-24) FIX: a project save no longer clamps parameters or clears the modified star - state validation and
+        the star reset now run only when a chunk is READ, as the code already claimed. FIX: the AHDR curve tooltip now
+        describes the ms times (0-24000, independent of tempo) instead of the percentage model dropped in 0.9.0. Sound unchanged.
+v0.9.3 (2026-10-17) FIX: tooltips added for the CLIP LED and the KICK / RUMBLE percent readouts; a project chunk cut off inside the parameter block now loads the factory state instead of a mix of old and stored values; the latency delay line can no longer read one word past its ring in a rounding edge case. About text updated (dry kick is delayed since 0.9.2). Sound unchanged.
+v0.9.2 (2026-10-15) FIX: query the graphics keyboard state each frame without consuming typed characters, so SHIFT+wheel works before opening any preset or OPTIONS text entry (this fix itself does not touch the audio). NEW: 23 factory presets replaced after the kick-rumble guide (BOOM E1 kept, slot 9): rolling, hypnotic, tight, offbeat, industrial, raw, peak-time, noise, grit, comb, pitch layers; all times in ms for roughly 135-145 BPM.
+  - NEW: LATENCY (PITCH shifts the kick by half its window): the kick is now delayed by the engine latency and reported to the host (PDC), so the rumble starts exactly with the kick at START 0 ms. LAT AUTO follows the engine (VERB/NOISE 0 ms), LAT FIXED always reports one window (about 85 ms at 48 kHz) so the latency never changes when the engine or character is switched. Saved per instance.
+v0.9.1 (2026-10-15) FIX: legacy envelope conversion waits for the first audio block and its actual host tempo. Before processing, pending legacy states remain v2 when saved; old user presets use the last audio-block tempo. Fixes 120-BPM fallback during project loading and stale tempo during live state restore.
+v0.9.0 (2026-10-15) START / ATTACK / HOLD / RELEASE use independent milliseconds (0-24000 ms), with 1 ms wheel and 0.1 ms fine wheel. No automatic squeezing or tempo scaling. FIT TO scales once to a note. Old projects and user presets convert their effective times at load tempo; factory timings preserve their 130 BPM sound. State v3 / preset layout 2, same memory map and word counts.
+v0.8.0 (2026-10-15) PITCH: more accurate cubic read heads (causal fallback near the write head, no added latency); ring indices wrap safely even after floating-point rounding; playback rate now follows a triggered window change in the same sample instead of waiting for the next block. Engine, character and cut-type changes join the previous output through a 5 ms raised-cosine correction. DRIVE skips the inactive shaper and caches the exact gain compensation. UNDO tooltip correctly describes up to 19 edits in its 20-slot ring. Saved state, factory values and dry path unchanged.
+v0.7.1 (2026-10-14) INTERNAL: UI kit 7 modules (shared building blocks); no change to sound or presets.
+v0.7.0 (2026-10-09) New front: the scope is now the centre piece. It shows the incoming KICK and the RUMBLE together on one scale, optionally the SUM and the envelope GATE line, with the S/A/H/R gate windows drawn over every beat. FIXED view holds one bar still while a cursor redraws it; ROLL scrolls. The controls sit in five groups underneath (TRIGGER, ENGINE, ENVELOPE with a curve preview, FILTER, MIX). Sound and presets unchanged.
+  - NEW: OPTIONS > AUTO FIT ON / OFF (default on): dragging the window edge rescales the UI to the new window size; the UI SIZE buttons still set a fixed zoom until the window changes again. UI SIZE now accepts 25 to 400 percent. Saved per instance.
+v0.6.1 (2026-10-09) PITCH: the first hit after a CHARACTER or preset change is no longer up to 8.6 dB too quiet (the delay is now planned with the new window size); clicking OPTIONS no longer loads a neighbouring preset when the window shows scrollbars; a mouse button held down from the preset bar no longer triggers a click elsewhere; the modified-star survives reloading a project and undo; stray keystrokes no longer end the preset name entry; invalid (NaN) values in a damaged project are cleaned up on load; VERB tail no longer leaves denormal numbers behind after silence.
+v0.6.0 (2026-10-02) P26: factory presets DARK CARPET (START 10 %) and SUB DROP (START 20 %) open their gate again under a straight 4/4 kick (with 50 % they stayed silent / barely came through); PITCH snaps to whole semitones (one wheel notch = one semitone; saved off-grid values load and sound unchanged until turned); the rumble keeps running when playback starts (no more buffer flush at every transport start - tails ring out, no click); NOISE level and COMB range no longer depend on the sample rate (identical at 48 kHz; at 96/192 kHz NOISE was 3/6 dB quieter, at 44.1 kHz 0.4 dB louder); large OPTIONS font steps no longer make front texts overlap (texts that do not fit are drawn a step smaller)
+0.5.5 - Persistent UI size and options; larger default, stable colours when zooming.
+v0.5.4 (2026-10-02) P25 review fixes: every edit now tells REAPER (undo point "Edit FX", project marked as changed - before, closing REAPER after RUMBLER-only edits lost them without asking); UNDO also records mouse-wheel moves and right-click resets; OPTIONS > TOOLTIPS is the one tooltip switch (header TIPS switch removed, old projects keep their setting); header version no longer slides onto UNDO at some window sizes; MIX divider no longer crosses the faders; tooltips show up to four lines; PITCH shows one decimal (it always played continuously); loading a preset or UNDO no longer touches the KICK/RUMBLE switches or the colour for a moment; CLIPPER OFF / DRIVE 0 settle to exact bypass after ~0.2 s instead of ~15 s; first PITCH hit after a sample-rate change uses the new window; shared modules updated (THEME 4 / UIKIT 4); DSP otherwise unchanged
+v0.5.3 (2026-10-01) P23: OPTIONS box: TOOLTIPS ON / OFF (per instance, saved with the project; the TIPS switch in the header is the same setting); tooltips on every control incl. the preset bar and the OPTIONS button; DSP/audio unchanged
+v0.5.2 (2026-10-01) P22 review fixes: ENGINE=PITCH no longer loads as NOISE when a project chunk is read before @init (validateState gated on rmbInit); PITCH window size changes on CHARACTER now apply at the next trigger instead of jumping the read position mid-tail (click); dead per-sample peak computation removed. Sound unchanged with steady settings.
+v0.5.1 (2026-10-01) P22: OPTIONS box: fully clamped inside the window incl. shadow; footer no longer overlaps the colour picker; user preset bank stays loadable when the chunk was saved with fewer slots; DSP/audio unchanged
+v0.5.0 (2026-10-01) P21: front rebuilt on the shared v2 UI kit
+(tt-uikit.jsfx-inc, spliced into @init): uikit_begin + cached
+ground, panel2 panels with title bar, knob2 / hslider / combo /
+toggle widgets; header with wordmark, subtitle, preset bar and
+OPTIONS - same look and handling as the other TimTechlor plugins.
+The inhouse kit copies (xrect .. btn) and the old cell-knob
+system (kbArc/knob/kbTxtDraw/kbTipCell/kbHzTxt) plus the vFade
+fader are gone.
+unchanged: CTRL+click = default, SHIFT = fine, right/double-
+click = default, tooltips (TIPS), UNDO, KICK/RUMBLE mute,
+theme/preset bar. OPTIONS now also holds FONT SIZE steps and a
+custom colour picker (FONT 1 / FONT 2 / BG, theme v2), saved per
+instance via the preset module v2 style block. DSP, serialize
+blob and user bank untouched - every section except @gfx is
+byte-identical (besides the spliced THEME/PRESETS/UIKIT module
+blocks and the APP_VER string).
+v0.4.0 (2026-09-30) P17: unified preset bar in the header (left of
+OPTIONS) replaces the < NAME > stepper: factory list (INIT + 24)
+plus a 32-slot user bank saved with the project/FX chain/native
+REAPER presets (appended after the 66-word blob, blob format
+unchanged, old projects load with an empty bank). UNDO also
+reverts loading a preset. Audio unchanged.
+v0.3.0 (2026-09-30) P14: OPTIONS box with COLOR (10 schemes:
+ACID, CYAN, ORANGE, MAGENTA, YELLOW, RED, BLUE, VIOLET, MINT,
+ICE) - button in the header right of UNDO; factory scheme is
+ACID (look identical to v0.2.0). The choice lives per
+instance in the serialized reserve word +35 (blob v2 unchanged,
+old projects load as ACID), is not part of presets/undo.
+Audio unchanged.
+v0.2.0 (2026-09-30) P15: new defaults THRESHOLD -3 dBFS and
+START 50 % (INIT and all 24 factory presets, CTRL+click reset);
+MIX: KICK / RUMBLE on/off switches (mute with ~5-10 ms ramp,
+engine/trigger/AUTO GAIN keep running, not part of presets;
+params +28/+29, blob v2, v1 blobs load with both on);
+fixed @serialize load path (project/preset state was discarded
+on load: file_avail is 0/1 in read mode, magic is float32).
+v0.1.0 (2026-09-30) initial DSP core build M1/M2:
+audio/MIDI trigger with hysteresis + debounce, VERB /
+NOISE / PITCH engines, proportional tempo-synced AHDR
+(START = delay), resonant low cut, parallel band drive,
+high cut CLEAN/COMB/DIRTY with ENV DEPTH, feed-forward
+auto gain with freeze, clipper + ceiling, OUT with
+safety clamp, 64-word serialize blob v1, undo ring,
+preset infrastructure (INIT + WAREHOUSE).
+M3 (same day, Devin): full front in @gfx - header with
+preset stepper/UNDO/TIPS, TRIGGER (threshold knob, SRC,
+follower LED bar, big TRIG LED), ENGINE (mode +
+character buttons, engine-gated knobs), ENVELOPE
+(AHDR curve display + 5 knobs + LENGTH stepper),
+FILTER (6 knobs + CUT TYPE), MIX (2 vertical faders,
+OUT/CEILING knobs, AUTO GAIN/CLIPPER, CLIP LED),
+output scope and footer. Tooltips runtime-toggleable.
+M4/M5: 24 factory presets, lab-QA green; PITCH window phase-locks per kick.]]></changelog>
+        <source>https://github.com/timtechlor/reapack-TimTechlor/raw/d22cde7ce3edff3239b6edc95137f18b8eb8b29e/Synths/TT-RUMBLER/tt-rumbler.jsfx</source>
+        <source file="img/tt-ui-options/rumbler-front.png">https://github.com/timtechlor/reapack-TimTechlor/raw/d22cde7ce3edff3239b6edc95137f18b8eb8b29e/Synths/TT-RUMBLER/img/tt-ui-options/rumbler-front.png</source>
+        <source file="img/tt-ui-options/rumbler-options.png">https://github.com/timtechlor/reapack-TimTechlor/raw/d22cde7ce3edff3239b6edc95137f18b8eb8b29e/Synths/TT-RUMBLER/img/tt-ui-options/rumbler-options.png</source>
+        <source file="tt-rumbler-manual.html">https://github.com/timtechlor/reapack-TimTechlor/raw/d22cde7ce3edff3239b6edc95137f18b8eb8b29e/Synths/TT-RUMBLER/tt-rumbler-manual.html</source>
+        <source file="img/tt-rumbler/rmb_v2_full.png">https://github.com/timtechlor/reapack-TimTechlor/raw/d22cde7ce3edff3239b6edc95137f18b8eb8b29e/Synths/TT-RUMBLER/img/tt-rumbler/rmb_v2_full.png</source>
+        <source file="img/tt-rumbler/rmb_v2_dropdown.png">https://github.com/timtechlor/reapack-TimTechlor/raw/d22cde7ce3edff3239b6edc95137f18b8eb8b29e/Synths/TT-RUMBLER/img/tt-rumbler/rmb_v2_dropdown.png</source>
+        <source file="img/tt-rumbler/rmb_v2_options.png">https://github.com/timtechlor/reapack-TimTechlor/raw/d22cde7ce3edff3239b6edc95137f18b8eb8b29e/Synths/TT-RUMBLER/img/tt-rumbler/rmb_v2_options.png</source>
       </version>
     </reapack>
   </category>
