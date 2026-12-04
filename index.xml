@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<index version="1" name="TimTechlor ReaScripts" commit="85200132f723245bf6f10a70633f421500876ecf">
+<index version="1" name="TimTechlor ReaScripts" commit="42e918620344473c4710e124e300d21a2cf1c34b">
   <category name="MIDI Tools/TT-303PATGEN">
     <reapack name="TT-303PATGEN Print Song Chain.lua" type="script" desc="TT-303PATGEN Print Song Chain">
       <metadata>
@@ -506,6 +506,114 @@
         <source file="img/tt-knobmover/tt-knobmover-zoom.png">https://github.com/timtechlor/reapack-TimTechlor/raw/95b30b0769441d05e3fea6b4ac579780516c1e00/MIDI%20Tools/TT-KNOBMOVER/img/tt-knobmover/tt-knobmover-zoom.png</source>
         <source file="img/tt-knobmover/tt-knobmover-points.png">https://github.com/timtechlor/reapack-TimTechlor/raw/95b30b0769441d05e3fea6b4ac579780516c1e00/MIDI%20Tools/TT-KNOBMOVER/img/tt-knobmover/tt-knobmover-points.png</source>
         <source file="img/tt-knobmover/tt-knobmover-preview.png">https://github.com/timtechlor/reapack-TimTechlor/raw/95b30b0769441d05e3fea6b4ac579780516c1e00/MIDI%20Tools/TT-KNOBMOVER/img/tt-knobmover/tt-knobmover-preview.png</source>
+      </version>
+      <version name="1.1.4" author="TimTechlor" time="2026-12-04T15:42:27Z">
+        <changelog><![CDATA[1.1.4 - FIX: damaged project data (NaN values) can no longer freeze the plug-in or corrupt the LFO and custom point fields. Moving a point between two very close neighbours no longer lets it jump past them. While the PREVIEW list is open, PANIC, CLASS, LEN, START and the R key no longer react behind it, and the section preview cannot index past its last section. Saved project data now carries its own length, so a project state this version cannot read no longer loses the preset bank behind it. No sound or parameter changes. Projects saved with 1.1.4 should not be opened with older versions.
+1.1.3 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
+1.1.2 - FIX: inserting, splitting or shortening a section clears the pending section selection, so the old section is not edited by the next click. Tooltips for BUILD-UP and DELETE match where the bars go.
+1.1.1 - FIX: a class change request that was taken back before it ran no longer stays pending.
+        FIX: ride maps and the TRACKER preview no longer show a stale curve after a tempo change.
+        FIX: very long audio blocks no longer drop CC events (the MIDI merge now streams instead of a capped queue).
+        INFO: the SCREAM tooltip now says the class limits apply to sections you have not edited.
+        DOC: eight manual pictures are now declared in @provides.
+1.1.0 - Speed Bump Open (one-bar loop) and Evolve 4 Bars (four-bar loop): cutoff rides for basslines.
+1.0.0 - FIX: during playback, a class change glided the smoothed output of untouched sections outside the still-valid limits of the
+        new class for a long time (regression of the 0.9.5 fix). The smoothed value now respects the new limits from the first tick
+        after the change; edited sections and live overrides keep the full 0-100 range. The REAPER full test covers this with its own probe.
+0.9.6 - NEW: MOVEMENT is an LFO panel for the focus lane (cutoff, resonance, env mod, decay, accent): AMP (depth), RATE in SYNC (16th steps) or HZ, waveform, and a live picture of the LFO over the section.
+        Every lane has its own LFO now (until 0.9.5 only the cutoff swing could be set, the other lanes wobbled with fixed values).
+  - NEW: each node of a lane carries its own AMP and RATE: the start, every own point and the end. Choose the node with NODE, a handle or point in the map, or a mark in the LFO display;
+        depth and speed glide from node to node (the phase never jumps). ALL changes every node at once. The unit switch SYNC / HZ keeps the speed.
+  - NEW: RANDOM also rolls the LFO of each lane: shape, SYNC or HZ, and an own AMP / RATE for the start, each point and the end.
+  - NEW: PREVIEW opens a list of all factory presets (click the middle of the box); a right-click on the box returns to PREVIEW: OFF.
+  - UI: the FROM / TO handles in the lanes are half-rectangles inside their own section (FROM hollow on the right of the bar line, TO solid on the left), so neighbouring sections no longer overlap
+        and it is clear that they move up and down only.
+  - Saved with the project (layout 3; older projects still load) and in user presets. Without an own LFO every lane sounds exactly as in 0.9.5.
+  - FIX: the MOVEMENT preview of a lane without an own LFO now draws the wobble actually sent (fixed sine with its own phase and the absolute
+        step count), not a curve starting at phase 0 - untouched lanes 1-4 showed the wrong phase.
+  - FIX: test commands 7-15 clamp the section index to the real number of sections (a stray index could reach into unused memory).
+  - FIX: the import service now also raises the result counter when the instance is not found - the front saw that failure only after the next success.
+  - FIX: the TRACKER preview hint no longer promises a clamp to the class limits - they are a guide only, the full 0-100 range can be used.
+0.9.5 - NEW: DESK, PADS and TRACKER use the full height of the window: tall mixer strips and scene pads in DESK, big section pads and a larger XY field in PADS, 28 rows and tall section previews in TRACKER.
+        Flat buttons, switches and selectors; the window is 10 % wider (more room for the lanes); the LEN selector fits LEN 256 BARS.
+  - FIX: smoothed CC values in untouched sections respect the current class limits immediately after a class change; edited sections and live overrides retain the full 0-100 range.
+0.9.0 - NEW: own points in the lanes. Double-click a line (or a lane) of the selected section to add a point, drag it (quarter-bar grid, Shift = free and fine),
+        right-click or Alt+click deletes it; up to 16 points per lane and section; the lane bar next to PREVIEW joins them LINEAR / SMOOTH / STEPS, CLEAR removes them.
+        Saved with the project and in user presets, the TRACKER marks lanes that have points. NEW swing shape SAW DOWN (falls, then jumps up).
+  - NEW: the class limits are a guide, no longer a wall: once you edit a section, every knob, handle, point, XY field and table cell can use the whole lane 0-100
+        (the green sweet-spot band and the thin limit lines stay as a guide; untouched sections still follow the class table exactly).
+  - UI: taller lane area: MAP panel 522 -> 732 design pixels (+40.23%), RACK+ panel 226 -> 436; front 900 x 910 (125%: 1125 x 1138).
+  - NEW: MAX / key M maximizes one lane to the full height of the map (RACK+ and MAP) for fine editing; lane buttons at the left switch the lane. Crosshair with bar and value
+        under the pointer, value grid, bar lines that get finer with the zoom, bar numbers, a soft fill under the curve.
+  - NEW: flat look for buttons, switches, selectors, tabs and pads (LED switches, accent-filled active state, thin outlines); the window is 10 % wider (990 x 910 grid) so the lanes get more room;
+    the LEN selector is wider so LEN 256 BARS fits.
+  - NEW: RANDOM scope BLOCK (only the focus lane of the selected section); RANDOM got its own header row with an AMOUNT slider and a TARGET line; the map moved down a little.
+  - NEW: RANDOM (button, mouse wheel = amount, key R): rolls FROM / TO around the class table, swing shape / depth / period, ride and sometimes own points;
+        range SECTION / LANE / ALL; stays inside the class limits; volume lane and ON switches are never touched.
+  - NEW: REGIONS. The regions (or markers) of the REAPER project become the sections of the arrangement, through the ReaScripts "TT-KNOBMOVER Import Regions"
+        (one-off action) and "TT-KNOBMOVER Import Service" (makes the REGIONS button work). Types are guessed from the names, bars are rounded, START BAR is set.
+  - NEW: all 46 factory presets reworked, 16 new ones (Steps 32, Saw 32, Tri 64, Wub 48 in four classes): every section has a movement variant (shape, depth, period,
+        own points) relative to the class table, so a drop does not repeat the previous one; a class change re-applies the variants of unedited sections.
+  - Project and preset data now hold 232 words per section (layout version 2; projects and user presets from 0.8.0 and earlier still load).
+        A project that is read (load, undo) is handed to the single writer of the arrangement instead of being written directly.
+  - At the default settings and without variants the CC output is the same as in 0.8.0.
+  - FIX: stopping playback with the cursor back on the start position sends the start values again; choosing a section with FOLLOW SONG off sends its values while stopped;
+    the position display with REPEAT before START BAR shows 0; a truncated project state falls back to the factory arrangement in the chosen class.
+0.8.0 - Five views in one plug-in, chosen by tabs in the header: RACK+ (as before), MAP (the whole song as a large map with all six lanes,
+        including volume), DESK (one channel strip per knob with the FROM / TO range of the selected section, live value and CC meter,
+        eight scene pads), PADS (sixteen section pads and an XY field that rides cutoff and resonance by hand and springs back on release)
+        and TRACKER (every section as a row of numbers: FROM / TO per knob, length, swing, period, ride; drag, wheel or keys to edit).
+        Map zoom and scroll: + / - / FIT, Ctrl + mouse wheel zooms around the pointer, the wheel scrolls, scroll bar.
+        Keyboard: Left / Right select a section (Alt: length -/+ 1 bar), Home / End, [ and ] pick the lane, Up / Down change its TO value
+        (Alt: FROM), Page Up / Down by 10, O switches the lane on or off, Delete removes the section, + / - / F zoom.
+        Preset preview: any factory preset can be shown in the map without loading it and without sending anything; LOAD takes it over.
+        Pads and scene pads switch at the next bar (QUANTIZE NEXT BAR, can be turned off); with FOLLOW SONG off the chosen section loops.
+        Edits are handed to the audio thread atomically: the CC engine works on its own copy that is only taken over while the front
+        is not writing, so a block can no longer send a half-edited value (fix of the open finding from the external code review).
+        UI kit 7 modules.
+  - NEW: DESK > MOVE per lane (cutoff, resonance, env mod, decay, accent; 0 to 200 %, default 100 %): how strongly the lane swings around its FROM / TO line in every section. Saved with the project and in user presets.
+  - NEW: PADS > SCREAM (0 to 100 %, default 0): pushes resonance up and env mod down towards the scream class, inside the class limits.
+  - NEW: PADS > NOTE TRIGGER (default off, channel 16, base C2): notes BASE to BASE + 15 on the trigger channel select sections 1 to 16 like the pads (QUANTIZE applies) and are not passed on.
+  - At the default settings the CC output is the same as before.
+  - FIX: PASS NOTES off: an overlapping dropped note-on no longer overwrites a note-on that was passed on, so its note-off still goes through (no hanging note on the TT-303).
+  - FIX: a truncated project chunk falls back to the factory data instead of a half-loaded state; test commands 4 and 6 clamp their indices.
+0.3.0 - RIDE MAP: values can be edited vertically in the lanes: drag the START (hollow) or END (solid) dot of the
+        selected section up or down, drag the line between them to move both together, Shift = fine; a FILL section turns into fixed values when edited.
+        The ring dots of the section knobs now mark the lowest and highest value the section really reaches (ramp plus swing, within the class limits) instead of the ramp ends; the START / END sliders are labelled FROM / TO (they stay the ramp ends, sound unchanged).
+0.2.0 - 46 factory presets (loops of 8 bars up to a 256-bar marathon, each in all four classes); arrangements up to 256 bars and 64 sections
+        (LEN list 8 to 256); knob rows in the SECTION and MOVEMENT panels moved down so the sweet-spot arcs no longer cross the panel title.
+        Fixes from the external code review: a MIDI channel change re-sends every lane on the new channel; slider changes re-evaluate at once
+        while stopped (SEND CC 7, START BAR, INTENSITY); playback started between two grid points sends the start values immediately;
+        SMOOTH never leaves the class limits after a class change; PASS NOTES: a note-off whose note-on was dropped is dropped too;
+        the preset modified-star uses two sums; a damaged chunk is no longer half-read; the position display follows REPEAT; the LEN box can
+        reach every list entry.
+  - NEW: OPTIONS > AUTO FIT ON / OFF (default on): dragging the window edge rescales the UI to the new window size; the UI SIZE buttons still set a fixed zoom until the window changes again. UI SIZE now accepts 25 to 400 percent. Saved per instance.
+0.1.0 - First version: front K6 RACK+ (ride map with section band and five lanes, five live knobs with
+        START / END per section, MOVEMENT with swing, period, ride and shape, section tools, output panel),
+        CC engine after the section tables of the TT-303 pattern generator, preset bar with six factory
+        presets, live override per knob.]]></changelog>
+        <source>https://github.com/timtechlor/reapack-TimTechlor/raw/42e918620344473c4710e124e300d21a2cf1c34b/MIDI%20Tools/TT-KNOBMOVER/tt-knobmover.jsfx</source>
+        <source file="TT-KNOBMOVER Import Regions.lua">https://github.com/timtechlor/reapack-TimTechlor/raw/42e918620344473c4710e124e300d21a2cf1c34b/MIDI%20Tools/TT-KNOBMOVER/TT-KNOBMOVER%20Import%20Regions.lua</source>
+        <source file="TT-KNOBMOVER Import Service.lua">https://github.com/timtechlor/reapack-TimTechlor/raw/42e918620344473c4710e124e300d21a2cf1c34b/MIDI%20Tools/TT-KNOBMOVER/TT-KNOBMOVER%20Import%20Service.lua</source>
+        <source file="tt_km_import.lua">https://github.com/timtechlor/reapack-TimTechlor/raw/42e918620344473c4710e124e300d21a2cf1c34b/MIDI%20Tools/TT-KNOBMOVER/tt_km_import.lua</source>
+        <source file="tt-knobmover-manual.html">https://github.com/timtechlor/reapack-TimTechlor/raw/42e918620344473c4710e124e300d21a2cf1c34b/MIDI%20Tools/TT-KNOBMOVER/tt-knobmover-manual.html</source>
+        <source file="img/tt-ui-options/knobmover-front.png">https://github.com/timtechlor/reapack-TimTechlor/raw/42e918620344473c4710e124e300d21a2cf1c34b/MIDI%20Tools/TT-KNOBMOVER/img/tt-ui-options/knobmover-front.png</source>
+        <source file="img/tt-ui-options/knobmover-options.png">https://github.com/timtechlor/reapack-TimTechlor/raw/42e918620344473c4710e124e300d21a2cf1c34b/MIDI%20Tools/TT-KNOBMOVER/img/tt-ui-options/knobmover-options.png</source>
+        <source file="img/tt-knobmover/tt-knobmover-header.png">https://github.com/timtechlor/reapack-TimTechlor/raw/42e918620344473c4710e124e300d21a2cf1c34b/MIDI%20Tools/TT-KNOBMOVER/img/tt-knobmover/tt-knobmover-header.png</source>
+        <source file="img/tt-knobmover/tt-knobmover-ridemap.png">https://github.com/timtechlor/reapack-TimTechlor/raw/42e918620344473c4710e124e300d21a2cf1c34b/MIDI%20Tools/TT-KNOBMOVER/img/tt-knobmover/tt-knobmover-ridemap.png</source>
+        <source file="img/tt-knobmover/tt-knobmover-section.png">https://github.com/timtechlor/reapack-TimTechlor/raw/42e918620344473c4710e124e300d21a2cf1c34b/MIDI%20Tools/TT-KNOBMOVER/img/tt-knobmover/tt-knobmover-section.png</source>
+        <source file="img/tt-knobmover/tt-knobmover-movement.png">https://github.com/timtechlor/reapack-TimTechlor/raw/42e918620344473c4710e124e300d21a2cf1c34b/MIDI%20Tools/TT-KNOBMOVER/img/tt-knobmover/tt-knobmover-movement.png</source>
+        <source file="img/tt-knobmover/tt-knobmover-presets.png">https://github.com/timtechlor/reapack-TimTechlor/raw/42e918620344473c4710e124e300d21a2cf1c34b/MIDI%20Tools/TT-KNOBMOVER/img/tt-knobmover/tt-knobmover-presets.png</source>
+        <source file="img/tt-knobmover/tt-knobmover-preset-loaded.png">https://github.com/timtechlor/reapack-TimTechlor/raw/42e918620344473c4710e124e300d21a2cf1c34b/MIDI%20Tools/TT-KNOBMOVER/img/tt-knobmover/tt-knobmover-preset-loaded.png</source>
+        <source file="img/tt-knobmover/tt-knobmover-tools.png">https://github.com/timtechlor/reapack-TimTechlor/raw/42e918620344473c4710e124e300d21a2cf1c34b/MIDI%20Tools/TT-KNOBMOVER/img/tt-knobmover/tt-knobmover-tools.png</source>
+        <source file="img/tt-knobmover/tt-knobmover-max.png">https://github.com/timtechlor/reapack-TimTechlor/raw/42e918620344473c4710e124e300d21a2cf1c34b/MIDI%20Tools/TT-KNOBMOVER/img/tt-knobmover/tt-knobmover-max.png</source>
+        <source file="img/tt-knobmover/tt-knobmover-map.png">https://github.com/timtechlor/reapack-TimTechlor/raw/42e918620344473c4710e124e300d21a2cf1c34b/MIDI%20Tools/TT-KNOBMOVER/img/tt-knobmover/tt-knobmover-map.png</source>
+        <source file="img/tt-knobmover/tt-knobmover-desk.png">https://github.com/timtechlor/reapack-TimTechlor/raw/42e918620344473c4710e124e300d21a2cf1c34b/MIDI%20Tools/TT-KNOBMOVER/img/tt-knobmover/tt-knobmover-desk.png</source>
+        <source file="img/tt-knobmover/tt-knobmover-pads.png">https://github.com/timtechlor/reapack-TimTechlor/raw/42e918620344473c4710e124e300d21a2cf1c34b/MIDI%20Tools/TT-KNOBMOVER/img/tt-knobmover/tt-knobmover-pads.png</source>
+        <source file="img/tt-knobmover/tt-knobmover-tracker.png">https://github.com/timtechlor/reapack-TimTechlor/raw/42e918620344473c4710e124e300d21a2cf1c34b/MIDI%20Tools/TT-KNOBMOVER/img/tt-knobmover/tt-knobmover-tracker.png</source>
+        <source file="img/tt-knobmover/tt-knobmover-zoom.png">https://github.com/timtechlor/reapack-TimTechlor/raw/42e918620344473c4710e124e300d21a2cf1c34b/MIDI%20Tools/TT-KNOBMOVER/img/tt-knobmover/tt-knobmover-zoom.png</source>
+        <source file="img/tt-knobmover/tt-knobmover-points.png">https://github.com/timtechlor/reapack-TimTechlor/raw/42e918620344473c4710e124e300d21a2cf1c34b/MIDI%20Tools/TT-KNOBMOVER/img/tt-knobmover/tt-knobmover-points.png</source>
+        <source file="img/tt-knobmover/tt-knobmover-preview.png">https://github.com/timtechlor/reapack-TimTechlor/raw/42e918620344473c4710e124e300d21a2cf1c34b/MIDI%20Tools/TT-KNOBMOVER/img/tt-knobmover/tt-knobmover-preview.png</source>
       </version>
     </reapack>
   </category>
