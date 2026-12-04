@@ -1,7 +1,7 @@
 desc:TT-FREIRAUM MINI (spectral ducking)
 // @description TT-FREIRAUM MINI - One-band spectral sidechain ducking
 // @author TimTechlor
-// @version 1.0.2
+// @version 1.0.3
 // Historie: Manual und Screenshots dieser Version nachgezogen (2026-11-22).
 // @link Manual https://timtechlor.de/docs/tt-freiraum-mini-manual.html
 // @license MIT
@@ -18,6 +18,7 @@ desc:TT-FREIRAUM MINI (spectral ducking)
 //   MIX, OUT, EASY mode, tempo SYNC, DELTA and SC LISTEN (click or hold), A/B compare, reduction history.
 //   Sidechain via channels 3/4, or the GMEM link from TT-FREIRAUM SEND (installed with TT-FREIRAUM).
 // @changelog
+//   1.0.3 - Shared UI-kit corrections and one fix, no sound or parameter changes: the LEARN average and the band activity value now snap to zero below a tiny threshold, so they cannot linger as denormal numbers after a long silence; image buffer number inside the documented range, value bars and drawn curves guarded against division by zero, a double-click that ends a drag resets the drag state, curve data and the stored preset-bank header checked more strictly when a state is loaded, theme command word compared exactly. Saved data is unchanged.
 //   1.0.2 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
 //   1.0.1 - FIX: CURVE, CURSOR and HINTS report the slider change to the host, so undo and automation see the switch.
 //   1.0.0 - First public release (Drop 06 of Acid Season), together with TT-FREIRAUM 1.0.0. FIT and AUTO now count only the time the window is open.
@@ -440,9 +441,9 @@ tth_gmb == 0 ? ( tth_gmb = 5190; );
 function tt_testok() ( gmem[tth_gmb - 1] == 20261001; );
 function tth_testcmd() (
   tth_gm = gmem[tth_gmb];
-  tth_gm == 1 ? ( tth_open = 1; gmem[tth_gmb] = 0; )
-  : tth_gm == 2 ? ( tth_open = 0; gmem[tth_gmb] = 0; )
-  : tth_gm == 3 ? (
+  tth_gm === 1 ? ( tth_open = 1; gmem[tth_gmb] = 0; )
+  : tth_gm === 2 ? ( tth_open = 0; gmem[tth_gmb] = 0; )
+  : tth_gm === 3 ? (
       tth_f1sz = max(-4, min(8, floor(gmem[tth_gmb + 1]))); tth_f2sz = max(-4, min(8, floor(gmem[tth_gmb + 2])));
       gmem[tth_gmb + 3] >= 0 ? (
         tth_ctgt = max(0, min(2, floor(gmem[tth_gmb + 3])));
@@ -452,7 +453,7 @@ function tth_testcmd() (
       : gmem[tth_gmb + 7] == -2 ? ( tth_f1on = 0; tth_f2on = 0; tth_bgon = 0; tth_f1sz = 0; tth_f2sz = 0; tth_apply(tth_cur); );
       gmem[tth_gmb] = 0;
     )
-  : tth_gm == 4 ? (
+  : tth_gm === 4 ? (
       gmem[tth_gmb + 10] = tth_f1sz; gmem[tth_gmb + 11] = tth_f2sz;
       gmem[tth_gmb + 12] = tth_f1on; gmem[tth_gmb + 13] = tth_f1R; gmem[tth_gmb + 14] = tth_f1G; gmem[tth_gmb + 15] = tth_f1B;
       gmem[tth_gmb + 16] = tth_f2on; gmem[tth_gmb + 17] = tth_f2R; gmem[tth_gmb + 18] = tth_f2G; gmem[tth_gmb + 19] = tth_f2B;
@@ -464,7 +465,7 @@ function tth_testcmd() (
       gmem[tth_gmb + 35] = gfx_w; gmem[tth_gmb + 36] = gfx_h; gmem[tth_gmb + 37] = tth_vbar + 2*tth_hbar;   // 10.10.2026: Fenstermass und Scrollleisten (Test)
       gmem[tth_gmb] = 0;
     )
-  : tth_gm == 5 ? (
+  : tth_gm === 5 ? (
       gmem[tth_gmb + 10] = tth_cr(tth_dmR, tth_dmG, tth_dmB, tth_pnR, tth_pnG, tth_pnB);
       gmem[tth_gmb + 11] = tth_cr(tth_ikR, tth_ikG, tth_ikB, tth_pnR, tth_pnG, tth_pnB);
       gmem[tth_gmb + 12] = tth_cr(tth_alR, tth_alG, tth_alB, tth_pnR, tth_pnG, tth_pnB);
@@ -474,10 +475,10 @@ function tth_testcmd() (
       gmem[tth_gmb + 16] = tth_cr(accR, accG, accB, tth_bgR, tth_bgG, tth_bgB);
       gmem[tth_gmb] = 0;
     )
-  : tth_gm == 6 ? ( tth_apply(max(0, min(9, floor(gmem[tth_gmb + 1])))); gmem[tth_gmb] = 0; )
-  : tth_gm == 7 ? ( tth_tipoff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; gmem[tth_gmb] = 0; )
-  : tth_gm == 8 ? ( tth_size(gmem[tth_gmb + 1]); gmem[tth_gmb] = 0; )
-  : tth_gm == 9 ? ( tth_autooff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; !tth_autooff ? tth_afreq = 1; gmem[tth_gmb] = 0; );      // 10.10.2026: AUTO FIT setzen (1 = an)
+  : tth_gm === 6 ? ( tth_apply(max(0, min(9, floor(gmem[tth_gmb + 1])))); gmem[tth_gmb] = 0; )
+  : tth_gm === 7 ? ( tth_tipoff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; gmem[tth_gmb] = 0; )
+  : tth_gm === 8 ? ( tth_size(gmem[tth_gmb + 1]); gmem[tth_gmb] = 0; )
+  : tth_gm === 9 ? ( tth_autooff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; !tth_autooff ? tth_afreq = 1; gmem[tth_gmb] = 0; );      // 10.10.2026: set AUTO FIT (1 = on)
 );
 
 // ---------- P25: Host-Meldungen aus @gfx (gemessen in REAPER, _shared/spikes/spk_hostnotify) ----------
@@ -1206,7 +1207,7 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
     i = 0;
     while (ok && i < sw) (
       k = 0; file_var(0, k);
-      ok = (k < 0 && i - k <= sw) || (k > 0 && i + k <= sw);
+      ok = k === floor(k) && k !== 0 && abs(k) <= sw - i;
       i0 = i; i += ok ? abs(k) : 0;
       (ok && k > 0) ? ( ok = file_mem(0, tt_pb_buf + i0, k) == k; );   // Review 11.10.2026. Historie: file_mem(0, tt_pb_buf + i0, k);
     );
@@ -1260,7 +1261,7 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
       abs(m - TTPB_MAGIC) < 256 ? (
         ver = 0; nu = 0; sw = 0; cu = 0; ck = 0;
         file_var(0, ver); file_var(0, nu); file_var(0, sw); file_var(0, cu); file_var(0, ck);
-        (ver == 1 && nu >= 1 && nu <= tt_pb_nusr && sw >= 1 && sw <= tt_pb_wps) ? (   // P22: Alt-Chunk mit weniger Anwender-Slots bleibt ladbar (Rest = leer)
+        (ver === 1 && nu === floor(nu) && nu >= 1 && nu <= tt_pb_nusr && sw === floor(sw) && sw >= 1 && sw <= tt_pb_wps) ? (   // P22: an old chunk with fewer user slots stays loadable (rest = empty)
           // P24: Slots, die der Chunk nicht mitbringt (nu < tt_pb_nusr), ausdruecklich leeren - sonst blieben die
           // Presets der bisherigen Instanz in den hinteren Slots stehen.
           ok = 1; j = nu;
@@ -1309,7 +1310,7 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
                 // exakt v1: ein unbekannter Spaeter-Block wird nicht fehlinterpretiert
                 // (der Zeiger bleibt dann stehen - der Stil-Block ist der letzte im Chunk,
                 // beim naechsten Speichern wird er ohnehin neu geschrieben)
-                (v2 == 1 || v2 == 2 || v2 == 3 || v2 == 4) ? (       // P23: v2 = v1 + ein Wert dahinter (tth_tipoff); 10.10.2026: v4 = v3 + tth_autooff (Historie: v2 == 1 || v2 == 2 || v2 == 3)
+                (v2 === 1 || v2 === 2 || v2 === 3 || v2 === 4) ? (       // P23: v2 = v1 + one value behind it (tth_tipoff); 10.10.2026: v4 = v3 + tth_autooff (history: v2 == 1 || v2 == 2 || v2 == 3)
                   file_var(0, tth_f1sz); file_var(0, tth_f2sz);
                   file_var(0, tth_f1on); file_var(0, tth_f1R); file_var(0, tth_f1G); file_var(0, tth_f1B);
                   file_var(0, tth_f2on); file_var(0, tth_f2R); file_var(0, tth_f2G); file_var(0, tth_f2B);
@@ -1332,7 +1333,7 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
                     m3 = 0; file_var(0, m3);
                     abs(m3 - TTPB_MAG3) < 256 ? (
                       v3 = 0; mk = 0; file_var(0, v3); file_var(0, mk);
-                      tt_pb_stk = (v3 == 1 && mk > 0.5) ? 1 : 0;
+                      tt_pb_stk = (v3 === 1 && mk > 0.5) ? 1 : 0;
                     );
                   );
                   tth_edit=0; tth_cdrag=0; tth_sdrag=0; tth_stini=0;
@@ -2452,6 +2453,7 @@ function fr_hop_sc() (
   fr_b = 0;
   while (fr_b < TTSP_BINS) (
     FM_AVG[fr_b] += (TTSP_MS[fr_b] - FM_AVG[fr_b]) * fr_avgc;
+    FM_AVG[fr_b] *= FM_AVG[fr_b] >= 0.000000000000000000000000000001;   // 1.0.3 (review freiraum-codex): no denormal leftover (comparison instead of ?:, sits in a while body)
     fr_b += 2;
   );
   // P25 (A1): gueltiges Profil merken (Samplerate dazu) - @init laesst es dann stehen.
@@ -2672,6 +2674,7 @@ function fr_zone_step() (
     fr_e1 < 0.000000000001 ? ( fr_e1 = 0; );
     fr_t = fr_e1 <= fr_thrLin ? 0 : (fr_e1 >= fr_gateHi ? 1 : (fr_e1 - fr_thrLin) / (fr_gateHi - fr_thrLin));
     fr_a1 += (fr_t - fr_a1) * (fr_t > fr_a1 ? fr_cha1 : fr_chr1);
+    fr_a1 < 0.000000000000000000000000000001 ? ( fr_a1 = 0; );   // 1.0.3 (review freiraum-codex): no denormal leftover
   ) : (
   fr_x = fr_bq(FM_BQ + 80, fr_mono);
   fr_x = fr_bq(FM_BQ + 88, fr_x);
@@ -2679,6 +2682,7 @@ function fr_zone_step() (
   fr_e0 < 0.000000000001 ? ( fr_e0 = 0; );
   fr_t = fr_e0 <= fr_thrLin ? 0 : (fr_e0 >= fr_gateHi ? 1 : (fr_e0 - fr_thrLin) / (fr_gateHi - fr_thrLin));
   fr_a0 += (fr_t - fr_a0) * (fr_t > fr_a0 ? fr_cha0 : fr_chr0);
+  fr_a0 < 0.000000000000000000000000000001 ? ( fr_a0 = 0; );   // 1.0.3 (review freiraum-codex): no denormal leftover
 
   fr_x = fr_bq(FM_BQ + 96, fr_mono);
   fr_x = fr_bq(FM_BQ + 104, fr_x);
@@ -2688,6 +2692,7 @@ function fr_zone_step() (
   fr_e1 < 0.000000000001 ? ( fr_e1 = 0; );
   fr_t = fr_e1 <= fr_thrLin ? 0 : (fr_e1 >= fr_gateHi ? 1 : (fr_e1 - fr_thrLin) / (fr_gateHi - fr_thrLin));
   fr_a1 += (fr_t - fr_a1) * (fr_t > fr_a1 ? fr_cha1 : fr_chr1);
+  fr_a1 < 0.000000000000000000000000000001 ? ( fr_a1 = 0; );   // 1.0.3 (review freiraum-codex): no denormal leftover
 
   fr_x = fr_bq(FM_BQ + 128, fr_mono);
   fr_x = fr_bq(FM_BQ + 136, fr_x);
@@ -2695,6 +2700,7 @@ function fr_zone_step() (
   fr_e2 < 0.000000000001 ? ( fr_e2 = 0; );
   fr_t = fr_e2 <= fr_thrLin ? 0 : (fr_e2 >= fr_gateHi ? 1 : (fr_e2 - fr_thrLin) / (fr_gateHi - fr_thrLin));
   fr_a2 += (fr_t - fr_a2) * (fr_t > fr_a2 ? fr_cha2 : fr_chr2);
+  fr_a2 < 0.000000000000000000000000000001 ? ( fr_a2 = 0; );   // 1.0.3 (review freiraum-codex): no denormal leftover
   );
 );
 
@@ -3296,7 +3302,7 @@ UKIT_VER    = 8;     // Kit-Version (uikit_ver() liefert dieselbe Zahl); v8: 23.
 CRV_MAXPTS  = 32;    // max. Punkte je Kurve
 CRV_SIZE    = 98;    // Slots je Kurve: [0]=n, [1]=frei, dann 3 Werte je Punkt (x, y, Spannung)
 CRV_MINDX   = 0.002; // Mindestabstand zweier Punkte in x (beim Setzen/Ziehen)
-UK_IMG      = 1000;  // Bildpuffer-Nummer fuer den gecachten Grund (uikit_ground2); Produkte meiden 1000
+UK_IMG      = 126;   // image buffer inside the documented range 0..127 (rule 44); 127 = wordmark, 126 free
 // Akzent-Vorbelegung auch schon zur Initzeit (uikit_begin holt sie sonst nach)
 (accR == 0 && accG == 0 && accB == 0) ? ( accR = 0.224; accG = 1.000; accB = 0.078; );
 
@@ -3449,7 +3455,7 @@ function curve_move(base, idx, x, y) local(n, p, lo, hi, ox, oy, res) (
 
 // Serialisierung (@serialize): CRV_SIZE Slots kopieren
 function curve_save(base, dst) ( memcpy(dst, base, CRV_SIZE); );
-function curve_load(base, src) ( memcpy(base, src, CRV_SIZE); );
+function curve_load(base, src) ( memcpy(base, src, CRV_SIZE); base[0] = min(CRV_MAXPTS, max(2, floor(base[0]))); );   // no loop(-1) from damaged data
 
 // ---------- Optik-Bausteine (v2) ----------
 
@@ -3676,7 +3682,7 @@ function ukf_kctl(id, cx, cy, r, val, vmn, vmx, def, st) local(nv, hot, sh, dv) 
 function ukf_knob(id, cx, cy, r, val, vmn, vmx, def, st) local(nv, t, t0, ta, tb, act, rb, a, k, ax, ay) (
   nv = ukf_kctl(id, cx, cy, r, val, vmn, vmx, def, st);
   act = ukf_khot;
-  t = ukf_cl01((nv - vmn)/(vmx - vmn));
+  t = vmx > vmn ? ukf_cl01((nv - vmn)/(vmx - vmn)) : 0;
   t0 = (vmn < 0 && vmx > 0 && abs(def) < 0.0001) ? (0 - vmn)/(vmx - vmn) : 0;
   ta = min(t, t0); tb = max(t, t0);
   rb = r - 6;
@@ -3723,7 +3729,7 @@ function ukf_hsl(id, x, y, w, h, val, vmn, vmx, def, st) local(nv, hot, t, sh, c
     nv = min(vmx, max(vmn, nv));
     mouse_wheel = 0;
   );
-  t = ukf_cl01((nv - vmn)/(vmx - vmn));
+  t = vmx > vmn ? ukf_cl01((nv - vmn)/(vmx - vmn)) : 0;
   act = hot || dragId == id;
   cy = y + h*0.5;
   gfx_set(1, 1, 1, 0.08); xrrect(x, cy - 2, w, 4, 2, 1);
@@ -4170,7 +4176,7 @@ function curve_edit(id, x, y, w, h, base, gridX, gridY, phase)
     d <= best ? ( best = d; hit = i; );
     i += 1;
   );
-  nxv = (mX - x)/w; nyv = 1 - (mY - y)/h;
+  nxv = w > 0 ? (mX - x)/w : 0; nyv = h > 0 ? 1 - (mY - y)/h : 0;
   sx = (gridX > 0 && !sh) ? floor(nxv*gridX + 0.5)/gridX : nxv;      // Raster-Einrasten (Shift = frei)
   sy = (gridY > 0 && !sh) ? floor(nyv*gridY + 0.5)/gridY : nyv;
   uiRClk && hov && hit >= 0 ? (
@@ -4187,7 +4193,7 @@ function curve_edit(id, x, y, w, h, base, gridX, gridY, phase)
       curve_del(base, uk_cAdd);
       seg = curve_seg(base, min(1, max(0, nxv)));
       base[4 + 3*seg] = 0;
-      uk_cAdd = -1; clickWait = 0; chg = 1;
+      uk_cAdd = -1; clickWait = 0; dragId = -1; uk_cMode = 0; chg = 1;
     )
     : hit >= 0 ? (
       dragId = id; uk_cMode = 1; uk_cIdx = hit; uk_cAdd = -1;
@@ -4312,6 +4318,7 @@ uk_iniB != 1 ? ( uk_iniB = 1; uk_bDbl = -1; uk_bLast = -1; uk_bV = 0; uk_sLast =
 function bars_edit(id, x, y, w, h, base, n, vmn, vmx, def, cursor)
   local(chg, i, bw, idx, v, hov, k, a, b, va, vb, top, ib, y0, y1, bl) (
   chg = 0;
+  n = max(1, n);   // rule 17: no idx = -1 / base[-1]
   bw = w/n;
   hov = inBox(x, y, w, h);
   idx = min(n - 1, max(0, floor((mX - x)/bw)));
@@ -4391,6 +4398,7 @@ function bars_edit(id, x, y, w, h, base, n, vmn, vmx, def, cursor)
 // cursor = laufender Schritt oder -1. Rueckgabe 1 bei Aenderung.
 function steps_row(id, x, y, w, h, base, n, cursor) local(chg, i, bw, idx, hov, a, b, k, on) (
   chg = 0;
+  n = max(1, n);   // rule 17: no idx = -1 / base[-1]
   bw = w/n;
   hov = inBox(x, y, w, h);
   idx = min(n - 1, max(0, floor((mX - x)/bw)));
@@ -6803,7 +6811,7 @@ fr_lmix = fr_learn;
 fr_learnPrev = fr_snapok == 1 ? fr_learn : 0;
 fr_lhold = 0;
 tth_sync(slider36);   // P14: Farbschema aus dem versteckten Slider
-strcpy(#tt_ver, "v1.0.2");   // P25: the only version place in the code (front: tt_vertag in fg_header)
+strcpy(#tt_ver, "v1.0.3");   // P25: einzige Versionsstelle im Code (Front: tt_vertag in fg_header)
 fr_gN = fr_tgN; fr_gD = fr_tgD; fr_gS = fr_tgS;
 fr_zs = fr_zsT;              // P25 (A3): beim Init gleich die Zielzone (Ringe leer, nichts auszublenden)
 fr_sm = fr_solo > 0;
