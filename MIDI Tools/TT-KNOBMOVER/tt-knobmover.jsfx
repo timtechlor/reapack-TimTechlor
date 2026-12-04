@@ -1,8 +1,7 @@
 desc:TT-KNOBMOVER (MIDI CC ride for the TT-303) [Tim Techlor]
 // @description TT-KNOBMOVER - MIDI CC ride for the TT-303 Acid Machine
 // @author TimTechlor
-// @version 1.1.3
-// Historie: Manual und Screenshots dieser Version nachgezogen (2026-11-22).
+// @version 1.1.4
 // @license MIT
 // @tags midi cc automation acid 303 filter sweep arrangement
 // @provides
@@ -36,6 +35,7 @@ desc:TT-KNOBMOVER (MIDI CC ride for the TT-303) [Tim Techlor]
 //   band): untouched sections follow the class table, edited sections and live overrides use the full 0-100 range.
 //   Each lane has its own LFO. Notes pass through unchanged. Operated entirely from the drawn front panel.
 // @changelog
+//   1.1.4 - FIX: damaged project data (NaN values) can no longer freeze the plug-in or corrupt the LFO and custom point fields. Moving a point between two very close neighbours no longer lets it jump past them. While the PREVIEW list is open, PANIC, CLASS, LEN, START and the R key no longer react behind it, and the section preview cannot index past its last section. Saved project data now carries its own length, so a project state this version cannot read no longer loses the preset bank behind it. No sound or parameter changes. Projects saved with 1.1.4 should not be opened with older versions.
 //   1.1.3 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
 //   1.1.2 - FIX: inserting, splitting or shortening a section clears the pending section selection, so the old section is not edited by the next click. Tooltips for BUILD-UP and DELETE match where the bars go.
 //   1.1.1 - FIX: a class change request that was taken back before it ran no longer stays pending.
@@ -90,7 +90,7 @@ desc:TT-KNOBMOVER (MIDI CC ride for the TT-303) [Tim Techlor]
 //           including volume), DESK (one channel strip per knob with the FROM / TO range of the selected section, live value and CC meter,
 //           eight scene pads), PADS (sixteen section pads and an XY field that rides cutoff and resonance by hand and springs back on release)
 //           and TRACKER (every section as a row of numbers: FROM / TO per knob, length, swing, period, ride; drag, wheel or keys to edit).
-//           Map zoom and scroll as in another TT plug-in: + / - / FIT, Ctrl + mouse wheel zooms around the pointer, the wheel scrolls, scroll bar.
+//           Map zoom and scroll: + / - / FIT, Ctrl + mouse wheel zooms around the pointer, the wheel scrolls, scroll bar.
 //           Keyboard: Left / Right select a section (Alt: length -/+ 1 bar), Home / End, [ and ] pick the lane, Up / Down change its TO value
 //           (Alt: FROM), Page Up / Down by 10, O switches the lane on or off, Delete removes the section, + / - / F zoom.
 //           Preset preview: any factory preset can be shown in the map without loading it and without sending anything; LOAD takes it over.
@@ -104,7 +104,7 @@ desc:TT-KNOBMOVER (MIDI CC ride for the TT-303) [Tim Techlor]
 //     - At the default settings the CC output is the same as before.
 //     - FIX: PASS NOTES off: an overlapping dropped note-on no longer overwrites a note-on that was passed on, so its note-off still goes through (no hanging note on the TT-303).
 //     - FIX: a truncated project chunk falls back to the factory data instead of a half-loaded state; test commands 4 and 6 clamp their indices.
-//   0.3.0 - RIDE MAP: values can be edited vertically in the lanes (as in the MOVER tab of another TT plug-in): drag the START (hollow) or END (solid) dot of the
+//   0.3.0 - RIDE MAP: values can be edited vertically in the lanes: drag the START (hollow) or END (solid) dot of the
 //           selected section up or down, drag the line between them to move both together, Shift = fine; a FILL section turns into fixed values when edited.
 //           The ring dots of the section knobs now mark the lowest and highest value the section really reaches (ramp plus swing, within the class limits) instead of the ramp ends; the START / END sliders are labelled FROM / TO (they stay the ramp ends, sound unchanged).
 //   0.2.0 - 46 factory presets (loops of 8 bars up to a 256-bar marathon, each in all four classes); arrangements up to 256 bars and 64 sections
@@ -483,9 +483,9 @@ tth_gmb == 0 ? ( tth_gmb = 5190; );
 function tt_testok() ( gmem[tth_gmb - 1] == 20261001; );
 function tth_testcmd() (
   tth_gm = gmem[tth_gmb];
-  tth_gm == 1 ? ( tth_open = 1; gmem[tth_gmb] = 0; )
-  : tth_gm == 2 ? ( tth_open = 0; gmem[tth_gmb] = 0; )
-  : tth_gm == 3 ? (
+  tth_gm === 1 ? ( tth_open = 1; gmem[tth_gmb] = 0; )
+  : tth_gm === 2 ? ( tth_open = 0; gmem[tth_gmb] = 0; )
+  : tth_gm === 3 ? (
       tth_f1sz = max(-4, min(8, floor(gmem[tth_gmb + 1]))); tth_f2sz = max(-4, min(8, floor(gmem[tth_gmb + 2])));
       gmem[tth_gmb + 3] >= 0 ? (
         tth_ctgt = max(0, min(2, floor(gmem[tth_gmb + 3])));
@@ -495,7 +495,7 @@ function tth_testcmd() (
       : gmem[tth_gmb + 7] == -2 ? ( tth_f1on = 0; tth_f2on = 0; tth_bgon = 0; tth_f1sz = 0; tth_f2sz = 0; tth_apply(tth_cur); );
       gmem[tth_gmb] = 0;
     )
-  : tth_gm == 4 ? (
+  : tth_gm === 4 ? (
       gmem[tth_gmb + 10] = tth_f1sz; gmem[tth_gmb + 11] = tth_f2sz;
       gmem[tth_gmb + 12] = tth_f1on; gmem[tth_gmb + 13] = tth_f1R; gmem[tth_gmb + 14] = tth_f1G; gmem[tth_gmb + 15] = tth_f1B;
       gmem[tth_gmb + 16] = tth_f2on; gmem[tth_gmb + 17] = tth_f2R; gmem[tth_gmb + 18] = tth_f2G; gmem[tth_gmb + 19] = tth_f2B;
@@ -507,7 +507,7 @@ function tth_testcmd() (
       gmem[tth_gmb + 35] = gfx_w; gmem[tth_gmb + 36] = gfx_h; gmem[tth_gmb + 37] = tth_vbar + 2*tth_hbar;   // 10.10.2026: Fenstermass und Scrollleisten (Test)
       gmem[tth_gmb] = 0;
     )
-  : tth_gm == 5 ? (
+  : tth_gm === 5 ? (
       gmem[tth_gmb + 10] = tth_cr(tth_dmR, tth_dmG, tth_dmB, tth_pnR, tth_pnG, tth_pnB);
       gmem[tth_gmb + 11] = tth_cr(tth_ikR, tth_ikG, tth_ikB, tth_pnR, tth_pnG, tth_pnB);
       gmem[tth_gmb + 12] = tth_cr(tth_alR, tth_alG, tth_alB, tth_pnR, tth_pnG, tth_pnB);
@@ -517,10 +517,10 @@ function tth_testcmd() (
       gmem[tth_gmb + 16] = tth_cr(accR, accG, accB, tth_bgR, tth_bgG, tth_bgB);
       gmem[tth_gmb] = 0;
     )
-  : tth_gm == 6 ? ( tth_apply(max(0, min(9, floor(gmem[tth_gmb + 1])))); gmem[tth_gmb] = 0; )
-  : tth_gm == 7 ? ( tth_tipoff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; gmem[tth_gmb] = 0; )
-  : tth_gm == 8 ? ( tth_size(gmem[tth_gmb + 1]); gmem[tth_gmb] = 0; )
-  : tth_gm == 9 ? ( tth_autooff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; !tth_autooff ? tth_afreq = 1; gmem[tth_gmb] = 0; );      // 10.10.2026: AUTO FIT setzen (1 = an)
+  : tth_gm === 6 ? ( tth_apply(max(0, min(9, floor(gmem[tth_gmb + 1])))); gmem[tth_gmb] = 0; )
+  : tth_gm === 7 ? ( tth_tipoff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; gmem[tth_gmb] = 0; )
+  : tth_gm === 8 ? ( tth_size(gmem[tth_gmb + 1]); gmem[tth_gmb] = 0; )
+  : tth_gm === 9 ? ( tth_autooff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; !tth_autooff ? tth_afreq = 1; gmem[tth_gmb] = 0; );      // 10.10.2026: AUTO FIT setzen (1 = an)
 );
 
 // ---------- P25: Host-Meldungen aus @gfx (gemessen in REAPER, _shared/spikes/spk_hostnotify) ----------
@@ -1249,7 +1249,7 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
     i = 0;
     while (ok && i < sw) (
       k = 0; file_var(0, k);
-      ok = (k < 0 && i - k <= sw) || (k > 0 && i + k <= sw);
+      ok = k === floor(k) && k !== 0 && abs(k) <= sw - i;
       i0 = i; i += ok ? abs(k) : 0;
       (ok && k > 0) ? ( ok = file_mem(0, tt_pb_buf + i0, k) == k; );   // Review 11.10.2026. Historie: file_mem(0, tt_pb_buf + i0, k);
     );
@@ -1303,7 +1303,7 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
       abs(m - TTPB_MAGIC) < 256 ? (
         ver = 0; nu = 0; sw = 0; cu = 0; ck = 0;
         file_var(0, ver); file_var(0, nu); file_var(0, sw); file_var(0, cu); file_var(0, ck);
-        (ver == 1 && nu >= 1 && nu <= tt_pb_nusr && sw >= 1 && sw <= tt_pb_wps) ? (   // P22: Alt-Chunk mit weniger Anwender-Slots bleibt ladbar (Rest = leer)
+        (ver === 1 && nu === floor(nu) && nu >= 1 && nu <= tt_pb_nusr && sw === floor(sw) && sw >= 1 && sw <= tt_pb_wps) ? (   // P22: Alt-Chunk mit weniger Anwender-Slots bleibt ladbar (Rest = leer)
           // P24: Slots, die der Chunk nicht mitbringt (nu < tt_pb_nusr), ausdruecklich leeren - sonst blieben die
           // Presets der bisherigen Instanz in den hinteren Slots stehen.
           ok = 1; j = nu;
@@ -1352,7 +1352,7 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
                 // exakt v1: ein unbekannter Spaeter-Block wird nicht fehlinterpretiert
                 // (der Zeiger bleibt dann stehen - der Stil-Block ist der letzte im Chunk,
                 // beim naechsten Speichern wird er ohnehin neu geschrieben)
-                (v2 == 1 || v2 == 2 || v2 == 3 || v2 == 4) ? (       // P23: v2 = v1 + ein Wert dahinter (tth_tipoff); 10.10.2026: v4 = v3 + tth_autooff (Historie: v2 == 1 || v2 == 2 || v2 == 3)
+                (v2 === 1 || v2 === 2 || v2 === 3 || v2 === 4) ? (       // P23: v2 = v1 + ein Wert dahinter (tth_tipoff); 10.10.2026: v4 = v3 + tth_autooff (Historie: v2 == 1 || v2 == 2 || v2 == 3)
                   file_var(0, tth_f1sz); file_var(0, tth_f2sz);
                   file_var(0, tth_f1on); file_var(0, tth_f1R); file_var(0, tth_f1G); file_var(0, tth_f1B);
                   file_var(0, tth_f2on); file_var(0, tth_f2R); file_var(0, tth_f2G); file_var(0, tth_f2B);
@@ -1375,7 +1375,7 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
                     m3 = 0; file_var(0, m3);
                     abs(m3 - TTPB_MAG3) < 256 ? (
                       v3 = 0; mk = 0; file_var(0, v3); file_var(0, mk);
-                      tt_pb_stk = (v3 == 1 && mk > 0.5) ? 1 : 0;
+                      tt_pb_stk = (v3 === 1 && mk > 0.5) ? 1 : 0;
                     );
                   );
                   tth_edit=0; tth_cdrag=0; tth_sdrag=0; tth_stini=0;
@@ -2154,7 +2154,7 @@ UKIT_VER    = 8;     // Kit-Version (uikit_ver() liefert dieselbe Zahl); v8: 23.
 CRV_MAXPTS  = 32;    // max. Punkte je Kurve
 CRV_SIZE    = 98;    // Slots je Kurve: [0]=n, [1]=frei, dann 3 Werte je Punkt (x, y, Spannung)
 CRV_MINDX   = 0.002; // Mindestabstand zweier Punkte in x (beim Setzen/Ziehen)
-UK_IMG      = 1000;  // Bildpuffer-Nummer fuer den gecachten Grund (uikit_ground2); Produkte meiden 1000
+UK_IMG      = 126;   // image buffer inside the documented range 0..127 (rule 44); 127 = wordmark, 126 free
 // Akzent-Vorbelegung auch schon zur Initzeit (uikit_begin holt sie sonst nach)
 (accR == 0 && accG == 0 && accB == 0) ? ( accR = 0.224; accG = 1.000; accB = 0.078; );
 
@@ -2307,7 +2307,7 @@ function curve_move(base, idx, x, y) local(n, p, lo, hi, ox, oy, res) (
 
 // Serialisierung (@serialize): CRV_SIZE Slots kopieren
 function curve_save(base, dst) ( memcpy(dst, base, CRV_SIZE); );
-function curve_load(base, src) ( memcpy(base, src, CRV_SIZE); );
+function curve_load(base, src) ( memcpy(base, src, CRV_SIZE); base[0] = min(CRV_MAXPTS, max(2, floor(base[0]))); );   // no loop(-1) from damaged data
 
 // ---------- Optik-Bausteine (v2) ----------
 
@@ -2534,7 +2534,7 @@ function ukf_kctl(id, cx, cy, r, val, vmn, vmx, def, st) local(nv, hot, sh, dv) 
 function ukf_knob(id, cx, cy, r, val, vmn, vmx, def, st) local(nv, t, t0, ta, tb, act, rb, a, k, ax, ay) (
   nv = ukf_kctl(id, cx, cy, r, val, vmn, vmx, def, st);
   act = ukf_khot;
-  t = ukf_cl01((nv - vmn)/(vmx - vmn));
+  t = vmx > vmn ? ukf_cl01((nv - vmn)/(vmx - vmn)) : 0;
   t0 = (vmn < 0 && vmx > 0 && abs(def) < 0.0001) ? (0 - vmn)/(vmx - vmn) : 0;
   ta = min(t, t0); tb = max(t, t0);
   rb = r - 6;
@@ -2581,7 +2581,7 @@ function ukf_hsl(id, x, y, w, h, val, vmn, vmx, def, st) local(nv, hot, t, sh, c
     nv = min(vmx, max(vmn, nv));
     mouse_wheel = 0;
   );
-  t = ukf_cl01((nv - vmn)/(vmx - vmn));
+  t = vmx > vmn ? ukf_cl01((nv - vmn)/(vmx - vmn)) : 0;
   act = hot || dragId == id;
   cy = y + h*0.5;
   gfx_set(1, 1, 1, 0.08); xrrect(x, cy - 2, w, 4, 2, 1);
@@ -3028,7 +3028,7 @@ function curve_edit(id, x, y, w, h, base, gridX, gridY, phase)
     d <= best ? ( best = d; hit = i; );
     i += 1;
   );
-  nxv = (mX - x)/w; nyv = 1 - (mY - y)/h;
+  nxv = w > 0 ? (mX - x)/w : 0; nyv = h > 0 ? 1 - (mY - y)/h : 0;
   sx = (gridX > 0 && !sh) ? floor(nxv*gridX + 0.5)/gridX : nxv;      // Raster-Einrasten (Shift = frei)
   sy = (gridY > 0 && !sh) ? floor(nyv*gridY + 0.5)/gridY : nyv;
   uiRClk && hov && hit >= 0 ? (
@@ -3045,7 +3045,7 @@ function curve_edit(id, x, y, w, h, base, gridX, gridY, phase)
       curve_del(base, uk_cAdd);
       seg = curve_seg(base, min(1, max(0, nxv)));
       base[4 + 3*seg] = 0;
-      uk_cAdd = -1; clickWait = 0; chg = 1;
+      uk_cAdd = -1; clickWait = 0; dragId = -1; uk_cMode = 0; chg = 1;
     )
     : hit >= 0 ? (
       dragId = id; uk_cMode = 1; uk_cIdx = hit; uk_cAdd = -1;
@@ -3170,6 +3170,7 @@ uk_iniB != 1 ? ( uk_iniB = 1; uk_bDbl = -1; uk_bLast = -1; uk_bV = 0; uk_sLast =
 function bars_edit(id, x, y, w, h, base, n, vmn, vmx, def, cursor)
   local(chg, i, bw, idx, v, hov, k, a, b, va, vb, top, ib, y0, y1, bl) (
   chg = 0;
+  n = max(1, n);   // rule 17: no idx = -1 / base[-1]
   bw = w/n;
   hov = inBox(x, y, w, h);
   idx = min(n - 1, max(0, floor((mX - x)/bw)));
@@ -3249,6 +3250,7 @@ function bars_edit(id, x, y, w, h, base, n, vmn, vmx, def, cursor)
 // cursor = laufender Schritt oder -1. Rueckgabe 1 bei Aenderung.
 function steps_row(id, x, y, w, h, base, n, cursor) local(chg, i, bw, idx, hov, a, b, k, on) (
   chg = 0;
+  n = max(1, n);   // rule 17: no idx = -1 / base[-1]
   bw = w/n;
   hov = inBox(x, y, w, h);
   idx = min(n - 1, max(0, floor((mX - x)/bw)));
@@ -3816,7 +3818,7 @@ KM_NL      = 6;
 KM_MAXBARS = 256;
 KM_PLOTW   = 768;
 KM_MAGIC   = 20303;
-KM_VER     = 3;         // 0.9.6: Layoutversion 3 (KM_SS = 434); Version 2 (232) und 1 (32 Worte je Abschnitt) werden weiter gelesen
+KM_VER     = 4;         // 1.1.4: layout version 4 = version 3 plus a length word in the header (magic, ver, n, sel, len); versions 3 (KM_SS = 434), 2 (232) and 1 (32 words per section) are still read
 KM_PBX     = 10 + KM_MAXSEG*KM_SS;   // Preset-Slot: Erweiterung (MOVE, SCREAM) liegt hinter den Abschnitten
 KM_PSW     = KM_PBX + 40;            // Worte je Anwender-Preset (0.9.0: 14898; vorher 2100)
 KM_BANK    = 300000;    // 0.9.0: hinter allen Modellen (M_SEG .. M_SERO bis 262048); die Bank belegt rund 33 * KM_PSW Worte (0.9.6: etwa 920000); sie speichert Inhalte, keine Adressen
@@ -4498,7 +4500,15 @@ function km_lfoAt(sg, k, x) local(n, pp, pa, pr, j, xa, xb, aa, ab, ra, rb, u, d
     );
   );
 );
-// Wertebereiche einer Lane k (0..4) nach dem Laden pruefen
+// 1.1.4 (review 04.12.2026): km_nn/km_nf now come BEFORE km_lfoFix/km_ptFix (before, next to km_validate), so the point and LFO fields are also checked NaN-proof.
+// min/max let NaN through. History: km_nseg = max(1, min(KM_MAXSEG, floor(km_nseg)));
+function km_nn(x, lo, hi, d) (
+  (x > -1000000000000 && x < 1000000000000) ? max(lo, min(hi, floor(x))) : d;
+);
+function km_nf(x, lo, hi, d) (
+  (x > -1000000000000 && x < 1000000000000) ? max(lo, min(hi, x)) : d;
+);
+// Check the value ranges of a lane k (0..4) after loading
 function km_lfoFix(sg, k) local(md, lo, hi, pa, pr, j, n) (
   sg[KF_LU + k] = sg[KF_LU + k] > 0.5 ? 1 : 0;
   // ohne eigenen LFO (KF_LU = 0) sind die Felder ohne Bedeutung und bleiben, wie sie sind (die Rundreise Projekt/Preset bleibt wortgleich)
@@ -4506,16 +4516,17 @@ function km_lfoFix(sg, k) local(md, lo, hi, pa, pr, j, n) (
     md = sg[KF_LM + k] > 0.5 ? 1 : 0;
     sg[KF_LM + k] = md;
     lo = md ? 0.05 : 1;  hi = md ? 20 : 64;
-    sg[KF_LA + k] = max(0, min(100, sg[KF_LA + k]));    sg[KF_LA2 + k] = max(0, min(100, sg[KF_LA2 + k]));
-    sg[KF_LR + k] = max(lo, min(hi, sg[KF_LR + k]));    sg[KF_LR2 + k] = max(lo, min(hi, sg[KF_LR2 + k]));
+    // 1.1.4: km_nf instead of min/max (NaN from a damaged chunk). History: sg[KF_LA + k] = max(0, min(100, sg[KF_LA + k])); likewise LA2/LR/LR2
+    sg[KF_LA + k] = km_nf(sg[KF_LA + k], 0, 100, 0);    sg[KF_LA2 + k] = km_nf(sg[KF_LA2 + k], 0, 100, 0);
+    sg[KF_LR + k] = km_nf(sg[KF_LR + k], lo, hi, lo);    sg[KF_LR2 + k] = km_nf(sg[KF_LR2 + k], lo, hi, lo);
     md ? 0 : ( sg[KF_LR + k] = floor(sg[KF_LR + k] + 0.5);  sg[KF_LR2 + k] = floor(sg[KF_LR2 + k] + 0.5); );
-    sg[KF_LS + k] = max(0, min(4, floor(sg[KF_LS + k])));
+    sg[KF_LS + k] = km_nn(sg[KF_LS + k], 0, 4, 0);
     pa = sg + KF_PA + k*KM_PTS;  pr = sg + KF_PR + k*KM_PTS;
-    n = max(0, min(KM_PTS, floor(sg[KF_NP + k])));
+    n = km_nn(sg[KF_NP + k], 0, KM_PTS, 0);
     j = 0;
     loop(KM_PTS,
-      pa[j] = j < n ? max(0, min(100, pa[j])) : 0;
-      pr[j] = j < n ? (md ? max(lo, min(hi, pr[j])) : max(lo, min(hi, floor(pr[j] + 0.5)))) : 0;
+      pa[j] = j < n ? km_nf(pa[j], 0, 100, 0) : 0;
+      pr[j] = j < n ? (md ? km_nf(pr[j], lo, hi, lo) : km_nn(floor(pr[j] + 0.5), lo, hi, lo)) : 0;
       j += 1;
     );
   );
@@ -4541,7 +4552,7 @@ function km_lfoUnit(sg, k, md) local(f, n, j, pr) (
     k > 0 ? ( sg[KF_LR + k] = md ? max(0.05, min(20, f/max(1, sg[KF_LR + k]))) : max(1, min(64, floor(f/max(0.05, sg[KF_LR + k]) + 0.5))); );
     sg[KF_LR2 + k] = md ? max(0.05, min(20, f/max(1, sg[KF_LR2 + k]))) : max(1, min(64, floor(f/max(0.05, sg[KF_LR2 + k]) + 0.5)));
     pr = sg + KF_PR + k*KM_PTS;
-    n = max(0, min(KM_PTS, floor(sg[KF_NP + k])));
+    n = km_nn(sg[KF_NP + k], 0, KM_PTS, 0);      // 1.1.4: NaN-proof
     j = 0;
     loop(n, pr[j] = md ? max(0.05, min(20, f/max(1, pr[j]))) : max(1, min(64, floor(f/max(0.05, pr[j]) + 0.5)));  j += 1; );
     k == 0 ? ( md ? 0 : ( sg[KF_SWP] = sg[KF_LR]; ); );      // zurueck auf SYNC: die Basisperiode der Lane 0 steht wieder in KF_SWP
@@ -4595,18 +4606,20 @@ function km_ptMove(sg, k, j, x, y, lo, hi) local(n, pp, xa, xb) (
     pp = sg + KF_PT + k*KM_PTS*2;
     xa = j > 0 ? pp[j*2 - 2] + 0.002 : 0.002;
     xb = j < n - 1 ? pp[j*2 + 2] - 0.002 : 0.998;
-    pp[j*2] = min(max(xa, xb), max(min(xa, xb), x));
+    // 1.1.4 (review): if the neighbours are less than 0.004 apart (xa > xb), the point stays put, otherwise it could end up behind the neighbours.
+    // History: pp[j*2] = min(max(xa, xb), max(min(xa, xb), x));
+    xa <= xb ? ( pp[j*2] = min(xb, max(xa, x)); );
     pp[j*2 + 1] = min(hi, max(lo, y));
   );
 );
 // nach dem Laden: Zahl, Reihenfolge und Wertebereich pruefen (Einfuegesortierung), Reste hinter den Punkten loeschen
 function km_ptFix(sg, k) local(n, pp, i, j, x, y, pa, pr, xa, xr, l5) (
-  n = max(0, min(KM_PTS, floor(sg[KF_NP + k])));
+  n = km_nn(sg[KF_NP + k], 0, KM_PTS, 0);      // 1.1.4 (review): NaN-proof. History: n = max(0, min(KM_PTS, floor(sg[KF_NP + k])));
   pp = sg + KF_PT + k*KM_PTS*2;
   l5 = k < 5;
   pa = l5 ? sg + KF_PA + k*KM_PTS : M_DUM;  pr = l5 ? sg + KF_PR + k*KM_PTS : M_DUM + 16;      // 0.9.6: Tiefe/Rate sortieren mit
   i = 0;
-  loop(n, pp[i*2] = min(0.998, max(0.002, pp[i*2]));  pp[i*2 + 1] = min(100, max(0, pp[i*2 + 1]));  i += 1; );
+  loop(n, pp[i*2] = km_nf(pp[i*2], 0.002, 0.998, 0.5);  pp[i*2 + 1] = km_nf(pp[i*2 + 1], 0, 100, 0);  i += 1; );      // 1.1.4: NaN-proof (history: min/max)
   i = 1;
   while (i < n) (
     x = pp[i*2];  y = pp[i*2 + 1];  xa = pa[i];  xr = pr[i];
@@ -4645,13 +4658,6 @@ function km_lineAt(sg, k, t) local(es, ee, n) (
 );
 
 // Segmentliste pruefen und reparieren (nach @serialize, Preset-Laden)
-// min/max let NaN through. History: km_nseg = max(1, min(KM_MAXSEG, floor(km_nseg)));
-function km_nn(x, lo, hi, d) (
-  (x > -1000000000000 && x < 1000000000000) ? max(lo, min(hi, floor(x))) : d;
-);
-function km_nf(x, lo, hi, d) (
-  (x > -1000000000000 && x < 1000000000000) ? max(lo, min(hi, x)) : d;
-);
 function km_validate() local(i, sg, k, tot) (
   km_selQ = 0 - 1;      // Codex-Review 0.8.0 (5): neues Modell (Projekt, Preset) -> Vormerkung verwerfen
   km_nseg = km_nn(km_nseg, 1, KM_MAXSEG, 1);
@@ -5608,25 +5614,64 @@ function km_emit(off, tb, dts) local(p, i, sg, k, tgt, al, v127, act, st) (
 // Schreiber (km_serPoll: die Front bei offenem Fenster, sonst der Block). Damit ist das Restrisiko "@serialize schreibt ohne Sperre" erledigt.
 // Historie: der Lesezweig rief file_mem(0, M_SEG, n*KM_SS) und km_validate() selbst auf.
 KM_SER_H = 40;
-function km_serWrite() local(i, k, sg, n) (
+// 1.1.4 (review 04.12.2026, B1): layout version 4 carries a LENGTH WORD in the header (number of words behind the header: magic, ver, n, sel, len).
+// This lets @serialize read the rest of the chunk to its end even when it does not understand it (unknown version, broken n, truncated):
+// the preset bank behind it (tt_pb_serialize) then reads from the right place. From version 4 on the header (5 words) stays the same for all future versions.
+// History: versions 1 to 3 had no length word (header magic, ver, n, sel).
+// When writing, the point count per lane is noted ONCE (M_SERO) and used for the length word and the data: if the front changes a model while writing,
+// the structure stays consistent (only the values can still tear, B2).
+km_serCnt = 0;
+function km_serWrite() local(i, k, sg, n, ns, ln, m, ver, sl) (
+  ns = km_nn(km_nseg, 1, KM_MAXSEG, 1);
+  ln = 0;  i = 0;
+  loop(ns,
+    sg = M_SEG + i*KM_SS;
+    ln += KM_SER_H + KF_LFOW;
+    k = 0;
+    loop(KM_NL,
+      n = km_nn(sg[KF_NP + k], 0, KM_PTS, 0);
+      M_SERO[i*KM_NL + k] = n;
+      ln += n*2;
+      k += 1;
+    );
+    k = 0;
+    loop(5, ln += M_SERO[i*KM_NL + k]*2;  k += 1; );
+    i += 1;
+  );
+  m = KM_MAGIC;  ver = KM_VER;  n = ns;  sl = km_sel;
+  file_var(0, m);  file_var(0, ver);  file_var(0, n);  file_var(0, sl);  file_var(0, ln);
   i = 0;
-  loop(km_nseg,
+  loop(ns,
     sg = M_SEG + i*KM_SS;
     file_mem(0, sg, KM_SER_H);
     k = 0;
     loop(KM_NL,
-      n = max(0, min(KM_PTS, floor(sg[KF_NP + k])));
+      n = M_SERO[i*KM_NL + k];
       n > 0 ? file_mem(0, sg + KF_PT + k*KM_PTS*2, n*2);
       k += 1;
     );
     file_mem(0, sg + KF_LU, KF_LFOW);
     k = 0;
     loop(5,
-      n = max(0, min(KM_PTS, floor(sg[KF_NP + k])));
+      n = M_SERO[i*KM_NL + k];
       n > 0 ? ( file_mem(0, sg + KF_PA + k*KM_PTS, n);  file_mem(0, sg + KF_PR + k*KM_PTS, n); );
       k += 1;
     );
     i += 1;
+  );
+);
+// file_mem when reading, with counting: sums the words actually read in km_serCnt (file_avail(0) returns only 1/0 in REAPER, never the word count)
+function km_fmr(p, c) local(r) (
+  r = file_mem(0, p, c);
+  km_serCnt += r;
+  r;
+);
+// skips r words (the rest of a chunk we do not understand); M_SERO serves as a throw-away buffer (2048 words)
+function km_serSkip(r) local(c) (
+  while (r > 0) (
+    c = min(r, 2048);
+    file_mem(0, M_SERO, c);
+    r -= c;
   );
 );
 // liest n Abschnitte (Version 2 oder 3) nach M_SERB; 1 bei vollstaendigem Lesen. ver >= 3: zusaetzlich die LFO-Felder
@@ -5636,26 +5681,26 @@ function km_serReadV2(n, ver) local(i, k, sg, m, ok, v3, lw) (
   while (ok && i < n) (
     sg = M_SERB + i*KM_SS;
     memset(sg, 0, KM_SS);
-    ok = file_mem(0, sg, KM_SER_H) == KM_SER_H;
+    ok = km_fmr(sg, KM_SER_H) == KM_SER_H;
     k = 0;
     while (ok && k < KM_NL) (
-      m = max(0, min(KM_PTS, floor(sg[KF_NP + k])));
-      ok = file_mem(0, sg + KF_PT + k*KM_PTS*2, m*2) == m*2;      // m = 0: file_mem liest 0 Worte und meldet 0 (strukturell ohne ?: im while-Body)
+      m = km_nn(sg[KF_NP + k], 0, KM_PTS, 0);
+      ok = km_fmr(sg + KF_PT + k*KM_PTS*2, m*2) == m*2;      // m = 0: file_mem reads 0 words and reports 0 (structurally without ?: in the while body)
       k += 1;
     );
-    ok = ok && file_mem(0, sg + KF_LU, lw) == lw;
+    ok = ok && km_fmr(sg + KF_LU, lw) == lw;
     k = 0;
     while (ok && k < 5) (
-      m = max(0, min(KM_PTS, floor(sg[KF_NP + k])))*v3;
-      ok = file_mem(0, sg + KF_PA + k*KM_PTS, m) == m;
-      ok = ok && file_mem(0, sg + KF_PR + k*KM_PTS, m) == m;
+      m = km_nn(sg[KF_NP + k], 0, KM_PTS, 0)*v3;
+      ok = km_fmr(sg + KF_PA + k*KM_PTS, m) == m;
+      ok = ok && km_fmr(sg + KF_PR + k*KM_PTS, m) == m;
       k += 1;
     );
     i += 1;
   );
   ok;
 );
-function km_ser() local(rd, m, ver, n, sl, ok, i) (
+function km_ser() local(rd, m, ver, n, sl, ok, i, ln) (
   rd = file_avail(0) >= 0;
   rd ? (
     file_avail(0) > 0 ? (
@@ -5663,24 +5708,38 @@ function km_ser() local(rd, m, ver, n, sl, ok, i) (
       abs(m - KM_MAGIC) < 0.5 ? (
         ver = 0;  n = 0;  sl = 0;
         file_var(0, ver);  file_var(0, n);  file_var(0, sl);
-        // Codex-Review (7): ganzzahlige Segmentzahl, Nutzdaten muessen folgen
-        ((ver == KM_VER || ver == 2 || ver == 1) && n >= 1 && n <= KM_MAXSEG && n == floor(n) && file_avail(0) > 0) ? (
-          // Review zcode 17.10.2026 (B1): file_mem-Rueckgabe pruefen (abgeschnittener Chunk -> Werksdaten statt Halbstand)
-          ver == 1 ? (
-            ok = file_mem(0, M_SERO, n*KM_SS_OLD) == n*KM_SS_OLD;
-            ok ? (
-              i = 0;
-              loop(n, memset(M_SERB + i*KM_SS, 0, KM_SS);  memcpy(M_SERB + i*KM_SS, M_SERO + i*KM_SS_OLD, KM_SS_OLD);  i += 1; );
+        km_serCnt = 0;
+        (ver > 3.5 && ver < 1000000 && ver == floor(ver)) ? (
+          // Version 4 and all future ones: length word, the rest is always consumed to its end (B1)
+          ln = -1;  file_var(0, ln);
+          (ln > -0.5 && ln < KM_MAXSEG*KM_SS + 0.5 && ln == floor(ln)) ? (
+            ok = 0;
+            (ver == KM_VER && n >= 1 && n <= KM_MAXSEG && n == floor(n) && ln > 0) ? (
+              ok = km_serReadV2(n, ver);
+              ok = ok && km_serCnt == ln;
             );
-          ) : ( ok = km_serReadV2(n, ver); );
-          km_serN = ok ? n : 0;  km_serSel = sl;
-          km_serPend = ok ? 1 : 2;      // 2 = abgeschnitten: Werksdaten (km_serPoll)
+            km_serSkip(ln - km_serCnt);        // the rest behind what we understood (error, truncated, newer version)
+            km_serN = ok ? n : 0;  km_serSel = sl;
+            km_serPend = ok ? 1 : 2;           // 2 = not readable: factory data (km_serPoll)
+          ) : ( km_serPend = 2; );             // length word unusable: can no longer be aligned
+        ) : (
+          // Codex review (7): integer section count, payload data must follow (versions 1 to 3 have no length word)
+          ((ver == 3 || ver == 2 || ver == 1) && n >= 1 && n <= KM_MAXSEG && n == floor(n) && file_avail(0) > 0) ? (
+            // review zcode 17.10.2026 (B1): check the file_mem return value (truncated chunk -> factory data instead of a half state)
+            ver == 1 ? (
+              ok = file_mem(0, M_SERO, n*KM_SS_OLD) == n*KM_SS_OLD;
+              ok ? (
+                i = 0;
+                loop(n, memset(M_SERB + i*KM_SS, 0, KM_SS);  memcpy(M_SERB + i*KM_SS, M_SERO + i*KM_SS_OLD, KM_SS_OLD);  i += 1; );
+              );
+            ) : ( ok = km_serReadV2(n, ver); );
+            km_serN = ok ? n : 0;  km_serSel = sl;
+            km_serPend = ok ? 1 : 2;      // 2 = truncated: factory data (km_serPoll)
+          );
         );
       );
     );
   ) : (
-    m = KM_MAGIC;  ver = KM_VER;  n = km_nseg;  sl = km_sel;
-    file_var(0, m);  file_var(0, ver);  file_var(0, n);  file_var(0, sl);
     km_serWrite();
   );
 );
@@ -6086,6 +6145,7 @@ function kv_zoomBy(f, frac) local(anc) (
 function kv_fit() ( kv_zoom = 1;  kv_b0 = 0;  kv_view(); );
 // Abschnitt i in den sichtbaren Bereich holen (Pfeiltasten)
 function kv_showSeg(i) local(a, b) (
+  i = max(0, min(kg_nseg - 1, floor(i)));      // 1.1.4 (review): with an active preview the shown model has fewer sections than km_nseg
   a = kg_CUM[i];  b = kg_CUM[i + 1];
   a < kv_b0 ? ( kv_b0 = a; );
   b > kv_b0 + kv_vis ? ( kv_b0 = min(a, b - kv_vis); );
@@ -6446,6 +6506,7 @@ function kv_key(c, cap) local(sg, d, wh, chg, busy) (
         || ((c == 1818584692 || c == 1919379572) && (cap & 16));
   busy = km_ld > 0 || km_edge >= 0 || dragId > 0;
   (chg && kv_pvOn) ? ( km_msgt = 90;  strcpy(#km_m, "PREVIEW: LOAD OR SWITCH IT OFF FIRST");  c = 0; );
+  (chg && kv_pvDrop) ? ( c = 0; );      // 1.1.4 (review): with the PREVIEW list open the keys change nothing (R used to randomize the arrangement)
   (chg && busy) ? ( c = 0; );
   wh = km_view == 4 ? kv_trW : 1;          // TRACKER: die Fokuszelle bestimmt FROM/TO
   (cap & 16) ? ( wh = 1 - wh; );            // Alt = das andere Ende
@@ -6935,7 +6996,7 @@ function kv_pvList() local(nr, rh, vis, x, y, w, h, r, hv, ry, sx, th, ty) (
 // ---------- Kopfleiste der Karte: Vorschau-Auswahl, LOAD, Zoom (RACK+ und MAP) ----------
 function kv_mapBar(y) local(nv, mid, rc) (
   // 0.9.6: Ist die Liste offen, gehoeren Klick, Rechtsklick und Rad ihr (sie wertet am Ende des Frames aus: kv_pvList)
-  kv_pvDrop ? ( kv_dpC = uiClick;  kv_dpR = uiRClk;  kv_dpW = mouse_wheel;  uiClick = 0;  uiRClk = 0;  mouse_wheel = 0; );
+  // History 0.9.6: here, in the middle of the frame (PANIC, CLASS, LEN and START before it still saw the click).
   kv_laneBar(y);
   kv_pvY = y;
   kv_pv > 0 ? ( tt_pb_getname(kv_pv - 1);  sprintf(#cmb_txt, "PREVIEW: %s", #tt_pb_s); ) : strcpy(#cmb_txt, "PREVIEW: OFF");
@@ -6963,7 +7024,7 @@ function kv_mapBar(y) local(nv, mid, rc) (
 
 // ==================== Erst-Init, Preset-Bank, Version ====================
 // @init laeuft bei jedem Transportstart erneut: Bedien- und Nutzerzustand nur beim ersten Lauf (km_ini1).
-strcpy(#tt_ver, "v1.1.3");
+strcpy(#tt_ver, "v1.1.4");
 uk_fsmax = 2;
 tt_pb_init(KM_NFAC, 32, KM_BANK, KM_PSW);
 km_facAll();      // Werks-Presets (generiert in 25_templates): Daten in M_FAC und Namen fuer die Preset-Leiste
@@ -7209,6 +7270,9 @@ kv_view();
   kv_plotFill(kv_b0, kv_vis);
 );
 
+// 1.1.4 (review): while the PREVIEW list is open, it owns the click, right click and wheel (it evaluates them at the end of the frame: kv_pvList); the lock applies
+// from here on to EVERYTHING drawn afterwards (header with PANIC, CLASS, LEN, START ...).
+(kv_pvDrop && km_view <= 1) ? ( kv_dpC = uiClick;  kv_dpR = uiRClk;  kv_dpW = mouse_wheel;  uiClick = 0;  uiRClk = 0;  mouse_wheel = 0; );
 // ---------- Kopfzeile: Wortmarke, Untertitel + Version, Reiter, PANIC ----------
 gfx_setfont(1);
 // 03.12.2026: wordmark (image, two colours: "TT-" white, "KNOBMOVER" accent). History: uk_fit(1, "TT-KNOBMOVER", 290*SC, 34*SC); xat(14, 4); gfx_drawstr("TT-"); ... gfx_drawstr("KNOBMOVER")
