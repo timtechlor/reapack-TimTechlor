@@ -6,8 +6,8 @@
 <title>TT-303PATGEN Manual – Acid Pattern Generator with MIDI Output for REAPER</title>
 <meta name="description" content="Reference manual for TT-303PATGEN, a free acid pattern generator JSFX for REAPER: seeded generators (random walk, Markov, Euclid, motif, classic mutation), ten scales, slide / tie / accent per step, eight slots with song chain, 32 style patterns, sample-accurate MIDI output for the TT-303 or any synth.">
 <meta name="tt-doc-name" content="TT-303PATGEN">
-<meta name="tt-doc-version" content="1.2.2">
-<meta name="tt-doc-date" content="2026-12-03">
+<meta name="tt-doc-version" content="1.2.3">
+<meta name="tt-doc-date" content="2026-12-04">
 <link rel="canonical" href="https://timtechlor.de/docs/tt-303patgen-manual.html">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="author" content="Tim Techlor">
@@ -26,7 +26,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="TT-303PATGEN — User Manual">
-<meta property="article:modified_time" content="2026-12-03">
+<meta property="article:modified_time" content="2026-12-04">
 <meta property="article:author" content="Tim Techlor">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="TT-303PATGEN Manual – Acid Pattern Generator for REAPER">
@@ -45,8 +45,8 @@
    "description": "Reference manual for TT-303PATGEN, a free acid pattern generator JSFX for REAPER: seeded generators (random walk, Markov, Euclid, motif, classic mutation), ten scales, slide / tie / accent per step, eight slots with song chain, 32 style patterns, sample-accurate MIDI output for the TT-303 or any synth.",
    "url": "https://timtechlor.de/docs/tt-303patgen-manual.html",
    "mainEntityOfPage": "https://timtechlor.de/docs/tt-303patgen-manual.html",
-   "datePublished": "2026-12-03",
-   "dateModified": "2026-12-03",
+   "datePublished": "2026-12-04",
+   "dateModified": "2026-12-04",
    "inLanguage": "en",
    "image": "https://timtechlor.de/docs/img/og-tt-303patgen.png",
    "author": { "@id": "https://timtechlor.de/#artist" },
@@ -54,7 +54,7 @@
    "keywords": "REAPER acid pattern generator, TB-303 MIDI generator, JSFX MIDI generator, acid bassline generator, slide accent sequencer, euclidean rhythm generator, Markov melody generator, seeded random pattern",
    "isPartOf": { "@id": "https://timtechlor.de/docs/#collection" },
    "about": { "@id": "https://timtechlor.de/docs/tt-303patgen-manual.html#software" },
-   "version": "1.2.2"
+   "version": "1.2.3"
   },
   {
    "@type": "SoftwareApplication",
@@ -62,7 +62,7 @@
    "name": "TT-303PATGEN",
    "applicationCategory": "MultimediaApplication",
    "operatingSystem": "Windows, macOS, Linux (REAPER 6 or newer)",
-   "softwareVersion": "1.2.2",
+   "softwareVersion": "1.2.3",
    "description": "JSFX MIDI plug-in for REAPER: generates 303-style acid patterns (note, octave, gate, tie, accent, slide, probability per step), edits them on a piano-roll front panel and plays them as sample-accurate MIDI, synced to the host transport - for the TT-303 or any other synth.",
    "author": { "@id": "https://timtechlor.de/#artist" },
    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
@@ -497,7 +497,7 @@ h3 .ctl, th .ctl, .ttp .ctl { border: 0; color: inherit !important; background: 
       <div class="stage"><div class="wordmark" style="--wm-n:12" role="img" aria-label="TT-303PATGEN">TT-303PATGEN</div></div>
       <div class="intro">
         <h1>TT-303PATGEN — User Manual</h1>
-        <div class="meta">JSFX MIDI plug-in for REAPER // Version 1.2.2 // TimTechlor</div>
+        <div class="meta">JSFX MIDI plug-in for REAPER // Version 1.2.3 // TimTechlor</div>
         <p class="lead">A pattern generator that thinks in <em>acid</em>: accents, slides, ties, octave pops and a tense b2 - created by seeded algorithms, sculpted by density, scale and range, mutated instead of re-rolled, stored in eight slots and played as sample-accurate MIDI. Built for the TT-303 in HOST mode, happy with any mono synth.</p>
       </div>
     </div>
@@ -585,7 +585,7 @@ the TT-303 it forms a complete, free acid rig.</p>
 <section class="ch">
 <h2 id="panel"><span class="num">03</span><span class="t">The front panel</span></h2>
 <div class="chb">
-<figure class="shot"><img src="img/tt-ui-options/303patgen-front.png" alt="Current suite front at 125% UI size, version 1.2.2"><figcaption>Current front in v1.2.2, at the default UI size of 125%.</figcaption></figure>
+<figure class="shot"><img src="img/tt-ui-options/303patgen-front.png" alt="Current suite front at 125% UI size, version 1.2.3"><figcaption>Current front in v1.2.3, at the default UI size of 125%.</figcaption></figure>
 <dl class="kv">
   <dt>HEADER</dt><dd>Wordmark, the <b>preset bar</b> (see <a href="#presets">Preset bar &amp; user bank</a>), the
   <code>OPTIONS</code> button, the <code>RUN</code> toggle and <code>PANIC</code>.</dd>
@@ -1058,7 +1058,7 @@ the project and with FX presets (and, in the user bank, with every preset you sa
 </section>
 <section class="ch">
 <h2 id="changelog"><span class="num">19</span><span class="t">Changelog</span></h2>
-<div class="chb"><h3>1.2.2 — Name as image</h3><ul><li>The product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.</li></ul><h3>1.2.1 — Review fixes</h3><ul><li>FIX: CLASSIC MUT keeps a tie on the same pitch as the note it follows.</li><li>The degree-shift command is bounded.</li><li>A lock word that is not finite is rejected.</li><li>The about text lists all six algorithms, including TECHNO BASS.</li></ul>
+<div class="chb"><h3>1.2.3 — Review fixes</h3><ul><li>FIX: PANIC sends its note-offs directly, so a full MIDI queue cannot drop them.</li><li>FIX: A double-click in the curve editor no longer drags a neighbouring point.</li><li>Step and point counts from damaged data are bounded.</li><li>No parameter, sound or saved-data changes.</li></ul><h3>1.2.2 — Product name</h3><ul><li>The product name on the front is drawn from an embedded image, so it looks the same on every computer.</li></ul><h3>1.2.1 — Review fixes</h3><ul><li>FIX: CLASSIC MUT keeps a tie on the same pitch as the note it follows.</li><li>The degree-shift command is bounded.</li><li>A lock word that is not finite is rejected.</li><li>The about text lists all six algorithms, including TECHNO BASS.</li></ul>
 <h3>1.1.0 &mdash; Techno bass scenes</h3>
 <ul>
   <li>Eight new factory scenes <code>S17</code>&ndash;<code>S24</code> with techno basslines (peaktime, rolling, melodic, two-bar hooks, an evolving roll chain and a pedal-point progression); the FACTORY list now holds 56 entries.</li>
@@ -1201,7 +1201,7 @@ Older projects and style blocks remain readable; projects that predate UI SIZE u
 </div>
 <canvas class="px-wave" aria-hidden="true"></canvas>
 <footer>
-  <div class="wrap"><div><b>TT-303PATGEN v1.2.2</b> — JSFX MIDI plug-in for REAPER · Tim Techlor design series<br> Manual revision 1.2.2 · Free JSFX, installable via the TimTechlor ReaPack repository · License: MIT</div><a class="totop" href="#top">Back to top</a></div>
+  <div class="wrap"><div><b>TT-303PATGEN v1.2.3</b> — JSFX MIDI plug-in for REAPER · Tim Techlor design series<br> Manual revision 1.2.3 · Free JSFX, installable via the TimTechlor ReaPack repository · License: MIT</div><a class="totop" href="#top">Back to top</a></div>
 </footer>
 <dialog class="shot-modal" aria-label="Screenshot">
   <button type="button" class="close" aria-label="Close" title="Close (Esc)">&times;</button>

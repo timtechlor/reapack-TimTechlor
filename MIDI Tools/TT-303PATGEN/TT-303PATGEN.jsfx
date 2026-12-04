@@ -1,8 +1,7 @@
-desc:TT-303PATGEN v1.2.2 (acid pattern generator, MIDI) [Tim Techlor]
+desc:TT-303PATGEN v1.2.3 (acid pattern generator, MIDI) [Tim Techlor]
 // @description TT-303PATGEN - Acid pattern generator with MIDI output (TT-303 or any synth)
 // @author TimTechlor
-// @version 1.2.2
-// Historie: Manual und Screenshots dieser Version nachgezogen (2026-11-22).
+// @version 1.2.3
 // @license MIT
 // @tags midi acid 303 pattern generator sequencer markov euclid slide accent
 // @link Manual https://timtechlor.de/docs/tt-303patgen-manual.html
@@ -27,13 +26,13 @@ desc:TT-303PATGEN v1.2.2 (acid pattern generator, MIDI) [Tim Techlor]
 //   Six algorithms (random walk, Markov, Euclid, motif+variation, classic
 //   mutation, techno bass), ten scales plus a custom mask, seeded and reproducible,
 //   mutate / rotate / reverse / invert / double, eight pattern slots (A-H),
-//   song chain, 32 built-in style patterns plus 16 factory scenes, swing, humanize, MIDI transpose
+//   song chain, 32 built-in style patterns plus 40 factory scenes, swing, humanize, MIDI transpose
 //   (C2 = original pitch) and an optional gmem link (namespace tt303pg).
 //   Operated from the drawn front panel; all parameters stay automatable.
 // @changelog
+//   1.2.3 - Review fixes: exact comparisons for modes/IDs/status bytes, guarded divisions and step/point counts in the UI kit, PANIC note-offs sent directly so a full MIDI queue cannot drop them, cached background image moved into the documented 0..127 buffer range, double-click in the curve editor no longer drags a neighbouring point. About text and changelog corrected. No parameter, sound or saved-data changes.
 //   1.2.2 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
 //   1.2.1 - FIX: CLASSIC MUT keeps a tie on the same pitch as the note it follows. The degree-shift command is bounded. A lock word that is not finite is rejected. The about text lists all six algorithms, including TECHNO BASS.
-//   1.2.0 - FIX: repair CLASSIC MUT ties, bound degree shifts and validate loaded lock masks.
 //   1.2.0 - TECHNO BASS generator, weighted rhythm families and slot roles; 16 phrase scenes S25-S40 with alternate answers.
 //   1.1.0 - NEW: eight techno bass factory scenes S17-S24 (peaktime offbeat and drive, rolling train and octave rolls,
 //           melodic arps, two-bar hooks, an evolving roll chain and a pedal-point progression); 56 factory entries in total.
@@ -2173,7 +2172,7 @@ UKIT_VER    = 8;     // Kit-Version (uikit_ver() liefert dieselbe Zahl); v8: 23.
 CRV_MAXPTS  = 32;    // max. Punkte je Kurve
 CRV_SIZE    = 98;    // Slots je Kurve: [0]=n, [1]=frei, dann 3 Werte je Punkt (x, y, Spannung)
 CRV_MINDX   = 0.002; // Mindestabstand zweier Punkte in x (beim Setzen/Ziehen)
-UK_IMG      = 1000;  // Bildpuffer-Nummer fuer den gecachten Grund (uikit_ground2); Produkte meiden 1000
+UK_IMG      = 126;   // image buffer inside the documented range 0..127; 127 = wordmark, 126 was free
 // Akzent-Vorbelegung auch schon zur Initzeit (uikit_begin holt sie sonst nach)
 (accR == 0 && accG == 0 && accB == 0) ? ( accR = 0.224; accG = 1.000; accB = 0.078; );
 
@@ -2326,7 +2325,7 @@ function curve_move(base, idx, x, y) local(n, p, lo, hi, ox, oy, res) (
 
 // Serialisierung (@serialize): CRV_SIZE Slots kopieren
 function curve_save(base, dst) ( memcpy(dst, base, CRV_SIZE); );
-function curve_load(base, src) ( memcpy(base, src, CRV_SIZE); );
+function curve_load(base, src) ( memcpy(base, src, CRV_SIZE); base[0] = min(CRV_MAXPTS, max(2, floor(base[0]))); );   // no loop(-1) from damaged data
 
 // ---------- Optik-Bausteine (v2) ----------
 
@@ -2553,7 +2552,7 @@ function ukf_kctl(id, cx, cy, r, val, vmn, vmx, def, st) local(nv, hot, sh, dv) 
 function ukf_knob(id, cx, cy, r, val, vmn, vmx, def, st) local(nv, t, t0, ta, tb, act, rb, a, k, ax, ay) (
   nv = ukf_kctl(id, cx, cy, r, val, vmn, vmx, def, st);
   act = ukf_khot;
-  t = ukf_cl01((nv - vmn)/(vmx - vmn));
+  t = vmx > vmn ? ukf_cl01((nv - vmn)/(vmx - vmn)) : 0;
   t0 = (vmn < 0 && vmx > 0 && abs(def) < 0.0001) ? (0 - vmn)/(vmx - vmn) : 0;
   ta = min(t, t0); tb = max(t, t0);
   rb = r - 6;
@@ -2600,7 +2599,7 @@ function ukf_hsl(id, x, y, w, h, val, vmn, vmx, def, st) local(nv, hot, t, sh, c
     nv = min(vmx, max(vmn, nv));
     mouse_wheel = 0;
   );
-  t = ukf_cl01((nv - vmn)/(vmx - vmn));
+  t = vmx > vmn ? ukf_cl01((nv - vmn)/(vmx - vmn)) : 0;
   act = hot || dragId == id;
   cy = y + h*0.5;
   gfx_set(1, 1, 1, 0.08); xrrect(x, cy - 2, w, 4, 2, 1);
@@ -3047,7 +3046,7 @@ function curve_edit(id, x, y, w, h, base, gridX, gridY, phase)
     d <= best ? ( best = d; hit = i; );
     i += 1;
   );
-  nxv = (mX - x)/w; nyv = 1 - (mY - y)/h;
+  nxv = w > 0 ? (mX - x)/w : 0; nyv = h > 0 ? 1 - (mY - y)/h : 0;
   sx = (gridX > 0 && !sh) ? floor(nxv*gridX + 0.5)/gridX : nxv;      // Raster-Einrasten (Shift = frei)
   sy = (gridY > 0 && !sh) ? floor(nyv*gridY + 0.5)/gridY : nyv;
   uiRClk && hov && hit >= 0 ? (
@@ -3064,7 +3063,7 @@ function curve_edit(id, x, y, w, h, base, gridX, gridY, phase)
       curve_del(base, uk_cAdd);
       seg = curve_seg(base, min(1, max(0, nxv)));
       base[4 + 3*seg] = 0;
-      uk_cAdd = -1; clickWait = 0; chg = 1;
+      uk_cAdd = -1; clickWait = 0; dragId = -1; uk_cMode = 0; chg = 1;
     )
     : hit >= 0 ? (
       dragId = id; uk_cMode = 1; uk_cIdx = hit; uk_cAdd = -1;
@@ -3189,6 +3188,7 @@ uk_iniB != 1 ? ( uk_iniB = 1; uk_bDbl = -1; uk_bLast = -1; uk_bV = 0; uk_sLast =
 function bars_edit(id, x, y, w, h, base, n, vmn, vmx, def, cursor)
   local(chg, i, bw, idx, v, hov, k, a, b, va, vb, top, ib, y0, y1, bl) (
   chg = 0;
+  n = max(1, n);   // no idx = -1 / base[-1]
   bw = w/n;
   hov = inBox(x, y, w, h);
   idx = min(n - 1, max(0, floor((mX - x)/bw)));
@@ -3268,6 +3268,7 @@ function bars_edit(id, x, y, w, h, base, n, vmn, vmx, def, cursor)
 // cursor = laufender Schritt oder -1. Rueckgabe 1 bei Aenderung.
 function steps_row(id, x, y, w, h, base, n, cursor) local(chg, i, bw, idx, hov, a, b, k, on) (
   chg = 0;
+  n = max(1, n);   // no idx = -1 / base[-1]
   bw = w/n;
   hov = inBox(x, y, w, h);
   idx = min(n - 1, max(0, floor((mX - x)/bw)));
@@ -3817,7 +3818,7 @@ strcat(#ttwm_f, "8888888881A58888888888888888886B688888888888888887H68882Q188883
 // __WORDMARK_END__
 uikit_accent(0.224, 1.000, 0.078);   // Produktakzent Acid #39FF14 (Kit-Default; Werks-Schema 0 ACID)
 tth_sync(slider64);                  // Farbschema aus dem versteckten Slider (Theme-Modul, Options-Box)
-strcpy(#tt_ver, "v1.2.2");          // P25: the ONE version place in the code; the front draws #tt_ver (header, 820/14)
+strcpy(#tt_ver, "v1.2.3");          // P25: the ONE version place in the code; the front draws #tt_ver (header, 820/14)
 
 // ---------- Speicherkarte (Offsets, keine Ueberschneidungen) ----------
 PG_SER   = 1;        // serVer des @serialize-Formats
@@ -4774,8 +4775,12 @@ function pg_panic(offs) local(i, ix, ii, msk, bit) (
       ix = i;
       i += 1;
       M_SN[ix] != 0 ? (
-        pg_qPush(pg_absPos + offs, 0x80 + floor(ix / 128), ix % 128, 0);
-        M_SN[ix] = 2;
+        // Panic: send note-offs directly; the 256-entry queue must not drop them
+        midisend(offs, 0x80 + floor(ix / 128), ix % 128, 0);
+        // 2026-12-04: a note-off sent directly is also counted directly (log, M_SN, pg_sndCnt). Without it the note stayed counted as sounding
+        // after PANIC.
+        pg_logEv(1, pg_absPos + offs, 0x80 + floor(ix / 128), ix % 128, 0);
+        pg_trackSnd(0x80 + floor(ix / 128), ix % 128, 0);
       );
     );
   );
@@ -6280,7 +6285,7 @@ function pg_ringFree() ( (pg_cr - pg_cw - 1 + 128) % 64; );
 function pg_exec(c, a, b, d) local(slot, len) (
   slot = min(7, max(0, floor(slider1)));
   len = M_LEN[slot];
-  c == 1 ? ( pg_doGenerate(slot); )
+  c === 1 ? ( pg_doGenerate(slot); )
   : c == 2 ? ( pg_doMutate(slot, a, b); )
   : c == 3 ? ( pg_undoSave(slot); pg_rotate(slot, a); )
   : c == 4 ? ( pg_undoSave(slot); pg_reverse(slot); )
@@ -6731,7 +6736,7 @@ function pg_handleMidi(offs, m1, m2, m3) local(st, tb) (
   tb = pg_trigBase();
   // 0.8.0 (Stufe 5): NOTE TRIG - acht Noten ab TRIG BASE schalten die Slots A..H (quantisiert wie SLOT QUANT), transponieren nicht und gehen
   // nicht durch (Note-Off ebenso). Ausgeschaltet laeuft alles bitgleich wie vorher.
-  (slider66 > 0.5 && (st == 0x90 || st == 0x80) && m2 >= tb && m2 < tb + 8) ? (
+  (slider66 > 0.5 && (st === 0x90 || st === 0x80) && m2 >= tb && m2 < tb + 8) ? (
     (st == 0x90 && m3 > 0) ? ( pg_slotReq(m2 - tb, offs); )
     : ( M_HELD[m2] != 0 ? ( M_HELD[m2] = 0; pg_recalcTrans(); ); );   // Review S7: war die Note vor dem Einschalten von NOTE TRIG gehalten, endet FOLLOW jetzt auch
   ) : (st == 0x90 && m3 > 0) ? (
@@ -7297,7 +7302,7 @@ function ui_key(k) local(s, w, g, hs, v, np, d, n0, n1) (
 // Historie: nur die SEQ-LINK-Summe (pg_linkSum = -1); alles andere liest @block je Step neu. Kein Werks-Preset/pg_defaults danach. Format unveraendert.
 pg_serVer = PG_SER;
 file_var(0, pg_serVer);
-pg_serVer == PG_SER ? (
+pg_serVer === PG_SER ? (
   // Review zcode 17.10.2026 (B2): gelesene Wortzahl pruefen; abgeschnittener Chunk (beim Lesen weniger als 296 Worte) -> Werks-Vorbelegung statt halb alter Daten. Format unveraendert.
   pg_rdN = file_mem(0, M_PAT, 256);
   pg_rdN += file_mem(0, M_LEN, 8);
@@ -8002,7 +8007,7 @@ ui_dk && ui_tab == 0 ? (
     ui_on ? gfx_set(0.02, 0.05, 0.02, 1) : colInk(0.6);
     xctr(ui_kx, 520, 20, 22, ui_j == 0 ? "R" : ui_j == 1 ? "b2" : ui_j == 2 ? "2" : ui_j == 3 ? "b3" : ui_j == 4 ? "3" : ui_j == 5 ? "4" : ui_j == 6 ? "b5" : ui_j == 7 ? "5" : ui_j == 8 ? "b6" : ui_j == 9 ? "6" : ui_j == 10 ? "b7" : "7");
     (ui_kh && uiClick) ? (
-      ui_nm = ui_on ? ui_mk - 2 ^ ui_j : ui_mk + 2 ^ ui_j;
+      ui_nm = ui_on ? ui_mk - (2 ^ ui_j) : ui_mk + (2 ^ ui_j);
       pg_set(7, ui_nm);
       pg_set(5, 9);
     );
@@ -8289,7 +8294,7 @@ pg_pa = tt_pb_post(OX + 292 * SC, OY + 20 * SC, SC);
 (pg_pbDefPa > 0 && pg_pbSeq == pg_pbAck && pg_ringFree() >= 3) ? (
   pg_pa = pg_pbDefPa; tt_pb_arg = pg_pbDefArg; pg_pbDefPa = 0;
 );
-pg_pa == 1 ? (
+pg_pa === 1 ? (
   tt_pb_arg < PG_NLIB ? (
     // 0.6.0 (F7): kein pg_set(36) mehr (LIB IDX wird nirgends gelesen, kostete einen Undo-Schritt); Historie: pg_set(36, tt_pb_arg);
     pg_ringFree() >= 2 ? ( pg_pbSeq += 1; pg_post(20, tt_pb_arg, 0, 0); pg_post(32, 0, 0, 0); pg_undoNeed = 1; );   // FACTORY: Bibliotheksmuster in den aktiven Slot (wie die fruehere LOAD-Taste)

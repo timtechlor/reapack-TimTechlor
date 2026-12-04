@@ -6,8 +6,8 @@
 <title>TT-303 (JSFX) Manual – Acid Bass Synthesizer in the Style of the TB-303 for REAPER</title>
 <meta name="description" content="Reference manual for the TT-303 Acid Machine JSFX plug-in for REAPER: a monophonic acid bass synthesizer in the style of the Roland TB-303 with an 18 dB ladder filter, accent and slide, drive, ping-pong delay, reverb and compressor, an internal 16-step sequencer with four banks, MIDI control, a preset bar with a 32-slot user bank and ten colour schemes.">
 <meta name="tt-doc-name" content="TT-303 (JSFX)">
-<meta name="tt-doc-version" content="2.1.6">
-<meta name="tt-doc-date" content="2026-12-03">
+<meta name="tt-doc-version" content="2.1.7">
+<meta name="tt-doc-date" content="2026-12-04">
 <link rel="canonical" href="https://timtechlor.de/docs/tt-303-jsfx-manual.html">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="author" content="Tim Techlor">
@@ -26,7 +26,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="TT-303 (JSFX) — User Manual">
-<meta property="article:modified_time" content="2026-12-03">
+<meta property="article:modified_time" content="2026-12-04">
 <meta property="article:author" content="Tim Techlor">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="TT-303 (JSFX) Manual – Acid Bass Synthesizer for REAPER">
@@ -45,8 +45,8 @@
    "description": "Reference manual for the TT-303 Acid Machine JSFX plug-in for REAPER: a monophonic acid bass synthesizer in the style of the Roland TB-303 with an 18 dB ladder filter, accent and slide, drive, ping-pong delay, reverb and compressor, an internal 16-step sequencer with four banks, MIDI control, a preset bar with a 32-slot user bank and ten colour schemes.",
    "url": "https://timtechlor.de/docs/tt-303-jsfx-manual.html",
    "mainEntityOfPage": "https://timtechlor.de/docs/tt-303-jsfx-manual.html",
-   "datePublished": "2026-12-03",
-   "dateModified": "2026-12-03",
+   "datePublished": "2026-12-04",
+   "dateModified": "2026-12-04",
    "inLanguage": "en",
    "image": "https://timtechlor.de/docs/img/og-tt-303-jsfx.png",
    "author": { "@id": "https://timtechlor.de/#artist" },
@@ -54,7 +54,7 @@
    "keywords": "TB-303 JSFX, acid bass synthesizer REAPER, 303 clone plug-in, acid sequencer, slide and accent, ladder filter 18 dB, free REAPER synth, JSFX instrument",
    "isPartOf": { "@id": "https://timtechlor.de/docs/#collection" },
    "about": { "@id": "https://timtechlor.de/docs/tt-303-jsfx-manual.html#software" },
-   "version": "2.1.6"
+   "version": "2.1.7"
   },
   {
    "@type": "SoftwareApplication",
@@ -62,7 +62,7 @@
    "name": "TT-303 (JSFX)",
    "applicationCategory": "MultimediaApplication",
    "operatingSystem": "Windows, macOS, Linux (REAPER 6 or newer)",
-   "softwareVersion": "2.1.6",
+   "softwareVersion": "2.1.7",
    "description": "Free JSFX instrument for REAPER: a monophonic acid bass synthesizer in the style of the Roland TB-303 (tribute model, no samples) with slide and accent, a 3-pole 18 dB ladder filter, drive, ping-pong delay, reverb, compressor, an internal 16-step sequencer with four banks, a preset bar with a 32-slot user bank and ten colour schemes.",
    "author": { "@id": "https://timtechlor.de/#artist" },
    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
@@ -497,7 +497,7 @@ h3 .ctl, th .ctl, .ttp .ctl { border: 0; color: inherit !important; background: 
       <div class="stage"><div class="wordmark" style="--wm-n:6" role="img" aria-label="TT-303 (JSFX)">TT-303</div></div>
       <div class="intro">
         <h1>TT-303 (JSFX) — User Manual</h1>
-        <div class="meta">JSFX plug-in for REAPER // Version 2.1.6 // TimTechlor</div>
+        <div class="meta">JSFX plug-in for REAPER // Version 2.1.7 // TimTechlor</div>
         <p class="lead">TT-303 is a monophonic acid bass synthesizer in the style of the Roland TB-303 &mdash; a tribute model, no samples: one oscillator, an 18 dB ladder filter that squeals, the accent and slide circuits that make a 303 line move, and a chain of drive, ping-pong delay, reverb and compressor behind it. Play it from the piano roll (HOST) or let the built-in 16-step sequencer with four pattern banks run on the project timeline (SEQ).</p>
       </div>
     </div>
@@ -550,7 +550,7 @@ the two circuits that give the original its character: <b>accent</b> and <b>slid
 play it from the outside; in <b class="ctl">SEQ</b> mode an internal 16-step sequencer with four banks A&ndash;D
 plays the notes itself. The whole front is drawn by the plug-in, uses the UI SIZE setting in OPTIONS, and every
 control can be automated.</p>
-<figure class="shot"><img src="img/tt-ui-options/303-front.png" alt="Current suite front at 125% UI size, version 2.1.6"><figcaption>Current front in v2.1.6, at the default UI size of 125%.</figcaption></figure>
+<figure class="shot"><img src="img/tt-ui-options/303-front.png" alt="Suite front at 125% UI size, version 2.1.6"><figcaption>Front in v2.1.6, at the default UI size of 125%.</figcaption></figure>
 <div class="box" data-k="Not the web app">There is also a browser version of the TT-303 with its own manual (<a href="TT-303_manual.html">TT-303 (Web)</a>).
 This manual describes the REAPER plug-in only &mdash; the JSFX has no drum machine and no export buttons (REAPER renders the audio), and its tempo is always the project tempo.</div>
 
@@ -820,9 +820,9 @@ Notes are <em>consumed</em> by the instrument: unless <code>MIDI THRU</code> is 
   <li><b class="ctl">SEQ OUT</b> (sequencer panel) sends the <em>self-generated</em> sequence to the output.</li>
 </ul>
 <p>In SEQ mode incoming notes are transpose commands &mdash; whoever also passes them on with THRU sends them out next to the sequence. MIDI events carry their sample offset: notes start sample-accurately, and the sequence leaves the plug-in with the same accuracy.</p>
-<h3>The pattern mirror (gmem)</h3>
-<p>The plug-in mirrors the displayed bank into shared memory named <code>tt303_acid</code>. A ReaScript can read it and turn the pattern into a MIDI item;
-the script <code>tt303_pattern_to_midi.lua</code> does exactly that (accent = velocity 127, otherwise 100; slides tie legato into the next step). It is a separate file that is not part of the plug-in package. With several instances in a project, the last one processed wins.</p>
+<h3>Export a pattern to MIDI</h3>
+<p>Choose the destination track, place the edit cursor and run <code>tt303_pattern_to_midi.lua</code> from the Action List. The action reads the focused TT-303. Otherwise it uses the only TT-303 on the selected track or the only one in the project. If several match, focus the source FX and run the action again. Export works with the transport stopped. Accented notes use velocity 127 and slides overlap the following step.</p>
+<p>The instrument has two output pins for its stereo effects. Additional track channels follow REAPER&rsquo;s pin routing.</p>
 
 </div>
 </section>
@@ -970,6 +970,8 @@ Since v1.3.3 these commands only run while a test script has unlocked them; othe
 <section class="ch">
 <h2 id="notes"><span class="num">19</span><span class="t">Release notes</span></h2>
 <div class="chb">
+<h3>v2.1.7 &mdash; 2026-12-04: Pattern export and playback fixes</h3>
+<p>Pattern export reads the selected instance. The sequencer and oscilloscope use complete snapshots. Damaged pattern data is rejected. Switching off reverb clears the tail without a large audio-thread buffer reset. If more MIDI events arrive than the queue can hold, held notes release at the first missed event.</p>
 <h3>v2.1.6 &mdash; 2026-12-03: Name as image</h3>
 <ul>
   <li>The product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.</li>
@@ -1124,7 +1126,7 @@ Older projects and style blocks remain readable; projects that predate UI SIZE u
 </div>
 <canvas class="px-wave" aria-hidden="true"></canvas>
 <footer>
-  <div class="wrap"><div><b>TT-303 (JSFX) v2.1.6</b> — JSFX plug-in for REAPER · Tim Techlor design series<br> Manual revision 2.1.6 · Free JSFX, installable via the TimTechlor ReaPack repository · License: MIT</div><a class="totop" href="#top">Back to top</a></div>
+  <div class="wrap"><div><b>TT-303 (JSFX) v2.1.7</b> — JSFX plug-in for REAPER · Tim Techlor design series<br> Manual revision 2.1.7 · Free JSFX, installable via the TimTechlor ReaPack repository · License: MIT</div><a class="totop" href="#top">Back to top</a></div>
 </footer>
 <dialog class="shot-modal" aria-label="Screenshot">
   <button type="button" class="close" aria-label="Close" title="Close (Esc)">&times;</button>

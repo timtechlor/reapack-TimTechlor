@@ -1,5 +1,6 @@
-desc:TimTechlor/TT-303 Acid Machine (v2.1.6)
+desc:TimTechlor/TT-303 Acid Machine (v2.1.7)
 // @provides
+//   [script main] tt303_pattern_to_midi.lua
 //   [nomain] TT-303/tt-303-jsfx-manual.html
 //   [nomain] TT-303/img/tt-ui-options/303-front.png
 //   [nomain] TT-303/img/tt-ui-options/303-options.png
@@ -21,9 +22,9 @@ desc:TimTechlor/TT-303 Acid Machine (v2.1.6)
 //   [nomain] TT-303/img/tt-303-jsfx/tt-303-jsfx-synth-fx.png
 //   [nomain] TT-303/img/tt-303-acid-machine/tt-303-acid-machine-host-mode-keyboard-panel-with-the-playable-keyboard.webp
 //   [nomain] TT-303/TT-303_manual.html
-// @version 2.1.6
-// Historie: Manual und Screenshots dieser Version nachgezogen (2026-11-22).
+// @version 2.1.7
 // @changelog
+//   2.1.7 - Instance-specific MIDI export, coherent sequencer and scope snapshots, safer state loading, bounded reverb reset and timed recovery from dense MIDI input.
 //   2.1.6 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
 //   2.1.5 - FIX: a factory patch clears the preset slot before the factory block is copied, so the read stays inside that block. Sound unchanged.
 //   2.1.4 - FIX: switching SEQ OUT off while a sequencer note was still playing dropped its note-off - the receiving
@@ -137,6 +138,8 @@ desc:TimTechlor/TT-303 Acid Machine (v2.1.6)
 // exclusively via the device front.
 
 in_pin:none
+// Stereo instrument. REAPER routes these two pins; higher track channels follow the host pin mapper.
+// The decimator uses the current sample. There is no lookahead or whole-sample processing delay.
 out_pin:TT-303 L
 out_pin:TT-303 R
 
@@ -521,9 +524,9 @@ tth_gmb == 0 ? ( tth_gmb = 5190; );
 function tt_testok() ( gmem[tth_gmb - 1] == 20261001; );
 function tth_testcmd() (
   tth_gm = gmem[tth_gmb];
-  tth_gm == 1 ? ( tth_open = 1; gmem[tth_gmb] = 0; )
-  : tth_gm == 2 ? ( tth_open = 0; gmem[tth_gmb] = 0; )
-  : tth_gm == 3 ? (
+  tth_gm === 1 ? ( tth_open = 1; gmem[tth_gmb] = 0; )
+  : tth_gm === 2 ? ( tth_open = 0; gmem[tth_gmb] = 0; )
+  : tth_gm === 3 ? (
       tth_f1sz = max(-4, min(8, floor(gmem[tth_gmb + 1]))); tth_f2sz = max(-4, min(8, floor(gmem[tth_gmb + 2])));
       gmem[tth_gmb + 3] >= 0 ? (
         tth_ctgt = max(0, min(2, floor(gmem[tth_gmb + 3])));
@@ -533,7 +536,7 @@ function tth_testcmd() (
       : gmem[tth_gmb + 7] == -2 ? ( tth_f1on = 0; tth_f2on = 0; tth_bgon = 0; tth_f1sz = 0; tth_f2sz = 0; tth_apply(tth_cur); );
       gmem[tth_gmb] = 0;
     )
-  : tth_gm == 4 ? (
+  : tth_gm === 4 ? (
       gmem[tth_gmb + 10] = tth_f1sz; gmem[tth_gmb + 11] = tth_f2sz;
       gmem[tth_gmb + 12] = tth_f1on; gmem[tth_gmb + 13] = tth_f1R; gmem[tth_gmb + 14] = tth_f1G; gmem[tth_gmb + 15] = tth_f1B;
       gmem[tth_gmb + 16] = tth_f2on; gmem[tth_gmb + 17] = tth_f2R; gmem[tth_gmb + 18] = tth_f2G; gmem[tth_gmb + 19] = tth_f2B;
@@ -545,7 +548,7 @@ function tth_testcmd() (
       gmem[tth_gmb + 35] = gfx_w; gmem[tth_gmb + 36] = gfx_h; gmem[tth_gmb + 37] = tth_vbar + 2*tth_hbar;   // 10.10.2026: Fenstermass und Scrollleisten (Test)
       gmem[tth_gmb] = 0;
     )
-  : tth_gm == 5 ? (
+  : tth_gm === 5 ? (
       gmem[tth_gmb + 10] = tth_cr(tth_dmR, tth_dmG, tth_dmB, tth_pnR, tth_pnG, tth_pnB);
       gmem[tth_gmb + 11] = tth_cr(tth_ikR, tth_ikG, tth_ikB, tth_pnR, tth_pnG, tth_pnB);
       gmem[tth_gmb + 12] = tth_cr(tth_alR, tth_alG, tth_alB, tth_pnR, tth_pnG, tth_pnB);
@@ -555,10 +558,10 @@ function tth_testcmd() (
       gmem[tth_gmb + 16] = tth_cr(accR, accG, accB, tth_bgR, tth_bgG, tth_bgB);
       gmem[tth_gmb] = 0;
     )
-  : tth_gm == 6 ? ( tth_apply(max(0, min(9, floor(gmem[tth_gmb + 1])))); gmem[tth_gmb] = 0; )
-  : tth_gm == 7 ? ( tth_tipoff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; gmem[tth_gmb] = 0; )
-  : tth_gm == 8 ? ( tth_size(gmem[tth_gmb + 1]); gmem[tth_gmb] = 0; )
-  : tth_gm == 9 ? ( tth_autooff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; !tth_autooff ? tth_afreq = 1; gmem[tth_gmb] = 0; );      // 10.10.2026: AUTO FIT setzen (1 = an)
+  : tth_gm === 6 ? ( tth_apply(max(0, min(9, floor(gmem[tth_gmb + 1])))); gmem[tth_gmb] = 0; )
+  : tth_gm === 7 ? ( tth_tipoff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; gmem[tth_gmb] = 0; )
+  : tth_gm === 8 ? ( tth_size(gmem[tth_gmb + 1]); gmem[tth_gmb] = 0; )
+  : tth_gm === 9 ? ( tth_autooff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; !tth_autooff ? tth_afreq = 1; gmem[tth_gmb] = 0; );      // 10.10.2026: AUTO FIT setzen (1 = an)
 );
 
 // ---------- P25: Host-Meldungen aus @gfx (gemessen in REAPER, _shared/spikes/spk_hostnotify) ----------
@@ -1287,7 +1290,7 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
     i = 0;
     while (ok && i < sw) (
       k = 0; file_var(0, k);
-      ok = (k < 0 && i - k <= sw) || (k > 0 && i + k <= sw);
+      ok = k === floor(k) && k !== 0 && abs(k) <= sw - i;
       i0 = i; i += ok ? abs(k) : 0;
       (ok && k > 0) ? ( ok = file_mem(0, tt_pb_buf + i0, k) == k; );   // Review 11.10.2026. Historie: file_mem(0, tt_pb_buf + i0, k);
     );
@@ -1341,7 +1344,7 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
       abs(m - TTPB_MAGIC) < 256 ? (
         ver = 0; nu = 0; sw = 0; cu = 0; ck = 0;
         file_var(0, ver); file_var(0, nu); file_var(0, sw); file_var(0, cu); file_var(0, ck);
-        (ver == 1 && nu >= 1 && nu <= tt_pb_nusr && sw >= 1 && sw <= tt_pb_wps) ? (   // P22: Alt-Chunk mit weniger Anwender-Slots bleibt ladbar (Rest = leer)
+        (ver === 1 && nu === floor(nu) && nu >= 1 && nu <= tt_pb_nusr && sw === floor(sw) && sw >= 1 && sw <= tt_pb_wps) ? (   // P22: Alt-Chunk mit weniger Anwender-Slots bleibt ladbar (Rest = leer)
           // P24: Slots, die der Chunk nicht mitbringt (nu < tt_pb_nusr), ausdruecklich leeren - sonst blieben die
           // Presets der bisherigen Instanz in den hinteren Slots stehen.
           ok = 1; j = nu;
@@ -1390,7 +1393,7 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
                 // exakt v1: ein unbekannter Spaeter-Block wird nicht fehlinterpretiert
                 // (der Zeiger bleibt dann stehen - der Stil-Block ist der letzte im Chunk,
                 // beim naechsten Speichern wird er ohnehin neu geschrieben)
-                (v2 == 1 || v2 == 2 || v2 == 3 || v2 == 4) ? (       // P23: v2 = v1 + ein Wert dahinter (tth_tipoff); 10.10.2026: v4 = v3 + tth_autooff (Historie: v2 == 1 || v2 == 2 || v2 == 3)
+                (v2 === 1 || v2 === 2 || v2 === 3 || v2 === 4) ? (       // P23: v2 = v1 + ein Wert dahinter (tth_tipoff); 10.10.2026: v4 = v3 + tth_autooff (Historie: v2 == 1 || v2 == 2 || v2 == 3)
                   file_var(0, tth_f1sz); file_var(0, tth_f2sz);
                   file_var(0, tth_f1on); file_var(0, tth_f1R); file_var(0, tth_f1G); file_var(0, tth_f1B);
                   file_var(0, tth_f2on); file_var(0, tth_f2R); file_var(0, tth_f2G); file_var(0, tth_f2B);
@@ -1413,7 +1416,7 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
                     m3 = 0; file_var(0, m3);
                     abs(m3 - TTPB_MAG3) < 256 ? (
                       v3 = 0; mk = 0; file_var(0, v3); file_var(0, mk);
-                      tt_pb_stk = (v3 == 1 && mk > 0.5) ? 1 : 0;
+                      tt_pb_stk = (v3 === 1 && mk > 0.5) ? 1 : 0;
                     );
                   );
                   tth_edit=0; tth_cdrag=0; tth_sdrag=0; tth_stini=0;
@@ -1620,7 +1623,7 @@ function tt_pb_post(px, py, sc)
 // Historie: strcpy(#tt_ver, "v1.5.0"); bis 05.10.2026 (fuer ReaPack auf 2.0.0 umnummeriert, 1.07 > 1.5.0 dort).
 // Historie: strcpy(#tt_ver, "v2.1.1");
 // Historie: strcpy(#tt_ver, "v2.1.3");
-strcpy(#tt_ver, "v2.1.6");
+strcpy(#tt_ver, "v2.1.7");
 
 // ---------- Memory map ----------
 // Note: M_SEQ deliberately lies in a gap that the memset skips.
@@ -1640,10 +1643,15 @@ STK_MAX  = 10;
 //   [6] susOn, [7] noteCur, [8] startNote-Zaehler, [9] accentNow.
 I303_DG  = 5300;
 M_SCOPE  = 64;       // 512    oscilloscope ring buffer
+M_SCOPE_SEND = 576;  // 512 samples, held until the GUI acknowledges the snapshot
+M_SCOPE_VIEW = 1088; // 512 samples owned by the GUI
 M_PAR    = 1792;     // 128    Freeverb layout and state
 M_PRE    = 2048;     // 8192   reverb predelay
 M_EVT    = 10240;    // 2048   MIDI queue, 512 events x 4 values
 M_SEQ    = 12288;    // 1024   4 banks x 16 steps x 4 values [is preserved]
+M_SEQ_LOAD = M_SEQ + 256;  // staged project state
+M_SEQ_A = M_SEQ + 512;     // DSP reads one snapshot while checking the next
+M_SEQ_B = M_SEQ + 768;
 M_UNDO   = 13312;    // 64     one bank of undo (RND/MUT/CLEAR)
 M_SEQEND = 13376;
 M_DLY1   = 16384;
@@ -1737,10 +1745,10 @@ function readSliders() (
   slideSec  = slider11*0.001;
   accThresh = slider12;
   fxDistOn  = slider13;
-  distModel = slider14;
+  distModel = floor(slider14 + 0.5);
   driveG    = max(1, slider15);
   dlyMix    = slider16*0.01;
-  dlyDiv    = slider17 == 0 ? 0.5 : slider17 == 1 ? 0.75 : slider17 == 2 ? 1 : 2;
+  dlyDiv    = floor(slider17 + 0.5) === 0 ? 0.5 : floor(slider17 + 0.5) === 1 ? 0.75 : floor(slider17 + 0.5) === 2 ? 1 : 2;
   dlyFb     = slider18*0.01;
   rvbMix    = slider19*0.01;
   roomSz    = (slider20 - 20)/80;
@@ -1815,8 +1823,8 @@ function updateParams() (
   // not alter the loudness. Measured against a filtered saw over
   // driveG 1..40: Hard -1.13 dB, Fold -7.92 dB, Fuzz -1.10 dB
   // versus Soft. Fold is trimmed to 2.40 so the peaks keep headroom.
-  distMk    = distModel == 1 ? 1.14 : distModel == 2 ? 2.40
-            : distModel == 3 ? 1.14 : 1;
+  distMk    = distModel === 1 ? 1.14 : distModel === 2 ? 2.40
+            : distModel === 3 ? 1.14 : 1;
   distPreG  = fxDistOn ? driveG : 1;
   distPostG = fxDistOn ? 0.9*distMk/(driveG^0.35) : 1;
   // --- Compressor (3 ms / 250 ms, knee 30, threshold -14 dB, 5:1).
@@ -1900,20 +1908,22 @@ function qz303(v, st) ( floor(v/st + 0.5)*st; );
 // WaveShaper models (input limited to +-1 like a Web Audio shaper)
 function distProc(x) local(c, t, m) (
   c = min(1, max(-1, x));
-  distModel == 1 ? ( t = min(0.82, max(-0.82, c*4)); fastTanh(t*1.4); )
-  : distModel == 2 ? ( t = c*1.7 + 1; m = t - 4*floor(t/4); (abs(m - 2) - 1)*0.82; )
-  : distModel == 3 ? ( c >= 0 ? 1 - exp(-c*4.2) : -(1 - exp(c*2.1)); )
+  distModel === 1 ? ( t = min(0.82, max(-0.82, c*4)); fastTanh(t*1.4); )
+  : distModel === 2 ? ( t = c*1.7 + 1; m = t - 4*floor(t/4); (abs(m - 2) - 1)*0.82; )
+  : distModel === 3 ? ( c >= 0 ? 1 - exp(-c*4.2) : -(1 - exp(c*2.1)); )
   : fastTanh(3.6*c);
 );
+
+function flushTiny(x) ( abs(x) < 0.000000000000000000000000000001 ? 0 : x; );
 
 // Freeverb comb — i = 0..15 (channel 0: 0..7, channel 1: 8..15)
 function combProc(i, x) local(o, idx, y, s) (
   o = M_RVB + M_PAR[i];
   idx = M_PAR[32+i];
-  y = o[idx];
-  s = M_PAR[48+i]*cmbDamp + y*(1 - cmbDamp);
+  y = rvbAge < M_PAR[16+i] ? 0 : o[idx];
+  s = flushTiny(M_PAR[48+i]*cmbDamp + y*(1 - cmbDamp));
   M_PAR[48+i] = s;
-  o[idx] = x + s*cmbFb;
+  o[idx] = flushTiny(x + s*cmbFb);
   idx += 1; idx >= M_PAR[16+i] ? idx = 0;
   M_PAR[32+i] = idx;
   y;
@@ -1923,8 +1933,8 @@ function combProc(i, x) local(o, idx, y, s) (
 function apProc(i, x) local(o, idx, y) (
   o = M_RVB + M_PAR[64+i];
   idx = M_PAR[80+i];
-  y = o[idx];
-  o[idx] = x + 0.5*y;
+  y = rvbAge < M_PAR[72+i] ? 0 : o[idx];
+  o[idx] = flushTiny(x + 0.5*y);
   idx += 1; idx >= M_PAR[72+i] ? idx = 0;
   M_PAR[80+i] = idx;
   y - x;
@@ -2046,7 +2056,7 @@ function noteOff(n) local(i, j, v, found) (
 // normal ueber voiceOn (Dedupe + Neuanschlag). Taste nicht im Stack: unveraendert voiceOn (bitgleich zu v1.3.3). SEQ: voiceOn.
 // v1.5.0: die vier Accent-Schwellen der Devil-Fish-Dokumentation (MIDI In Manual V1.0.4, Parameter 6: "Threshold equal to
 // or above which Note On Velocity will activate Accent": 65 [bis V1.0.3: 64], 80, 100, 120; Vorgabe 65).
-function accIsDf(v) ( v == 65 || v == 80 || v == 100 || v == 120; );
+function accIsDf(v) ( v === 65 || v === 80 || v === 100 || v === 120; );
 function accDfNext(v) ( v < 65 ? 65 : v < 80 ? 80 : v < 100 ? 100 : v < 120 ? 120 : 65; );
 
 // v1.5.0 (CC 64): haelt nur das Sustain das Gate (Stack leer, gateHeld, susOn), geht das Gate nicht aus und wieder an:
@@ -2079,15 +2089,20 @@ function allOff() (
 // A corrupted or older file could otherwise smuggle in notes far outside
 // SEQ_NLO..SEQ_NHI or flags other than 0/1 — the step editor then draws
 // into nothing and seqFire plays unusable notes.
-function validateBanks() local(i, v) (
+function seqEditBegin() ( atomic_add(seqWriters, 1); );
+function seqEditEnd() ( atomic_add(seqRevision, 1); atomic_add(seqWriters, -1); );
+function seqSetField(index, value) (
+  seqEditBegin(); M_SEQ[index] = value; seqEditEnd();
+);
+function validateBanks(base) local(i, v) (
   i = 0;
   loop(4*SEQ_BANK,
-    v = M_SEQ[i];
-    // Historie: (i & 3) == SF_NOTE ? ( M_SEQ[i] = min(SEQ_NHI, max(SEQ_NLO, floor(v + 0.5))); )
+    v = base[i];
+    // Historie: (i & 3) == SF_NOTE ? ( base[i] = min(SEQ_NHI, max(SEQ_NLO, floor(v + 0.5))); )
     // min/max let NaN from a broken chunk through (EEL2: < with NaN is true, > is false).
-    (i & 3) == SF_NOTE ? (
-      M_SEQ[i] = (v > -1000000000000 && v < 1000000000000) ? min(SEQ_NHI, max(SEQ_NLO, floor(v + 0.5))) : SEQ_NLO;
-    ) : ( M_SEQ[i] = v > 0.5 ? 1 : 0; );
+    (i & 3) === SF_NOTE ? (
+      base[i] = (v > -1000000000000 && v < 1000000000000) ? min(SEQ_NHI, max(SEQ_NLO, floor(v + 0.5))) : SEQ_NLO;
+    ) : ( base[i] = v > 0.5 ? 1 : 0; );
     i += 1;
   );
 );
@@ -2098,7 +2113,9 @@ function setStep(bb, s, n, g, a, sl) (
 );
 
 function copyBank(src, dst) local(i) (
+  seqEditBegin();
   src != dst ? ( i = 0; loop(SEQ_BANK, M_SEQ[dst + i] = M_SEQ[src + i]; i += 1; ); );
+  seqEditEnd();
 );
 
 // P25 (A2): undoBank = Bank, aus der gesichert wurde. Vorher schrieb UNDO in die gerade ANGEZEIGTE Bank
@@ -2110,7 +2127,9 @@ function saveUndo(bb) local(i) (
 );
 // Historie: function loadUndo(bb) - schrieb nach bb (= angezeigte Bank).
 function loadUndo() local(i) (
+  seqEditBegin();
   undoArm ? ( i = 0; loop(SEQ_BANK, M_SEQ[undoBank + i] = M_UNDO[i]; i += 1; ); undoArm = 0; );
+  seqEditEnd();
 );
 
 // P25 (A2/A3): COPY aus der Front. Kopie in eine andere Bank meldet einen Undo-Punkt (tt_undo); trifft sie die
@@ -2121,7 +2140,9 @@ function copyBankUi(src, dst) (
 );
 
 function clearBank(bb) local(s) (
+  seqEditBegin();
   s = 0; loop(16, setStep(bb, s, 36, 0, 0, 0); s += 1; );
+  seqEditEnd();
 );
 
 // Note supply for the random function: minor pentatonic over C2 — that is
@@ -2133,6 +2154,7 @@ function randNote() local(r) (
 );
 
 function randPattern(bb) local(s, n) (
+  seqEditBegin();
   s = 0;
   loop(16,
     n = randNote();
@@ -2146,10 +2168,12 @@ function randPattern(bb) local(s, n) (
   // The first step always sits and is accented, otherwise the figure
   // starts in nothing and the pattern beginning is not heard.
   setStep(bb, 0, 36, 1, 1, 0);
+  seqEditEnd();
 );
 
 // Mutation: touch only a few steps, the rest stays recognisable.
 function mutPattern(bb) local(k, s, r, n) (
+  seqEditBegin();
   k = 0;
   loop(3,
     s = floor(rand(16));
@@ -2166,9 +2190,11 @@ function mutPattern(bb) local(k, s, r, n) (
     );
     k += 1;
   );
+  seqEditEnd();
 );
 
 function defaultPattern() local(b, i) (
+  seqEditBegin();
   setStep(0,  0, 36, 1, 1, 0);  setStep(0,  1, 36, 1, 0, 1);
   setStep(0,  2, 48, 1, 0, 0);  setStep(0,  3, 36, 1, 0, 0);
   setStep(0,  4, 39, 1, 1, 0);  setStep(0,  5, 36, 1, 0, 0);
@@ -2191,6 +2217,7 @@ function defaultPattern() local(b, i) (
   setStep(3*SEQ_BANK, 10, 31, 1, 0, 1);  setStep(3*SEQ_BANK, 11, 31, 1, 0, 0);
   setStep(3*SEQ_BANK, 12, 31, 1, 0, 0);  setStep(3*SEQ_BANK, 13, 43, 1, 0, 0);
   setStep(3*SEQ_BANK, 14, 36, 0, 0, 0);  setStep(3*SEQ_BANK, 15, 31, 1, 0, 0);
+  seqEditEnd();
 );
 
 /* ---------- Sequencer ---------- */
@@ -2209,9 +2236,9 @@ function seqRelease() (
 // which is why prevSlide decides legato or retrigger.
 function seqFire(s) local(n, a, oldHeld) (
   curStepDisp = s;
-  M_SEQ[bankBase + s*4 + SF_GATE] ? (
-    n = min(120, max(0, M_SEQ[bankBase + s*4 + SF_NOTE] + seqTrans));
-    a = M_SEQ[bankBase + s*4 + SF_ACC];
+  seqAudio[bankBase + s*4 + SF_GATE] ? (
+    n = min(120, max(0, seqAudio[bankBase + s*4 + SF_NOTE] + seqTrans));
+    a = seqAudio[bankBase + s*4 + SF_ACC];
     prevSlide ? (
       // do not take the same target note off the stack — otherwise the slide tone dies
       oldHeld = seqHeld;
@@ -2225,7 +2252,7 @@ function seqFire(s) local(n, a, oldHeld) (
       voiceOn(n, a); seqSendOn(n, a);
     );
     seqHeld = n;
-    prevSlide = M_SEQ[bankBase + s*4 + SF_SLIDE];
+    prevSlide = seqAudio[bankBase + s*4 + SF_SLIDE];
     gateLeft = prevSlide ? -1 : max(1, gateFrac*stepSamps);
   ) : (
     seqRelease();
@@ -2238,7 +2265,7 @@ function seqFire(s) local(n, a, oldHeld) (
 // m1 & 0xF0 yields 0x90 / 0x80 / 0xB0 — that is exactly how it must be compared.
 function handleMidiDo(m1, m2, m3) local(st, nv) (
   st = m1 & 0xF0;
-  st == 0x90 && m3 > 0 ? (
+  st === 0x90 && m3 > 0 ? (
     // Historie (bis v1.3.3): : voiceOn(m2, m3 >= accThresh);   v1.4.1: hostOn (Note-On einer klingenden Taste ignoriert, Devil Fish)
     // 25.10.2026 (Review R006): gehaltene Transponier-Tasten im Stack M_TH (16 Worte, Luecke M_KB/M_PST);
     // ein doppeltes Note-On derselben Taste zaehlt nicht doppelt (midiHeld blieb sonst hoch, seqTrans klebte)
@@ -2248,7 +2275,7 @@ function handleMidiDo(m1, m2, m3) local(st, nv) (
       seqTrans = m2 - 36;
     ) : hostOn(m2, m3 >= accThresh);
   )
-  : (st == 0x80 || (st == 0x90 && m3 == 0)) ? (
+  : (st === 0x80 || (st === 0x90 && m3 === 0)) ? (
     seqMode ? (
       nv = 0; while (nv < thN && M_TH[nv] != m2) ( nv += 1; );
       nv < thN ? (
@@ -2259,13 +2286,13 @@ function handleMidiDo(m1, m2, m3) local(st, nv) (
       );
     ) : noteOff(m2);
   )
-  : st == 0xB0 ? (
-    m2 == 123 || m2 == 120 ? ( allOff(); midiHeld = 0; thN = 0; seqTrans = 0; )
+  : st === 0xB0 ? (
+    m2 === 123 || m2 === 120 ? ( allOff(); midiHeld = 0; thN = 0; seqTrans = 0; )
     // v1.5.0: Controller 64 (Sustain), nur HOST: Werte 64..127 = Flag an, 0..63 = aus (Devil Fish: "Values 0 to 63 turn Off the
     // internal flag which can turn the Gate On. Values 64 to 127 turn the flag On."). Das Gate ist das ODER aus gehaltenen
     // Tasten und diesem Flag; beim Loslassen mit leerem Stack faellt das Gate (Release), sonst bleibt es wegen der Tasten.
     // Der Stack selbst bleibt unberuehrt. Ein Druck bei freier Stimme startet keinen Ton, er haelt nur ein vorhandenes Gate.
-    : (m2 == 64 && !seqMode) ? (
+    : (m2 === 64 && !seqMode) ? (
       m3 >= 64 ? ( susOn = 1; )
       : susOn ? (
         susOn = 0;
@@ -2275,12 +2302,12 @@ function handleMidiDo(m1, m2, m3) local(st, nv) (
     // Historie (bis v1.3.2): sliderN = m3 * 100 / 127; slider_automate(sliderN); paramsDirty = 1;
     // P25: ueber sl303set (Punkt 4); der Wert bleibt ungerastert (wie bisher), gemeldet wird nur bei Aenderung.
     // Review A5: nach sl303set sofort ccApply (Ziel am Sample-Offset); Historie: nur sl303set, Zielwert erst im naechsten @block.
-    : m2 == 74 ? ( sl303set(5,  m3 * 100 / 127); ccApply(5); )   // Cutoff
-    : m2 == 71 ? ( sl303set(6,  m3 * 100 / 127); ccApply(6); )   // Res
-    : m2 == 73 ? ( sl303set(7,  m3 * 100 / 127); ccApply(7); )   // Env
-    : m2 == 75 ? ( sl303set(8,  m3 * 100 / 127); ccApply(8); )   // Decay
-    : m2 == 16 ? ( sl303set(9,  m3 * 100 / 127); ccApply(9); )   // Accent
-    : m2 ==  7 ? ( sl303set(10, m3 * 100 / 127); ccApply(10); )  // Volume
+    : m2 === 74 ? ( sl303set(5,  m3 * 100 / 127); ccApply(5); )   // Cutoff
+    : m2 === 71 ? ( sl303set(6,  m3 * 100 / 127); ccApply(6); )   // Res
+    : m2 === 73 ? ( sl303set(7,  m3 * 100 / 127); ccApply(7); )   // Env
+    : m2 === 75 ? ( sl303set(8,  m3 * 100 / 127); ccApply(8); )   // Decay
+    : m2 === 16 ? ( sl303set(9,  m3 * 100 / 127); ccApply(9); )   // Accent
+    : m2 ===  7 ? ( sl303set(10, m3 * 100 / 127); ccApply(10); )  // Volume
     : 0;
   )
   : 0;
@@ -2289,9 +2316,9 @@ function handleMidiDo(m1, m2, m3) local(st, nv) (
 // v1.5.0: Diagnose (nur mit Test-Freigabe): was erreicht handleMidi wirklich, und in welchem Zustand steht die Stimme danach.
 function i303Diag(m1, m2, m3) local(st, n, a) (
   st = m1 & 0xF0;
-  (st == 0x90 && m3 > 0) ? ( gmem[I303_DG + 1] += 1; )
-  : (st == 0x80 || st == 0x90) ? ( gmem[I303_DG + 2] += 1; )
-  : (st == 0xB0 && m2 == 64) ? ( gmem[I303_DG + 3] += 1; );
+  (st === 0x90 && m3 > 0) ? ( gmem[I303_DG + 1] += 1; )
+  : (st === 0x80 || st === 0x90) ? ( gmem[I303_DG + 2] += 1; )
+  : (st === 0xB0 && m2 === 64) ? ( gmem[I303_DG + 3] += 1; );
   n = gmem[I303_DG];
   n < 32 ? (
     a = I303_DG + 16 + n*10;
@@ -2650,13 +2677,13 @@ function drawCentered(cx, y) local(w, h) (
 // Label: label (#klbl) in grey, value (#kval) in acid green,
 // from the left edge x0. The caller computes the position from the
 // measured widths so nothing collides with the neighbouring text.
-function kvLabel(x0, y) local(lw, vh) (
-  gfx_setfont(3);
+function kvLabel(x0, y, rightEdge) local(lw, vh) (
+  gfx_setfont(seqLabelFont);
   gfx_measurestr(#klbl, lw, vh);
-  xat(x0, y); colInk(1); tth_txt(); gfx_drawstr(#klbl);
+  xat(x0, y); colInk(1); tth_txt(); gfx_drawstr(#klbl, 0, OX + rightEdge*SC, gfx_h);
   // v2.1.2 (Review 14.10.2026, A2): gfx_measurestr liefert Fensterpixel, xat erwartet Rastereinheiten -> /SC (wie drawCentered).
-  // Historie: xat(x0 + lw + 6, y); colAcid(1); tth_txt(); gfx_drawstr(#kval);
-  xat(x0 + lw/SC + 6, y); colAcid(1); tth_txt(); gfx_drawstr(#kval);
+  // Historie: xat(x0 + lw + 6, y); colAcid(1); tth_txt(); gfx_drawstr(#kval, 0, OX + rightEdge*SC, gfx_h);
+  xat(x0 + lw/SC + 6, y); colAcid(1); tth_txt(); gfx_drawstr(#kval, 0, OX + rightEdge*SC, gfx_h);
 );
 
 /* ---------- Dual EQ slider under each effect unit ----------
@@ -3083,6 +3110,7 @@ i303_hard ? (
   stepSamps = srate*0.125; stepInc = 1/stepSamps;
   // Review A4: der Cache-Schluessel ist fc*poleScale (fePrev); Historie: fcPrev = -1;
   fePrev = -1; osPrev = 0; osA = 0; osB = 0; scopeDiv = 0;
+  rvbAge = 0;
   rvbWas = rvbMix > 0.005;      // state of the reverb bypass, see @sample
   g = 0; G = 0;
 );
@@ -3148,6 +3176,7 @@ function pbCapture() local(i, a) (            // state -> tt_pb_buf
 );
 
 function pbApply() local(i, a, v) (           // tt_pb_buf -> state
+  seqEditBegin();
   i = 0;
   loop(PB_N,
     a = M_PST + i*4;
@@ -3156,8 +3185,9 @@ function pbApply() local(i, a, v) (           // tt_pb_buf -> state
     i += 1;
   );
   memcpy(M_SEQ, tt_pb_buf + 1 + PB_N, 4*SEQ_BANK);
-  validateBanks(); patInit = 1;
+  validateBanks(M_SEQ); patInit = 1;
   paramsDirty = 1; patchSel = -1; undoArm = 0; copyArm = 0;
+  seqEditEnd();
 );
 
 function pbInit() local(i, a) (                // basic state: slider defaults + start pattern
@@ -3182,6 +3212,7 @@ function applyPatch(p) (
   patchSel = p;
 );
 
+seqAudio = M_SEQ_A; memcpy(seqAudio, M_SEQ, 4*SEQ_BANK); seqAudioRev = -1;
 tt_pb_init(6, 32, M_PBANK, PB_PSW);
 // Historie (v2.1.0): INIT, DEEP, SQUELCH, SCREAM, HOOVER, DUB
 tt_pb_fname(0, "INIT");  tt_pb_fname(1, "TT-Groove");  tt_pb_fname(2, "TT-BigBoy");
@@ -3194,16 +3225,20 @@ tt_pb_fname(3, "TT-HiImTom!"); tt_pb_fname(4, "TT-OffbeatBaby"); tt_pb_fname(5, 
 @serialize
 
 seqVer = 2;
+seqReading = file_avail(0) >= 0;
 file_var(0, seqVer);
-file_mem(0, M_SEQ, 4*SEQ_BANK);
-// Runs in both directions. On write it is a no-op, because the values
-// are valid anyway; on read it catches corrupted or foreign data.
-// Future format changes belong here via seqVer.
-validateBanks();
-patInit = 1;
-// v1.2: preset bank AFTER the old blob (seqVer + 4 banks stay untouched; old projects end here,
-// file_avail = 0 -> the bank stays empty).
-tt_pb_serialize();
+seqReading ? (
+  // All shipped project formats since v1.0 use version 2. Commit only a complete bank set.
+  seqVer === 2 && file_mem(0, M_SEQ_LOAD, 4*SEQ_BANK) === 4*SEQ_BANK ? (
+    validateBanks(M_SEQ_LOAD);
+    seqEditBegin(); memcpy(M_SEQ, M_SEQ_LOAD, 4*SEQ_BANK); seqEditEnd();
+    patInit = 1;
+    tt_pb_serialize();
+  );
+) : (
+  file_mem(0, M_SEQ, 4*SEQ_BANK);
+  tt_pb_serialize();
+);
 // P25: seit tt_undo() spielt REAPER bei jedem Strg+Z den Zustand ueber diesen Lesezweig in die LAUFENDE Instanz
 // zurueck. Geprueft: hier werden nur M_SEQ (validateBanks klemmt) und die Bank gelesen; Slider stellt REAPER selbst
 // zurueck (@slider -> readSliders/updateParams). Stimme, Stack, seqHeld, Sequencer-Position und SEQ-OUT-Note bleiben
@@ -3223,10 +3258,24 @@ updateParams();
    ============================================================ */
 @block
 
+// One bounded attempt per block. A concurrent edit leaves the previous complete bank audible.
+seqReadRev = atomic_get(seqRevision);
+seqReadRev !== seqAudioRev && atomic_get(seqWriters) === 0 ? (
+  seqNext = seqAudio === M_SEQ_A ? M_SEQ_B : M_SEQ_A;
+  memcpy(seqNext, M_SEQ, 4*SEQ_BANK);
+  atomic_get(seqWriters) === 0 && atomic_get(seqRevision) === seqReadRev ? (
+    seqAudio = seqNext; seqAudioRev = seqReadRev;
+  );
+);
+atomic_get(scopeRequest) === 1 ? (
+  memcpy(M_SCOPE_SEND, M_SCOPE + scopePos, 512 - scopePos);
+  memcpy(M_SCOPE_SEND + 512 - scopePos, M_SCOPE, scopePos);
+  atomic_set(scopeRequest, 2);
+);
 // P25 (A10): Block-Offset und MIDI-Queue zuerst zuruecksetzen. seqRelease() weiter unten (Moduswechsel,
 // Transport-Stopp) schickt sein Note-Off mit smplPos - das stand vorher noch auf der Laenge des Vorblocks.
 // Historie: die Zeile "evN = 0; evRd = 0; smplPos = 0;" stand direkt vor der midirecv-Schleife.
-evN = 0; evRd = 0; smplPos = 0;
+evN = 0; evRd = 0; smplPos = 0; evOverflow = -1;
 
 // v1.5.0: Test-Szenario einspielen (nur mit Test-Freigabe), siehe i303Inject
 (tt_testok() && gmem[I303_DG + 10] > 0) ? ( k303 = gmem[I303_DG + 10]; gmem[I303_DG + 10] = 0; i303Inject(k303); );
@@ -3362,30 +3411,38 @@ while (midirecv(offs, m1, m2, m3)) (
     M_EVT[evN*4] = offs;   M_EVT[evN*4+1] = m1;
     M_EVT[evN*4+2] = m2;   M_EVT[evN*4+3] = m3;
     evN += 1;
-  ) : ( handleMidi(m1, m2, m3); );
+  ) : evOverflow < 0 ? evOverflow = offs;
   // Instrument: notes are consumed. CC/pitchbend/clock keep going.
   stThru = m1 & 0xF0;
   midiThru ? midisend(offs, m1, m2, m3)
-           : ( stThru != 0x80 && stThru != 0x90 ? midisend(offs, m1, m2, m3) );
+           : ( stThru !== 0x80 && stThru !== 0x90 ? midisend(offs, m1, m2, m3) );
 );
 
-// --- Pattern export for the companion ReaScript tt303_pattern_to_midi.lua.
-// Mirrors the CURRENTLY DISPLAYED bank (slider25) unchanged into gmem.
-// Pure copy from M_SEQ, no DSP, no effect on the sound.
-// gmem layout: MIDI_EXPORT_BRIDGE.md, section 3.
-gmem[0] = 30303;                     // handshake / magic
-gmem[1] = 1;                         // layout version
-gmem[2] = gmem[2] + 1;               // heartbeat: running instance
-gmem[3] = floor(slider25);           // displayed bank 0..3 (A..D)
-gmem[4] = slider21;                  // SEQ pattern length, raw (script clamps 1..16)
-gmem[5] = slider23;                  // global SEQ GATE % (non-slide steps)
-gmem[6] = slider22;                  // SEQ SHUFFLE %
-gmem[7] = 36;                        // note number of the original pitch (C2)
-exBase = floor(slider25)*SEQ_BANK;
-exI = 0;
-loop(64,
-  gmem[8 + exI] = M_SEQ[exBase + exI];
-  exI += 1;
+// Legacy bridge v1 for previously installed scripts. Lease one writer in the active project.
+// The packaged action reads the chosen FX's saved state directly, even with audio stopped.
+exportInstance === 0 ? exportInstance = atomic_add(_global.tt303_nextInstance, 1);
+get_host_placement(exportChain, exportFlags);
+!(exportFlags & 4) && atomic_setifequal(_global.tt303_exportBusy, 0, 1) === 0 ? (
+  exportNow = time_precise();
+  (_global.tt303_owner === exportInstance || _global.tt303_owner === 0 ||
+   exportNow - _global.tt303_seen > 1) ? (
+    _global.tt303_owner = exportInstance; _global.tt303_seen = exportNow;
+    gmem[0] = 30303;                     // handshake / magic
+    gmem[1] = 1;                         // layout version
+    gmem[2] = gmem[2] + 1;               // heartbeat: running instance
+    gmem[3] = floor(slider25);           // displayed bank 0..3 (A..D)
+    gmem[4] = slider21;                  // SEQ pattern length, raw (script clamps 1..16)
+    gmem[5] = slider23;                  // global SEQ GATE % (non-slide steps)
+    gmem[6] = slider22;                  // SEQ SHUFFLE %
+    gmem[7] = 36;                        // note number of the original pitch (C2)
+    exBase = floor(slider25)*SEQ_BANK;
+    exI = 0;
+    loop(64,
+      gmem[8 + exI] = seqAudio[exBase + exI];
+      exI += 1;
+    );
+  );
+  atomic_set(_global.tt303_exportBusy, 0);
 );
 
 /* ============================================================
@@ -3397,6 +3454,13 @@ loop(64,
 while (evRd < evN && M_EVT[evRd*4] <= smplPos) (
   handleMidi(M_EVT[evRd*4+1], M_EVT[evRd*4+2], M_EVT[evRd*4+3]);
   evRd += 1;
+);
+
+// On overflow the accepted prefix runs first. Release at the first lost offset,
+// consume the remainder of this block and resume normally in the next block.
+evOverflow >= 0 && smplPos >= evOverflow ? (
+  seqRelease(); allOff(); midiHeld = 0; thN = 0; seqTrans = 0; prevSlide = 0;
+  evOverflow = -1;
 );
 
 // --- Sequencer clock. Odd steps move back on shuffle.
@@ -3421,9 +3485,9 @@ freq = exp(curLog);
 
 // --- Envelopes. Accent runs on a second, faster curve,
 //     the capacitor discharges further independently of it.
-mEnv *= mCoef;
-aEnv *= aDecC;
-accCap *= accDecC;
+mEnv = flushTiny(mEnv*mCoef);
+aEnv = flushTiny(aEnv*aDecC);
+accCap = flushTiny(accCap*accDecC);
 // Review 10.10.2026 (A1): CUTOFF, RESONANCE, ENV MOD und VOLUME werden nicht mehr als Treppe uebernommen (Maus 45 Hz,
 // Blockautomation, CC), sondern mit smC (5 ms) auf ihre Zielwerte geglaettet; baseF im Log-Frequenzraum. Ist alles
 // eingeschwungen, wird exakt auf den Zielwert gesetzt (statischer Klang unveraendert, keine Denormalen). Noten-, Accent-
@@ -3446,7 +3510,7 @@ envStage == 1 ? (
   amp += attInc;
   (attInc >= 0 ? amp >= peakAmp : amp <= peakAmp) ? ( amp = peakAmp; envStage = 2; );
 );
-envStage == 2 ? amp *= susCoef;
+envStage == 2 ? amp = flushTiny(amp*susCoef);
 envStage == 3 ? ( amp *= relCoef; amp < 0.00002 ? ( amp = 0; envStage = 0; ); );
 
 needVoice = amp > 0.00002 || stkN > 0 || envStage > 0 || sliding;
@@ -3526,10 +3590,10 @@ needVoice ? (
   // values would be heard as a click on the next note-on. Hence a short
   // decay of all states here (around 5 ms time constant).
   voice = 0;
-  s1 *= 0.99; s2 *= 0.99; s3 *= 0.99;
-  fbHpX *= 0.99; fbHpY *= 0.99; y3prev *= 0.99;
-  oscHpX *= 0.99; oscHpY *= 0.99; sqHpX *= 0.99; sqHpY *= 0.99;
-  osPrev *= 0.5;
+  s1 = flushTiny(s1*0.99); s2 = flushTiny(s2*0.99); s3 = flushTiny(s3*0.99);
+  fbHpX = flushTiny(fbHpX*0.99); fbHpY = flushTiny(fbHpY*0.99); y3prev = flushTiny(y3prev*0.99);
+  oscHpX = flushTiny(oscHpX*0.99); oscHpY = flushTiny(oscHpY*0.99); sqHpX = flushTiny(sqHpX*0.99); sqHpY = flushTiny(sqHpY*0.99);
+  osPrev = flushTiny(osPrev*0.5);
 );
 
 // --- Drive: the EQ selects the band that gets distorted.
@@ -3572,7 +3636,7 @@ fxDistOn ? (
 ) : (
   // Bypass is true unity — dBand + dRest is dIn again.
   dy = dIn;
-  dPrevIn = dBand; dsPrev *= 0.5;
+  dPrevIn = dBand; dsPrev = flushTiny(dsPrev*0.5);
 );
 
 // --- Ping-pong delay (fully bypassed at mix < 0.5 %)
@@ -3585,20 +3649,20 @@ dlyMix > 0.005 ? (
   fr = dlySamps - floor(dlySamps);
   dl = M_DLY1[rp]*(1 - fr) + M_DLY1[i2]*fr;
   dr = M_DLY2[rp]*(1 - fr) + M_DLY2[i2]*fr;
-  lpL += lpG24*(dl - lpL);
-  lpR += lpG24*(dr - lpR);
-  M_DLY1[dlyPos] = dlyIn + dlyFb2*lpR;
+  lpL = flushTiny(lpL + lpG24*(dl - lpL));
+  lpR = flushTiny(lpR + lpG24*(dr - lpR));
+  M_DLY1[dlyPos] = flushTiny(dlyIn + dlyFb2*lpR);
   M_DLY2[dlyPos] = lpL;
   dlyPos += 1; dlyPos >= dlyBufLen ? dlyPos = 0;
   wetDL = lpL*dlyMix;
   wetDR = lpR*dlyMix;
  ) : (
   wetDL = 0; wetDR = 0;
-  lpL *= 0.995; lpR *= 0.995; dlyLpY *= 0.995;
+  lpL = flushTiny(lpL*0.995); lpR = flushTiny(lpR*0.995); dlyLpY = flushTiny(dlyLpY*0.995);
   // The input high-pass is carried along, otherwise hpPrev stands on an
   // old value when switched back in and the differentiator sees a
   // level jump — that was a plop when turning the mix up.
-  hpPrev = dy; hpY *= 0.995;
+  hpPrev = dy; hpY = flushTiny(hpY*0.995);
   // The write pointer keeps running and lays down silence, so that no
   // old content is preserved in the buffer that comes back when switched in.
   M_DLY1[dlyPos] = 0; M_DLY2[dlyPos] = 0;
@@ -3609,15 +3673,14 @@ dlyMix > 0.005 ? (
 // When switching TO bypass, predelay, combs, allpasses and the output
 // filters are cleared once. Without that the buffers and indices would
 // stand still (combProc/apProc do not run at all in bypass) and on
-// turning back up seconds-old content came back. The one memset costs
+// turning back up seconds-old content came back. Historie (bis 2.1.6): The one memset costs
 // around 220 kB, occurs exactly once at the zero crossing of the knob
 // and lies below one sample time.
 rvbOn = rvbMix > 0.005;
 rvbOn != rvbWas ? (
   rvbWas = rvbOn;
   !rvbOn ? (
-    memset(M_PRE, 0, 8192);
-    memset(M_RVB, 0, rvbTotal);
+    rvbAge = 0; // A tap returns silence until it has been overwritten since bypass.
     // Review 10.10.2026 (A2): der Schleifenzaehler hiess ri, wie ein Zaehler der Sequencer-Zeichnung im @gfx (anderer Thread,
     // gleiche Globale): setzte die Front ri = 0 mitten in der Schleife, wurden Pufferadressen statt der Daempfungszustaende
     // geloescht. Jetzt eigener, nur vom Audiocode benutzter Name rvRi. Historie: ri = 48; loop(16, M_PAR[ri] = 0; ri += 1; );
@@ -3635,7 +3698,7 @@ rvbOn ? (
   eqRHiOn ? ( rvLpY += eqRHiG*(rvIn - rvLpY); rvIn = rvLpY; ) : ( rvLpY = rvIn; );
   M_PRE[prePos] = rvIn;
   prePos += 1; prePos >= preLen ? prePos = 0;
-  rvbX = M_PRE[prePos];
+  rvbX = rvbAge < preLen - 1 ? 0 : M_PRE[prePos];
   sum1 = 0; sum2 = 0;
   i = 0;
   loop(8,
@@ -3652,8 +3715,9 @@ rvbOn ? (
   );
   rhpL = rhpA*(rhpL + w1 - rhpXL); rhpXL = w1;
   rhpR = rhpA*(rhpR + w2 - rhpXR); rhpXR = w2;
-  rlpL += rlpG*(rhpL - rlpL);
-  rlpR += rlpG*(rhpR - rlpR);
+  rlpL = flushTiny(rlpL + rlpG*(rhpL - rlpL));
+  rlpR = flushTiny(rlpR + rlpG*(rhpR - rlpR));
+  rvbAge = min(rvbAge + 1, rvbTotal);
 );
 
 // --- Compressor on dry only, then delay/reverb added (303 punch stays)
@@ -3838,12 +3902,12 @@ ledA > 0.01 ? xrect(501, 39, 62*ledA, 6);
 colInk(1); str303F(572, 20, 3, "MIDI", 70, 13);
 gfx_setfont(2);
 // P25: Schalter ueber sl303set (Historie: sliderN = v; slider_automate(sliderN); paramsDirty = 1;)
-btn(572, 32, 70, 26, slider33 == 1, "THRU") ? ( sl303set(33, 1 - slider33); );
+btn(572, 32, 70, 26, slider33 === 1, "THRU") ? ( sl303set(33, 1 - slider33); );
 gfx_setfont(3);
 colInk(1); str303F(726, 20, 3, "MODE", 74, 13);   // P26 (Historie: xstr(726, 20, "MODE");)
 gfx_setfont(2);
-btn(726, 32, 74, 26, slider1 == 0, "HOST") ? ( sl303set(1, 0); );
-btn(804, 32, 74, 26, slider1 == 1, "SEQ")  ? ( sl303set(1, 1); );
+btn(726, 32, 74, 26, slider1 === 0, "HOST") ? ( sl303set(1, 0); );
+btn(804, 32, 74, 26, slider1 === 1, "SEQ")  ? ( sl303set(1, 1); );
 // P23: Tooltips der Kopfzeile
 tip303_hov(500, 20, 66, 30, "Accent indicator: shows the charge of the accent capacitor and lights on accented notes.");
 tip303_hov(572, 32, 70, 26, "Passes incoming MIDI notes on to the output (CC and pitch bend always pass through).");
@@ -3979,14 +4043,14 @@ tip303_hov(707, 122, 87, 88, "Output volume; raise it when COMP is off (about 5 
 
 gfx_setfont(3); colInk(1); xctr(800, 104, 78, 12, "WAVEFORM");
 gfx_setfont(2);
-btn(800, 118, 78, 22, slider2 == 0, "SAW") ? ( sl303set(2, 0); );
-btn(800, 144, 78, 22, slider2 == 1, "SQUARE") ? ( sl303set(2, 1); );
+btn(800, 118, 78, 22, slider2 === 0, "SAW") ? ( sl303set(2, 0); );
+btn(800, 144, 78, 22, slider2 === 1, "SQUARE") ? ( sl303set(2, 1); );
 tip303_hov(800, 118, 78, 22, "Sawtooth oscillator: bright and buzzy.");
 tip303_hov(800, 144, 78, 22, "Square oscillator: hollower and more nasal than the saw.");
 
 // Accent threshold — belongs to the synthesizer and now stands here;
 // no function in SEQ mode, so only drawn then
-slider1 == 0 ? (
+slider1 === 0 ? (
   // Historie: gfx_setfont(3); colInk(1); xstr(800, 172, "ACCENT VEL");   P26: passend in die Spalte (78) und Zeile (Wert ab y 184)
   colInk(1); str303F(800, 172, 3, "ACCENT VEL", 80, 13);
   gfx_setfont(4); colAcid(1);
@@ -4030,10 +4094,10 @@ btn(134, 254, 44, 18, slider14 == 1, "HARD") ? ( sl303set(14, 1); );
 btn(182, 254, 44, 18, slider14 == 2, "FOLD") ? ( sl303set(14, 2); );
 btn(230, 254, 44, 18, slider14 == 3, "FUZZ") ? ( sl303set(14, 3); );
 
-btn(342, 254, 42, 18, slider17 == 0, "1/8")  ? ( sl303set(17, 0); );
-btn(388, 254, 42, 18, slider17 == 1, "1/8.") ? ( sl303set(17, 1); );
-btn(434, 254, 42, 18, slider17 == 2, "1/4")  ? ( sl303set(17, 2); );
-btn(480, 254, 42, 18, slider17 == 3, "1/2")  ? ( sl303set(17, 3); );
+btn(342, 254, 42, 18, floor(slider17 + 0.5) === 0, "1/8")  ? ( sl303set(17, 0); );
+btn(388, 254, 42, 18, floor(slider17 + 0.5) === 1, "1/8.") ? ( sl303set(17, 1); );
+btn(434, 254, 42, 18, floor(slider17 + 0.5) === 2, "1/4")  ? ( sl303set(17, 2); );
+btn(480, 254, 42, 18, floor(slider17 + 0.5) === 3, "1/2")  ? ( sl303set(17, 3); );
 
 // Compressor: own column on the right (divider at 762). ON/OFF in the
 // button row, MIX as a knob (id 18) in the knob row. Drawing only.
@@ -4146,10 +4210,15 @@ xline(16, 430, 884, 430);
 gi = 1;
 loop(7, xline(16 + gi*108.5, 400, 16 + gi*108.5, 460); gi += 1; );
 colAcid(1);
+atomic_get(scopeRequest) === 2 ? (
+  memcpy(M_SCOPE_VIEW, M_SCOPE_SEND, 512);
+  atomic_set(scopeRequest, 0);
+);
+atomic_setifequal(scopeRequest, 0, 1);
 gi = 0;
 loop(256,
   sxp = OX + (18 + 864*gi/255)*SC;
-  sv  = M_SCOPE[(scopePos + gi*2) % 512];
+  sv  = M_SCOPE_VIEW[gi*2];
   syp = OY + (430 - max(-1.1, min(1.1, sv))*26)*SC;
   gi == 0 ? ( gfx_x = sxp; gfx_y = syp; ) : gfx_lineto(sxp, syp, 1);
   gi += 1;
@@ -4165,7 +4234,7 @@ tip303_hov(14, 398, 872, 64, "Oscilloscope; readout: note, pitch, current filter
 /* ---------- Panel SEQUENCER / MIDI ---------- */
 panelBox(14, 470, 872, 250);
 
-slider1 == 1 ? (
+slider1 === 1 ? (
 
   bb = floor(slider25)*SEQ_BANK;
 
@@ -4245,32 +4314,38 @@ slider1 == 1 ? (
   // assign the positions — minimum distance 10 to each other, right
   // margin up to 880. That way nothing overlaps, no matter how wide the
   // font is when dragging the window open or with a fallback font.
-  gfx_setfont(3);
-  sprintf(#klbl, "LEN");  sprintf(#kval, "%d", floor(slider21));
-  gfx_measurestr(#klbl, kw1, kh1); gfx_measurestr(#kval, vw1, vh1);
-  // Historie: wq1 = kw1 + 6 + vw1;
-  wq1 = (kw1 + vw1)/SC + 6;   // v2.1.2 (A2): Pixel -> Raster
-  sprintf(#klbl, "SHUF"); sprintf(#kval, "%d %%", floor(slider22));
-  gfx_measurestr(#klbl, kw2, kh1); gfx_measurestr(#kval, vw2, vh1);
-  // Historie: wq2 = kw2 + 6 + vw2;
-  wq2 = (kw2 + vw2)/SC + 6;   // v2.1.2 (A2): Pixel -> Raster
-  sprintf(#klbl, "GATE"); sprintf(#kval, "%d %%", floor(slider23));
-  gfx_measurestr(#klbl, kw3, kh1); gfx_measurestr(#kval, vw3, vh1);
-  // Historie: wq3 = kw3 + 6 + vw3;
-  wq3 = (kw3 + vw3)/SC + 6;   // v2.1.2 (A2): Pixel -> Raster
+  seqLabelFont = 3;
+  loop(2,
+    gfx_setfont(seqLabelFont);
+    sprintf(#klbl, "LEN");  sprintf(#kval, "%d", floor(slider21));
+    gfx_measurestr(#klbl, kw1, kh1); gfx_measurestr(#kval, vw1, vh1);
+    // Historie: wq1 = kw1 + 6 + vw1;
+    wq1 = (kw1 + vw1)/SC + 6;   // v2.1.2 (A2): Pixel -> Raster
+    sprintf(#klbl, "SHUF"); sprintf(#kval, "%d %%", floor(slider22));
+    gfx_measurestr(#klbl, kw2, kh1); gfx_measurestr(#kval, vw2, vh1);
+    // Historie: wq2 = kw2 + 6 + vw2;
+    wq2 = (kw2 + vw2)/SC + 6;   // v2.1.2 (A2): Pixel -> Raster
+    sprintf(#klbl, "GATE"); sprintf(#kval, "%d %%", floor(slider23));
+    gfx_measurestr(#klbl, kw3, kh1); gfx_measurestr(#kval, vw3, vh1);
+    // Historie: wq3 = kw3 + 6 + vw3;
+    wq3 = (kw3 + vw3)/SC + 6;   // v2.1.2 (A2): Pixel -> Raster
+    wq1 + wq2 + wq3 + 20 > 230 ? seqLabelFont = 7;
+  );
   qx1 = 690 - wq1*0.5;
   qx2 = max(qx1 + wq1 + 10, 770 - wq2*0.5);
   qx3 = max(qx2 + wq2 + 10, 849 - wq3*0.5);
   qx3 = min(qx3, 880 - wq3);
   qx2 = min(qx2, qx3 - wq2 - 10);
-  qx1 = min(qx1, qx2 - wq1 - 10);
-  sprintf(#klbl, "LEN");  sprintf(#kval, "%d", floor(slider21));     kvLabel(qx1, 528);
-  sprintf(#klbl, "SHUF"); sprintf(#kval, "%d %%", floor(slider22));  kvLabel(qx2, 528);
-  sprintf(#klbl, "GATE"); sprintf(#kval, "%d %%", floor(slider23));  kvLabel(qx3, 528);
+  qx1 = max(650, min(qx1, qx2 - wq1 - 10));
+  qx2 = max(qx2, 650 + 230/3); qx3 = max(qx3, 650 + 460/3);
+  sprintf(#klbl, "LEN");  sprintf(#kval, "%d", floor(slider21));     kvLabel(qx1, 528, qx2 - 2);
+  sprintf(#klbl, "SHUF"); sprintf(#kval, "%d %%", floor(slider22));  kvLabel(qx2, 528, qx3 - 2);
+  sprintf(#klbl, "GATE"); sprintf(#kval, "%d %%", floor(slider23));  kvLabel(qx3, 528, 880);
   tip303_hov(650, 484, 80, 56, "Pattern length, 1 to 16 steps; steps beyond it are dimmed and skipped.");
   tip303_hov(730, 484, 80, 56, "Shuffle: pushes every second step later (0 to 75 %) for swing.");
   tip303_hov(810, 484, 76, 56, "Gate length as a percentage of a step, 10 to 100 %; steps with SLD stay held.");
 
+  gfx_setfont(3);
   // --- Row labels
   // P25 (A12): reichen sie bei grossen FONT-2-Stufen ueber x 50 ins Raster (GRID_X 52), Notschrift Slot 7.
   colInk(1);
@@ -4308,9 +4383,9 @@ slider1 == 1 ? (
       // Historie: M_SEQ[bb + gi*4 + SF_NOTE] = min(SEQ_NHI, max(SEQ_NLO, SEQ_NLO + floor((LANE_Y + LANE_H - mY)/ROW_H)));
       stNew = min(SEQ_NHI, max(SEQ_NLO,
         SEQ_NLO + floor((LANE_Y + LANE_H - mY)/ROW_H)));
-      stNew != M_SEQ[bb + gi*4 + SF_NOTE] ? ( M_SEQ[bb + gi*4 + SF_NOTE] = stNew; tt_undo(); );
+      stNew != M_SEQ[bb + gi*4 + SF_NOTE] ? ( seqSetField(bb + gi*4 + SF_NOTE, stNew); tt_undo(); );
     );
-    uiRClk && inBox(cx0, LANE_Y, 50, LANE_H) ? ( M_SEQ[bb + gi*4 + SF_GATE] = 1 - M_SEQ[bb + gi*4 + SF_GATE]; tt_undo(); );
+    uiRClk && inBox(cx0, LANE_Y, 50, LANE_H) ? ( seqSetField(bb + gi*4 + SF_GATE, 1 - M_SEQ[bb + gi*4 + SF_GATE]); tt_undo(); );
 
     nn = M_SEQ[bb + gi*4 + SF_NOTE];
     ly = LANE_Y + LANE_H - (nn - SEQ_NLO + 1)*ROW_H;
@@ -4338,10 +4413,10 @@ slider1 == 1 ? (
       uiClick && hitc ? (
         paintRow = ri + 1;
         paintVal = 1 - M_SEQ[bb + gi*4 + fld];
-        M_SEQ[bb + gi*4 + fld] = paintVal; tt_undo();
+        seqSetField(bb + gi*4 + fld, paintVal); tt_undo();
       ) : (
         // Historie: uiLmb && paintRow == ri + 1 && hitc ? ( M_SEQ[bb + gi*4 + fld] = paintVal; );
-        uiLmb && paintRow == ri + 1 && hitc && M_SEQ[bb + gi*4 + fld] != paintVal ? ( M_SEQ[bb + gi*4 + fld] = paintVal; tt_undo(); );
+        uiLmb && paintRow == ri + 1 && hitc && M_SEQ[bb + gi*4 + fld] != paintVal ? ( seqSetField(bb + gi*4 + fld, paintVal); tt_undo(); );
       );
       M_SEQ[bb + gi*4 + fld] ? (
         ri == 0 ? colAcid(0.90) : ri == 1 ? colWhite(0.90) : colAcid(0.50);
@@ -4459,10 +4534,10 @@ tt_pa = tt_pb_post(hdrBarX, OY + 3*SC, SC);
 // Slider (slider_automate meldet sie selbst); SAVE/RENAME/COPY/DELETE meldet das Preset-Modul.
 // v2.1.1: Werks-Presets bringen jetzt auch das Pattern (vier Baenke) mit -> Undo-Punkt wie beim Anwender-Slot.
 // Historie: tt_pa == 1 ? ( applyPatch(tt_pb_arg); )
-tt_pa == 1 ? ( applyPatch(tt_pb_arg); tt_undo(); )
-: tt_pa == 2 ? ( tt_pb_fetch(tt_pb_arg) > 0 ? ( pbApply(); tt_undo(); ); )
-: tt_pa == 3 ? ( pbCapture(); tt_pb_commit(tt_pb_arg, PB_PSW); )
-: tt_pa == 4 ? ( pbInit(); tt_undo(); );
+tt_pa === 1 ? ( applyPatch(tt_pb_arg); tt_undo(); )
+: tt_pa === 2 ? ( tt_pb_fetch(tt_pb_arg) > 0 ? ( pbApply(); tt_undo(); ); )
+: tt_pa === 3 ? ( pbCapture(); tt_pb_commit(tt_pb_arg, PB_PSW); )
+: tt_pa === 4 ? ( pbInit(); tt_undo(); );
 tt_pb_track(pbSum());
 tthc = tth_post(hdrOptX, OY + 3*SC, SC);
 tthc >= 0 ? ( slider36 = tthc; sliderchange(slider36); slider_automate(slider36); );
