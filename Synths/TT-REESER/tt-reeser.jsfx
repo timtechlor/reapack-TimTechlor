@@ -1,7 +1,7 @@
-desc:TT-REESER Reese Bass Synth v1.0.1
+desc:TT-REESER Reese Bass Synth v1.0.2
 // @description TT-REESER - Reese / neuro / DnB / speed garage bass synth with formant filter
 // @author TimTechlor
-// @version 1.0.1
+// @version 1.0.2
 // @link Manual https://timtechlor.de/docs/tt-reeser-manual.html
 // @license MIT
 // @tags synth bass reese neuro dnb garage formant vowel instrument
@@ -12,6 +12,7 @@ desc:TT-REESER Reese Bass Synth v1.0.1
 //   [nomain] img/tt-reeser/tt-reeser-interact.png
 //   [nomain] img/tt-reeser/tt-reeser-presets.png
 //   [nomain] img/tt-reeser/tt-reeser-sounds.jpg
+//   [nomain] audio/tt-reeser/*.mp3
 //   tt-reeser-manual.html
 // @about
 //   # TT-REESER
@@ -30,6 +31,7 @@ desc:TT-REESER Reese Bass Synth v1.0.1
 //   Quick start: put it on a track, play MIDI. Pick a preset with the bar in the header, drag the vowel pad, turn CUTOFF.
 //   Hidden sliders carry the first 57 parameters for host automation; the rest is saved in the plug-in state.
 // @changelog
+//   1.0.2 - FIX: loading a project state, a REAPER preset or an undo step now also drops a preset choice that was queued in the preset bar before the state arrived (it could overwrite the restored parameters a moment later). Comments corrected. No parameter, sound or saved-data changes.
 //   1.0.1 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
 //   1.0.0 - First stable release. 124 new factory presets (reese, hoover, speed garage and more; 215 + INIT in total), appended after the existing ones so projects keep their sounds; two new oscillator waveforms for A and B, FOLD (sine wavefolder) and HOLLOW (sine plus third harmonic), existing waveforms unchanged; the PRESET parameter range grows from 127 to 255. Filter, effects and UI as in 0.10.6. TT-REESER is MIT-licensed and free. It is no longer actively developed: bug fixes will follow, feature requests will be considered.
 //   0.10.6 - FIX: switching a sounding voice from mono to stereo (SPREAD or UNISON change) no longer clicks on the right channel (the right filter and formant state follow the left one). The velocity gain of a voice starting from silence is set at once instead of gliding in from zero or from the previous note. Synced delay stays on the beat grid at slow tempos (halved instead of clamped at 2.5 s). The reverb input high-pass no longer stays subnormal after silence. Loading a chunk with an unknown format version discards the rest of the chunk, so the preset bank is not read from foreign values. Chorus comment corrected. The filter response display now shows the resonance peak in LP12, BP and HP and the resonance level compensation in all modes (display only). PINK noise follows Kellet exactly (slightly less bright at the top, below about 1.5 dB). Dead code removed. Saving a user preset no longer stores the factory-preset number. Delay and peak states flush tiny values. The small title honors the FONT 1 color. Synced sample-and-hold detects block-boundary wraps. Chorus delays interpolate between control ticks. Reverb size changes slew the delay lengths. Serialization signals loaded state only after reading and leaves parameters alone when writing. Polyphonic repeated notes release one oldest voice per note-off. Pending preset loads cannot overwrite one another. Drive fades in near zero and tracks the tone state. Delay and reverb fade out their wet mix. Preset selection queues the latest action. Delay time snaps on preset changes. Scope trigger search covers the full safe window. MIDI overflow retains the latest matching state. Comments and thread-local capture were corrected.
@@ -467,9 +469,9 @@ tth_gmb == 0 ? ( tth_gmb = 5190; );
 function tt_testok() ( gmem[tth_gmb - 1] == 20261001; );
 function tth_testcmd() (
   tth_gm = gmem[tth_gmb];
-  tth_gm == 1 ? ( tth_open = 1; gmem[tth_gmb] = 0; )
-  : tth_gm == 2 ? ( tth_open = 0; gmem[tth_gmb] = 0; )
-  : tth_gm == 3 ? (
+  tth_gm === 1 ? ( tth_open = 1; gmem[tth_gmb] = 0; )
+  : tth_gm === 2 ? ( tth_open = 0; gmem[tth_gmb] = 0; )
+  : tth_gm === 3 ? (
       tth_f1sz = max(-4, min(8, floor(gmem[tth_gmb + 1]))); tth_f2sz = max(-4, min(8, floor(gmem[tth_gmb + 2])));
       gmem[tth_gmb + 3] >= 0 ? (
         tth_ctgt = max(0, min(2, floor(gmem[tth_gmb + 3])));
@@ -479,7 +481,7 @@ function tth_testcmd() (
       : gmem[tth_gmb + 7] == -2 ? ( tth_f1on = 0; tth_f2on = 0; tth_bgon = 0; tth_f1sz = 0; tth_f2sz = 0; tth_apply(tth_cur); );
       gmem[tth_gmb] = 0;
     )
-  : tth_gm == 4 ? (
+  : tth_gm === 4 ? (
       gmem[tth_gmb + 10] = tth_f1sz; gmem[tth_gmb + 11] = tth_f2sz;
       gmem[tth_gmb + 12] = tth_f1on; gmem[tth_gmb + 13] = tth_f1R; gmem[tth_gmb + 14] = tth_f1G; gmem[tth_gmb + 15] = tth_f1B;
       gmem[tth_gmb + 16] = tth_f2on; gmem[tth_gmb + 17] = tth_f2R; gmem[tth_gmb + 18] = tth_f2G; gmem[tth_gmb + 19] = tth_f2B;
@@ -491,7 +493,7 @@ function tth_testcmd() (
       gmem[tth_gmb + 35] = gfx_w; gmem[tth_gmb + 36] = gfx_h; gmem[tth_gmb + 37] = tth_vbar + 2*tth_hbar;   // 10.10.2026: Fenstermass und Scrollleisten (Test)
       gmem[tth_gmb] = 0;
     )
-  : tth_gm == 5 ? (
+  : tth_gm === 5 ? (
       gmem[tth_gmb + 10] = tth_cr(tth_dmR, tth_dmG, tth_dmB, tth_pnR, tth_pnG, tth_pnB);
       gmem[tth_gmb + 11] = tth_cr(tth_ikR, tth_ikG, tth_ikB, tth_pnR, tth_pnG, tth_pnB);
       gmem[tth_gmb + 12] = tth_cr(tth_alR, tth_alG, tth_alB, tth_pnR, tth_pnG, tth_pnB);
@@ -501,10 +503,10 @@ function tth_testcmd() (
       gmem[tth_gmb + 16] = tth_cr(accR, accG, accB, tth_bgR, tth_bgG, tth_bgB);
       gmem[tth_gmb] = 0;
     )
-  : tth_gm == 6 ? ( tth_apply(max(0, min(9, floor(gmem[tth_gmb + 1])))); gmem[tth_gmb] = 0; )
-  : tth_gm == 7 ? ( tth_tipoff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; gmem[tth_gmb] = 0; )
-  : tth_gm == 8 ? ( tth_size(gmem[tth_gmb + 1]); gmem[tth_gmb] = 0; )
-  : tth_gm == 9 ? ( tth_autooff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; !tth_autooff ? tth_afreq = 1; gmem[tth_gmb] = 0; );      // 10.10.2026: AUTO FIT setzen (1 = an)
+  : tth_gm === 6 ? ( tth_apply(max(0, min(9, floor(gmem[tth_gmb + 1])))); gmem[tth_gmb] = 0; )
+  : tth_gm === 7 ? ( tth_tipoff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; gmem[tth_gmb] = 0; )
+  : tth_gm === 8 ? ( tth_size(gmem[tth_gmb + 1]); gmem[tth_gmb] = 0; )
+  : tth_gm === 9 ? ( tth_autooff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; !tth_autooff ? tth_afreq = 1; gmem[tth_gmb] = 0; );      // 10.10.2026: AUTO FIT setzen (1 = an)
 );
 
 // ---------- P25: Host-Meldungen aus @gfx (gemessen in REAPER, _shared/spikes/spk_hostnotify) ----------
@@ -1233,7 +1235,7 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
     i = 0;
     while (ok && i < sw) (
       k = 0; file_var(0, k);
-      ok = (k < 0 && i - k <= sw) || (k > 0 && i + k <= sw);
+      ok = k === floor(k) && k !== 0 && abs(k) <= sw - i;
       i0 = i; i += ok ? abs(k) : 0;
       (ok && k > 0) ? ( ok = file_mem(0, tt_pb_buf + i0, k) == k; );   // Review 11.10.2026. Historie: file_mem(0, tt_pb_buf + i0, k);
     );
@@ -1287,7 +1289,7 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
       abs(m - TTPB_MAGIC) < 256 ? (
         ver = 0; nu = 0; sw = 0; cu = 0; ck = 0;
         file_var(0, ver); file_var(0, nu); file_var(0, sw); file_var(0, cu); file_var(0, ck);
-        (ver == 1 && nu >= 1 && nu <= tt_pb_nusr && sw >= 1 && sw <= tt_pb_wps) ? (   // P22: Alt-Chunk mit weniger Anwender-Slots bleibt ladbar (Rest = leer)
+        (ver === 1 && nu === floor(nu) && nu >= 1 && nu <= tt_pb_nusr && sw === floor(sw) && sw >= 1 && sw <= tt_pb_wps) ? (   // P22: an old chunk with fewer user slots stays loadable (rest = empty)
           // P24: Slots, die der Chunk nicht mitbringt (nu < tt_pb_nusr), ausdruecklich leeren - sonst blieben die
           // Presets der bisherigen Instanz in den hinteren Slots stehen.
           ok = 1; j = nu;
@@ -1336,7 +1338,7 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
                 // exakt v1: ein unbekannter Spaeter-Block wird nicht fehlinterpretiert
                 // (der Zeiger bleibt dann stehen - der Stil-Block ist der letzte im Chunk,
                 // beim naechsten Speichern wird er ohnehin neu geschrieben)
-                (v2 == 1 || v2 == 2 || v2 == 3 || v2 == 4) ? (       // P23: v2 = v1 + ein Wert dahinter (tth_tipoff); 10.10.2026: v4 = v3 + tth_autooff (Historie: v2 == 1 || v2 == 2 || v2 == 3)
+                (v2 === 1 || v2 === 2 || v2 === 3 || v2 === 4) ? (       // P23: v2 = v1 + one value behind it (tth_tipoff); 10.10.2026: v4 = v3 + tth_autooff (history: v2 == 1 || v2 == 2 || v2 == 3)
                   file_var(0, tth_f1sz); file_var(0, tth_f2sz);
                   file_var(0, tth_f1on); file_var(0, tth_f1R); file_var(0, tth_f1G); file_var(0, tth_f1B);
                   file_var(0, tth_f2on); file_var(0, tth_f2R); file_var(0, tth_f2G); file_var(0, tth_f2B);
@@ -1359,7 +1361,7 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
                     m3 = 0; file_var(0, m3);
                     abs(m3 - TTPB_MAG3) < 256 ? (
                       v3 = 0; mk = 0; file_var(0, v3); file_var(0, mk);
-                      tt_pb_stk = (v3 == 1 && mk > 0.5) ? 1 : 0;
+                      tt_pb_stk = (v3 === 1 && mk > 0.5) ? 1 : 0;
                     );
                   );
                   tth_edit=0; tth_cdrag=0; tth_sdrag=0; tth_stini=0;
@@ -2147,7 +2149,7 @@ UKIT_VER    = 8;     // Kit-Version (uikit_ver() liefert dieselbe Zahl); v8: 23.
 CRV_MAXPTS  = 32;    // max. Punkte je Kurve
 CRV_SIZE    = 98;    // Slots je Kurve: [0]=n, [1]=frei, dann 3 Werte je Punkt (x, y, Spannung)
 CRV_MINDX   = 0.002; // Mindestabstand zweier Punkte in x (beim Setzen/Ziehen)
-UK_IMG      = 1000;  // Bildpuffer-Nummer fuer den gecachten Grund (uikit_ground2); Produkte meiden 1000
+UK_IMG      = 126;   // Bildpuffer im dokumentierten Bereich 0..127 (Regel 44); 127 = Wortmarke, 126 frei
 // Akzent-Vorbelegung auch schon zur Initzeit (uikit_begin holt sie sonst nach)
 (accR == 0 && accG == 0 && accB == 0) ? ( accR = 0.224; accG = 1.000; accB = 0.078; );
 
@@ -2300,7 +2302,7 @@ function curve_move(base, idx, x, y) local(n, p, lo, hi, ox, oy, res) (
 
 // Serialisierung (@serialize): CRV_SIZE Slots kopieren
 function curve_save(base, dst) ( memcpy(dst, base, CRV_SIZE); );
-function curve_load(base, src) ( memcpy(base, src, CRV_SIZE); );
+function curve_load(base, src) ( memcpy(base, src, CRV_SIZE); base[0] = min(CRV_MAXPTS, max(2, floor(base[0]))); );   // no loop(-1) from damaged data
 
 // ---------- Optik-Bausteine (v2) ----------
 
@@ -2527,7 +2529,7 @@ function ukf_kctl(id, cx, cy, r, val, vmn, vmx, def, st) local(nv, hot, sh, dv) 
 function ukf_knob(id, cx, cy, r, val, vmn, vmx, def, st) local(nv, t, t0, ta, tb, act, rb, a, k, ax, ay) (
   nv = ukf_kctl(id, cx, cy, r, val, vmn, vmx, def, st);
   act = ukf_khot;
-  t = ukf_cl01((nv - vmn)/(vmx - vmn));
+  t = vmx > vmn ? ukf_cl01((nv - vmn)/(vmx - vmn)) : 0;
   t0 = (vmn < 0 && vmx > 0 && abs(def) < 0.0001) ? (0 - vmn)/(vmx - vmn) : 0;
   ta = min(t, t0); tb = max(t, t0);
   rb = r - 6;
@@ -2574,7 +2576,7 @@ function ukf_hsl(id, x, y, w, h, val, vmn, vmx, def, st) local(nv, hot, t, sh, c
     nv = min(vmx, max(vmn, nv));
     mouse_wheel = 0;
   );
-  t = ukf_cl01((nv - vmn)/(vmx - vmn));
+  t = vmx > vmn ? ukf_cl01((nv - vmn)/(vmx - vmn)) : 0;
   act = hot || dragId == id;
   cy = y + h*0.5;
   gfx_set(1, 1, 1, 0.08); xrrect(x, cy - 2, w, 4, 2, 1);
@@ -3021,7 +3023,7 @@ function curve_edit(id, x, y, w, h, base, gridX, gridY, phase)
     d <= best ? ( best = d; hit = i; );
     i += 1;
   );
-  nxv = (mX - x)/w; nyv = 1 - (mY - y)/h;
+  nxv = w > 0 ? (mX - x)/w : 0; nyv = h > 0 ? 1 - (mY - y)/h : 0;
   sx = (gridX > 0 && !sh) ? floor(nxv*gridX + 0.5)/gridX : nxv;      // Raster-Einrasten (Shift = frei)
   sy = (gridY > 0 && !sh) ? floor(nyv*gridY + 0.5)/gridY : nyv;
   uiRClk && hov && hit >= 0 ? (
@@ -3038,7 +3040,7 @@ function curve_edit(id, x, y, w, h, base, gridX, gridY, phase)
       curve_del(base, uk_cAdd);
       seg = curve_seg(base, min(1, max(0, nxv)));
       base[4 + 3*seg] = 0;
-      uk_cAdd = -1; clickWait = 0; chg = 1;
+      uk_cAdd = -1; clickWait = 0; dragId = -1; uk_cMode = 0; chg = 1;
     )
     : hit >= 0 ? (
       dragId = id; uk_cMode = 1; uk_cIdx = hit; uk_cAdd = -1;
@@ -3163,6 +3165,7 @@ uk_iniB != 1 ? ( uk_iniB = 1; uk_bDbl = -1; uk_bLast = -1; uk_bV = 0; uk_sLast =
 function bars_edit(id, x, y, w, h, base, n, vmn, vmx, def, cursor)
   local(chg, i, bw, idx, v, hov, k, a, b, va, vb, top, ib, y0, y1, bl) (
   chg = 0;
+  n = max(1, n);   // rule 17: no idx = -1 / base[-1]
   bw = w/n;
   hov = inBox(x, y, w, h);
   idx = min(n - 1, max(0, floor((mX - x)/bw)));
@@ -3242,6 +3245,7 @@ function bars_edit(id, x, y, w, h, base, n, vmn, vmx, def, cursor)
 // cursor = laufender Schritt oder -1. Rueckgabe 1 bei Aenderung.
 function steps_row(id, x, y, w, h, base, n, cursor) local(chg, i, bw, idx, hov, a, b, k, on) (
   chg = 0;
+  n = max(1, n);   // rule 17: no idx = -1 / base[-1]
   bw = w/n;
   hov = inBox(x, y, w, h);
   idx = min(n - 1, max(0, floor((mX - x)/bw)));
@@ -17197,7 +17201,7 @@ function ui_header() local(lvl, ui_hw, ui_hh) (
 rs_fxnSr != srate ? ( rs_fxnSr = srate; rs_fxn_reset(); );
 tth_sync(slider65);      // Farbschema aus dem versteckten Slider (Theme-Modul, Options-Box)
 // P25 (Harmonisierung Punkt 6): die EINE Versionsstelle im Code; die Front zeichnet #tt_ver (tt_vertag in ui_header).
-strcpy(#tt_ver, "v1.0.1");
+strcpy(#tt_ver, "v1.0.2");
 
 @slider
 // Host-Automation/Presets/Laden: Slider in das Modell spiegeln
@@ -17282,7 +17286,8 @@ rs_p[P_PRESET] > RS_NPRESET - 1 ? ( rs_p[P_PRESET] = RS_NPRESET - 1; tt_slset(P_
 // Wert ohne neue Auswahl (rs_pbLastP = -1; die Auswahl stellt tt_pb_serialize her). Host-Automation des PRESET-Sliders
 // (ohne @serialize) laedt wie bisher.
 rs_serIn > 0 ? (
-  rs_serIn > 1 ? ( rs_req_preset = -1; rs_pbreq = 0; rs_pbwait = 0; );
+  // 1.0.2 (review rs-codex): the preset choice queued in the bar (rs_pbNextA, written by @gfx) also predates the state and is dropped.
+  rs_serIn > 1 ? ( rs_req_preset = -1; rs_pbreq = 0; rs_pbwait = 0; rs_pbNextA = 0; );
   rs_curPreset = rs_p[P_PRESET];
   rs_pbLastP = -1;
   rs_slewSnap = 1;
@@ -17656,9 +17661,9 @@ ui_tip = -1;
 ui_pa = tt_pb_post(OX + 496*SC, OY + 0*SC, SC);
 rs_pbAct(ui_pa, tt_pb_arg);
 // PRESET-Parameter von aussen geaendert (Host-Automation): Leiste folgt (nicht waehrend eines Ladeauftrags).
-// Review zcode 17.10.2026 (K1): Historie - die Zahl 58 unten ist veraltet; RS_NPRESET = 92 Eintraege = INIT + 91 Werks-Presets.
-// P25 (A8): Werte ab RS_NPRESET (Slider reicht bis 127, RS_NPRESET = 92 Eintraege) klemmt der @block auf das letzte Werks-Preset;
-// die Leiste zeigt nie einen Index >= RS_NPRESET (vorher: Name eines Anwender-Slots). Historie: tt_pb_select(1, rs_pbLastP);
+// Status 1.0.x: RS_NPRESET = 216 entries = INIT + 215 factory presets, the PRESET slider runs to 255. (History: 92 entries, slider to 127; the number 58 below is older still.)
+// P25 (A8): values from RS_NPRESET upward are clamped by the @block to the last factory preset;
+// the bar never shows an index >= RS_NPRESET (before: the name of a user slot). History: tt_pb_select(1, rs_pbLastP);
 // P25 (A2): rs_pbLastP = -1 setzt der @block nach einem Zustand von aussen (@serialize: Projekt, REAPER-Preset, Undo) -
 // dann uebernimmt die Leiste den Wert ohne neue Auswahl (die Auswahl stellt tt_pb_serialize selbst her).
 rs_pbLastP < 0 ? rs_pbLastP = rs_p[P_PRESET]

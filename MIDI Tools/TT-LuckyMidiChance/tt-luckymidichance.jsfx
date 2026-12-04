@@ -1,8 +1,7 @@
 desc:TT-LuckyMidiChance (probability + generative MIDI processor) [Tim Techlor]
 // @description TT-LuckyMidiChance - Probability and generative MIDI processor
 // @author TimTechlor
-// @version 1.6.2
-// Historie: Manual und Screenshots dieser Version nachgezogen (2026-11-22).
+// @version 1.6.3
 // @license MIT
 // @tags midi probability generative chance euclidean ratchet strum humanize
 // @link Manual https://timtechlor.de/docs/tt-luckymidichance-manual.html
@@ -29,6 +28,7 @@ desc:TT-LuckyMidiChance (probability + generative MIDI processor) [Tim Techlor]
 //   randomness is reproducible. Operated entirely from the drawn front
 //   panel — parameters stay automatable.
 // @changelog
+//   1.6.3 - Shared UI-kit corrections, no sound or parameter changes: the image buffer number is inside the documented range, value bars and drawn curves are guarded against division by zero, a double-click that ends a drag resets the drag state, curve data and the stored preset-bank header are checked more strictly when a state is loaded, and the theme command word is compared exactly. Saved data is unchanged.
 //   1.6.2 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
 //   1.6.1 - FIX: value labels next to a caption keep their gap at every UI size. The caption width was scaled twice.
 //   1.6.0 - Front: the processing is easier to follow. MONITOR shows the processing order as stages (IN > COND > EUCLID > CHANCE > MUTATE > HUMAN > STRUM > RATCH > OUT; lit = enabled, the dot flashes when a stage handles a note) and a DROPS row that splits EV DROP by cause (COND, EUCLID, CHANCE, MUTATE, QUEUE; the five add up to EV DROP). COND shows OPEN / CLOSED and the bar position in its cycle. The EUCLID ring marks the last checked note (green = pulse, amber = veto). MUTATE has a hit LED; its target CHANCE is now shown as GATE FLIP (same setting, presets unchanged). HUMAN DEVIATE shows the last note's final velocity change and delay, STRUM the last added strum delay, RATCHET the last scheduled hit count. Knobs in HUMAN DEVIATE and EUCLID & MUTATE are centred; LED flashes run on time instead of frame rate; SEED tooltips explain FREE and LOCKED more precisely. MIDI processing and random sequences unchanged.
@@ -437,9 +437,9 @@ tth_gmb == 0 ? ( tth_gmb = 5190; );
 function tt_testok() ( gmem[tth_gmb - 1] == 20261001; );
 function tth_testcmd() (
   tth_gm = gmem[tth_gmb];
-  tth_gm == 1 ? ( tth_open = 1; gmem[tth_gmb] = 0; )
-  : tth_gm == 2 ? ( tth_open = 0; gmem[tth_gmb] = 0; )
-  : tth_gm == 3 ? (
+  tth_gm === 1 ? ( tth_open = 1; gmem[tth_gmb] = 0; )
+  : tth_gm === 2 ? ( tth_open = 0; gmem[tth_gmb] = 0; )
+  : tth_gm === 3 ? (
       tth_f1sz = max(-4, min(8, floor(gmem[tth_gmb + 1]))); tth_f2sz = max(-4, min(8, floor(gmem[tth_gmb + 2])));
       gmem[tth_gmb + 3] >= 0 ? (
         tth_ctgt = max(0, min(2, floor(gmem[tth_gmb + 3])));
@@ -449,7 +449,7 @@ function tth_testcmd() (
       : gmem[tth_gmb + 7] == -2 ? ( tth_f1on = 0; tth_f2on = 0; tth_bgon = 0; tth_f1sz = 0; tth_f2sz = 0; tth_apply(tth_cur); );
       gmem[tth_gmb] = 0;
     )
-  : tth_gm == 4 ? (
+  : tth_gm === 4 ? (
       gmem[tth_gmb + 10] = tth_f1sz; gmem[tth_gmb + 11] = tth_f2sz;
       gmem[tth_gmb + 12] = tth_f1on; gmem[tth_gmb + 13] = tth_f1R; gmem[tth_gmb + 14] = tth_f1G; gmem[tth_gmb + 15] = tth_f1B;
       gmem[tth_gmb + 16] = tth_f2on; gmem[tth_gmb + 17] = tth_f2R; gmem[tth_gmb + 18] = tth_f2G; gmem[tth_gmb + 19] = tth_f2B;
@@ -461,7 +461,7 @@ function tth_testcmd() (
       gmem[tth_gmb + 35] = gfx_w; gmem[tth_gmb + 36] = gfx_h; gmem[tth_gmb + 37] = tth_vbar + 2*tth_hbar;   // 10.10.2026: Fenstermass und Scrollleisten (Test)
       gmem[tth_gmb] = 0;
     )
-  : tth_gm == 5 ? (
+  : tth_gm === 5 ? (
       gmem[tth_gmb + 10] = tth_cr(tth_dmR, tth_dmG, tth_dmB, tth_pnR, tth_pnG, tth_pnB);
       gmem[tth_gmb + 11] = tth_cr(tth_ikR, tth_ikG, tth_ikB, tth_pnR, tth_pnG, tth_pnB);
       gmem[tth_gmb + 12] = tth_cr(tth_alR, tth_alG, tth_alB, tth_pnR, tth_pnG, tth_pnB);
@@ -471,10 +471,10 @@ function tth_testcmd() (
       gmem[tth_gmb + 16] = tth_cr(accR, accG, accB, tth_bgR, tth_bgG, tth_bgB);
       gmem[tth_gmb] = 0;
     )
-  : tth_gm == 6 ? ( tth_apply(max(0, min(9, floor(gmem[tth_gmb + 1])))); gmem[tth_gmb] = 0; )
-  : tth_gm == 7 ? ( tth_tipoff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; gmem[tth_gmb] = 0; )
-  : tth_gm == 8 ? ( tth_size(gmem[tth_gmb + 1]); gmem[tth_gmb] = 0; )
-  : tth_gm == 9 ? ( tth_autooff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; !tth_autooff ? tth_afreq = 1; gmem[tth_gmb] = 0; );      // 10.10.2026: AUTO FIT setzen (1 = an)
+  : tth_gm === 6 ? ( tth_apply(max(0, min(9, floor(gmem[tth_gmb + 1])))); gmem[tth_gmb] = 0; )
+  : tth_gm === 7 ? ( tth_tipoff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; gmem[tth_gmb] = 0; )
+  : tth_gm === 8 ? ( tth_size(gmem[tth_gmb + 1]); gmem[tth_gmb] = 0; )
+  : tth_gm === 9 ? ( tth_autooff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; !tth_autooff ? tth_afreq = 1; gmem[tth_gmb] = 0; );      // 10.10.2026: set AUTO FIT (1 = on)
 );
 
 // ---------- P25: Host-Meldungen aus @gfx (gemessen in REAPER, _shared/spikes/spk_hostnotify) ----------
@@ -1203,7 +1203,7 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
     i = 0;
     while (ok && i < sw) (
       k = 0; file_var(0, k);
-      ok = (k < 0 && i - k <= sw) || (k > 0 && i + k <= sw);
+      ok = k === floor(k) && k !== 0 && abs(k) <= sw - i;
       i0 = i; i += ok ? abs(k) : 0;
       (ok && k > 0) ? ( ok = file_mem(0, tt_pb_buf + i0, k) == k; );   // Review 11.10.2026. Historie: file_mem(0, tt_pb_buf + i0, k);
     );
@@ -1257,7 +1257,7 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
       abs(m - TTPB_MAGIC) < 256 ? (
         ver = 0; nu = 0; sw = 0; cu = 0; ck = 0;
         file_var(0, ver); file_var(0, nu); file_var(0, sw); file_var(0, cu); file_var(0, ck);
-        (ver == 1 && nu >= 1 && nu <= tt_pb_nusr && sw >= 1 && sw <= tt_pb_wps) ? (   // P22: Alt-Chunk mit weniger Anwender-Slots bleibt ladbar (Rest = leer)
+        (ver === 1 && nu === floor(nu) && nu >= 1 && nu <= tt_pb_nusr && sw === floor(sw) && sw >= 1 && sw <= tt_pb_wps) ? (   // P22: an old chunk with fewer user slots stays loadable (rest = empty)
           // P24: Slots, die der Chunk nicht mitbringt (nu < tt_pb_nusr), ausdruecklich leeren - sonst blieben die
           // Presets der bisherigen Instanz in den hinteren Slots stehen.
           ok = 1; j = nu;
@@ -1306,7 +1306,7 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
                 // exakt v1: ein unbekannter Spaeter-Block wird nicht fehlinterpretiert
                 // (der Zeiger bleibt dann stehen - der Stil-Block ist der letzte im Chunk,
                 // beim naechsten Speichern wird er ohnehin neu geschrieben)
-                (v2 == 1 || v2 == 2 || v2 == 3 || v2 == 4) ? (       // P23: v2 = v1 + ein Wert dahinter (tth_tipoff); 10.10.2026: v4 = v3 + tth_autooff (Historie: v2 == 1 || v2 == 2 || v2 == 3)
+                (v2 === 1 || v2 === 2 || v2 === 3 || v2 === 4) ? (       // P23: v2 = v1 + one value behind it (tth_tipoff); 10.10.2026: v4 = v3 + tth_autooff (history: v2 == 1 || v2 == 2 || v2 == 3)
                   file_var(0, tth_f1sz); file_var(0, tth_f2sz);
                   file_var(0, tth_f1on); file_var(0, tth_f1R); file_var(0, tth_f1G); file_var(0, tth_f1B);
                   file_var(0, tth_f2on); file_var(0, tth_f2R); file_var(0, tth_f2G); file_var(0, tth_f2B);
@@ -1329,7 +1329,7 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
                     m3 = 0; file_var(0, m3);
                     abs(m3 - TTPB_MAG3) < 256 ? (
                       v3 = 0; mk = 0; file_var(0, v3); file_var(0, mk);
-                      tt_pb_stk = (v3 == 1 && mk > 0.5) ? 1 : 0;
+                      tt_pb_stk = (v3 === 1 && mk > 0.5) ? 1 : 0;
                     );
                   );
                   tth_edit=0; tth_cdrag=0; tth_sdrag=0; tth_stini=0;
@@ -2110,7 +2110,7 @@ UKIT_VER    = 8;     // Kit-Version (uikit_ver() liefert dieselbe Zahl); v8: 23.
 CRV_MAXPTS  = 32;    // max. Punkte je Kurve
 CRV_SIZE    = 98;    // Slots je Kurve: [0]=n, [1]=frei, dann 3 Werte je Punkt (x, y, Spannung)
 CRV_MINDX   = 0.002; // Mindestabstand zweier Punkte in x (beim Setzen/Ziehen)
-UK_IMG      = 1000;  // Bildpuffer-Nummer fuer den gecachten Grund (uikit_ground2); Produkte meiden 1000
+UK_IMG      = 126;   // image buffer inside the documented range 0..127 (rule 44); 127 = wordmark, 126 free
 // Akzent-Vorbelegung auch schon zur Initzeit (uikit_begin holt sie sonst nach)
 (accR == 0 && accG == 0 && accB == 0) ? ( accR = 0.224; accG = 1.000; accB = 0.078; );
 
@@ -2263,7 +2263,7 @@ function curve_move(base, idx, x, y) local(n, p, lo, hi, ox, oy, res) (
 
 // Serialisierung (@serialize): CRV_SIZE Slots kopieren
 function curve_save(base, dst) ( memcpy(dst, base, CRV_SIZE); );
-function curve_load(base, src) ( memcpy(base, src, CRV_SIZE); );
+function curve_load(base, src) ( memcpy(base, src, CRV_SIZE); base[0] = min(CRV_MAXPTS, max(2, floor(base[0]))); );   // no loop(-1) from damaged data
 
 // ---------- Optik-Bausteine (v2) ----------
 
@@ -2490,7 +2490,7 @@ function ukf_kctl(id, cx, cy, r, val, vmn, vmx, def, st) local(nv, hot, sh, dv) 
 function ukf_knob(id, cx, cy, r, val, vmn, vmx, def, st) local(nv, t, t0, ta, tb, act, rb, a, k, ax, ay) (
   nv = ukf_kctl(id, cx, cy, r, val, vmn, vmx, def, st);
   act = ukf_khot;
-  t = ukf_cl01((nv - vmn)/(vmx - vmn));
+  t = vmx > vmn ? ukf_cl01((nv - vmn)/(vmx - vmn)) : 0;
   t0 = (vmn < 0 && vmx > 0 && abs(def) < 0.0001) ? (0 - vmn)/(vmx - vmn) : 0;
   ta = min(t, t0); tb = max(t, t0);
   rb = r - 6;
@@ -2537,7 +2537,7 @@ function ukf_hsl(id, x, y, w, h, val, vmn, vmx, def, st) local(nv, hot, t, sh, c
     nv = min(vmx, max(vmn, nv));
     mouse_wheel = 0;
   );
-  t = ukf_cl01((nv - vmn)/(vmx - vmn));
+  t = vmx > vmn ? ukf_cl01((nv - vmn)/(vmx - vmn)) : 0;
   act = hot || dragId == id;
   cy = y + h*0.5;
   gfx_set(1, 1, 1, 0.08); xrrect(x, cy - 2, w, 4, 2, 1);
@@ -2984,7 +2984,7 @@ function curve_edit(id, x, y, w, h, base, gridX, gridY, phase)
     d <= best ? ( best = d; hit = i; );
     i += 1;
   );
-  nxv = (mX - x)/w; nyv = 1 - (mY - y)/h;
+  nxv = w > 0 ? (mX - x)/w : 0; nyv = h > 0 ? 1 - (mY - y)/h : 0;
   sx = (gridX > 0 && !sh) ? floor(nxv*gridX + 0.5)/gridX : nxv;      // Raster-Einrasten (Shift = frei)
   sy = (gridY > 0 && !sh) ? floor(nyv*gridY + 0.5)/gridY : nyv;
   uiRClk && hov && hit >= 0 ? (
@@ -3001,7 +3001,7 @@ function curve_edit(id, x, y, w, h, base, gridX, gridY, phase)
       curve_del(base, uk_cAdd);
       seg = curve_seg(base, min(1, max(0, nxv)));
       base[4 + 3*seg] = 0;
-      uk_cAdd = -1; clickWait = 0; chg = 1;
+      uk_cAdd = -1; clickWait = 0; dragId = -1; uk_cMode = 0; chg = 1;
     )
     : hit >= 0 ? (
       dragId = id; uk_cMode = 1; uk_cIdx = hit; uk_cAdd = -1;
@@ -3126,6 +3126,7 @@ uk_iniB != 1 ? ( uk_iniB = 1; uk_bDbl = -1; uk_bLast = -1; uk_bV = 0; uk_sLast =
 function bars_edit(id, x, y, w, h, base, n, vmn, vmx, def, cursor)
   local(chg, i, bw, idx, v, hov, k, a, b, va, vb, top, ib, y0, y1, bl) (
   chg = 0;
+  n = max(1, n);   // rule 17: no idx = -1 / base[-1]
   bw = w/n;
   hov = inBox(x, y, w, h);
   idx = min(n - 1, max(0, floor((mX - x)/bw)));
@@ -3205,6 +3206,7 @@ function bars_edit(id, x, y, w, h, base, n, vmn, vmx, def, cursor)
 // cursor = laufender Schritt oder -1. Rueckgabe 1 bei Aenderung.
 function steps_row(id, x, y, w, h, base, n, cursor) local(chg, i, bw, idx, hov, a, b, k, on) (
   chg = 0;
+  n = max(1, n);   // rule 17: no idx = -1 / base[-1]
   bw = w/n;
   hov = inBox(x, y, w, h);
   idx = min(n - 1, max(0, floor((mX - x)/bw)));
@@ -3756,7 +3758,7 @@ strcat(#ttwm_f, ";;6D;;;;C4;;;;:1@8;;;3@3;;;9S8::::::::::::::::3@[K4Z;K[A8Z8Q;[5
 strcat(#ttwm_f, "Z;N4Z;N;Z4@4Z;A;g;2D[I4h8B4Z;K[A;Z<K;Z<A[H3>]4B8h5B8k;f4C5=d;3F7>d91C;Z4H1=Z>1F4Z;N4Z;N;Z4@4Z;A;e;5F[J3;d=5C4Z;K[@5[4K3[6@[I4]4C5=d;3C8k;444444444444441E244444444441J344444444431E34441I244442F14443N14443N34441@14443A34444444444431H4444L134444444442E14443K4444@34443M34443@4444J344441E244444444431E244444444444444444443");
 // __WORDMARK_END__
 tth_sync(slider40);   // P14: Farbschema aus dem versteckten Slider (nach Theme-Modul und Kit, vor dem ersten Zeichnen)
-strcpy(#tt_ver, "v1.6.2");   // P25 (harmonisation point 6): the ONE version place in the code; the front draws #tt_ver
+strcpy(#tt_ver, "v1.6.3");   // P25 (harmonisation item 6): the ONE version place in the code; the front draws #tt_ver
 
 // ---------- Speicherkarte (flache JSFX-Arrays) ----------
 QCAP   = 512;      // Queue-Slots

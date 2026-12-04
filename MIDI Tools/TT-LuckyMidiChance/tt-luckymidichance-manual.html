@@ -6,8 +6,8 @@
 <title>TT-LuckyMidiChance Manual – Generative MIDI Processing for REAPER</title>
 <meta name="description" content="Reference manual for TT-LuckyMidiChance, a free generative MIDI JSFX for REAPER: seeded probability gate, bar-cycle conditions, strum and ratchet bursts, velocity/timing humanize, a Euclidean pattern gate and per-note mutation — deterministic chaos for MIDI tracks.">
 <meta name="tt-doc-name" content="TT-LuckyMidiChance">
-<meta name="tt-doc-version" content="1.6.2">
-<meta name="tt-doc-date" content="2026-12-03">
+<meta name="tt-doc-version" content="1.6.3">
+<meta name="tt-doc-date" content="2026-12-04">
 <link rel="canonical" href="https://timtechlor.de/docs/tt-luckymidichance-manual.html">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="author" content="Tim Techlor">
@@ -26,7 +26,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="TT-LuckyMidiChance — User Manual">
-<meta property="article:modified_time" content="2026-12-03">
+<meta property="article:modified_time" content="2026-12-04">
 <meta property="article:author" content="Tim Techlor">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="TT-LuckyMidiChance Manual – Generative MIDI Processing for REAPER">
@@ -45,8 +45,8 @@
    "description": "Reference manual for TT-LuckyMidiChance, a free generative MIDI JSFX for REAPER: seeded probability gate, bar-cycle conditions, strum and ratchet bursts, velocity/timing humanize, a Euclidean pattern gate and per-note mutation — deterministic chaos for MIDI tracks.",
    "url": "https://timtechlor.de/docs/tt-luckymidichance-manual.html",
    "mainEntityOfPage": "https://timtechlor.de/docs/tt-luckymidichance-manual.html",
-   "datePublished": "2026-12-03",
-   "dateModified": "2026-12-03",
+   "datePublished": "2026-12-04",
+   "dateModified": "2026-12-04",
    "inLanguage": "en",
    "image": "https://timtechlor.de/docs/img/og-tt-luckymidichance.png",
    "author": { "@id": "https://timtechlor.de/#artist" },
@@ -54,7 +54,7 @@
    "keywords": "REAPER generative MIDI, MIDI probability plugin, euclidean sequencer, MIDI humanizer, ratchet effect, strum plugin, JSFX MIDI, seeded random music",
    "isPartOf": { "@id": "https://timtechlor.de/docs/#collection" },
    "about": { "@id": "https://timtechlor.de/docs/tt-luckymidichance-manual.html#software" },
-   "version": "1.6.2"
+   "version": "1.6.3"
   },
   {
    "@type": "SoftwareApplication",
@@ -62,7 +62,7 @@
    "name": "TT-LuckyMidiChance",
    "applicationCategory": "MultimediaApplication",
    "operatingSystem": "Windows, macOS, Linux (REAPER 6 or newer)",
-   "softwareVersion": "1.6.2",
+   "softwareVersion": "1.6.3",
    "description": "JSFX MIDI plug-in for REAPER: probability gating, bar-cycle conditions, strum and ratchet bursts, humanizing deviate, a Euclidean pattern gate and seedable per-note mutation — deterministic generative processing driven from a drawn front panel.",
    "author": { "@id": "https://timtechlor.de/#artist" },
    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
@@ -497,11 +497,11 @@ h3 .ctl, th .ctl, .ttp .ctl { border: 0; color: inherit !important; background: 
       <div class="stage"><div class="wordmark" style="--wm-n:18" role="img" aria-label="TT-LuckyMidiChance">TT-LUCKYMIDICHANCE</div></div>
       <div class="intro">
         <h1>TT-LuckyMidiChance — User Manual</h1>
-        <div class="meta">JSFX MIDI plug-in for REAPER // Version 1.6.2 // TimTechlor</div>
+        <div class="meta">JSFX MIDI plug-in for REAPER // Version 1.6.3 // TimTechlor</div>
         <p class="lead">A MIDI processor that injects <em>controlled chance</em>: notes pass or drop by probability, get gated by bar position and Euclidean patterns, burst into strums and ratchets, drift in velocity and timing — all driven by a seedable, deterministic random engine that reproduces exactly when you lock the seed, and all operated from a fully drawn front panel.</p>
       </div>
     </div>
-    <div class="shotbox"><button type="button" class="hero-shot" data-full="img/tt-ui-options/lmc-front.png" aria-label="Enlarge screenshot of the TT-LuckyMidiChance user interface" title="Click to enlarge"><img src="img/tt-ui-options/lmc-front.png" width="924" height="590" alt="TT-LuckyMidiChance user interface: the current front" fetchpriority="high" decoding="async"><span class="zoom">CLICK TO ENLARGE</span></button></div>
+    <div class="shotbox"><button type="button" class="hero-shot" data-full="img/tt-ui-options/lmc-front.png" aria-label="Enlarge screenshot of the TT-LuckyMidiChance user interface" title="Click to enlarge"><img src="img/tt-ui-options/lmc-front.png" width="924" height="591" alt="TT-LuckyMidiChance user interface: the current front" fetchpriority="high" decoding="async"><span class="zoom">CLICK TO ENLARGE</span></button></div>
   </div>
 </header>
 <div class="px-edge" aria-hidden="true"></div>
@@ -594,7 +594,7 @@ delay it creates is a scheduled event offset inside the MIDI stream.</p>
 <div class="chb">
 <p>Everything you touch is drawn by the plug-in — there is no slider page.
 Layout top to bottom:</p>
-<figure class="shot"><img src="img/tt-ui-options/lmc-front.png" alt="Current suite front at 125% UI size, version 1.6.2"><figcaption>Current front in v1.6.2, at the default UI size of 125%.</figcaption></figure>
+<figure class="shot"><img src="img/tt-ui-options/lmc-front.png" alt="Current suite front at 125% UI size, version 1.6.3"><figcaption>Current front in v1.6.3, at the default UI size of 125%.</figcaption></figure>
 <dl class="kv">
   <dt>HEADER</dt><dd>Wordmark <b class="ctl">LUCKY MIDI CHANCE</b> with the subtitle
   <i>MIDI PROBABILITY + GENERATIVE</i>; to its right the
@@ -1075,7 +1075,7 @@ are mirrored on the front panel anyway.</p>
 <section class="ch">
 <h2 id="options"><span class="num">15</span><span class="t">Options / Color &amp; Font</span></h2>
 <div class="chb">
-<figure class="shot"><img src="img/tt-ui-options/lmc-options.png" alt="TT-LuckyMidiChance front with the OPTIONS box open — COLOR schemes row (ACID marked with a white frame), FONT SIZE controls for FONT 1 and FONT 2, and the CUSTOM COLOR picker with FONT 1 / FONT 2 / BG tabs, an HSV field and RESET / RESET ALL" width="700" height="447"><figcaption><span class="tag">OPTIONS</span><b>Colour, font and custom style.</b> The OPTIONS button sits on the first header row, directly right of the preset bar. The white frame marks the active scheme; the name of the scheme under the mouse is shown at the bottom left of the box.</figcaption></figure>
+<figure class="shot"><img src="img/tt-ui-options/lmc-options.png" alt="TT-LuckyMidiChance front with the OPTIONS box open — COLOR schemes row (ACID marked with a white frame), FONT SIZE controls for FONT 1 and FONT 2, and the CUSTOM COLOR picker with FONT 1 / FONT 2 / BG tabs, an HSV field and RESET / RESET ALL" width="700" height="448"><figcaption><span class="tag">OPTIONS</span><b>Colour, font and custom style.</b> The OPTIONS button sits on the first header row, directly right of the preset bar. The white frame marks the active scheme; the name of the scheme under the mouse is shown at the bottom left of the box.</figcaption></figure>
 <p>Click <b class="ctl">OPTIONS</b> in the header to open the box. Under <b class="ctl">COLOR</b> pick one of ten schemes: ACID, CYAN, ORANGE, MAGENTA, YELLOW, RED, BLUE, VIOLET, MINT or ICE.
 A click on a swatch changes the whole front at once (accent, dimmed accent, panel and ground tint, knob discs); the choice rides on hidden parameter <code>UI Color</code> (40).
 <b class="ctl">FONT SIZE</b> offsets the two font slots in steps of ~8 % (<code>FONT 1 (TITLE)</code> for panel titles and the wordmark, <code>FONT 2 (TEXT)</code> for labels and values, −4…+8 each).
@@ -1152,6 +1152,7 @@ Older projects and style blocks remain readable; projects that predate UI SIZE u
 <section class="ch">
 <h2 id="changelog"><span class="num">18</span><span class="t">Changelog</span></h2>
 <div class="chb">
+<h3>1.6.3 — UI-kit corrections</h3><ul><li>Shared UI-kit corrections, no sound or parameter changes: the image buffer number is inside the documented range, value bars and drawn curves are guarded against division by zero, a double-click that ends a drag resets the drag state, curve data and the stored preset-bank header are checked more strictly when a state is loaded, and the theme command word is compared exactly. Saved data is unchanged.</li></ul>
 <h3>1.6.2 — Name as image</h3><ul><li>The product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.</li></ul>
 <h3>1.6.1 — Label spacing</h3><ul><li>FIX: value labels next to a caption keep their gap at every UI size. The caption width was scaled twice.</li></ul>
 <h3>1.6.0 — Clearer front</h3><ul>
@@ -1168,7 +1169,7 @@ Older projects and style blocks remain readable; projects that predate UI SIZE u
 </div>
 <canvas class="px-wave" aria-hidden="true"></canvas>
 <footer>
-  <div class="wrap"><div><b>TT-LuckyMidiChance v1.6.2</b> — JSFX MIDI plug-in for REAPER · Tim Techlor design series<br> Manual revision 1.6.2 · Free JSFX, installable via the TimTechlor ReaPack repository · License: MIT</div><a class="totop" href="#top">Back to top</a></div>
+  <div class="wrap"><div><b>TT-LuckyMidiChance v1.6.3</b> — JSFX MIDI plug-in for REAPER · Tim Techlor design series<br> Manual revision 1.6.3 · Free JSFX, installable via the TimTechlor ReaPack repository · License: MIT</div><a class="totop" href="#top">Back to top</a></div>
 </footer>
 <dialog class="shot-modal" aria-label="Screenshot">
   <button type="button" class="close" aria-label="Close" title="Close (Esc)">&times;</button>
