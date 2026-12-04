@@ -1,7 +1,7 @@
-desc:TT-303PATGEN v1.2.3 (acid pattern generator, MIDI) [Tim Techlor]
+desc:TT-303PATGEN v1.2.4 (acid pattern generator, MIDI) [Tim Techlor]
 // @description TT-303PATGEN - Acid pattern generator with MIDI output (TT-303 or any synth)
 // @author TimTechlor
-// @version 1.2.3
+// @version 1.2.4
 // @license MIT
 // @tags midi acid 303 pattern generator sequencer markov euclid slide accent
 // @link Manual https://timtechlor.de/docs/tt-303patgen-manual.html
@@ -18,18 +18,19 @@ desc:TT-303PATGEN v1.2.3 (acid pattern generator, MIDI) [Tim Techlor]
 // @about
 //   # TT-303PATGEN
 //   MIDI-only acid pattern generator for REAPER. Generates 303-style
-//   patterns (16 to 32 steps, note / octave / gate / tie / accent / slide /
+//   patterns (1 to 32 steps, note / octave / gate / tie / accent / slide /
 //   probability per step) and plays them as MIDI, synced to the host
 //   transport. Accent = velocity above the synth's threshold (default 127
 //   vs. 64, threshold 65 as in the TT-303 1.5.0), slide = overlapping legato notes - exactly what the TT-303
 //   expects in HOST mode, and what any other mono synth understands.
 //   Six algorithms (random walk, Markov, Euclid, motif+variation, classic
-//   mutation, techno bass), ten scales plus a custom mask, seeded and reproducible,
+//   mutation, techno bass), nine scales plus a custom mask, seeded and reproducible,
 //   mutate / rotate / reverse / invert / double, eight pattern slots (A-H),
 //   song chain, 32 built-in style patterns plus 40 factory scenes, swing, humanize, MIDI transpose
 //   (C2 = original pitch) and an optional gmem link (namespace tt303pg).
 //   Operated from the drawn front panel; all parameters stay automatable.
 // @changelog
+//   1.2.4 - Review fixes: the MIDI output queue can no longer lock up after weeks of continuous running, a preset or project with a broken value can no longer push it into the sliders, chain repeat counts are always whole numbers, and the presence cell reports the real version. The about text now says 1 to 32 steps and nine scales plus CUSTOM. No sound, parameter or saved-data changes.
 //   1.2.3 - Review fixes: exact comparisons for modes/IDs/status bytes, guarded divisions and step/point counts in the UI kit, PANIC note-offs sent directly so a full MIDI queue cannot drop them, cached background image moved into the documented 0..127 buffer range, double-click in the curve editor no longer drags a neighbouring point. About text and changelog corrected. No parameter, sound or saved-data changes.
 //   1.2.2 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
 //   1.2.1 - FIX: CLASSIC MUT keeps a tie on the same pitch as the note it follows. The degree-shift command is bounded. A lock word that is not finite is rejected. The about text lists all six algorithms, including TECHNO BASS.
@@ -501,9 +502,9 @@ tth_gmb == 0 ? ( tth_gmb = 5190; );
 function tt_testok() ( gmem[tth_gmb - 1] == 20261001; );
 function tth_testcmd() (
   tth_gm = gmem[tth_gmb];
-  tth_gm == 1 ? ( tth_open = 1; gmem[tth_gmb] = 0; )
-  : tth_gm == 2 ? ( tth_open = 0; gmem[tth_gmb] = 0; )
-  : tth_gm == 3 ? (
+  tth_gm === 1 ? ( tth_open = 1; gmem[tth_gmb] = 0; )
+  : tth_gm === 2 ? ( tth_open = 0; gmem[tth_gmb] = 0; )
+  : tth_gm === 3 ? (
       tth_f1sz = max(-4, min(8, floor(gmem[tth_gmb + 1]))); tth_f2sz = max(-4, min(8, floor(gmem[tth_gmb + 2])));
       gmem[tth_gmb + 3] >= 0 ? (
         tth_ctgt = max(0, min(2, floor(gmem[tth_gmb + 3])));
@@ -513,7 +514,7 @@ function tth_testcmd() (
       : gmem[tth_gmb + 7] == -2 ? ( tth_f1on = 0; tth_f2on = 0; tth_bgon = 0; tth_f1sz = 0; tth_f2sz = 0; tth_apply(tth_cur); );
       gmem[tth_gmb] = 0;
     )
-  : tth_gm == 4 ? (
+  : tth_gm === 4 ? (
       gmem[tth_gmb + 10] = tth_f1sz; gmem[tth_gmb + 11] = tth_f2sz;
       gmem[tth_gmb + 12] = tth_f1on; gmem[tth_gmb + 13] = tth_f1R; gmem[tth_gmb + 14] = tth_f1G; gmem[tth_gmb + 15] = tth_f1B;
       gmem[tth_gmb + 16] = tth_f2on; gmem[tth_gmb + 17] = tth_f2R; gmem[tth_gmb + 18] = tth_f2G; gmem[tth_gmb + 19] = tth_f2B;
@@ -521,11 +522,11 @@ function tth_testcmd() (
       gmem[tth_gmb + 24] = tth_tipoff;
       gmem[tth_gmb + 25] = tth_uisize; gmem[tth_gmb + 26] = tth_panx; gmem[tth_gmb + 27] = tth_pany;
       gmem[tth_gmb + 28] = tth_ctgt; gmem[tth_gmb + 29] = SC; gmem[tth_gmb + 30] = tth_cur;
-      gmem[tth_gmb + 33] = tth_autooff;      // 10.10.2026 (31/32 belegt S3 PRE)
+      gmem[tth_gmb + 33] = tth_autooff;      // 10.10.2026 (31/32 anderweitig belegt)
       gmem[tth_gmb + 35] = gfx_w; gmem[tth_gmb + 36] = gfx_h; gmem[tth_gmb + 37] = tth_vbar + 2*tth_hbar;   // 10.10.2026: Fenstermass und Scrollleisten (Test)
       gmem[tth_gmb] = 0;
     )
-  : tth_gm == 5 ? (
+  : tth_gm === 5 ? (
       gmem[tth_gmb + 10] = tth_cr(tth_dmR, tth_dmG, tth_dmB, tth_pnR, tth_pnG, tth_pnB);
       gmem[tth_gmb + 11] = tth_cr(tth_ikR, tth_ikG, tth_ikB, tth_pnR, tth_pnG, tth_pnB);
       gmem[tth_gmb + 12] = tth_cr(tth_alR, tth_alG, tth_alB, tth_pnR, tth_pnG, tth_pnB);
@@ -535,10 +536,10 @@ function tth_testcmd() (
       gmem[tth_gmb + 16] = tth_cr(accR, accG, accB, tth_bgR, tth_bgG, tth_bgB);
       gmem[tth_gmb] = 0;
     )
-  : tth_gm == 6 ? ( tth_apply(max(0, min(9, floor(gmem[tth_gmb + 1])))); gmem[tth_gmb] = 0; )
-  : tth_gm == 7 ? ( tth_tipoff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; gmem[tth_gmb] = 0; )
-  : tth_gm == 8 ? ( tth_size(gmem[tth_gmb + 1]); gmem[tth_gmb] = 0; )
-  : tth_gm == 9 ? ( tth_autooff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; !tth_autooff ? tth_afreq = 1; gmem[tth_gmb] = 0; );      // 10.10.2026: AUTO FIT setzen (1 = an)
+  : tth_gm === 6 ? ( tth_apply(max(0, min(9, floor(gmem[tth_gmb + 1])))); gmem[tth_gmb] = 0; )
+  : tth_gm === 7 ? ( tth_tipoff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; gmem[tth_gmb] = 0; )
+  : tth_gm === 8 ? ( tth_size(gmem[tth_gmb + 1]); gmem[tth_gmb] = 0; )
+  : tth_gm === 9 ? ( tth_autooff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; !tth_autooff ? tth_afreq = 1; gmem[tth_gmb] = 0; );      // 10.10.2026: AUTO FIT setzen (1 = an)
 );
 
 // ---------- P25: Host-Meldungen aus @gfx (gemessen in REAPER, _shared/spikes/spk_hostnotify) ----------
@@ -1267,7 +1268,7 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
     i = 0;
     while (ok && i < sw) (
       k = 0; file_var(0, k);
-      ok = (k < 0 && i - k <= sw) || (k > 0 && i + k <= sw);
+      ok = k === floor(k) && k !== 0 && abs(k) <= sw - i;
       i0 = i; i += ok ? abs(k) : 0;
       (ok && k > 0) ? ( ok = file_mem(0, tt_pb_buf + i0, k) == k; );   // Review 11.10.2026. Historie: file_mem(0, tt_pb_buf + i0, k);
     );
@@ -1321,7 +1322,7 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
       abs(m - TTPB_MAGIC) < 256 ? (
         ver = 0; nu = 0; sw = 0; cu = 0; ck = 0;
         file_var(0, ver); file_var(0, nu); file_var(0, sw); file_var(0, cu); file_var(0, ck);
-        (ver == 1 && nu >= 1 && nu <= tt_pb_nusr && sw >= 1 && sw <= tt_pb_wps) ? (   // P22: Alt-Chunk mit weniger Anwender-Slots bleibt ladbar (Rest = leer)
+        (ver === 1 && nu === floor(nu) && nu >= 1 && nu <= tt_pb_nusr && sw === floor(sw) && sw >= 1 && sw <= tt_pb_wps) ? (   // P22: Alt-Chunk mit weniger Anwender-Slots bleibt ladbar (Rest = leer)
           // P24: Slots, die der Chunk nicht mitbringt (nu < tt_pb_nusr), ausdruecklich leeren - sonst blieben die
           // Presets der bisherigen Instanz in den hinteren Slots stehen.
           ok = 1; j = nu;
@@ -1370,7 +1371,7 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
                 // exakt v1: ein unbekannter Spaeter-Block wird nicht fehlinterpretiert
                 // (der Zeiger bleibt dann stehen - der Stil-Block ist der letzte im Chunk,
                 // beim naechsten Speichern wird er ohnehin neu geschrieben)
-                (v2 == 1 || v2 == 2 || v2 == 3 || v2 == 4) ? (       // P23: v2 = v1 + ein Wert dahinter (tth_tipoff); 10.10.2026: v4 = v3 + tth_autooff (Historie: v2 == 1 || v2 == 2 || v2 == 3)
+                (v2 === 1 || v2 === 2 || v2 === 3 || v2 === 4) ? (       // P23: v2 = v1 + ein Wert dahinter (tth_tipoff); 10.10.2026: v4 = v3 + tth_autooff (Historie: v2 == 1 || v2 == 2 || v2 == 3)
                   file_var(0, tth_f1sz); file_var(0, tth_f2sz);
                   file_var(0, tth_f1on); file_var(0, tth_f1R); file_var(0, tth_f1G); file_var(0, tth_f1B);
                   file_var(0, tth_f2on); file_var(0, tth_f2R); file_var(0, tth_f2G); file_var(0, tth_f2B);
@@ -1393,7 +1394,7 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
                     m3 = 0; file_var(0, m3);
                     abs(m3 - TTPB_MAG3) < 256 ? (
                       v3 = 0; mk = 0; file_var(0, v3); file_var(0, mk);
-                      tt_pb_stk = (v3 == 1 && mk > 0.5) ? 1 : 0;
+                      tt_pb_stk = (v3 === 1 && mk > 0.5) ? 1 : 0;
                     );
                   );
                   tth_edit=0; tth_cdrag=0; tth_sdrag=0; tth_stini=0;
@@ -3818,7 +3819,7 @@ strcat(#ttwm_f, "8888888881A58888888888888888886B688888888888888887H68882Q188883
 // __WORDMARK_END__
 uikit_accent(0.224, 1.000, 0.078);   // Produktakzent Acid #39FF14 (Kit-Default; Werks-Schema 0 ACID)
 tth_sync(slider64);                  // Farbschema aus dem versteckten Slider (Theme-Modul, Options-Box)
-strcpy(#tt_ver, "v1.2.3");          // P25: the ONE version place in the code; the front draws #tt_ver (header, 820/14)
+strcpy(#tt_ver, "v1.2.4");          // P25: the ONE version place in the code; the front draws #tt_ver (header, 820/14)
 
 // ---------- Speicherkarte (Offsets, keine Ueberschneidungen) ----------
 PG_SER   = 1;        // serVer des @serialize-Formats
@@ -3868,7 +3869,7 @@ PG_PBT   = 15840;    // Tabelle (Slidernr, min, max, Vorgabe) 4 Worte je Eintrag
 PG_PBA   = 16000;    // Staging-Puffer PG_PBW Worte (@gfx fuellt, @block wendet an): 16000..16343
 PG_PBB   = 16400;    // Bank ab hier (tt_pb_init)
 PG_NLIB  = 32;       // Bibliotheksmuster = Werks-Eintraege 0..31 (wie bisher)
-PG_NSCN  = 40;       // 0.6.0: Szenen = Werks-Eintraege 32..55 (26.10.2026: + S17..S24 Techno-Bass) (Quelle: scenes/tt303pg_scenes.py)
+PG_NSCN  = 40;       // 0.6.0: Szenen = Werks-Eintraege 32..71 (26.10.2026: + S17..S24 Techno-Bass) (Quelle: scenes/tt303pg_scenes.py)
 PG_NFAC  = PG_NLIB + PG_NSCN;   // Werks-Eintraege gesamt; Historie: PG_NFAC = 32 bis 0.5.7
 PG_EMPTY = 204832;   // leeres Step-Wort: Note 0, Oktave 0 (Feld 1), Gate aus, Prob 100
 // 0.7.0 (Stufe 1): Undo-Ring mit Redo. Zwei Stapel zu je PG_UN Eintraegen; Eintrag = [0] Slot, [1] Laenge, [2..33] Woerter (PG_UW = 34).
@@ -3889,7 +3890,7 @@ PG_LKMARK = 20261013;
 // (Review-Empfehlung: alte Seeds sollen nicht still ein anderes Muster wuerfeln). PG_PLVER = Plugin-Version x 100 fuer den
 // SEQ-LINK-Praesenzblock.
 PG_GENVER = 2;
-PG_PLVER  = 120;   // 1.1.0 (vorher 106, 1.0.6): Praesenz meldet die Dateiversion x100 (mitfuehren, dsh-Review F10)
+PG_PLVER  = 124;   // 1.2.4 (vorher 120 = 1.2.0, 106 = 1.0.6): Praesenz meldet die Dateiversion x100 (mitfuehren, dsh-Review F10)
 
 // ---------- Erstinitialisierung (nur EINMAL: @init laeuft bei Transportstart erneut, Muster muessen bleiben) ----------
 pg_inited == 0 ? (
@@ -4472,7 +4473,7 @@ function pg_octave(len) local(s, ss, e, kk, pp) (
   );
 );
 
-// GENERATE: Zufallsstrom MUSS vorher mit prngSeed() gesetzt sein. algo 0..4 (Regler ALGO), Ziel = base[0..31].
+// GENERATE: Zufallsstrom MUSS vorher mit prngSeed() gesetzt sein. algo 0..5 (Regler ALGO), Ziel = base[0..31].
 // Schleifen: das letzte Ternary steht jeweils als letztes Statement (structcheck-Regel), Zaehler werden vorher erhoeht.
 // 0.8.0 (Stufe 5): Rumpf in pg_rhythm / pg_tones / pg_accents / pg_pickSlides / pg_octave zerlegt (Ziehreihenfolge: Rhythmus, Toene, Accent,
 // Slide, Oktave), DENS VAR, Slide-Anzahl, EUCLID-Fix (siehe dort). Orakel: tt-303patgen_model.py generate().
@@ -4661,7 +4662,9 @@ function pg_qDrain() local(be, sen, go, best, bt, i, ii, w, ta, ts, m1, m2, m3) 
     while (i < pg_qN) (
       ta = M_QT[i];
       i += 1;
-      (ta < be && (best < 0 || ta < bt)) ? (
+      // 1.2.4 (review): the "sent" marker (sen) must never count as due again, otherwise the function loops once pg_absPos + samplesblock
+      // exceeds the marker (1e12 samples, about 60 days at 192 kHz continuous running). History: (ta < be && (best < 0 || ta < bt))
+      (ta < be && ta != sen && (best < 0 || ta < bt)) ? (
         best = i - 1;
         bt = ta;
       );
@@ -4733,8 +4736,11 @@ function pg_qPullOffs(t, nt) local(i, ii, s) (
   );
 );
 
-// Panic: ausstehende Noten-Events verwerfen, fuer jede ausgangsseitig klingende Note ein Note-Off einreihen
-// (Flag 1 -> 2 = "Off ist eingereiht", damit ein zweiter Panic im selben Block kein doppeltes Off erzeugt)
+// Panic: discard pending note events, send a note-off IMMEDIATELY (midisend) for every note sounding on the output and book it.
+// Since 1.2.3: sent directly = booked directly (pg_trackSnd sets M_SN to 0); M_SN only knows 0 and 1, so a second panic in the same block finds
+// no sounding note and produces no duplicate off. Open: whether REAPER orders the midisend offsets against the sorted queue itself
+// has not been measured.
+// History up to 1.2.2: flag 1 -> 2 = "off is queued" and offs went through the queue.
 // P25 (A2): auch Flag 2 neu einreihen. pg_qClearNotes hat die Offs eines ersten Panics im selben Block gerade aus der Queue
 // genommen (typisch CC 120 + CC 123 zusammen); vorher gingen diese Offs verloren, M_SN blieb auf 2 und die Noten hingen.
 // Doppelte Offs entstehen nicht: nach pg_qClearNotes steht kein Noten-Event mehr in der Queue.
@@ -5601,7 +5607,8 @@ function pg_chMove(from, to) local(i, sl, rp) (
 function pg_pbApply() local(i, a, v) (
   PG_PBA[0] == 1 ? (
     i = 0;
-    loop(PG_PBN, a = PG_PBT + i*4; v = min(a[2], max(a[1], PG_PBA[1 + i])); pg_pbSetSl(a[0], v); i += 1; );
+    // 1.2.4 (review): range check instead of plain min/max (NaN/Inf from a damaged chunk), default otherwise. History: v = min(a[2], max(a[1], PG_PBA[1 + i]));
+    loop(PG_PBN, a = PG_PBT + i*4; v = PG_PBA[1 + i]; v = ((v > -1000000000000 && v < 1000000000000) ? min(a[2], max(a[1], v)) : a[3]); pg_pbSetSl(a[0], v); i += 1; );
     memcpy(M_PAT, PG_PBA + 1 + PG_PBN, 256);
     memcpy(M_LEN, PG_PBA + 1 + PG_PBN + 256, 8);
     memcpy(M_CHS, PG_PBA + 1 + PG_PBN + 264, 16);
@@ -6307,7 +6314,7 @@ function pg_exec(c, a, b, d) local(slot, len) (
   : c == 20 ? ( pg_loadLib(slot, min(31, max(0, floor(a)))); )
   : c == 21 ? (
       M_CHS[min(15, max(0, a))] = b < 0 ? 0 - 1 : min(7, floor(b));
-      M_CHR[min(15, max(0, a))] = min(8, max(1, d));
+      M_CHR[min(15, max(0, a))] = min(8, max(1, floor(d)));   // 1.2.4: whole numbers
     )
   : c == 22 ? ( pg_stStart(a, b, d); )
   : c == 23 ? ( pg_newSeed(); )
@@ -6415,7 +6422,7 @@ function pg_checksum(slot) local(i, sm) (
 
 // Abfrage-Bus fuer Tests: 0..255 Woerter (slot*32+step), 256..263 Laengen, 264..279 Kette-Slot, 280..295 Reps, 300.. Skalare
 function pg_query(a) local(r) (
-  a = floor(a);
+  a = max(0, floor(a));   // 1.2.4: no negative index (M_PAT[-1])
   r = 0;
   a < 256 ? ( r = M_PAT[a]; )
   : a < 264 ? ( r = M_LEN[a - 256]; )
@@ -7021,7 +7028,7 @@ tt_pb_init(PG_NFAC, 32, PG_PBB, PG_PBW);
 // Historie: tth_test = 1;   // P20: gmem-Testhaken des Theme-Moduls (gmem[5190], nur bei gesetztem Flag)
 // P25 (A10, Harmonisierung 7): Zeile geloescht. Theme-Haken und alle schreibenden Test-Kommandos laufen nur noch mit der
 // Freigabe tt_testok() (gmem[tth_gmb - 1] = gmem[5189] == 20261001, Namespace tt303pg). Im Namespace liegt sonst nur SEQ LINK
-// (gmem[0..138]) - 5189..5214 sind frei, tth_gmb bleibt auf der Vorgabe 5190.
+// (per LINK ID gb = (ID-1)*3000: gb+0..171, gb+198..199 presence, gb+200..234 chain, gb+240..1548 slot blocks) - 5189..5214 are free, tth_gmb stays at the default 5190.
 // 0.6.1 (Review P-I): die 48 Werks-Namen laufen ueber #pn, den @gfx jeden Frame beschreibt - bei jedem Transportstart neu gebaut
 // konnten sie sich mit Front-Texten mischen. Der Namensspeicher des Preset-Moduls bleibt ueber @init erhalten (tt_pb_init loescht nur
 // beim ersten Lauf), also nur einmal. Historie: ohne pg_namesOk-Pruefung bei jedem @init.
@@ -7063,7 +7070,7 @@ function pg_cell(x, y, w, h, st, hov) (
 
 // P26 (Nacharbeit "Ueberlappungen bei grossen Schriftstufen"): OPTIONS FONT 1/2 laesst die Kit-Schriften bis Stufe +8 wachsen
 // (x 1,85). Beschriftungen in festen Kaesten (Reglerspalten 66 breit, Wertzeile 10 tiefer, Monitor, Labels vor Auswahlfeldern,
-// Hilfezeilen, Wortmarke vor der Preset-Leiste) liefen dann ineinander (Nachweis ohne REAPER: dem Arp-Tool/tt_font_overlap.py,
+// Hilfezeilen, Wortmarke vor der Preset-Leiste) liefen dann ineinander (proof without REAPER: suite tool tt_font_overlap.py,
 // Stufe +8: 31 Funde). Ersatzschriften in der Groesse der Stufe 0 (kleinere Stufen wirken weiter): Slot 12 = wie Slot 5 (mono
 // klein), 13 = wie Slot 4 (mono), 14 = wie Slot 1 (Wortmarke). pg_fit waehlt fuer einen Text in einem Kasten w x h (Designraster)
 // die normale Schrift, solange sie passt, sonst die Ersatzschrift. Bei Stufe 0 passt alles (gemessen) -> Bild unveraendert.
@@ -7106,13 +7113,13 @@ function pg_capCol() (
 function pg_strF(x, y, slot, s, w, h) ( pg_fit(slot, s, w, h); pg_capCol(); xstr(x, y, s); );
 function pg_ctrF(x, y, w, h, slot, s) ( pg_fit(slot, s, w - 2, h + 2); pg_capCol(); xctr(x, y, w, h, s); );
 
-// Drehregler mit Beschriftung + Wert; mode 0 ganzzahlig, 1 eine Nachkommastelle, 2 mit Vorzeichen
+// Knob with label + value; mode 0 and 3 integer (3 = VEL knob), 1 one decimal place, 2 signed
 // P25 (A8, Harmonisierung 8): st = Schrittweite der Slider-Deklaration (1 bzw. 0,1 bei HUM TIME) an knob2st durchgereicht: ein
 // Schritt je Mausrad-Raste, Ziehen rastet. Vorher (knob2, 2 % des Bereichs je Raste mit anschliessender Rundung) wirkte das Rad auf
 // RANGE (5..24) und OCTAVE (-2..2) gar nicht, auf SWING (50..75) nur aufwaerts, bei 1..127 sprang es um 3.
 // Die Rundung bleibt (Schutz gegen Gleitkomma-Reste von vmn + k*st). Tooltip-Rechteck: genau die Knopf-Spalte (Breite 66) und von
 // Oberkante Fangkreis (cy - r - 7) bis Unterkante Wertzeile (cy + r + 24) - Nachbarn ueberlappen sich damit nicht mehr
-// (OUTPUT: Spalten 66 auseinander; GENERATOR: Reihen 61 auseinander). Historie: pg_hint(cx - 34, cy - r - 6, 68, 2 * r + 32, tip);
+// (OUTPUT: columns 80 apart; GENERATOR: one row, columns 72 apart). History: pg_hint(cx - 34, cy - r - 6, 68, 2 * r + 32, tip);
 function pg_kn(id, sl, cx, cy, r, vmn, vmx, def, lbl, mode, tip, st) local(v0, nv) (
   v0 = min(vmx, max(vmn, slider(sl)));
   nv = knob2st(id, cx, cy, r, v0, vmn, vmx, def, st);
