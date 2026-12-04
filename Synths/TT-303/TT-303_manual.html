@@ -85,157 +85,428 @@
 }
 </script>
 <style>
+@font-face { font-family: "Zilap Orion"; src: url("../fonts/ZilapOrionPersonalUseFuturistic-DzA3.woff2") format("woff2"), url("../fonts/ZilapOrionPersonalUseFuturistic-DzA3.woff") format("woff"); font-display: swap; }
+@font-face { font-family: "TT Pixel"; src: url("data:font/woff2;base64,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") format("woff2"); font-display: swap; }
+@font-face { font-family: "TT Pixel Mono"; src: url("data:font/woff2;base64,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") format("woff2"); font-display: swap; }
 :root {
-  --black: #000000; --white: #FFFFFF; --acid: #39FF14;
-  --acid-dim: rgba(57,255,20,.55); --acid-faint: rgba(57,255,20,.12);
-  --grey: #8C8C8C; --panel: #0a0d09; --panel2: #101a0d; --line: #1E1E1E; --line-bright: #2c3a27;
+  --ac: #39FF14; --p0: #071206; --p1: #0c2a08; --p2: #145010; --p3: #1f7a17; --p4: #2bb51f; --p6: #c8ffb8;
+  --black: #000; --white: #fff; --acid: #39FF14; --acid-dim: rgba(57,255,20,.55); --acid-faint: rgba(57,255,20,.12);
+  --grey: #9aa396; --panel: #080c07; --panel2: #0f180c; --line: #1c261a; --line-bright: #2c3a27;
+  --text: #e9ece7; --head: #fff;
   --sans: "Liberation Sans", Arimo, Arial, Helvetica, sans-serif;
   --mono: "Liberation Mono", Cousine, Consolas, "Courier New", monospace;
+  --px: "TT Pixel", var(--mono); --pxm: "TT Pixel Mono", var(--mono);
+  --cut6: polygon(0 12px,6px 12px,6px 6px,12px 6px,12px 0,calc(100% - 12px) 0,calc(100% - 12px) 6px,calc(100% - 6px) 6px,calc(100% - 6px) 12px,100% 12px,100% calc(100% - 12px),calc(100% - 6px) calc(100% - 12px),calc(100% - 6px) calc(100% - 6px),calc(100% - 12px) calc(100% - 6px),calc(100% - 12px) 100%,12px 100%,12px calc(100% - 6px),6px calc(100% - 6px),6px calc(100% - 12px),0 calc(100% - 12px));
+  --cut3: polygon(0 3px,3px 3px,3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px));
   color-scheme: dark;
 }
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 16px; }
-body { margin: 0; background: var(--black); color: var(--white); font: 16px/1.62 var(--sans); }
-a { color: var(--acid); text-decoration: none; }
-a:hover { text-decoration: underline; }
-.wrap { max-width: 1240px; margin: 0 auto; padding: 0 16px; }
-header.top { border-bottom: 1px solid var(--acid-dim); position: relative; overflow: hidden; }
-header.top .wrap { display: flex; align-items: center; gap: 24px; min-height: 150px; padding-top: 28px; padding-bottom: 24px; }
-header.top .brand { flex: 1 1 auto; min-width: 0; }
-@font-face { font-family: "Zilap Orion"; src: url("../fonts/ZilapOrionPersonalUseFuturistic-DzA3.woff2") format("woff2"), url("../fonts/ZilapOrionPersonalUseFuturistic-DzA3.woff") format("woff"); font-display: swap; }
-header.top .brand { container-type: inline-size; }
-header.top .wordmark { display: block; margin: 0; white-space: nowrap; color: var(--acid); font: 400 44px/1.05 "Zilap Orion", var(--sans); font-size: min(44px, calc(100cqi / var(--wm-n, 12) / .98)); letter-spacing: .02em; text-transform: uppercase; }
-header.top .wordmark .wm-alt { font-family: var(--sans); font-weight: 700; }
-header.top h1 { margin: 14px 0 4px; font-size: 1.05rem; font-weight: 400; letter-spacing: .02em; color: var(--white); }
-header.top .meta { font: 13px/1.4 var(--mono); color: var(--acid); letter-spacing: .08em; text-transform: uppercase; }
-header.top .lead { max-width: 720px; margin: 14px 0 0; color: #cfcfcf; font-size: .98rem; }
-header.top .lead em { color: var(--white); font-style: normal; }
-.hero-shot { flex: 0 0 auto; display: block; position: relative; margin: 0; padding: 0; line-height: 0; background: #000; border: 1px solid var(--acid-dim); cursor: zoom-in; transition: border-color .18s ease, box-shadow .18s ease; }
-.hero-shot img { display: block; width: auto; height: auto; max-width: 380px; max-height: 240px; }
-.hero-shot .zoom { position: absolute; right: 0; bottom: 0; padding: 5px 7px; font: 700 10px/1 var(--mono); letter-spacing: .12em; color: var(--black); background: var(--acid); }
-.hero-shot:hover, .hero-shot:focus-visible { border-color: var(--acid); box-shadow: 0 0 0 1px var(--acid), 0 0 26px -6px rgba(57,255,20,.55); outline: none; }
-dialog.shot-modal { padding: 0; border: 1px solid var(--acid); background: #000; max-width: 96vw; max-height: 92vh; overflow: auto; }
-dialog.shot-modal::backdrop { background: rgba(0,0,0,.86); }
-dialog.shot-modal img { display: block; width: auto; height: auto; max-width: calc(96vw - 2px); max-height: calc(92vh - 2px); cursor: zoom-out; }
-dialog.shot-modal .close { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; padding: 0; border: 0; font: 700 22px/36px var(--mono); color: var(--black); background: var(--acid); cursor: pointer; }
-dialog.shot-modal .close:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
-.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 48px; padding-top: 32px; padding-bottom: 80px; }
-nav.toc { position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow: auto; font: 13px/1.45 var(--mono); }
-nav.toc .label { color: var(--acid); letter-spacing: .12em; margin-bottom: 10px; }
-nav.toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
-nav.toc li a { display: flex; gap: 10px; padding: 5px 0 5px 12px; color: var(--white); border-left: 2px solid transparent; margin-left: -1px; }
-nav.toc li a:hover { color: var(--acid); border-left-color: var(--acid); text-decoration: none; }
-nav.toc .num, h2 .num { color: var(--acid); margin-right: 10px; font-family: var(--mono); }
-nav.toc .num { flex: 0 0 auto; margin-right: 0; }
-main { min-width: 0; max-width: 860px; }
-section { margin: 0; }
-h2 { position: relative; margin: 56px 0 18px; padding: 0 0 10px 34px; font-size: 1.5rem; line-height: 1.25; border-bottom: 1px solid var(--line); }
-h2::before { content: ""; position: absolute; left: 0; top: 2px; width: 24px; height: 24px;
-  background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolyline points='1,2 11,12 16,12' fill='none' stroke='%2339FF14' stroke-opacity='.6' stroke-width='2'/%3E%3Ccircle cx='18' cy='12' r='3.5' fill='%2339FF14'/%3E%3Ccircle cx='18' cy='12' r='6' fill='none' stroke='%2339FF14' stroke-opacity='.45' stroke-width='1.2'/%3E%3C/svg%3E"); }
-main > h2:first-child, main > section:first-child > h2:first-child { margin-top: 0; }
-h3 { font-size: 1.1rem; margin: 30px 0 8px; color: var(--acid); }
-p, li { color: #E8E8E8; }
-p.lead { font-size: 1.05rem; color: var(--white); }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--black); color: var(--text); font: 17px/1.65 var(--sans); overflow-x: clip; }
+img { max-width: 100%; height: auto; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+a { color: var(--acid); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--p3); }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--ac); outline-offset: 3px; }
+nav.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; font: 20px/1 var(--px); color: var(--grey); }
+nav.crumbs a { color: inherit; text-decoration: none; padding: 6px 0; }
+nav.crumbs a:hover { color: var(--head); }
+nav.crumbs .sep { color: var(--p4); margin: 0 12px; }
+nav.crumbs [aria-current] { color: var(--head); }
+nav.crumbs .px-wm { line-height: 0; }
+nav.crumbs svg { display: block; max-width: none; }
+.stage { position: relative; container-type: inline-size; }
+.stage canvas { display: block; max-width: 100%; }
+.wordmark { white-space: nowrap; color: var(--acid); font: 400 64px/1.1 "Zilap Orion", var(--sans); font-size: min(96px, calc(100cqi / var(--wm-n, 12) / .98)); text-transform: uppercase; }
+.wordmark .wm-alt { font-family: var(--sans); font-weight: 700; }
+.stage.on .wordmark { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+h1 { margin: 0; font: 400 30px/1.15 var(--pxm); color: var(--head); }
+.meta { margin-top: 12px; font: 20px/1.2 var(--pxm); color: var(--acid); }
+p.lead { margin: 16px 0 0; max-width: 66ch; font-size: 18px; line-height: 1.6; color: var(--text); }
+.hero-shot { position: relative; display: block; margin: 0; padding: 0; border: 0; line-height: 0; background: #000; cursor: zoom-in; }
+.hero-shot img { display: block; width: auto; max-width: min(100%, 380px); max-height: 240px; }
+.hero-shot .zoom { font: 20px/1 var(--px); }
+canvas.px-mz { position: absolute; pointer-events: none; image-rendering: pixelated; }
+.lay { display: none; gap: 0; }
+.js .lay { display: inline-flex; }
+.lay button { margin: 0; padding: 9px 12px 7px; border: 0; border-radius: 0; font: 20px/1 var(--px); -webkit-text-stroke: .6px currentColor; background: var(--lay-bg, #060906); color: var(--lay-fg, #9aa396); cursor: pointer; }
+.lay button:hover { color: var(--lay-hov, #fff); }
+.lay button[aria-pressed=true] { background: var(--lay-on, #39FF14); color: var(--lay-onfg, #000); }
+nav.crumbs .lay { margin-left: auto; }
+main { min-width: 0; }
+main p, main li, main dd { color: var(--text); }
+.chb > p, .chb > ul, .chb > ol { max-width: 72ch; }
+.chb > :first-child { margin-top: 0; }
+.chb > :last-child { margin-bottom: 0; }
+p { margin: 0 0 16px; }
+strong, b { color: var(--head); }
+em { font-style: italic; }
+h2 { margin: 0; font-weight: 400; }
+h3 { margin: 36px 0 12px; font: 400 20px/1.3 var(--pxm); text-wrap: balance; }
+ul, ol { margin: 0 0 18px; }
+main ul { list-style: none; padding-left: 26px; }
+main ul > li { position: relative; margin: 8px 0; }
+main ul > li::before { content: ""; position: absolute; left: -22px; top: .62em; width: 8px; height: 8px; background: var(--ac); box-shadow: 4px 4px 0 var(--p3); }
+main ol { list-style: none; counter-reset: st; padding-left: 58px; }
+main ol > li { position: relative; counter-increment: st; margin: 14px 0; min-height: 34px; }
+main ol > li::before { content: counter(st); position: absolute; left: -58px; top: -2px; min-width: 38px; height: 34px; display: grid; place-items: center; font: 20px/1 var(--px); padding-top: 2px; clip-path: var(--cut3); }
+.ctl { font: 700 .86em/1.3 var(--mono); padding: 2px 6px; white-space: nowrap; clip-path: var(--cut3); }
+h3 .ctl, th .ctl { font: inherit; background: none; padding: 0; clip-path: none; color: inherit; }
+code, .path { font: .9em var(--mono); padding: 2px 6px; overflow-wrap: anywhere; }
+kbd { display: inline-block; font: 700 14px/1 var(--mono); padding: 6px 9px 7px; margin: 0 1px; vertical-align: 1px; white-space: nowrap; }
+pre { margin: 20px 0; overflow-x: auto; font: 15px/1.6 var(--mono); }
+pre code { display: block; padding: 0; background: none; font: inherit; white-space: pre-wrap; }
+.tbl { margin: 20px 0 24px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 11px 16px; }
+th { font: 20px/1.2 var(--pxm); font-weight: 400; }
+td:first-child { font-weight: 700; color: var(--head); }
+figure, figure.shot { position: relative; margin: 26px 0 30px; }
+figure img { display: block; cursor: zoom-in; }
+figcaption { margin-top: 14px; font-size: 15px; line-height: 1.5; color: var(--grey); }
 .muted, p.muted, li.muted { color: var(--grey); }
-strong, b { color: var(--white); }
-ul, ol { padding-left: 1.4em; }
-li { margin: 4px 0; }
-li::marker { color: var(--acid); }
-code, .path { font: .9em var(--mono); color: var(--acid); background: var(--panel); border: 1px solid var(--line); padding: 1px 5px; overflow-wrap: anywhere; }
-kbd { font: .85em var(--mono); color: var(--white); background: var(--panel); border: 1px solid var(--line-bright); border-bottom-width: 2px; padding: 1px 6px; }
-pre { background: var(--panel); border: 1px solid var(--line); border-left: 2px solid var(--acid); padding: 14px 16px; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
-pre code { border: 0; padding: 0; background: none; }
-table { width: 100%; border-collapse: collapse; margin: 16px 0 20px; font-size: .95rem; display: block; overflow-x: auto; }
-th, td { text-align: left; padding: 8px 14px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { font: 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--acid); border-bottom-color: var(--acid-dim); }
-td.c { color: var(--grey); }
-figure, figure.shot { margin: 26px 0 30px; }
-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--acid-dim); background: #000; }
-figcaption { margin-top: 10px; font-size: .92rem; color: var(--grey); }
-figcaption b, figcaption strong { color: var(--white); }
-figcaption .tag { font: 12px var(--mono); color: var(--acid); letter-spacing: .08em; margin-right: 6px; white-space: nowrap; }
-
-.card, .box, .pad {
-  position: relative; overflow: hidden;
-  background: linear-gradient(160deg, var(--panel2) 0%, var(--panel) 55%);
-  border: 1px solid var(--line-bright); border-radius: 3px;
-  box-shadow: 0 0 0 1px rgba(57,255,20,.05), 0 14px 28px -18px rgba(0,0,0,.8);
-  transition: border-color .18s ease, transform .18s ease, background .18s ease, box-shadow .18s ease;
-}
-.card::before, .box::after, .pad::before {
-  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
-  background: linear-gradient(90deg, var(--acid), transparent 70%);
-  opacity: .55; transition: opacity .18s ease;
-}
-.card:hover, .box:hover, .pad:hover {
-  border-color: var(--acid); background: linear-gradient(160deg, #10190d 0%, var(--panel) 55%);
-  transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(57,255,20,.16), 0 18px 34px -16px rgba(0,0,0,.85);
-}
-.card:hover::before, .box:hover::after, .pad:hover::before { opacity: 1; }
-.card { padding: 20px 22px; margin: 14px 0; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 20px 0; }
 .card h3:first-child { margin-top: 0; }
-.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.cols > .card { margin: 0; }
-.box { padding: 14px 18px; margin: 18px 0; font-size: .96rem; }
-.box[data-k]::before { content: attr(data-k); display: block; font: 700 11px var(--mono); letter-spacing: .14em; color: var(--acid); margin-bottom: 6px; text-transform: uppercase; }
-.box.warn { border-color: #3a3a3a; }
-.box.warn::after { background: linear-gradient(90deg, var(--white), transparent 70%); }
-.box.warn[data-k]::before { color: var(--white); content: "! " attr(data-k); }
-.box.warn:hover { border-color: var(--white); }
-.kv { display: grid; grid-template-columns: 170px 1fr; gap: 6px 16px; margin: 14px 0; }
-.kv dt { font: 13px/1.7 var(--mono); color: var(--acid); }
-.kv dd { margin: 0; color: #E8E8E8; }
-.pads { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin: 14px 0; }
-.pad { padding: 8px 10px; font: 12px/1.5 var(--mono); }
-.pad b { display: block; color: var(--acid); }
-.pad span, .pad i { display: block; color: var(--grey); font-style: normal; }
-footer { border-top: 1px solid var(--acid-dim); padding: 22px 0 40px; font: 12px/1.6 var(--mono); color: var(--grey); letter-spacing: .04em; }
-footer .acid { color: var(--acid); }
-footer b { color: var(--white); }
+.card > :last-child { margin-bottom: 0; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 0; margin: 16px 0 24px; }
+.kv dt { font: 700 15px/1.5 var(--mono); padding: 12px 24px 10px 0; }
+.kv dd { margin: 0; padding: 9px 0; }
+.pads { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0; }
+.pad { padding: 12px; font-size: 14px; line-height: 1.4; }
+.pad b, .pad b.ctl { display: block; padding: 0; margin-bottom: 4px; font: 20px/1.15 var(--px); white-space: normal; background: none; clip-path: none; -webkit-text-stroke: .6px currentColor; }
+.ttp .ttp-n { color: #9aa396; }
+.ttp .ctl { font: inherit; font-weight: 700; padding: 0; background: none; clip-path: none; color: inherit; }
+main .kr-tab th, main .kr-tab td { padding: 9px 10px; font-size: 14px; }
+main .kr-tab th.n { font: 700 13px/1.3 var(--mono); }
+.pad span, .pad i { display: block; font-style: normal; }
+nav.crumbs, h1, .meta, h3, th, h2 .num, h2 .t, .label, .num, .zoom, .tag, .pad b, .pb-n, .pb-c, .totop, main ol > li::before, .box::before, .box::after { -webkit-text-stroke: .6px currentColor; }
+h1, h2 .t, h2 .num { -webkit-text-stroke-width: .8px; }
+.ctl, .box .ctl { -webkit-text-stroke: 0; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; }
+nav.toc a { display: flex; text-decoration: none; }
+nav.toc .num { flex: none; font: 20px/1 var(--px); }
+.meter { display: flex; gap: 2px; }
+.meter i { flex: 1; height: 8px; background: var(--line); }
+.meter i.on { background: var(--ac); }
+.pbar { position: fixed; z-index: 20; left: 0; right: 0; top: 0; display: none; align-items: center; gap: 18px; padding: 8px 16px; background: #000; transform: translateY(-110%); transition: transform .2s steps(4); }
+.scrolled .pbar { transform: none; }
+.pbar .meter { flex: 1 1 120px; max-width: 320px; margin-left: auto; }
+.pbar .lay { flex: none; }
+.pbar .lay button { padding: 7px 10px 5px; background: #1b261a; color: #c2cabd; }
+.pbar .lay button[aria-pressed=true] { background: var(--ac); color: #000; }
+.pb-t { display: flex; gap: 12px; align-items: center; text-decoration: none; overflow: hidden; color: #fff; }
+.pb-n { font: 20px/1 var(--px); background: var(--ac); color: #000; padding: 6px 7px 4px; clip-path: var(--cut3); }
+.pb-c { font: 20px/1 var(--pxm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px 0; }
+.px-wave { display: block; width: 100%; height: 96px; }
+footer { padding: 30px 0 44px; font-size: 15px; line-height: 1.6; color: var(--grey); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: center; justify-content: space-between; }
+footer b { color: var(--head); }
+.totop { font: 20px/1 var(--px); text-decoration: none; padding: 13px 16px 11px; clip-path: var(--cut3); background: var(--ac); color: #000; }
+.totop:hover { background: var(--p6); }
+dialog.shot-modal { padding: 0; border: 6px solid var(--ac); background: #000; max-width: 96vw; max-height: 92vh; overflow: auto; }
+dialog.shot-modal::backdrop { background: rgba(0,0,0,.88) url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAGBAMAAAAS4vJ7AAAAMFBMVEUAAAAUUBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABvkd1tAAAAEHRSTlMA/wAAAAAAAAAAAAAAAAAAAnrWUQAAABlJREFUeNpjEBRgYGJgYGBiYGBgZGAUgLEBBAUAPLnR0hoAAAAASUVORK5CYII="); }
+dialog.shot-modal img { display: block; max-width: calc(96vw - 12px); max-height: calc(92vh - 12px); cursor: zoom-out; }
+dialog.shot-modal .close { position: absolute; top: 0; right: 0; width: 44px; height: 44px; padding: 0; border: 0; font: 30px/44px var(--px); color: #000; background: var(--ac); cursor: pointer; }
 @media (max-width: 900px) {
-  .layout { grid-template-columns: 1fr; gap: 8px; }
-  nav.toc { position: static; max-height: none; border: 1px solid var(--line); padding: 14px 16px; }
-  header.top .wrap { flex-wrap: wrap; }
-  header.top .brand { flex-basis: 100%; }
-  .hero-shot { max-width: 100%; }
-  .hero-shot img { max-width: 100%; max-height: 260px; }
-  h2 { font-size: 1.3rem; margin-top: 44px; }
+  html { scroll-padding-top: 64px; }
+  body { font-size: 16px; }
+  .wrap { padding: 0 18px; }
+  .pbar { display: flex; }
   .cols { grid-template-columns: 1fr; }
-  .pads { grid-template-columns: repeat(4, 1fr); }
-  .kv { grid-template-columns: 1fr; gap: 0 0; }
-  .kv dd { margin-bottom: 10px; }
+  .ctl { white-space: normal; }
+  table { font-size: 15px; min-width: 560px; }
+  .tbl table:not(:has(td:nth-child(3), td[colspan])) { min-width: 0; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .card, .box, .pad, .hero-shot { transition: none; }
-  .card:hover, .box:hover, .pad:hover { transform: none; }
+@media (max-width: 560px) {
+  h1 { font-size: 20px; }
+  .meta { font-size: 20px; }
+  .pads { grid-template-columns: repeat(2, 1fr); }
+  .kv { grid-template-columns: 1fr; }
+  .kv dt { padding-bottom: 0; }
+  .kv dd { padding-top: 2px; }
+  .pbar .meter { display: none; }
+  .pbar .lay { margin-left: auto; }
+  nav.crumbs .lay { margin: 10px 0 0; width: 100%; }
+  nav.crumbs .lay button { flex: 1; padding: 13px 12px 11px; }
+  main ol { padding-left: 50px; }
+  main ol > li::before { left: -50px; }
 }
-@media print {
-  nav.toc, .hero-shot .zoom, dialog.shot-modal { display: none; }
-  .layout { display: block; }
-}
-
-nav.crumbs { font: 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--grey); margin-bottom: 18px; }
-nav.crumbs a { color: var(--grey); }
-nav.crumbs a:hover { color: var(--acid); text-decoration: none; }
-nav.crumbs .sep { color: var(--acid-dim); margin: 0 8px; }
-nav.crumbs [aria-current] { color: var(--white); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .pbar { transition: none; } }
 </style>
+<style id="css-b" media="screen and (min-width: 901px)">
+:root { --w: #0a0e09; --bar: #1b261a; --edge: #35452f; }
+body { background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAGBAMAAAAS4vJ7AAAAMFBMVEULEQoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADVcgyCAAAAEHRSTlP/AAAAAAAAAAAAAAAAAAAAE1gGDAAAABVJREFUeNpjYGBgZGJgYEDGjIIMDAAA1AAcK2zNkgAAAABJRU5ErkJggg==") 0 0 / 6px 6px, #030503; }
+header.top { padding: 24px 0 0; }
+header.top .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 452px; gap: 0; }
+header.top .brand { display: contents; }
+nav.crumbs { grid-column: 1 / -1; background: var(--bar); padding: 12px 18px 10px; border: 4px solid var(--edge); border-bottom: 0; }
+.stage { grid-column: 1 / -1; background: #060906; border: 4px solid var(--edge); padding: 10px 0; overflow: hidden; display: flex; justify-content: center; }
+.stage:not(.on) { padding: 30px; }
+.intro { grid-column: 1; padding: 34px 24px 36px 36px; background: var(--w); border: 4px solid var(--edge); border-top: 0; border-right: 0; }
+.shotbox { grid-column: 2; padding: 34px 34px 30px; background: var(--w); border: 4px solid var(--edge); border-top: 0; border-left: 0; display: grid; align-content: center; justify-items: end; }
+.hero-shot { border: 4px solid var(--edge); background: var(--bar); }
+.hero-shot .zoom { display: block; padding: 11px 12px 9px; color: var(--ac); background: var(--bar); border-bottom: 4px solid var(--edge); text-align: left; }
+.hero-shot { display: flex; flex-direction: column-reverse; }
+.hero-shot:hover, .hero-shot:focus-visible { border-color: var(--ac); }
+.px-edge { display: none; }
+.layout { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 28px; padding-top: 28px; padding-bottom: 60px; }
+nav.toc { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow: auto; scrollbar-width: thin; scrollbar-color: var(--edge) var(--w); background: var(--w); border: 4px solid var(--edge); }
+nav.toc .label { position: sticky; top: 0; font: 20px/1 var(--px); color: var(--ac); padding: 13px 14px 11px; background: repeating-linear-gradient(0deg, transparent 0 3px, var(--edge) 3px 6px) 170px 50% / 100% 15px no-repeat, var(--bar); border-bottom: 4px solid var(--edge); }
+nav.toc a { align-items: stretch; color: var(--text); font-size: 15px; line-height: 1.35; }
+nav.toc .num { display: grid; place-items: center; width: 52px; color: var(--p4); background: #060906; padding-top: 2px; border-right: 2px solid var(--line); }
+nav.toc a > span:last-child { padding: 9px 12px; flex: 1; }
+nav.toc li:nth-child(4n+1) a { background: #10190e; }
+nav.toc a:hover { background: var(--p1) !important; color: #fff; }
+nav.toc a[aria-current] { background: var(--ac) !important; color: #000; font-weight: 700; }
+nav.toc a[aria-current] .num { background: #000; color: var(--ac); }
+nav.toc .meter { padding: 12px; border-top: 4px solid var(--edge); background: var(--bar); }
+nav.toc .lay { display: none; }
+.js nav.toc .lay { display: flex; position: sticky; bottom: 0; border-top: 4px solid var(--edge); }
+nav.toc .lay button { flex: 1; padding: 12px 8px 10px; }
+.ch { background: var(--w); border: 4px solid var(--edge); }
+.ch + .ch { margin-top: 28px; }
+.chb { padding: 30px 36px 34px; }
+h2 { display: flex; align-items: center; background: var(--bar); border-bottom: 4px solid var(--edge); }
+h2 .num { flex: none; align-self: stretch; display: grid; place-items: center; min-width: 64px; padding-top: 3px; background: var(--ac); color: #000; font: 30px/1 var(--px); }
+h2 .t { flex: 0 1 auto; padding: 17px 20px 13px; font: 30px/1.1 var(--pxm); color: #fff; }
+h2::after { content: ""; flex: 1 1 30px; min-width: 30px; height: 21px; margin-right: 16px; background: repeating-linear-gradient(0deg, transparent 0 3px, var(--edge) 3px 6px); }
+h3 { color: var(--ac); padding-bottom: 8px; border-bottom: 2px dashed var(--edge); }
+main ol > li::before { background: #060906; color: var(--ac); border: 2px solid var(--p3); clip-path: none; }
+.ctl { background: #14240f; color: var(--ac); }
+code, .path { background: #060906; color: #8dff75; }
+kbd { background: var(--bar); color: #fff; border: 2px solid; border-color: #6c7d64 #20291d #20291d #6c7d64; }
+pre { padding: 20px 22px; background: repeating-linear-gradient(0deg, rgba(57,255,20,.05) 0 1px, transparent 1px 3px), #050805; border: 4px solid var(--edge); color: var(--ac); }
+pre code { color: inherit; }
+.tbl { border: 4px solid var(--edge); }
+th { background: var(--bar); color: var(--ac); border-bottom: 4px solid var(--edge); }
+th + th, td + td { border-left: 2px solid var(--line); }
+td { background: #060906; }
+tr:nth-child(2n) td { background: #0f180d; }
+tr:hover td { background: #17300f; }
+figure img { border: 4px solid var(--edge); }
+figcaption b, figcaption strong { color: #fff; }
+figcaption .tag { font: 20px/1 var(--pxm); color: var(--ac); margin-right: 10px; }
+.box { position: relative; margin: 24px 0; padding: 68px 24px 22px; background: #0d160b; border: 4px solid var(--p3); }
+.box[data-k]::before { content: attr(data-k); position: absolute; left: 0; right: 0; top: 0; padding: 14px 18px 10px 62px; font: 20px/1.1 var(--pxm); color: #fff; background: var(--p2); border-bottom: 4px solid var(--p3); }
+.box::after { content: "i"; position: absolute; left: 14px; top: 8px; width: 32px; height: 32px; display: grid; place-items: center; font: 20px/1 var(--px); padding-top: 2px; background: var(--ac); color: #000; }
+.box:not([data-k]) { padding-top: 22px; padding-left: 64px; }
+.box.warn { border-color: #fff; background: #111; }
+.box.warn[data-k]::before { background: #fff; color: #000; border-color: #fff; }
+.box.warn::after { content: "!"; background: #000; color: #fff; }
+.card { padding: 22px 24px; background: #0f180d; border: 4px solid; border-color: #4b5f43 #1b261a #1b261a #4b5f43; }
+.kv { border: 4px solid var(--edge); background: #060906; }
+.kv dt { color: var(--ac); padding-left: 16px; border-right: 2px solid var(--line); }
+.kv dd { padding-left: 16px; padding-right: 16px; }
+.kv dt:nth-of-type(2n), .kv dd:nth-of-type(2n) { background: #0f180d; }
+.pad { background: var(--bar); border: 4px solid; border-color: #4b5f43 #101a0e #101a0e #4b5f43; color: var(--text); }
+.pad b, .pad b.ctl { color: var(--ac); }
+.pad:hover { background: var(--p2); }
+.px-wave { border-top: 4px solid var(--edge); background: #050805; }
+footer { background: var(--bar); border-top: 4px solid var(--edge); padding: 22px 0 26px; color: #c2cabd; }
+@media (max-width: 1020px) {
+  header.top .wrap { grid-template-columns: minmax(0, 1fr); }
+  .intro { border-right: 4px solid var(--edge); border-bottom: 0; padding: 26px 24px; }
+  .shotbox { grid-column: 1; border-left: 4px solid var(--edge); padding: 0 24px 26px; justify-items: start; }
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  nav.toc { position: static; max-height: none; }
+  .chb { padding: 24px 18px 26px; }
+  h2 .t { font-size: 20px; padding: 15px 14px 11px; }
+  h2 .num { min-width: 50px; font-size: 20px; }
+  h2::after { display: none; }
+}
+</style>
+<style id="css-c" media="print, not all and (min-width: 901px)">
+:root { --lay-bg: transparent; --lay-fg: #000; --lay-hov: #000; --lay-on: #000; --lay-onfg: #39FF14; --black: #fff; --white: #0a0c09; --acid: #0b6b00; --grey: #565e52; --panel: #f2f5f0; --panel2: #e8eee5; --line: #d5dcd1; --line-bright: #aab4a4; --text: #14170f; --head: #000; color-scheme: light; }
+body { background: #fff; }
+a { color: #000; text-decoration-color: var(--ac); text-decoration-thickness: 4px; }
+a:hover { background: var(--ac); }
+:focus-visible { outline: 3px solid #000; }
+header.top { background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAAqBAMAAACOzy/RAAAAMFBMVEUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABaPxwLAAAAEHRSTlMA/wAAAAAAAAAAAAAAAAAAAnrWUQAAASFJREFUeNrtmtEOgyAMRbtlP9D//8j7C3swMyKIOFbU5ZwHo0Kx9KakEh5u8M88CQECAwIDAgMCw+95rZ5lZmb+uZnup/e+uC7xhaE1NxX7zJ9Y+WOpV6sOuWOetlpq2OKPZVbFAW3juzmqTsFKgc1fehYW357O1EQGs0QDAgMCAwJDaBWtjdp1JCrVq/Vu86OCHfMj8VH697E7YE+UyGCWaEBgQGBAYDirilZf2aY2W2uuijvPmRwteovm+mou9QkeHVPdvyRkMEs0IDAgMCAwDDjRcSl0QzfaN4o1JCZkMEs0IDAgMCAw3K6Klp1WPxc3tBU8KQXHSmQwIDACAwIDAsNNqmgF7wzHbTgPOC9dGV/X2FEng1miAYEBgQGBIYA3FfFPdL35ODwAAAAASUVORK5CYII=") repeat-x 0 0, var(--ac); color: #000; }
+header.top .wrap { padding-top: 58px; padding-bottom: 12px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 396px); gap: 0 48px; }
+header.top .brand { display: contents; }
+nav.crumbs { grid-column: 1 / -1; color: #000; }
+nav.crumbs .sep, nav.crumbs [aria-current], nav.crumbs a:hover { color: #000; }
+nav.crumbs a:hover { background: none; text-decoration: underline; }
+nav.crumbs svg rect { fill: #000; }
+.stage { grid-column: 1 / -1; margin-top: 26px; }
+.wordmark { color: #000; }
+.intro { margin-top: 4px; }
+h1 { color: #000; }
+.meta { color: #000; }
+p.lead { color: #000; }
+.shotbox { margin-top: 4px; justify-self: end; }
+.hero-shot { padding: 8px; background: #000; clip-path: var(--cut6); }
+.hero-shot .zoom { display: block; padding: 12px 8px 5px; color: var(--ac); text-align: left; }
+.hero-shot:hover .zoom, .hero-shot:focus-visible .zoom { color: #fff; }
+.px-edge { height: 54px; background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAA2BAMAAAD62+0xAAAAMFBMVEUAAAA5/xQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQBJ/hAAAAEHRSTlMA/wAAAAAAAAAAAAAAAAAAAnrWUQAAAR5JREFUeNrt2lsOgjAURVE1ToD5D/JMwQ9jghaR8ixm7S+BQh87bU5uvHYX/DM3S0AwCAbBIBgEg2AQTDAIBsE4nmtV62fhOq/fKW72W2b0I89X+pXwfG9WXo538XPMU4Y6OK+R+5f36fQnmOJpin4HJ1iuTPflcvBrsYMd0SAYBINgbMK99oUs7jKTA/BavWfu0yyY4LzuurljiB3siAbBIBgEo+EUvTyarhWqc9yqpSZIZ8uuYwc7okEwCAbBOFWK3jrQfqTr8QJvg8E7sxpkck3bDgbBBINgEIyzp+hGcmlrJevamvy6g48d7IgGwSAYBKONFL1WIs0ZAvCe/4i2g0EwCCYYBEMtujZOt5mWz1j6toMd0SAYBINg7MIDXFxEE1e7NQgAAAAASUVORK5CYII=") repeat-x 0 0; }
+.wrap { max-width: 1128px; }
+.layout { padding-top: 26px; padding-bottom: 70px; }
+nav.toc .label { display: inline-block; font: 30px/1 var(--px); color: #000; margin-bottom: 16px; }
+nav.toc ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+nav.toc a { height: 100%; align-items: stretch; color: #000; background: var(--panel2); font-size: 16px; line-height: 1.3; clip-path: var(--cut3); }
+nav.toc .num { display: grid; place-items: center; width: 54px; padding-top: 2px; background: #000; color: var(--ac); }
+nav.toc a > span:last-child { align-self: center; padding: 13px 14px; }
+nav.toc a:hover { background: var(--ac); }
+nav.toc .meter, .js nav.toc .lay { display: none; }
+nav.crumbs .lay { border: 3px solid #000; }
+nav.crumbs .lay button:not([aria-pressed=true]):hover { background: rgba(0,0,0,.16); }
+td b[style*="color"] { display: inline-block; padding: 2px 7px; background: #000; }
+.ttp { --acid: #39FF14; --line-bright: #2c3a27; --head: #fff; --text: #e9ece7; color-scheme: dark; }
+.kr-calc { --acid-dim: #0b6b00; }
+.kr-calc svg text { fill: #b9c2b4 !important; }
+.pbar { display: flex; padding: 8px 24px; }
+html { scroll-padding-top: 76px; }
+main { margin-top: 72px; }
+.ch + .ch { margin-top: 84px; }
+h2 { display: flex; align-items: stretch; margin-bottom: 30px; background: #000; clip-path: var(--cut6); }
+h2 .num { flex: none; display: grid; place-items: center; min-width: 92px; padding: 18px 14px 13px; background: var(--ac); color: #000; font: 40px/1 var(--px); }
+h2 .t { align-self: center; padding: 19px 24px 14px; font: 30px/1.15 var(--px); color: #fff; text-wrap: balance; }
+.chb { padding-left: 92px; }
+.chb > .tbl, .chb > figure, .chb > pre { margin-left: -92px; }
+h3 { color: #000; }
+h3::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 12px; background: var(--ac); box-shadow: 4px 4px 0 #000; }
+main ul > li::before { background: #000; box-shadow: 4px 4px 0 var(--ac); }
+main ol > li::before { background: #000; color: var(--ac); }
+.ctl { background: #000; color: #fff; }
+code, .path { background: #dcf9d5; color: #000; }
+kbd { background: #fff; color: #000; border: 2px solid #000; box-shadow: 0 4px 0 #000; margin-bottom: 4px; }
+pre { padding: 22px 26px; background: #000; color: var(--ac); clip-path: var(--cut6); }
+pre code { color: inherit; background: none; }
+.tbl { border: 4px solid #000; }
+th { background: #000; color: var(--ac); }
+th .ctl { color: var(--ac); }
+td { background: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 6px) 0 100% / 100% 2px no-repeat; }
+tr:last-child td { background-image: none; }
+tr:nth-child(2n) td { background-color: #f2f5f0; }
+tr:hover td { background-color: #dcf9d5; }
+figure { padding: 0 12px 0 0; }
+figure img { border: 6px solid #000; box-shadow: none; }
+figure { background: none; }
+figcaption b, figcaption strong { color: #000; }
+figcaption .tag { display: inline-block; font: 20px/1 var(--px); background: #000; color: var(--ac); padding: 6px 7px 4px; margin-right: 10px; }
+.box { position: relative; margin: 26px 0; padding: 22px 26px 22px 92px; background: linear-gradient(#000 0 0) 0 0 / 68px 100% no-repeat, #c9fbbd; clip-path: var(--cut6); min-height: 84px; }
+.box::after { content: "i"; position: absolute; left: 14px; top: 20px; width: 40px; height: 40px; display: grid; place-items: center; font: 30px/1 var(--px); padding-top: 3px; background: var(--ac); color: #000; clip-path: var(--cut3); }
+.box[data-k]::before { content: attr(data-k); display: block; font: 20px/1.2 var(--px); color: #000; margin-bottom: 8px; }
+.box.warn { color: #fff; background: repeating-linear-gradient(135deg, var(--ac) 0 12px, #000 12px 24px) 0 0 / 68px 100% no-repeat, #000; }
+.box.warn { --text: #fff; --head: #fff; }
+.box.warn b, .box.warn p, .box.warn li { color: #fff; }
+.box.warn a { color: var(--ac); }
+.box.warn::after { content: "!"; background: #fff; }
+.box.warn[data-k]::before { color: var(--ac); }
+.card { padding: 24px 26px; background: var(--panel); border: 4px solid #000; }
+.kv { border-top: 4px solid #000; border-bottom: 4px solid #000; }
+.kv dt { color: #000; }
+.kv dt:not(:last-of-type), .kv dd:not(:last-of-type) { border-bottom: 2px solid var(--line); }
+.pad { background: #000; color: #fff; clip-path: var(--cut3); }
+.pad b, .pad b.ctl { color: var(--ac); }
+.pad:hover { background: var(--ac); color: #000; }
+.pad:hover b, .pad:hover b.ctl { color: #000; }
+footer { background: #000; color: #c6cdc2; }
+footer b { color: #fff; }
+.totop:hover { background: #fff; }
+.meter i { background: #2a2f28; }
+@media (max-width: 1000px) {
+  header.top .wrap { grid-template-columns: minmax(0, 1fr); }
+  .shotbox { justify-self: start; margin-top: 26px; }
+}
+@media (max-width: 900px) {
+  .chb { padding-left: 0; }
+  .chb > .tbl, .chb > figure, .chb > pre { margin-left: 0; }
+  h2 .num { min-width: 64px; font-size: 30px; }
+  h2 .t { font-size: 20px; padding: 16px 16px 12px; }
+  .pbar { padding: 8px 16px; }
+  .box { padding-left: 76px; background-size: 56px 100%, auto; }
+  .box::after { left: 8px; }
+}
+</style>
+<style media="print">
+@page { margin: 14mm 12mm 16mm; }
+html { scroll-padding-top: 0; }
+body { font-size: 10.5pt; line-height: 1.5; background: #fff; }
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.wrap { max-width: none; padding: 0; }
+.pbar, .px-edge, .px-wave, .totop, .zoom, .lay, dialog, .stage canvas, .px-mz, .ttp-now, .ttp-chips, .ttp-filter, .ttp canvas, .kr-btns { display: none !important; }
+header.top { background: #fff; border-bottom: 6px solid #000; }
+header.top .wrap { display: block; padding: 0 0 18px; }
+.stage { margin-top: 14px; }
+.stage.on .wordmark, .wordmark { position: static; width: auto; height: auto; overflow: visible; clip-path: none; color: #000; font-size: 44pt; }
+h1 { font-size: 20px; margin-top: 10px; }
+.shotbox { margin-top: 16px; }
+.hero-shot { padding: 0; background: none; clip-path: none; border: 3px solid #000; }
+.layout { padding: 18px 0 0; }
+nav.toc { break-after: page; }
+nav.toc ol { grid-template-columns: 1fr 1fr; gap: 5px; }
+nav.toc a { font-size: 10pt; }
+nav.toc a > span:last-child { padding: 5px 10px; }
+main { margin-top: 0; }
+.ch + .ch { margin-top: 26px; }
+h2 { margin-bottom: 16px; clip-path: none; break-after: avoid; break-inside: avoid; }
+h2 .num { min-width: 52px; padding: 8px 10px 5px; font-size: 20px; }
+h2 .t { padding: 9px 14px 6px; font-size: 20px; }
+h3 { break-after: avoid; margin-top: 20px; }
+.chb { padding-left: 0; }
+.chb > .tbl, .chb > figure, .chb > pre { margin-left: 0; }
+figure, .box, .card, .kv, pre, tr, li { break-inside: avoid; }
+figure img { max-height: 105mm; width: auto; max-width: 100%; }
+p { orphans: 3; widows: 3; }
+.tbl { overflow: visible; border-width: 2px; }
+table, .tbl table { min-width: 0 !important; font-size: 9.5pt; }
+thead { display: table-header-group; }
+th { font-size: 10pt; font-family: var(--mono); font-weight: 700; }
+th, td { padding: 5px 9px; }
+.cols { grid-template-columns: 1fr 1fr; }
+footer { margin-top: 24px; padding: 10px 0 0; background: none; color: #333; border-top: 3px solid #000; }
+footer b { color: #000; }
+.chb > p, .chb > ul, .chb > ol { max-width: none; }
+tr:first-child { break-after: avoid; }
+.ttp, .ttp * { color: #000 !important; background: none !important; box-shadow: none !important; }
+pre, .ctl, .pad, .box.warn { color: #000 !important; background: #fff !important; border: 2px solid #000; clip-path: none; }
+.ctl { border-width: 1px; padding: 0 4px; }
+.pad b, .pad b.ctl, .box.warn b, .box.warn p, .box.warn li, .box.warn[data-k]::before { color: #000 !important; border: 0; }
+h3 .ctl, th .ctl, .ttp .ctl { border: 0; color: inherit !important; background: none !important; }
+</style>
+<script>
+(function () {
+  'use strict';
+  var r = document.documentElement, b = document.getElementById('css-b'), c = document.getElementById('css-c');
+  var mq = matchMedia('(min-width: 901px)'), KEY = 'tt-manual-layout', pick = null;
+  try { pick = localStorage.getItem(KEY); } catch (e) {}
+  if (pick !== 'b' && pick !== 'c') pick = null;
+  function set() {
+    var v = pick || (mq.matches ? 'b' : 'c');
+    if (r.getAttribute('data-v') === v) return;
+    r.setAttribute('data-v', v);
+    b.media = v === 'b' ? 'screen' : 'not all';
+    c.media = v === 'b' ? 'print' : 'all';
+    if (window.ttOnLayout) window.ttOnLayout(v);
+  }
+  window.ttLayout = function (v) { pick = v; try { localStorage.setItem(KEY, v); } catch (e) {} set(); };
+  if (mq.addEventListener) mq.addEventListener('change', set); else mq.addListener(set);
+  r.classList.add('js'); set();
+})();
+</script>
 </head>
-<body>
+<body id="top">
+<div class="pbar"><a class="pb-t" href="#toc" tabindex="-1" aria-hidden="true"><b class="pb-n">00</b><span class="pb-c">Contents</span></a><span class="meter" aria-hidden="true"></span><span class="lay" role="group" aria-label="Page layout"><button type="button" data-l="b" aria-pressed="false" title="Dark layout for reading on a computer" tabindex="-1">Screen</button><button type="button" data-l="c" aria-pressed="false" title="Light layout for phones and for printing" tabindex="-1">Paper</button></span></div>
 <header class="top">
   <div class="wrap">
     <div class="brand">
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="https://timtechlor.de/">Tim Techlor</a><span class="sep">//</span><a href="https://timtechlor.de/docs/">Docs</a><span class="sep">//</span><span aria-current="page">TT-303 (Web)</span></nav>
-      <div class="wordmark" style="--wm-n:6" role="img" aria-label="TT-303 (Web)">TT-303</div>
-      <h1>TT-303 (Web) — User Manual</h1>
-      <div class="meta">Browser app (Web Audio) // Version 2.1.0 // TimTechlor</div>
-      <p class="lead">TT-303 Acid Machine is a free acid bass synthesizer in the style of the Roland TB-303 that runs in your browser: the synth with accent and slide, a 16-step sequencer with four pattern banks, drive, delay, reverb and compressor, and a small companion drum machine. Nothing to install &mdash; open the app at <a href="https://timtechlor.de/tt-303/">timtechlor.de/tt-303</a>.</p>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="https://timtechlor.de/" class="px-wm" aria-label="Tim Techlor"><svg xmlns="http://www.w3.org/2000/svg" width="168" height="22" viewBox="0 0 84 11" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="1" y="0" width="7" height="1" fill="#ffffff"/><rect x="9" y="0" width="2" height="1" fill="#ffffff"/><rect x="12" y="0" width="2" height="1" fill="#ffffff"/><rect x="19" y="0" width="2" height="1" fill="#ffffff"/><rect x="24" y="0" width="7" height="1" fill="#ffffff"/><rect x="32" y="0" width="8" height="1" fill="#ffffff"/><rect x="42" y="0" width="6" height="1" fill="#ffffff"/><rect x="50" y="0" width="2" height="1" fill="#ffffff"/><rect x="56" y="0" width="2" height="1" fill="#ffffff"/><rect x="59" y="0" width="2" height="1" fill="#ffffff"/><rect x="66" y="0" width="1" height="1" fill="#a9b0a4"/><rect x="67" y="0" width="6" height="1" fill="#ffffff"/><rect x="74" y="0" width="1" height="1" fill="#a9b0a4"/><rect x="75" y="0" width="6" height="1" fill="#ffffff"/><rect x="81" y="0" width="1" height="1" fill="#a9b0a4"/><rect x="2" y="1" width="6" height="1" fill="#ffffff"/><rect x="9" y="1" width="2" height="1" fill="#ffffff"/><rect x="12" y="1" width="3" height="1" fill="#ffffff"/><rect x="18" y="1" width="3" height="1" fill="#ffffff"/><rect x="25" y="1" width="6" height="1" fill="#ffffff"/><rect x="32" y="1" width="1" height="1" fill="#a9b0a4"/><rect x="33" y="1" width="7" height="1" fill="#ffffff"/><rect x="41" y="1" width="8" height="1" fill="#ffffff"/><rect x="50" y="1" width="2" height="1" fill="#ffffff"/><rect x="56" y="1" width="2" height="1" fill="#ffffff"/><rect x="59" y="1" width="2" height="1" fill="#ffffff"/><rect x="66" y="1" width="7" height="1" fill="#ffffff"/><rect x="73" y="1" width="1" height="1" fill="#a9b0a4"/><rect x="75" y="1" width="7" height="1" fill="#ffffff"/><rect x="82" y="1" width="1" height="1" fill="#a9b0a4"/><rect x="4" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="9" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="12" y="2" width="3" height="1" fill="#d9ddd6"/><rect x="17" y="2" width="4" height="1" fill="#d9ddd6"/><rect x="27" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="41" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="50" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="52" y="2" width="4" height="1" fill="#a9b0a4"/><rect x="56" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="59" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="65" y="2" width="1" height="1" fill="#a9b0a4"/><rect x="66" y="2" width="1" height="1" fill="#d9ddd6"/><rect x="72" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="81" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="4" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="9" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="12" y="3" width="1" height="1" fill="#d9ddd6"/><rect x="13" y="3" width="1" height="1" fill="#a9b0a4"/><rect x="14" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="16" y="3" width="1" height="1" fill="#a9b0a4"/><rect x="17" y="3" width="4" height="1" fill="#d9ddd6"/><rect x="27" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="33" y="3" width="6" height="1" fill="#d9ddd6"/><rect x="39" y="3" width="1" height="1" fill="#a9b0a4"/><rect x="41" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="50" y="3" width="8" height="1" fill="#d9ddd6"/><rect x="59" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="65" y="3" width="1" height="1" fill="#a9b0a4"/><rect x="66" y="3" width="1" height="1" fill="#d9ddd6"/><rect x="72" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="75" y="3" width="5" height="1" fill="#a9b0a4"/><rect x="80" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="82" y="3" width="1" height="1" fill="#a9b0a4"/><rect x="4" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="9" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="12" y="4" width="1" height="1" fill="#d9ddd6"/><rect x="13" y="4" width="1" height="1" fill="#a9b0a4"/><rect x="15" y="4" width="3" height="1" fill="#d9ddd6"/><rect x="19" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="27" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="33" y="4" width="6" height="1" fill="#a9b0a4"/><rect x="41" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="50" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="56" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="59" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="65" y="4" width="1" height="1" fill="#a9b0a4"/><rect x="66" y="4" width="1" height="1" fill="#d9ddd6"/><rect x="72" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="74" y="4" width="1" height="1" fill="#a9b0a4"/><rect x="75" y="4" width="7" height="1" fill="#d9ddd6"/><rect x="4" y="5" width="2" height="1" fill="#d9ddd6"/><rect x="9" y="5" width="2" height="1" fill="#d9ddd6"/><rect x="12" y="5" width="1" height="1" fill="#d9ddd6"/><rect x="13" y="5" width="1" height="1" fill="#a9b0a4"/><rect x="15" y="5" width="2" height="1" fill="#d9ddd6"/><rect x="19" y="5" width="2" height="1" fill="#d9ddd6"/><rect x="27" y="5" width="2" height="1" fill="#d9ddd6"/><rect x="32" y="5" width="1" height="1" fill="#a9b0a4"/><rect x="33" y="5" width="7" height="1" fill="#d9ddd6"/><rect x="41" y="5" width="8" height="1" fill="#d9ddd6"/><rect x="50" y="5" width="2" height="1" fill="#d9ddd6"/><rect x="56" y="5" width="2" height="1" fill="#d9ddd6"/><rect x="59" y="5" width="5" height="1" fill="#d9ddd6"/><rect x="64" y="5" width="1" height="1" fill="#a9b0a4"/><rect x="66" y="5" width="7" height="1" fill="#d9ddd6"/><rect x="73" y="5" width="2" height="1" fill="#a9b0a4"/><rect x="75" y="5" width="1" height="1" fill="#d9ddd6"/><rect x="79" y="5" width="1" height="1" fill="#a9b0a4"/><rect x="80" y="5" width="1" height="1" fill="#d9ddd6"/><rect x="81" y="5" width="1" height="1" fill="#a9b0a4"/><rect x="4" y="6" width="2" height="1" fill="#d9ddd6"/><rect x="9" y="6" width="2" height="1" fill="#d9ddd6"/><rect x="12" y="6" width="1" height="1" fill="#d9ddd6"/><rect x="13" y="6" width="1" height="1" fill="#a9b0a4"/><rect x="19" y="6" width="2" height="1" fill="#d9ddd6"/><rect x="27" y="6" width="2" height="1" fill="#d9ddd6"/><rect x="32" y="6" width="8" height="1" fill="#d9ddd6"/><rect x="42" y="6" width="6" height="1" fill="#d9ddd6"/><rect x="50" y="6" width="2" height="1" fill="#d9ddd6"/><rect x="56" y="6" width="2" height="1" fill="#d9ddd6"/><rect x="59" y="6" width="6" height="1" fill="#d9ddd6"/><rect x="66" y="6" width="1" height="1" fill="#a9b0a4"/><rect x="67" y="6" width="6" height="1" fill="#d9ddd6"/><rect x="74" y="6" width="1" height="1" fill="#a9b0a4"/><rect x="75" y="6" width="1" height="1" fill="#d9ddd6"/><rect x="80" y="6" width="2" height="1" fill="#d9ddd6"/><rect x="5" y="7" width="1" height="1" fill="#39FF14"/><rect x="46" y="7" width="1" height="1" fill="#39FF14"/><rect x="80" y="7" width="1" height="1" fill="#39FF14"/><rect x="5" y="8" width="1" height="1" fill="#c8ffb8"/><rect x="46" y="8" width="1" height="1" fill="#2bb51f"/><rect x="80" y="8" width="1" height="1" fill="#2bb51f"/><rect x="46" y="9" width="1" height="1" fill="#2bb51f"/><rect x="80" y="9" width="1" height="1" fill="#c8ffb8"/><rect x="46" y="10" width="1" height="1" fill="#c8ffb8"/></svg></a><span class="sep">//</span><a href="https://timtechlor.de/docs/">Docs</a><span class="sep">//</span><span aria-current="page">TT-303 (Web)</span><span class="lay" role="group" aria-label="Page layout"><button type="button" data-l="b" aria-pressed="false" title="Dark layout for reading on a computer">Screen</button><button type="button" data-l="c" aria-pressed="false" title="Light layout for phones and for printing">Paper</button></span></nav>
+      <div class="stage"><div class="wordmark" style="--wm-n:6" role="img" aria-label="TT-303 (Web)">TT-303</div></div>
+      <div class="intro">
+        <h1>TT-303 (Web) — User Manual</h1>
+        <div class="meta">Browser app (Web Audio) // Version 2.1.0 // TimTechlor</div>
+        <p class="lead">TT-303 Acid Machine is a free acid bass synthesizer in the style of the Roland TB-303 that runs in your browser: the synth with accent and slide, a 16-step sequencer with four pattern banks, drive, delay, reverb and compressor, and a small companion drum machine. Nothing to install &mdash; open the app at <a href="https://timtechlor.de/tt-303/">timtechlor.de/tt-303</a>.</p>
+      </div>
     </div>
-    <button type="button" class="hero-shot" data-full="img/tt-303-acid-machine/tt-303-acid-machine-the-full-tt-303-acid-machine-interface-showing-the.jpg" aria-label="Enlarge screenshot of the TT-303 (Web) user interface" title="Click to enlarge"><img src="img/tt-303-acid-machine/tt-303-acid-machine-the-full-tt-303-acid-machine-interface-showing-the.jpg" width="1018" height="745" alt="TT-303 (Web) user interface: the current front" fetchpriority="high" decoding="async"><span class="zoom">CLICK TO ENLARGE</span></button>
+    <div class="shotbox"><button type="button" class="hero-shot" data-full="img/tt-303-acid-machine/tt-303-acid-machine-the-full-tt-303-acid-machine-interface-showing-the.jpg" aria-label="Enlarge screenshot of the TT-303 (Web) user interface" title="Click to enlarge"><img src="img/tt-303-acid-machine/tt-303-acid-machine-the-full-tt-303-acid-machine-interface-showing-the.jpg" width="1018" height="745" alt="TT-303 (Web) user interface: the current front" fetchpriority="high" decoding="async"><span class="zoom">CLICK TO ENLARGE</span></button></div>
   </div>
 </header>
+<div class="px-edge" aria-hidden="true"></div>
 <div class="wrap layout">
-  <nav class="toc" aria-label="Contents">
+  <nav class="toc" id="toc" aria-label="Contents">
     <div class="label">CONTENTS //</div>
     <ol>
 <li><a href="#introduction"><span class="num">01</span><span>Introduction</span></a></li>
@@ -253,9 +524,13 @@ nav.crumbs [aria-current] { color: var(--white); }
 <li><a href="#tips-troubleshooting"><span class="num">13</span><span>Tips &amp; Troubleshooting</span></a></li>
 <li><a href="#release-notes"><span class="num">14</span><span>Release Notes</span></a></li>
     </ol>
+    <span class="meter" aria-hidden="true"></span>
+    <span class="lay" role="group" aria-label="Page layout"><button type="button" data-l="b" aria-pressed="false" title="Dark layout for reading on a computer">Screen</button><button type="button" data-l="c" aria-pressed="false" title="Light layout for phones and for printing">Paper</button></span>
   </nav>
   <main>
-<h2 id="introduction"><span class="num">01</span>Introduction</h2>
+<section class="ch">
+<h2 id="introduction"><span class="num">01</span><span class="t">Introduction</span></h2>
+<div class="chb">
 <p>TT-303 Acid Machine is a browser-based recreation of the Roland TB-303, the single-oscillator bassline synthesizer whose squelchy, sliding lines defined the acid house sound. Alongside the faithful synth engine and its step sequencer, the app includes a small companion drum machine, so a complete acid groove can come together in a single browser tab.</p>
 <p>The synth engine and the front are the same code as the <a href="tt-303-jsfx-manual.html">TT-303 JSFX plug-in for REAPER</a> (version 2.1.0): the browser app is generated from the plug-in's source, so a sound set up here behaves like the plug-in. What the browser adds is the transport bar, the preset library, the exports, Web MIDI and the drum machine.</p>
 <p>Everything runs locally. The audio engine is built on the Web Audio API and an AudioWorklet, there is nothing to install, nothing is uploaded to a server, and all of your patterns and presets are stored in the browser's localStorage on your own device.</p>
@@ -264,14 +539,22 @@ nav.crumbs [aria-current] { color: var(--white); }
   <img fetchpriority="high" width="1018" height="719" src="img/tt-303-acid-machine/tt-303-acid-machine-the-full-tt-303-acid-machine-interface-showing-the.jpg" alt="The full TT-303 Acid Machine interface, showing the transport bar, SYNTHESIZER and FX panels, oscilloscope, sequencer and drum machine side panel">
   <figcaption>The full interface: transport bar (top), SYNTHESIZER and FX panels, oscilloscope, sequencer and the drum machine on the right.</figcaption>
 </figure>
-<h2 id="getting-started"><span class="num">02</span>Getting Started</h2>
+</div>
+</section>
+<section class="ch">
+<h2 id="getting-started"><span class="num">02</span><span class="t">Getting Started</span></h2>
+<div class="chb">
 <p>Click the start button on the overlay. The interface appears with the transport bar along the top. Press the play button — or simply hit the spacebar — to start playback, and press it again to stop.</p>
 <p>The tempo is set in the BPM field in the transport bar. It accepts values from 40 to 300 BPM; click the field, type a number, and the running pattern follows immediately. The sequencer and the drum machine both lock to this tempo, so one BPM value drives the whole groove.</p>
 <figure>
   <img decoding="async" loading="lazy" width="1568" height="48" src="img/tt-303-acid-machine/tt-303-acid-machine-transport-bar-with-play-button-bpm-field-preset-co.webp" alt="Transport bar with play button, BPM field, preset controls, WAV/MIDI export buttons and the MIDI output dropdown">
   <figcaption>The transport bar: play/BPM on the left, preset management, export, and MIDI I/O on the right.</figcaption>
 </figure>
-<h2 id="two-modes-host-and-seq"><span class="num">03</span>Two Modes: HOST and SEQ</h2>
+</div>
+</section>
+<section class="ch">
+<h2 id="two-modes-host-and-seq"><span class="num">03</span><span class="t">Two Modes: HOST and SEQ</span></h2>
+<div class="chb">
 <p>The app has two fundamentally different ways of making sound, selected with the HOST/SEQ switch in the header.</p>
 <p>In <strong>HOST mode</strong>, the app behaves like a regular MIDI instrument. Notes come from you — played with the mouse on the on-screen keyboard, on the computer keyboard or on an external MIDI keyboard — and the 303 voice responds directly, just as if it were a hardware module. The internal sequencer does not drive the synth in this mode. Use HOST mode to jam, to audition sounds while you tweak the knobs, or to play the app from a controller or a DAW.</p>
 <p>In <strong>SEQ mode</strong>, the built-in step sequencer takes over. It plays the currently loaded pattern in a loop, in classic 303 fashion, while you shape the sound with the filter and effects. Pattern editing — notes, accents, slides — also happens here.</p>
@@ -279,13 +562,17 @@ nav.crumbs [aria-current] { color: var(--white); }
   <img decoding="async" loading="lazy" width="1354" height="100" src="img/tt-303-acid-machine/tt-303-acid-machine-header-showing-the-tt-303-logo-the-accent-indicato.webp" alt="Header showing the TT-303 logo, the ACCENT indicator, the MIDI THRU switch and the HOST/SEQ mode switch">
   <figcaption>The header: ACCENT indicator, MIDI THRU switch, and the HOST/SEQ mode switch on the right (SEQ is active here).</figcaption>
 </figure>
-<h2 id="the-synth-panel"><span class="num">04</span>The SYNTHESIZER Panel</h2>
+</div>
+</section>
+<section class="ch">
+<h2 id="the-synth-panel"><span class="num">04</span><span class="t">The SYNTHESIZER Panel</span></h2>
+<div class="chb">
 <p>The SYNTHESIZER panel holds the sound-shaping controls of the 303 voice: nine rotary knobs in one row, the waveform switch and, in HOST mode, the accent velocity threshold.</p>
 <figure>
   <img decoding="async" loading="lazy" width="1354" height="230" src="img/tt-303-acid-machine/tt-303-acid-machine-synth-panel-with-the-eight-sound-shaping-knobs-the.webp" alt="SYNTHESIZER panel with the nine knobs TUNING, FINE, SLIDE, CUTOFF FREQ, RESONANCE, ENV MOD, DECAY, ACCENT and VOLUME with value read-outs, and the SAW / SQUARE waveform switch">
   <figcaption>The SYNTHESIZER panel: Tuning, Fine, Slide, Cutoff Freq, Resonance, Env Mod, Decay, Accent and Volume with their value read-outs, and the SAW/SQUARE waveform switch.</figcaption>
 </figure>
-<table><thead><tr><th>Control</th><th>Range</th><th>What it does</th></tr></thead><tbody><tr><td>Waveform</td><td>Sawtooth / Square</td><td>Selects the oscillator shape. Sawtooth is the brighter, more aggressive 303 staple; square is hollower and rounder.</td></tr><tr><td>Tuning</td><td>−24…+24 semitones</td><td>Coarse pitch offset, up to two octaves in either direction.</td></tr><tr><td>Fine</td><td>−50…+50 cents</td><td>Fine pitch adjustment for detuning against other instruments.</td></tr><tr><td>Cutoff Freq</td><td>0–100</td><td>Cutoff frequency of the classic 303-style lowpass filter. The single most performance-critical knob on the panel.</td></tr><tr><td>Resonance</td><td>0–100</td><td>Emphasis at the cutoff frequency — the nasal, whistling peak that makes the filter "squelch".</td></tr><tr><td>Env Mod</td><td>0–100</td><td>How strongly the note envelope sweeps the filter cutoff. This is the essence of the acid sound: each note opens the filter, then it falls shut.</td></tr><tr><td>Decay</td><td>0–100</td><td>How quickly the envelope (and the note) fades out. Short values give tight, percussive blips; long values let notes ring.</td></tr><tr><td>Accent</td><td>0–100</td><td>Intensity of the accent effect applied to accented steps — a louder, sharper, more filter-open hit.</td></tr><tr><td>Volume</td><td>0–100</td><td>Output level of the 303 voice.</td></tr><tr><td>Accent velocity threshold</td><td>1–127</td><td>Incoming MIDI velocity at or above which a note is treated as accented. Relevant when playing live in HOST mode.</td></tr><tr><td>Slide</td><td>0–300 ms</td><td>Duration of the portamento glide between notes that are tied together with a slide (SLIDE knob, between FINE and CUTOFF FREQ).</td></tr></tbody></table>
+<div class="tbl"><table><thead><tr><th>Control</th><th>Range</th><th>What it does</th></tr></thead><tbody><tr><td>Waveform</td><td>Sawtooth / Square</td><td>Selects the oscillator shape. Sawtooth is the brighter, more aggressive 303 staple; square is hollower and rounder.</td></tr><tr><td>Tuning</td><td>−24…+24 semitones</td><td>Coarse pitch offset, up to two octaves in either direction.</td></tr><tr><td>Fine</td><td>−50…+50 cents</td><td>Fine pitch adjustment for detuning against other instruments.</td></tr><tr><td>Cutoff Freq</td><td>0–100</td><td>Cutoff frequency of the classic 303-style lowpass filter. The single most performance-critical knob on the panel.</td></tr><tr><td>Resonance</td><td>0–100</td><td>Emphasis at the cutoff frequency — the nasal, whistling peak that makes the filter "squelch".</td></tr><tr><td>Env Mod</td><td>0–100</td><td>How strongly the note envelope sweeps the filter cutoff. This is the essence of the acid sound: each note opens the filter, then it falls shut.</td></tr><tr><td>Decay</td><td>0–100</td><td>How quickly the envelope (and the note) fades out. Short values give tight, percussive blips; long values let notes ring.</td></tr><tr><td>Accent</td><td>0–100</td><td>Intensity of the accent effect applied to accented steps — a louder, sharper, more filter-open hit.</td></tr><tr><td>Volume</td><td>0–100</td><td>Output level of the 303 voice.</td></tr><tr><td>Accent velocity threshold</td><td>1–127</td><td>Incoming MIDI velocity at or above which a note is treated as accented. Relevant when playing live in HOST mode.</td></tr><tr><td>Slide</td><td>0–300 ms</td><td>Duration of the portamento glide between notes that are tied together with a slide (SLIDE knob, between FINE and CUTOFF FREQ).</td></tr></tbody></table></div>
 <p>The accent velocity threshold (ACCENT VEL, right of the knobs) is only shown in HOST mode. The <strong>−</strong> and <strong>+</strong> buttons change it by one; <strong>DF</strong> steps through 65, 80, 100 and 120, the four thresholds of the Devil Fish MIDI input.</p>
 <p>Knobs that are turned with the mouse are smoothed over a few milliseconds (CUTOFF FREQ, RESONANCE, ENV MOD and VOLUME), so fast moves do not produce zipper noise.</p>
 <h3>Working with the knobs</h3>
@@ -296,10 +583,18 @@ nav.crumbs [aria-current] { color: var(--white); }
 <li><strong>Scroll the mouse wheel</strong> over a knob to step the value in roughly 2% increments.</li>
 <li><strong>Right-click or double-click</strong> a knob to reset it to its default value.</li>
 </ul>
-<h2 id="factory-presets"><span class="num">05</span>Factory Presets</h2>
+</div>
+</section>
+<section class="ch">
+<h2 id="factory-presets"><span class="num">05</span><span class="t">Factory Presets</span></h2>
+<div class="chb">
 <p>The preset dropdown in the transport bar offers <strong>INIT</strong> and five complete factory sounds with a pattern each: <strong>TT-BigBoy</strong>, <strong>TT-GoodStart</strong>, <strong>TT-Groove</strong>, <strong>TT-HiImTom!</strong> and <strong>TT-OffbeatBaby</strong>. Selecting one loads it instantly, including the pattern and the tempo. They are starting points: pick the one closest to what you hear in your head, then adjust the knobs from there. Nothing is locked — every control stays fully editable, and your adjusted result can be stored as a user preset (see the preset section further below).</p>
 <p>The factory presets were made for the earlier engine of this app; with the 2.1.0 engine (3-pole 18 dB ladder filter as in the plug-in) they sound close but not identical, so treat them as a fresh starting point.</p>
-<h2 id="the-fx-panel"><span class="num">06</span>The FX Panel</h2>
+</div>
+</section>
+<section class="ch">
+<h2 id="the-fx-panel"><span class="num">06</span><span class="t">The FX Panel</span></h2>
+<div class="chb">
 <p>The FX panel contains a chain of four processors that the 303 signal passes through. Each can be toggled on or off independently.</p>
 <figure>
   <img decoding="async" loading="lazy" width="1354" height="243" src="img/tt-303-acid-machine/tt-303-acid-machine-fx-panel-with-drive-delay-reverb-and-compressor-se.webp" alt="FX panel with Drive, Delay, Reverb and Compressor sections, each with its own controls and a 2-band EQ frequency display">
@@ -315,7 +610,11 @@ nav.crumbs [aria-current] { color: var(--white); }
 <p>A simple on/off compressor with a <strong>Mix</strong> control. Because it is a wet/dry mix rather than a hard insert, it works as parallel compression: at moderate settings it fattens the line without flattening the accents.</p>
 <h3>The EQ strips</h3>
 <p>Drive, Delay and Reverb each carry an identical EQ strip with two band edges — Lowcut and Highcut — covering 0 to 20,000 Hz. These are not numeric knobs: you set them by dragging directly inside the frequency-band display, left edge for the low cut, right edge for the high cut. The band between the two edges is what passes through that processor's EQ.</p>
-<h2 id="the-sequencer-seq-panel"><span class="num">07</span>The Sequencer (SEQ Panel)</h2>
+</div>
+</section>
+<section class="ch">
+<h2 id="the-sequencer-seq-panel"><span class="num">07</span><span class="t">The Sequencer (SEQ Panel)</span></h2>
+<div class="chb">
 <p>The sequencer panel is only visible and active in SEQ mode. It is a 16-step sequencer in the spirit of the original, extended with pattern banks and editing tools.</p>
 <figure>
   <img decoding="async" loading="lazy" width="1354" height="388" src="img/tt-303-acid-machine/tt-303-acid-machine-sequencer-panel-with-pattern-banks-a-to-d-the-note.webp" alt="Sequencer panel with pattern banks A to D, the note lane above the step grid, and the GATE/ACC/SLD rows below it">
@@ -348,7 +647,11 @@ nav.crumbs [aria-current] { color: var(--white); }
 <li><strong>CLEAR</strong> — empties the current bank.</li>
 <li><strong>UNDO</strong> — reverts the last editing action, so experimenting with RND, MUT or CLEAR is safe.</li>
 </ul>
-<h2 id="playing-live-in-host-mode"><span class="num">08</span>Playing Live in HOST Mode</h2>
+</div>
+</section>
+<section class="ch">
+<h2 id="playing-live-in-host-mode"><span class="num">08</span><span class="t">Playing Live in HOST Mode</span></h2>
+<div class="chb">
 <p>In HOST mode the bottom panel shows a three-octave keyboard (C1 to C4). <strong>Click a key to play it.</strong> Where you click sets the velocity: near the top of a key the note is soft, near the bottom it is hard, so a click low on the key reaches the accent threshold. <strong>Drag to another key</strong> while the button is held and the new note overlaps the old one: a slide. Releasing the button ends the note. The keys also light for notes from the computer keyboard and from MIDI.</p>
 <figure>
   <img decoding="async" loading="lazy" width="1354" height="388" src="img/tt-303-acid-machine/tt-303-acid-machine-host-mode-keyboard-panel-with-the-playable-keyboard.webp" alt="The KEYBOARD / MIDI INPUT panel in HOST mode with a playable keyboard from C1 to C4 and the key C2 lit">
@@ -363,7 +666,11 @@ nav.crumbs [aria-current] { color: var(--white); }
 </ul>
 <p>The voice follows the Devil Fish MIDI input: velocities at or above ACCENT VEL are accents, overlapping notes of different pitch are slides, the last note wins from a stack of ten, a second note-on of a key that is already sounding is ignored, and the sustain controller (CC 64) keeps the gate on.</p>
 <p>You can also plug in an external MIDI keyboard; the app uses the Web MIDI API to receive notes directly. The <strong>THRU</strong> switch forwards incoming MIDI notes to the selected MIDI output, so the app can sit inside a larger MIDI chain instead of terminating it.</p>
-<h2 id="midi-output"><span class="num">09</span>MIDI Output</h2>
+</div>
+</section>
+<section class="ch">
+<h2 id="midi-output"><span class="num">09</span><span class="t">MIDI Output</span></h2>
+<div class="chb">
 <figure>
   <img decoding="async" loading="lazy" width="1568" height="48" src="img/tt-303-acid-machine/tt-303-acid-machine-transport-bar-detail-highlighting-the-midi-in-out.webp" alt="Transport bar detail highlighting the MIDI IN/OUT status and the OUT dropdown on the right">
   <figcaption>The MIDI status and the OUT dropdown live at the right end of the transport bar (here: 1 IN / 1 OUT connected, output set to "off").</figcaption>
@@ -375,14 +682,22 @@ nav.crumbs [aria-current] { color: var(--white); }
 <li><strong>THRU</strong> passes notes arriving at the app's MIDI input straight through to the output.</li>
 </ul>
 <p>The selected output is remembered in the browser and restored automatically on your next visit. Note that Web MIDI requires a browser that supports it, and the browser will ask for permission the first time — the app can only see your MIDI devices after you approve that dialog.</p>
-<h2 id="the-drum-machine"><span class="num">10</span>The Drum Machine</h2>
+</div>
+</section>
+<section class="ch">
+<h2 id="the-drum-machine"><span class="num">10</span><span class="t">The Drum Machine</span></h2>
+<div class="chb">
 <p>Next to the 303 panel sits a small, self-contained drum machine. A dropdown selects the drum kit, and each sound in the kit has its own row with an on/off LED and a volume slider, so you can mute individual instruments and balance the kit against the bassline.</p>
 <p>The drum machine runs independently of the 303 sequencer — it has its own pattern life — but it is locked to the same transport and the same BPM. Press play once and both start together in sync.</p>
 <figure>
   <img decoding="async" loading="lazy" width="236" height="397" src="img/tt-303-acid-machine/tt-303-acid-machine-drum-machine-panel-with-the-kit-dropdown-and-one-r.webp" alt="Drum machine panel with the kit dropdown and one row per drum sound, each with an on/off LED and a volume slider">
   <figcaption>The drum machine panel: kit selector on top, one row per sound with its on/off LED and volume slider.</figcaption>
 </figure>
-<h2 id="saving-loading-and-transferring-presets"><span class="num">11</span>Saving, Loading and Transferring Presets</h2>
+</div>
+</section>
+<section class="ch">
+<h2 id="saving-loading-and-transferring-presets"><span class="num">11</span><span class="t">Saving, Loading and Transferring Presets</span></h2>
+<div class="chb">
 <p>The preset library controls sit in the transport bar, next to the play button (see the screenshot at the top of this guide): the name field, <strong>SAVE</strong>, the preset dropdown, <strong>✕</strong>, <strong>⇓ ALL</strong> and <strong>⇑ ALL</strong>.</p>
 <ul>
 <li><strong>SAVE</strong>: type a name into the name field and press SAVE to store the complete current state — SYNTH settings, FX settings and the current pattern — under that name.</li>
@@ -392,19 +707,31 @@ nav.crumbs [aria-current] { color: var(--white); }
 <li><strong>⇑ ALL</strong>: imports such a file back, overwriting or extending the local library.</li>
 </ul>
 <p>One thing to keep in mind: everything is stored in the localStorage of this browser on this device. There is no account and no cloud sync. If you reinstall the browser, switch machines or simply want a backup of your sounds, use ⇓ ALL — the exported file is the only way to carry your library with you.</p>
-<h2 id="exporting-audio-and-midi"><span class="num">12</span>Exporting Audio and MIDI</h2>
+</div>
+</section>
+<section class="ch">
+<h2 id="exporting-audio-and-midi"><span class="num">12</span><span class="t">Exporting Audio and MIDI</span></h2>
+<div class="chb">
 <p>Two export buttons turn the currently loaded pattern into files:</p>
 <ul>
 <li><strong>WAV·2B</strong> renders the pattern offline to a WAV audio file — two bars long — and downloads it. This is the fast way to get a printed loop for a DJ set, a sampler or a DAW arrangement.</li>
 <li><strong>MID·2B</strong> exports the same pattern as a standard MIDI file, also two bars, ready to be dropped onto an instrument track in any DAW for further editing.</li>
 </ul>
 <p>The WAV export contains only the 303 voice — the drum machine is not rendered into the file.</p>
-<h2 id="tips-troubleshooting"><span class="num">13</span>Tips &amp; Troubleshooting</h2>
+</div>
+</section>
+<section class="ch">
+<h2 id="tips-troubleshooting"><span class="num">13</span><span class="t">Tips &amp; Troubleshooting</span></h2>
+<div class="chb">
 <p><strong>No sound at all?</strong> First make sure you clicked the start overlay — browsers will not let the audio engine run without that click. Then check that the browser tab is in the foreground and not muted, that the site is not muted in the browser's tab menu, and that your system output is working.</p>
 <p><strong>Your MIDI device doesn't appear in the OUT dropdown?</strong> Confirm the browser supports Web MIDI and that you accepted the permission prompt. If the device was connected after the page loaded, or the permission state is unclear, restart the browser and reconnect the device.</p>
 <p><strong>Presets or settings disappeared after a browser reinstall, or they don't show up on your other computer?</strong> That is expected: localStorage is per browser and per device. Always export with ⇓ ALL before reinstalling, and use the exported file to move your library between machines.</p>
 <p><strong>The pattern sounds different from what you exported?</strong> Remember that the WAV render covers the 303 voice only. If you need the drums as audio, record the app output in real time instead of using the offline WAV export.</p>
-<h2 id="release-notes"><span class="num">14</span>Release Notes</h2>
+</div>
+</section>
+<section class="ch">
+<h2 id="release-notes"><span class="num">14</span><span class="t">Release Notes</span></h2>
+<div class="chb">
 <h3>v2.1.0 &mdash; 2026-10-10</h3>
 <ul>
 <li><strong>New engine and front.</strong> The browser app is now generated from the TT-303 JSFX 2.1.0, the plug-in for REAPER. The synth voice is the plug-in's 3-pole 18 dB ladder filter with level-dependent resonance, the accent and slide circuits, the Devil Fish HOST input and the 5 ms smoothing of the main knobs. Up to version 1.07 the app used an earlier engine.</li>
@@ -414,11 +741,14 @@ nav.crumbs [aria-current] { color: var(--white); }
 <li>Saved sessions, presets and share links of earlier versions still load; they keep their parameter values and sound a little different because of the new engine.</li>
 <li>MIDI controllers (CC 74, 71, 73, 75, 16, 7) now move the knobs on the front.</li>
 </ul>
-  
+  </div>
+</section>
+
   </main>
 </div>
+<canvas class="px-wave" aria-hidden="true"></canvas>
 <footer>
-  <div class="wrap"><b>TT-303 (Web) v2.1.0</b> — Browser app (Web Audio) · Tim Techlor design series<br> Manual revision 2.1.0 · Runs locally in the browser, nothing to install, nothing uploaded</div>
+  <div class="wrap"><div><b>TT-303 (Web) v2.1.0</b> — Browser app (Web Audio) · Tim Techlor design series<br> Manual revision 2.1.0 · Runs locally in the browser, nothing to install, nothing uploaded</div><a class="totop" href="#top">Back to top</a></div>
 </footer>
 <dialog class="shot-modal" aria-label="Screenshot">
   <button type="button" class="close" aria-label="Close" title="Close (Esc)">&times;</button>
@@ -426,17 +756,211 @@ nav.crumbs [aria-current] { color: var(--white); }
 </dialog>
 <script>
 (function () {
-  var b = document.querySelector(".hero-shot"), d = document.querySelector("dialog.shot-modal");
-  if (!b) return;
-  b.addEventListener("click", function () {
-    var src = b.getAttribute("data-full");
-    if (!d || !d.showModal) { window.location.href = src; return; }
-    var i = d.querySelector("img");
-    i.src = src; i.alt = b.querySelector("img").alt;
-    d.showModal();
+  'use strict';
+  var D = document, H = D.documentElement, V = H.getAttribute('data-v') || 'b', gen = 0;
+  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var DPR = Math.min(2, window.devicePixelRatio || 1);
+  var P = ['#071206', '#0c2a08', '#145010', '#1f7a17', '#2bb51f', '#39FF14', '#c8ffb8'];
+  var BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  function by(x, y) { return BY[(y & 3) * 4 + (x & 3)] / 16; }
+  function fit(cv, w, h) {
+    cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR); cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    var x = cv.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); return x;
+  }
+  function loop(el, step, ms) {
+    if (RM || !window.IntersectionObserver) return;
+    var raf = 0, last = 0;
+    function f(t) { raf = requestAnimationFrame(f); if (t - last < ms) return; last = t; step(t); }
+    new IntersectionObserver(function (e) {
+      var on = e[e.length - 1].isIntersecting;
+      if (on && !raf) raf = requestAnimationFrame(f);
+      if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
+    }).observe(el);
+  }
+  function rng(s) { return function () { s = s * 16807 % 2147483647; return s / 2147483647; }; }
+  var wm = D.querySelector('.wordmark'), stage = D.querySelector('.stage'), ready = 0;
+  function mask(rows) {
+    var k = 8, size = 400, c = D.createElement('canvas'), o = c.getContext('2d');
+    function runs() {
+      return [].map.call(wm.childNodes, function (n) {
+        return { t: n.textContent, f: n.nodeType === 1 ? '700 ' + size * .74 + 'px Arial, sans-serif' : size + 'px "Zilap Orion"' };
+      });
+    }
+    var R = runs(), w = 0, up = 0, dn = 0;
+    R.forEach(function (r) {
+      o.font = r.f; var m = o.measureText(r.t); r.w = m.width; w += m.width;
+      up = Math.max(up, m.actualBoundingBoxAscent); dn = Math.max(dn, m.actualBoundingBoxDescent);
+    });
+    var sc = rows * k / (up + dn), cols = Math.ceil(w * sc / k) + 1;
+    c.width = cols * k; c.height = rows * k; o = c.getContext('2d', { willReadFrequently: true });
+    o.scale(sc, sc); o.fillStyle = '#fff'; var x = 0;
+    R.forEach(function (r) { o.font = r.f; o.fillText(r.t, x, up); x += r.w; });
+    var d = o.getImageData(0, 0, c.width, c.height).data, M = [];
+    for (var y = 0; y < rows; y++) for (var q = 0; q < cols; q++) {
+      var n = 0;
+      for (var j = 1; j < k; j += 2) for (var i = 1; i < k; i += 2) if (d[((y * k + j) * c.width + q * k + i) * 4 + 3] > 120) n++;
+      M.push(n > 7 ? 1 : 0);
+    }
+    return { m: M, cols: cols, rows: rows };
+  }
+  function wordmark() {
+    var id = ++gen, W = stage.clientWidth, rows = W < 520 ? 11 : 16, M = mask(rows), s, extra, cv, x, HT, off = 0, colsAll;
+    if (V === 'b') {
+      s = Math.max(1.5, Math.min(7, Math.floor((W - 24) / (M.cols + 4) * 2) / 2));
+      colsAll = Math.floor(W / s); off = Math.max(1, Math.floor((colsAll - M.cols) / 2)); extra = 12;
+    } else {
+      s = Math.max(1.5, Math.min(7, Math.floor(W / M.cols * 2) / 2));
+      colsAll = M.cols; extra = 6;
+    }
+    var g = s > 3 ? 1 : 0, top = V === 'b' ? 4 : 0, N = rows + top + extra;
+    HT = N * s;
+    cv = stage.querySelector('canvas') || stage.appendChild(D.createElement('canvas'));
+    cv.setAttribute('aria-hidden', 'true'); x = fit(cv, colsAll * s, HT); stage.classList.add('on');
+    function at(c, r) { return c >= 0 && c < M.cols && r >= 0 && r < rows && M.m[r * M.cols + c]; }
+    function cell(c, r, col) { x.fillStyle = col; x.fillRect(c * s, r * s, s - g, s - g); }
+    var rnd = rng(303), dr = [];
+    if (V !== 'b') for (var c = 0; c < M.cols; c++) {
+      var b = -1; for (var r = rows - 1; r >= 0; r--) if (at(c, r)) { b = r; break; }
+      var z = rnd(), l = rnd();
+      if (b >= rows - 3 && z < (.22)) dr.push({ c: c, y: b + 1, n: 1 + Math.floor(Math.pow(l, 1.7) * (extra - 1)), at: rnd() * .5 });
+    }
+    function letters(k) {
+      for (var r = 0; r < rows; r++) for (var c = 0; c < M.cols; c++) if (at(c, r) && by(c, r) <= k) {
+        var col;
+        if (V === 'c') col = '#000';
+        else {
+          var f = r / rows, lv = 6 - f * 1.9 + (by(c, r) - .5) * 1.1;
+          col = P[Math.max(4, Math.min(6, Math.round(lv)))];
+          if (V === 'b') col = f < .16 ? P[6] : P[5];
+        }
+        cell(c + off, r + top, col);
+      }
+    }
+    function drips(t) {
+      dr.forEach(function (d) {
+        var n = Math.floor(Math.max(0, Math.min(1, (t - d.at) / (1 - d.at))) * d.n);
+        for (var i = 0; i < n; i++) cell(d.c, d.y + i, V === 'c' ? '#000' : i === n - 1 ? P[6] : P[Math.max(3, 5 - Math.floor(i / d.n * 3))]);
+      });
+    }
+    var tick = 0;
+    function matrix() {
+      for (var r = 0; r < N; r++) for (var c = 0; c < colsAll; c++) cell(c, r, '#0d140c');
+      for (c = 0; c < colsAll; c += 1) {
+        var bar = Math.floor(c / 3); if (c % 3 === 2) continue;
+        var a = (Math.sin(bar * .35 + tick * .11) * .4 + Math.sin(bar * .83 - tick * .17) * .35 + Math.sin(bar * 2.1 + tick * .23) * .25 + 1) / 2;
+        var h = Math.round(a * 8);
+        for (var q = 0; q < h; q++) cell(c, N - 1 - q, q === h - 1 ? P[5] : P[2 + (q > 4 ? 1 : 0)]);
+      }
+    }
+    if (V === 'b') {
+      matrix(); letters(1); stage._redraw = function () { tick++; matrix(); letters(1); };
+      return;
+    }
+    if (RM || stage._done) { letters(1); drips(1); return; }
+    stage._done = 1; var t0 = performance.now();
+    (function step(now) {
+        if (id !== gen) return;
+      var t = (now - t0) / 1000; x.clearRect(0, 0, colsAll * s, HT);
+      letters(Math.min(1, Math.floor(t / .07) / 8)); drips(Math.max(0, Math.min(1, (t - .5) / 1.4)));
+      if (t < 2) requestAnimationFrame(step);
+    })(t0);
+  }
+  if (wm && D.fonts) D.fonts.load('40px "Zilap Orion"', 'TT').then(function () {
+    wordmark(); ready = 1; loop(stage, function () { if (V === 'b' && stage._redraw) stage._redraw(); }, 80);
+    var tm, lw = innerWidth; addEventListener('resize', function () { if (innerWidth === lw) return; lw = innerWidth; clearTimeout(tm); tm = setTimeout(wordmark, 120); });
+  }, function () {});
+  function sharpen(img) {
+    var w = img.offsetWidth, h = img.offsetHeight; if (!w || !h || !img.naturalWidth) return;
+    var S = [28, 18, 11, 7, 4, 2], k = 0, cv = D.createElement('canvas'), t = D.createElement('canvas');
+    cv.className = 'px-mz'; cv.setAttribute('aria-hidden', 'true'); cv.style.left = img.offsetLeft + 'px'; cv.style.top = img.offsetTop + 'px';
+    img.insertAdjacentElement('afterend', cv); var x = fit(cv, w, h);
+    function draw() {
+      t.width = Math.max(1, Math.round(w / S[k])); t.height = Math.max(1, Math.round(h / S[k]));
+      t.getContext('2d').drawImage(img, 0, 0, t.width, t.height);
+      x.imageSmoothingEnabled = false; x.drawImage(t, 0, 0, w, h);
+    }
+    draw(); var iv = setInterval(function () { if (++k >= S.length || img.offsetWidth !== w || img.offsetHeight !== h) { clearInterval(iv); cv.remove(); return; } draw(); }, 90);
+  }
+  var dlg = D.querySelector('dialog.shot-modal');
+  function zoom(src, alt) {
+    if (!dlg || !dlg.showModal) { location.href = src; return; }
+    var i = dlg.querySelector('img'); i.src = src; i.alt = alt || ''; dlg.showModal();
+  }
+  if (dlg) dlg.addEventListener('click', function () { dlg.close(); });
+  var hero = D.querySelector('.hero-shot');
+  if (hero) hero.addEventListener('click', function () { zoom(hero.getAttribute('data-full'), hero.querySelector('img').alt); });
+  var io = !RM && window.IntersectionObserver && new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return; io.unobserve(e.target); var i = e.target;
+      if (i.complete) sharpen(i); else i.addEventListener('load', function () { sharpen(i); }, { once: true });
+    });
+  }, { threshold: .15 });
+  [].forEach.call(D.querySelectorAll('.hero-shot img, main figure img'), function (i) {
+    if (io) io.observe(i);
+    if (!i.closest('.hero-shot')) {
+      i.tabIndex = 0; i.setAttribute('role', 'button');
+      i.addEventListener('click', function () { zoom(i.currentSrc || i.src, i.alt); });
+      i.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zoom(i.currentSrc || i.src, i.alt); } });
+    }
   });
-  // jeder Klick im Modal schliesst es: Bild, Hintergrund, Schliessen-Taste
-  if (d) d.addEventListener("click", function () { d.close(); });
+  var hs = [].slice.call(D.querySelectorAll('main h2[id]')), links = {}, meters = D.querySelectorAll('.meter'), cur = -2, lit = -1;
+  [].forEach.call(D.querySelectorAll('nav.toc a'), function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  [].forEach.call(meters, function (m) { for (var i = 0; i < 24; i++) m.appendChild(D.createElement('i')); });
+  function spy() {
+    var k = -1, max = D.documentElement.scrollHeight - innerHeight;
+    hs.forEach(function (h, i) { if (h.getBoundingClientRect().top < 140) k = i; });
+    if (max > 0 && scrollY > max - 4) k = hs.length - 1;
+    if (k !== cur) {
+      cur = k;
+      hs.forEach(function (h, i) { var a = links[h.id]; if (a) { if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); } });
+      var n = D.querySelector('.pb-n'), c = D.querySelector('.pb-c');
+      n.textContent = k < 0 ? '00' : ('0' + (k + 1)).slice(-2);
+      c.textContent = k < 0 ? 'Contents' : (hs[k].querySelector('.t') || hs[k]).textContent;
+      var a = k >= 0 && links[hs[k].id], nav = D.querySelector('nav.toc');
+      if (a && nav.scrollHeight > nav.clientHeight + 4) nav.scrollTop = a.offsetTop - nav.clientHeight / 2;
+    }
+    var f = max > 0 ? Math.round(scrollY / max * 24) : 0;
+    if (f !== lit) { lit = f; [].forEach.call(meters, function (m) { [].forEach.call(m.children, function (i, q) { i.className = q < f ? 'on' : ''; }); }); }
+    D.body.classList.toggle('scrolled', scrollY > 420);
+  }
+  var q = 0; addEventListener('scroll', function () { if (!q) q = requestAnimationFrame(function () { q = 0; spy(); }); }, { passive: true });
+  addEventListener('resize', spy); spy();
+  var wv = D.querySelector('.px-wave'), wdraw;
+  if (wv) {
+    var wx, ww, wt = 0, WH = 96;
+    wdraw = function () {
+      var pal = V === 'c' ? ['#fff', '#e9efe7', '#39FF14', '#39FF14', '#1f7a17', '#000', '#000'] : P, offc = V === 'c' ? '#f1f4ef' : '#0c120b';
+      var cols = Math.ceil(ww / 6); wx.clearRect(0, 0, ww, WH);
+      for (var c = 0; c < cols; c++) {
+        var a = c / cols * 6.283, n = Math.abs(Math.sin(a * 3 + wt * .05) * .5 + Math.sin(a * 7 - wt * .08 + 1.3) * .35 + Math.sin(a * 13 + wt * .13) * .25) / 1.1 * 8;
+        for (var r = 0; r < 16; r++) {
+          var d = Math.abs(r - 7.5);
+          wx.fillStyle = d > n ? offc : n - d < 1 ? pal[6] : pal[Math.max(2, Math.min(5, Math.round(2 + d / Math.max(1, n) * 3 + by(c, r) - .5)))];
+          wx.fillRect(c * 6, r * 6, 5, 5);
+        }
+      }
+    };
+    var wsize = function () { wv.style.width = ''; ww = wv.parentNode.clientWidth; wx = fit(wv, ww, WH); wv.style.width = '100%'; wdraw(); };
+    wsize(); addEventListener('resize', wsize); loop(wv, function () { wt++; wdraw(); }, 66);
+  }
+  var btns = [].slice.call(D.querySelectorAll('.lay button'));
+  function marks() { btns.forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-l') === V ? 'true' : 'false'); }); }
+  function redraw() {
+    V = H.getAttribute('data-v'); marks(); stage._done = 1; if (ready) wordmark(); if (wdraw) wsize(); cur = -2; lit = -1; spy();
+  }
+  btns.forEach(function (x) {
+    x.addEventListener('click', function () {
+      var v = x.getAttribute('data-l'); if (v === V) return;
+      var el = null;
+      if (scrollY > 200) [].some.call(D.querySelectorAll('main h2, main h3, main p, main li, main figure, main tr, main pre, main .box'), function (n) {
+        var r = n.getBoundingClientRect(); if (r.height && r.bottom > 90) { el = n; return true; }
+      });
+      var y = el && el.getBoundingClientRect().top, sb = H.style.scrollBehavior;
+      window.ttLayout(v);
+      if (el) { H.style.scrollBehavior = 'auto'; scrollBy(0, el.getBoundingClientRect().top - y); H.style.scrollBehavior = sb; }
+    });
+  });
+  window.ttOnLayout = redraw; marks();
 })();
 </script>
 </body>

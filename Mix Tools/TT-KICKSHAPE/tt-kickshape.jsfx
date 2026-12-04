@@ -1,7 +1,7 @@
-desc:TT-KICKSHAPE Volume Shaper 1.0.2
+desc:TT-KICKSHAPE Volume Shaper 1.0.3
 // @description TT-KICKSHAPE - Drawable volume / sidechain shaper (VolumeShaper / LFOTool / Kickstart style)
 // @author TimTechlor
-// @version 1.0.2
+// @version 1.0.3
 // Historie: Manual und Screenshots dieser Version nachgezogen (2026-11-22).
 // @link Manual https://timtechlor.de/docs/tt-kickshape-manual.html
 // @license MIT
@@ -31,6 +31,7 @@ desc:TT-KICKSHAPE Volume Shaper 1.0.2
 //   mute, solo and curve length per band; a FREQ view with spectrum, live band gain and draggable crossovers; sidechain level
 //   meters and SC SOLO to hear what the detector hears; a waveform view with the ducked output; the curve as MIDI CC output.
 // @changelog
+//   1.0.3 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
 //   1.0.2 - FIX: the comment on the finite-value check matches the range test in the code. Sound unchanged.
 //   1.0.1 - Robustness and thread hygiene (code review 09.11.2026). No parameter, sound or saved-data changes.
 //     - FIX: the front (preset bar, QUICK tiles, INIT) now uses its own copies of the preset-curve functions, so a
@@ -1619,8 +1620,12 @@ function tt_pb_post(px, py, sc)
 
 // ---------- Grund-Primitive (Designraster-Koordinaten, nicht Pixel) ----------
 
-function xrect(x, y, w, h) (
-  gfx_rect(OX + x*SC, OY + y*SC, max(1, w*SC), max(1, h*SC), 1);
+// 13.11.2026: round edges to whole pixels, width/height from the rounded edges (adjoining rectangles
+// stay seamless at every zoom; before, gfx_rect truncated x, y, w, h individually -> gaps/double rows). History:
+//   gfx_rect(OX + x*SC, OY + y*SC, max(1, w*SC), max(1, h*SC), 1);
+function xrect(x, y, w, h) local(x0, y0) (
+  x0 = floor(OX + x*SC + 0.5); y0 = floor(OY + y*SC + 0.5);
+  gfx_rect(x0, y0, max(1, floor(OX + (x + w)*SC + 0.5) - x0), max(1, floor(OY + (y + h)*SC + 0.5) - y0), 1);
 );
 
 function xline(x1, y1, x2, y2) (
@@ -1640,6 +1645,106 @@ function xat(x, y) ( gfx_x = OX + x*SC; gfx_y = OY + y*SC; );
 function uk_txt() ( tth_txt(); );
 
 function xstr(x, y, s) ( xat(x, y); uk_txt(); gfx_drawstr(s); );
+
+// ---------- Wordmark as an image (03.12.2026) ----------
+// Nobody has the font "Zilap Orion" (Linear) installed: a title drawn in a system font looked different there
+// (fallback to a sans font). As in the VST plug-ins, the product name is therefore embedded as an image: alpha mask,
+// 16 levels, run-length coded, generated from the suite's wordmark tool; the data sits in the product's WORDMARK block
+// (ttwm_set() sets name, image size and geometry in em, then #ttwm_d). Drawn like the text in font 1: same colour
+// (FONT-1 colour included), same position and size (sz = cell height of the font in pixels, as with gfx_setfont).
+// Without data (ttwm_ok = 0) or for another text, xwm/xwmsz simply draw the text (xstr).
+// Image number UK_WMIMG = 127 (JSFX only has image buffers 0..127, measured 03.12.2026; products avoid 127). Repainted only when the colour changes.
+// __WMLIB_START__  (this section up to __WMLIB_STOP__ is also inlined into products WITHOUT the kit, marker __WMLIB_BEGIN__; it only needs the
+// THEME functions (tth_txt), OX, OY, SC, fBig, tth_f1on and a function xstr(x, y, s) before the marker)
+UK_WMIMG = 127;
+ttwm_ok = 0; ttwm_key = -1; ttwm_sx = 0; ttwm_two = 0;
+// Three levels (image height h, h/2, h/4; the smaller ones are exact 2x2 averages of the largest): one string per level (#ttwm_d, #ttwm_e, #ttwm_f; JSFX strings are cut off at about 16384 characters, so never several levels in one),
+// n0 and n1 = character count of levels 0 and 1. The level is painted that is shrunk by at most a factor of 2 for the target size
+// (shrinking by more than 2 makes the blit skip rows: the Linear font with its stripes then looks grey).
+function ttwm_set(name, w, h, lx, ty, ww, hh, n0, n1) (
+  strcpy(#ttwm_nm, name);
+  ttwm_w = w; ttwm_h = h; ttwm_lx = lx; ttwm_ty = ty; ttwm_ww = ww; ttwm_hh = hh; ttwm_n0 = n0; ttwm_n1 = n1;
+  ttwm_sx = 0; ttwm_key = -1; ttwm_ok = 1;
+);
+// Optional (two colours): from column sx of the largest level a second colour; xwm2 / xwm2fit use it (only there, never with the FONT-1 colour)
+function ttwm_split(sx) ( ttwm_sx = sx; );
+// Paint the mask in colour (r, g, b) into image UK_WMIMG (6-bit characters, coding see the wordmark tool)
+function ttwm_paint(r, g, b, lv, sx2) local(i, n, v, x, y, od, o2, w, h, sx, c2, k) (
+  od = gfx_dest; o2 = gfx_a2;
+  w = floor(ttwm_w/2^lv); h = floor(ttwm_h/2^lv);
+  gfx_setimgdim(UK_WMIMG, 0, 0);
+  gfx_setimgdim(UK_WMIMG, w, h);
+  gfx_dest = UK_WMIMG;
+  gfx_set(r, g, b, 1);
+  i = 0;
+  n = lv == 0 ? strlen(#ttwm_d) : lv == 1 ? strlen(#ttwm_e) : strlen(#ttwm_f);
+  x = 0; y = 0; c2 = 0;
+  sx = sx2 ? floor(ttwm_sx/2^lv) : 0;                   // colour-change column of this level (0 = single colour)
+  loop(n,
+    v = lv == 0 ? str_getchar(#ttwm_d, i) : lv == 1 ? str_getchar(#ttwm_e, i) : str_getchar(#ttwm_f, i); i += 1;
+    v = v > 92 ? v - 49 : v - 48;
+    (x == 0 && c2) ? ( gfx_set(r, g, b, 1); c2 = 0; );   // start of row: colour 1 again
+    v < 16 ? (
+      (sx > 0 && !c2 && x >= sx) ? ( gfx_set(ttwm_r2, ttwm_g2, ttwm_b2, 1); c2 = 1; );
+      gfx_a2 = v/15; gfx_rect(x, y, 1, 1); x += 1;
+    ) : v < 40 ? ( x += v - 15; )
+    : (
+      k = v - 39; gfx_a2 = 1;
+      (sx > 0 && !c2 && x < sx && x + k > sx) ? (
+        gfx_rect(x, y, sx - x, 1); gfx_set(ttwm_r2, ttwm_g2, ttwm_b2, 1); c2 = 1; gfx_rect(sx, y, x + k - sx, 1);
+      ) : (
+        (sx > 0 && !c2 && x >= sx) ? ( gfx_set(ttwm_r2, ttwm_g2, ttwm_b2, 1); c2 = 1; );
+        gfx_rect(x, y, k, 1);
+      );
+      x += k;
+    );
+    x >= w ? ( x = 0; y += 1; );
+  );
+  gfx_dest = od; gfx_a2 = o2;
+);
+// Text s as a wordmark at (x, y) on the design grid, font size sz (pixels). Fallback: xstr.
+// Afterwards gfx_x is at the right edge of the image and gfx_y at y (as after gfx_drawstr), font 1 is selected.
+function xwmsz(x, y, s, sz) local(key, em, dx, dy, dw, dh, lv, om, two, c2) (
+  (ttwm_ok && strcmp(s, #ttwm_nm) == 0) ? (
+    gfx_setfont(1); tth_txt();
+    em = sz/1.3984375;                                   // cell height = (winAscent + winDescent)/UPM = 2864/2048 em
+    dw = max(1, floor(ttwm_ww*em + 0.5));
+    dh = max(1, floor(ttwm_hh*em + 0.5));
+    lv = dh <= ttwm_h/4 ? 2 : dh <= ttwm_h/2 ? 1 : 0;   // level: shrink by at most a factor of 2
+    two = ttwm_two && ttwm_sx > 0 && !tth_f1on;         // two colours only without the FONT-1 colour (that applies to the whole title)
+    c2 = two ? floor(ttwm_r2*255 + 0.5)*65536 + floor(ttwm_g2*255 + 0.5)*256 + floor(ttwm_b2*255 + 0.5) + 16777216 : 0;
+    key = (floor(gfx_r*255 + 0.5)*65536 + floor(gfx_g*255 + 0.5)*256 + floor(gfx_b*255 + 0.5))*4 + lv;
+    key = key*33554432 + c2;
+    key != ttwm_key ? ( ttwm_key = key; ttwm_paint(gfx_r, gfx_g, gfx_b, lv, two); );
+    dx = floor(OX + x*SC + ttwm_lx*em + 0.5);
+    dy = floor(OY + y*SC + sz*0.76171875 - ttwm_ty*em + 0.5);   // baseline = winAscent/cell height = 2181/2864
+    om = gfx_mode; gfx_mode = 0;
+    gfx_blit(UK_WMIMG, 1, 0, 0, 0, floor(ttwm_w/2^lv), floor(ttwm_h/2^lv), dx, dy, dw, dh);
+    gfx_mode = om;
+    gfx_x = dx + dw; gfx_y = OY + y*SC;
+  ) : xstr(x, y, s);
+);
+function xwm(x, y, s) ( xwmsz(x, y, s, fBig); );
+// Two colours: the beginning (ttwm_split) in the current colour, the rest in (r2, g2, b2); with the FONT-1 colour on, single colour in that.
+function xwm2(x, y, s, r2, g2, b2) ( ttwm_r2 = r2; ttwm_g2 = g2; ttwm_b2 = b2; ttwm_two = 1; xwmsz(x, y, s, fBig); ttwm_two = 0; );
+// Width/height in pixels that xwm(.., s) occupies (replaces gfx_measurestr for the title: that measures the system font, which the user may lack).
+// Result in ttwm_mw / ttwm_mh; without a wordmark for s, like gfx_measurestr in font 1.
+function xwmmeas(s) (
+  (ttwm_ok && strcmp(s, #ttwm_nm) == 0) ? ( ttwm_mw = (ttwm_lx + ttwm_ww)*fBig/1.3984375; ttwm_mh = fBig; )
+  : ( gfx_setfont(1); gfx_measurestr(s, ttwm_mw, ttwm_mh); );
+);
+// Like xwm, but never larger than the field mw x mh (design grid): like the fit helpers of the fronts (uk_fit, *_xs) for text.
+function xwmfit(x, y, s, mw, mh) local(sz) (
+  sz = fBig;
+  ttwm_ok && strcmp(s, #ttwm_nm) == 0 ? (
+    sz = min(sz, mh*SC);                                  // cell height of the text must not exceed the field
+    sz = min(sz, mw*SC*1.3984375/(ttwm_lx + ttwm_ww));    // width of the image (incl. left margin) fits into the field
+    sz = max(8, floor(sz));
+  );
+  xwmsz(x, y, s, sz);
+);
+function xwm2fit(x, y, s, mw, mh, r2, g2, b2) ( ttwm_r2 = r2; ttwm_g2 = g2; ttwm_b2 = b2; ttwm_two = 1; xwmfit(x, y, s, mw, mh); ttwm_two = 0; );
+// __WMLIB_STOP__
 
 // String s zentriert in der Box (x, y, w, h)
 function xctr(x, y, w, h, s) local(tw, th) (
@@ -2122,15 +2227,6 @@ function curve_setpt(base, k, x, y, tn) local(p) (
 
 // K2 (Review 09.11.2026): EEL2 legt Parameter und local()-Variablen einmal je Funktion ab - Front und Audio-Pfad
 // duerfen sich dieselbe Funktion nicht teilen (Regel "Threads", CLAUDE.md). Die ks_g*-Kopien unten dienen
-// ausschliesslich der Front (Preset-Leiste, QUICK, INIT, Beschriftung); der Audio-Pfad (@init/@slider/@block,
-// Q-Schnittstelle) nutzt die Originalnamen weiter. Koerper wortgleich zu den Originalen.
-function ks_gsetpt(base, k, x, y, tn) local(p) (
-  p = base + 2 + 3*k;
-  p[0] = x; p[1] = y; p[2] = tn;
-);
-
-// Preset laden: 0 flach, 1 Sidechain-Pump, 2 Rampe hoch, 3 Rampe runter, 4 Sinus,
-// 5 Dreieck, 6 Treppe (4 Stufen), 7 Pluck
 function curve_init(base, preset) local(i) (
   memset(base, 0, CRV_SIZE);
   base[0] = 2; curve_setpt(base, 0, 0, 1, 0); curve_setpt(base, 1, 1, 1, 0);      // 0: flach y=1
@@ -2163,42 +2259,6 @@ function curve_init(base, preset) local(i) (
   preset == 7 ? (       // Pluck: schnell hoch, danach abklingend
     base[0] = 3;
     curve_setpt(base, 0, 0, 0, 0); curve_setpt(base, 1, 0.03, 1, 0); curve_setpt(base, 2, 1, 0, 0.5);
-  );
-);
-
-// K2: @gfx-Kopie von curve_init (nur Front), ruft ks_gsetpt
-function ks_ginit(base, preset) local(i) (
-  memset(base, 0, CRV_SIZE);
-  base[0] = 2; ks_gsetpt(base, 0, 0, 1, 0); ks_gsetpt(base, 1, 1, 1, 0);      // 0: flach y=1
-  preset == 1 ? (       // Pump: steiler Abfall, exponentielle Erholung
-    base[0] = 3;
-    ks_gsetpt(base, 0, 0, 1, 0);
-    ks_gsetpt(base, 1, 0.08, 0.05, 0.8);
-    ks_gsetpt(base, 2, 1, 1, 0);
-  );
-  preset == 2 ? ( ks_gsetpt(base, 0, 0, 0, 0); ks_gsetpt(base, 1, 1, 1, 0); );
-  preset == 3 ? ( ks_gsetpt(base, 0, 0, 1, 0); ks_gsetpt(base, 1, 1, 0, 0); );
-  preset == 4 ? (       // Sinus: 17 Stuetzpunkte, 0.5 + 0.5*sin(2 pi x)
-    base[0] = 17; i = 0;
-    loop(17,
-      ks_gsetpt(base, i, i/16, 0.5 + 0.5*sin(2*$pi*i/16), 0);
-      i += 1;
-    );
-  );
-  preset == 5 ? (
-    base[0] = 3;
-    ks_gsetpt(base, 0, 0, 0, 0); ks_gsetpt(base, 1, 0.5, 1, 0); ks_gsetpt(base, 2, 1, 0, 0);
-  );
-  preset == 6 ? (       // Treppe: Sprung = zwei Punkte im Abstand 0.0002
-    base[0] = 8;
-    ks_gsetpt(base, 0, 0, 0.25, 0);      ks_gsetpt(base, 1, 0.2498, 0.25, 0);
-    ks_gsetpt(base, 2, 0.25, 0.5, 0);    ks_gsetpt(base, 3, 0.4998, 0.5, 0);
-    ks_gsetpt(base, 4, 0.5, 0.75, 0);    ks_gsetpt(base, 5, 0.7498, 0.75, 0);
-    ks_gsetpt(base, 6, 0.75, 1, 0);      ks_gsetpt(base, 7, 1, 1, 0);
-  );
-  preset == 7 ? (       // Pluck: schnell hoch, danach abklingend
-    base[0] = 3;
-    ks_gsetpt(base, 0, 0, 0, 0); ks_gsetpt(base, 1, 0.03, 1, 0); ks_gsetpt(base, 2, 1, 0, 0.5);
   );
 );
 
@@ -2273,9 +2333,13 @@ function uk_arc(cx, cy, rad, a1, a2) (
 
 // Abgerundetes Rechteck (AA). fill=1: gefuellt (ohne Selbstueberlappung, also auch mit
 // Transparenz sauber), fill=0: nur Kontur. Farbe vorher mit gfx_set/colXxx setzen.
+// 13.11.2026: edges on whole pixels, width/height from the rounded edges. gfx_rect truncates x, y, w, h individually;
+// with fractional values (odd zoom, AUTO FIT) one pixel row stayed empty between the middle block and the lower corner rows -
+// a visible line in the lower half of semi-transparent flat buttons. History:
+//   px = OX + x*SC; py = OY + y*SC; pw = max(2, w*SC); ph = max(2, h*SC);
 function xrrect(x, y, w, h, r, fill) local(px, py, pw, ph, pr, k, ins, dd) (
-  px = OX + x*SC; py = OY + y*SC;
-  pw = max(2, w*SC); ph = max(2, h*SC);
+  px = floor(OX + x*SC + 0.5); py = floor(OY + y*SC + 0.5);
+  pw = max(2, floor(OX + (x + w)*SC + 0.5) - px); ph = max(2, floor(OY + (y + h)*SC + 0.5) - py);
   pr = floor(min(r*SC, min(pw, ph)*0.5));
   fill ? (
     pr < 2 ? ( gfx_rect(px, py, pw, ph, 1); )
@@ -2283,7 +2347,7 @@ function xrrect(x, y, w, h, r, fill) local(px, py, pw, ph, pr, k, ins, dd) (
       k = 0;
       loop(pr,
         dd = pr - k - 0.5;
-        ins = pr - sqrt(max(0, pr*pr - dd*dd));
+        ins = floor(pr - sqrt(max(0, pr*pr - dd*dd)) + 0.5);   // 13.11.2026: integer (corner rows seamless with the edge)
         gfx_rect(px + ins, py + k, pw - 2*ins, 1, 1);
         gfx_rect(px + ins, py + ph - k - 1, pw - 2*ins, 1, 1);
         k += 1;
@@ -3281,7 +3345,7 @@ function knoblv(id, cx, cy, r, val, vmn, vmx, def, st, lbl, fmt, tip) local(nv, 
 // Wordmark (Font 1, Akzent) bei (x, y), darunter der Untertitel (Font 5, gedimmt) und dahinter die Versionsmarke #tt_ver.
 // Rueckgabe: x hinter der Versionsmarke (Rastereinheiten), z. B. fuer eine Statusanzeige daneben.
 function uk_head(x, y, title, sub) local(sw, sh, vx) (
-  gfx_setfont(1); colAcid(1); xstr(x, y, title);
+  gfx_setfont(1); colAcid(1); xwm(x, y, title);   // 03.12.2026: wordmark (image) if the product has one; otherwise text as before
   gfx_setfont(5); colDim(1); xstr(x + 2, y + 34, sub);
   gfx_measurestr(sub, sw, sh);
   vx = x + 2 + sw/SC + 8;
@@ -3719,7 +3783,31 @@ function ukf_node(id, x, y, lab) local(hot, r, act, rv, w, h, lx) (
   rv;
 );
 // __UIKIT_END__
-strcpy(#tt_ver, "v1.0.2");   // P25: die EINE Versionsstelle im Code (Front zeichnet #tt_ver, Pruefung _shared/tt_version_check.py kickshape)
+// __WORDMARK_BEGIN__   // generated from _shared/wordmarks/TT-KICKSHAPE.wm.jsfx-inc
+// Wordmark "TT-KICKSHAPE" (generated by _shared/tt_wordmarks.py, image 952x72, 16531 characters)
+ttwm_set("TT-KICKSHAPE", 952, 72, 0.04762, 0.68571, 9.06667, 0.68571, 9679, 4835);
+strcpy(#ttwm_d, "WWWWWWWWWWS1;========================4WWF159;<===================================<;951WWWC1;========================4WD146788888888888888888888888888888888888887641WWWWWWH1::::::::::::::3WWWWWWWWWBWWWWWWWWWWWWWWWWWWWWWJ33333333333333333333333333333333333333333333333333333WWWWWWD66666666666666662WWWWWWWWWAWWWWWWWWWWQ3========================<2WWC7=====================================================5WWT3========================<2WA5777777777777777777777777777777777777777777777777777775WWWWWWC33333333333333331WWWWWWWWWAWWWWWWWWWWO6========================:WWC1333333333333333333333333333333333333333333333333333333333331WWO6========================:WA4555555555555555555555555555555555555555555555555555555555554WWWWWV19999999999999999993WWWWWWWWW@WWWWWWWWWWWWWU3333333333333333333333333333333333333333333333333333333333333WWWWR155555555555555555555555555555555555555555555555");
+strcat(#ttwm_d, "555555555555551WWWWWWWWWWWWWWWRWWWWWWWWWWM9========================7WWB1<===============================================================<2WWJ9========================7W@2777777777777777777777777777777777777777777777777777777777777777772WWWWWR1777777777777777777773WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWC2333333333333333333333333333333333333333333333333333333333333333332WWWWWR1333333333333333333332WWWWWWWWWWWWWWWWWWWWWWP16666666666666666666666666666666666666666666666666666666666666666666661WWWWI13333333333333333333333333333333333333333333333333333333333333333333331WWWWWO133333333333333333333332WWWWWWWWVWWWWWWWWWWJ8========================8WWC47777777777777777777777777777777777777777777777777777777777777777777774WWE8========================8WA9;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;9WWWWWO5::::::::::::::::::::::8WWWWWWWWV22222222222222222222222222222");
+strcat(#ttwm_d, "222222222222222222222222222222222222222I22222222222222222222222222222222222222222222222222222222222222222222WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWA222222222222222222222222222222222222222222222222222222222222222222222222222222222BpplIpplWWQ================1Q2:========================5W================1K3<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<3L================1Q2:========================5WB699999999999999999999999999999999999999999999999999999999999999999999999996L================WW@================1WM9;;;;;;;;;;;;;;;;;;;;;;;;;2WM===========================================================================;1MpppaBWWWWWWWWWWWWI5555555555555555L466666666666666666666666666666666666666666666666666666666666666666666666664WWWWE899999999999999999999999999999999999999999999999999999999999999999999999998L4444444444444444WW@4444444444444444WM1777777777777");
+strcat(#ttwm_d, "777777777777773WWWWWWWWT22222222222222222222222222222222222222222222222222222222222222222222I22222222222222222222222222222222222222222222222222222222222222222222WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWA222222222222222222222222222222222222222222222222222222222222222222222222222222222BpplIpplWWQ================1N3<=======================;1WB================1J:;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;:K================1N3<=======================;1WC2999999999999999999999999999999999999999999999999999999999999999999999999999992J================WW@================1WK7<<<<<<<<<<<<<<<<<<<<<<<<<<<<9WL=============================================================================9LpppaB77777777777777777777777777777777777777777777777777777777777777777777I77777777777777777777777777777777777777777777777777777777777777777777WWQh1M3>o>2WC<<<<<<<<<<<<<<<<1I3===");
+strcat(#ttwm_d, "==========================================================================3Jh1M3>o>2WD8ppp]8J;;;;;;;;;;;;;;;;WW@;;;;;;;;;;;;;;;;WK1;<<<<<<<<<<<<<<<<<<<<<<<<<<<<<3WKppp^2K888888888888888888888888888888888888888888888888888888888888888888888888888888888BWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWOWA8888888888888888WWM8888888888888888WWWS2222222222222222K12222222222222222222222222WG2222222222222222WWWWD2222222222222222K12222222222222222222222222WWWWWB3333333333333333WW@3333333333333333WJ1333333333333333333333333333333332WWWU222222222222222222221WWWVWAh1WWLh1WWWRh1I2<o>4WGh1H3i>5WP4=i4Ih1I2<o>4WG7i;2WP2:i7IhWW@h1WI;p`>1WWWT4<j7WWWVWA;;;;;;;;;;;;;;;;1WWL;;;;;;;;;;;;;;;;1WWWRh1H4>o=2WHh1H7h>2WR2=h7Ih1H4>o=2WH:h9WT8h:IhWW@h1WH4pb8WWWV9i<WWWVWWWWWWWWWWWWI1111111111111111I122222222222222221WT122222222222222221WWWW22222222222222222WV22222222222222222WWWWWWWWWWWWWWWIWA33333333333333");
+strcat(#ttwm_d, "33WWM3333333333333333WWWS1111111111111111G1111111111111111111111111WWWWWWI1111111111111111G1111111111111111111111111WWWWWWWWWWWWWWWWWWWWGWAh1WWLh1WWWRh1D3=o>5WL================1H<===============4WV3===============<Ih1D3=o>5WL5555555555555555WWWB>>>>>>>>>>>>>>>>WW@>>>>>>>>>>>>>>>>1WG;=================52==================3WWWV3================7WWWUWAh1WWLh1WWWRh1C7p>3WMh1Hh2WV1hIh1C7p>3WMh1WWWAhWW@h1WF7i=1@:i;WWWW<g:WWWUWA::::::::::::::::WWM::::::::::::::::WWWS::::::::::::::::C266666666666666666666666662WNh1Hh1WW5555555555555555I::::::::::::::::C266666666666666666666666662WN>g4WWWA================WW@================1WE1>i6A2j4WWWV7g<WWWUWWWWWWWWWWWWWWWWWWWWT11111111111111111WWWWWWWWWWWWWWWWWWAWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWOWA<<<<<<<<<<<<<<<<1WWL<<<<<<<<<<<<<<<<1WWWRh5>p^8WL8888888888888888I8888888888888888WWWBh5>p^8WL36666666666666666651WWV9999999999999999WW@99");
+strcat(#ttwm_d, "99999999999999WE=i7E3j3WWWU8888888888888888WWWUWAh1WWLh1WWWRppX3WKh1Hh1WWWAppX3WK4j>831WWSh3333333333333333333333333333333333333333333333333h1WC6i>1F;i:WWWT1hWWWUWAh1WWLh1WWWRppX<WKh1Hh1WWWAppX<WK1>pp`>><:841WApppa1WC=i7G3j3WWWS3g>PpplHWA>>>>>>>>>>>>>>>>1WWL>>>>>>>>>>>>>>>>1WWWRppY7WJh1Hh1WWWAppY7WK:ppg;5Wpppa1WB6i>1H;i:WWWS7g=PpplHWWWWWWWWWWWWI2222222222222222I1111111111111111WWWWWWQ1333333333333333333333333333333333333333333333333333333333333333332WWWWWWWWWWWG13333333333333332P22222222222222222222222222222222222222222222222222222222222222222222HWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWOWA3333333333333333WWM3333333333333333WWWWWWWWK2222222222222222WWWWWWWWWWWWWWWWWWWWWWWWWKWAh1WWLh1WWWRpp]4WGh1Hh1WWWApp]4WJ9ppl=2Ppppa1W@8i=M9i<WWWO:i1PpplHWAh1WWLh1WWWRp`=2=j=1WFh1Hh1WWWAp`=2=j=1WI1=ppl=2Opppa1W1>i5M2j4WWWM:i;QpplHWAh1WWLh1WWWRp_<1@4k8WFh1Hh1WWWAp_<1@4k8WJ4ppm=1Npppa1W8");
+strcat(#ttwm_d, "i<O9i<WWWK3=j5QpplHWAh1WWLh1WWWRp^;1B9k3WEh1Hh1WWWAp^;1B9k3WJ7ppm;Npppa1V1>i5O2j5WWWF136;k=RpplHWA6666666666666666WWM6666666666666666WWWSp]:D1=j<WEh1H7777777777777777WWWBp]:D1=j<WK:ppm8Mpppa1V8i<Q8i<WWWWWA::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::HWWWWWWK1111111111111111111111111111111111111111111111WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWEWWWWWWKpnWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWEWAh1WWLh1WWWRpX7K6k6WBh1Hh1WWWApX7K6k6WL477777777777777777777777777777777777777777777777777777777777777777774K999999999999999999999999999999999999999999999999999999999999999999999999999999999U7i=1T:i;Uppp[>1S<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<HWAh1WWLh1WJ5555555555555555555555555555555555555555555555Ip5M:j>2WAh1Hh1WWWAp5M:j>2WL6>ppi>1Jpppa1S1>i6U2j4Tppp[6TpplHWAh1WWLh1WJpnIn>3N1>j<WAh1Hh1WWWAn>3N1>j<WM16<pph6Jpppa1S8i=W9i<TpppZ:UpplHWAh1WWLh1W");
+strcat(#ttwm_d, "J1111111111111111111111111111111111111111111111Im=2P4k7W@h1Hh1WWWAm=2P4k7WO38;>ppd<Jpppa1R2j5W1>i5SpppY=1UpplHWAh1WWLh1WJ2222222222222222222222222222222222222222222222Il;1R9k3Wh1Hh1WWWAl;1R9k3WR2456777777777777777777777777777777777778:>k2Ih2222222222222222222222222222222222222222222222222h1R9i;WA8i=SpppX>2V22222222222222222222222222222222222222222222222222222222222222222222HWAh1WWLh1WJpnIk9T1=j<Wh1Hh1WWWAk9T1=j<WWWL5=i7IhWW@h1Q2j3WA1>i6Rppp>3WWWWDWAh1WWLh1WWWRj7V3k8Vh1Hh1WWWAj7V3k8WWWL1;h:I;;;;;;;;;;;;;;;;WW@;;;;;;;;;;;;;;;;R:i:WC7i>1Qppo>3WWWWEWWWWWWWWWWWWWWWWWWWWWWWL22222222222222221WWWWWWWWWWWWWWWIWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWOWAh1WWLh1WWWRh1WC<j>1Sh1H88888888888888881WV18888888888888888Ih1WC<j>1WWWL2222222222222222IhWW@h1O8i<WG8i<Pppj>71WWWWIWAh1WWLh1WWWRh1WC2>j;Sh1H>g5WV4hIh1WC2>j;S<<<<<<<<<<<<<<<<1WV1hIhWW@h1N2j4WG1>i6Opph>81WWWWKWAh1WWLh1WWWRh1WD5k7Rh");
+strcat(#ttwm_d, "1H=g:WV9g>Ih1WD5k7R>g3WV4g>IhWW@h1N:i:WI7i>1Nppf;61WWWWMWAh1WWLh1WWWRh1WE9k3Qh1H;h3WT2h<Ih1WE9k3Q=g9WV:g=IhWW@h1M3j2WJ=i8Npp_>=<;841WWWWPWAh1WWLh1WWWRh1WE1=j=1Ph1H8h=1WR1<h9Ih1WE1=j=1P;h5WT7h;IhWW@h1M<i9WK5i>1Mh1WWWWWWMWAh1WWLh1WWWRh1WF3k9Ph1H5i<2WP2<i5Ih1WF3k9P8i81WP19i9IhWW@h1L5i>1WL<i9Mh1WWWWWWMWAh1WWLh1WWWRh1WG7k5Oh1H1k941WJ138>j1Ih1WG7k5O5j=831WJ138>j5IhWW@h1L=i7WM4j3Lh1WWWWWWMWAh1WWLh1WWWRh1WH;j>2Nh1I:ppp];Jh1WH;j>2N1ppp_1IhWW@h1K7i=WO:i;Lh1WWWApppaBWAh1WWLh1WWWRh1WH2>j;Nh1I4ppp]5Jh1WH2>j;O:ppp]:JhWW@h1J1>i6WO2j4Kh1WWWApppaBWWWWWWWWWWWWWM66666666666666666666666666666666666666666666666666666666666666666666666666666WWWWB2555555555555555555555555555555555555555555555555555555555555555555555555555552WWWWWWWWC2222222222222222WWWB222222222222222222222222222222222222222222222222222222222222222222222222222222222BWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWOWWWWWWWWWWWWWWWWWW");
+strcat(#ttwm_d, "WWWWWWWWWWWWWWWWWWWWWOWAh1WWLh1WWWRh1WK4k8Kh1K1>ppo>2Lh1WK4k8N8pppX8LhWW@h1H2>i4WS1>i5Ih1WWWApppaBWAh1WWLh1WWWRh1WL8k4Jh1L4ppo4Mh1WL8k4N;ppo;MhWW@h1H:i;WU6i=1Hh1WWWApppaBWAh1WWLh1WWWRh1WM<j>1Ih1M8ppm8Nh1WM<j>1M2>ppm>2MhWW@h1G3j2WV=i7Hh1WWWApppaBWAh1WWLh1WWWRh1WM2>j;Ih1N9ppk:Oh1WM2>j;N3>ppk>3NhWW@h1G<i9WW5i>1Gh1WWWApppaBWAh1WWLh1WWWRh1WN5k7Hh1O9ppi:Ph1WN5k7N3>ppi>3OhWW@h1F5i>1WW@;i9Gh1WWWApppaBWAh1WWLh1WWWRh1WO9k3Gh1P8ppg8Qh1WO9k3N3=ppg=3PhWW@h1F=i7WWA3j3Fh1WWWApppaBWAh1WWLh1WWWRh1WO1=j=1Fh1Q4>ppc>5Rh1WO1=j=1N1:ppe:1QhWW@h1E7i=WWC:i;Fh1WWWApppaBWAh1WWLh1WWWRh1WP3k:Fh1R2:ppa:2Sh1WP3k:P5>ppa>5ShWW@h1D1>i5WWC2>i5Eh1WWWApppaBWAh1WWLh1WWWRh1WQ6k6Eh1T3;pp];3Uh1WQ6k6Q6=pp]=6UhWW@h1D9i<WWE8i=Eh1WWWApppaBWAh1WWLh1WWWRh1WR:j>2Dh1V39>po>93Wh1WR:j>2R5;ppX;5WhWW@h1C3j3WWE1>i7Dh1WWWApppaBWAh1WWLh1WWWRh1WR1=j<Dh1WA47:<>>pd><:84WBh1WR1=j<T158;=>pe>=;851WAhWW@h1C;i:WWG6i>1Ch1WWWApppaB");
+strcpy(#ttwm_e, "WWWWWI37777777777771WB2567777777777777777764WN6777777777774K112456666666666666666655311WWWA288888883WWWWLWWWWWG5:==========<6W@138888888888888888888888888862WG17===========93J1256666666666666666666666666642WWW5666666661WWWWKWWWWWF6777777777775WA688888888888888888888888888888874WD27777777777772K2566666666666666666666666666666641WWT23333333332WWWWKWWWWWWT33333333333333333333333333333333332WWD13333333333333333333333333333333332WWT33333333333WWWWK1111111111111111111111111111111111D1111111111111111111111111111111111WWC27777777777772W@144444444444444444444444444444444443WB5777777777775L555555555555555555555555555555555552WWR1555555555552WWP11111111111111111111111111111111111111111@8888888888888888888888888888888888D8888888888888888888888888888888888WH77777777I6777777777775K99999999E29999999999999999999999999999999999996E377777773H37777777777761L89999999999999999999999999999");
+strcat(#ttwm_e, "999999994E99999999W499999995R89999999999991Q377777777777777777777777777777777777773F88888888888888888888888888888888888888884@9999999999999999999999999999999999D9999999999999999999999999999999999WH66666666G4666666666666M66666666E566666666666666666666666666666666666662D366666663F16666666666663M3444444444444444444444444444444444444441D77777777W377777774Q566666666666665Q3666666666666666666666666666666666666662E88888888888888888888888888888888888888884@3333333333333333333333333333333333D3333333333333333333333333333333333WH88888888F17888888888884M66666666D1777777777777777777777777777777777777774D488888884F48888888888871M6888888888888888888888888888888888888882D55555555W355555553Q6666666666666661P4888888888888888888888888888888888888884E44444444444444444444444444444444444444442@L;;;;;;;;WF;;;;;;;;WU99999999E8999999999996O99999999D5888888885S17888888881C499999995D49999999999");
+strcat(#ttwm_e, "982N28888888861S3888888886D99999999W599999995P79999999999999998WV59999999992WVL66666666WF66666666WU88888888D48888888888871O88888888D6999999981T4999999992C488888884C17888888888884O3999999992U699999997D77777777W477777774O1888888888888888882WV6888888883WVL99999999WF99999999WU88888888B48888888888881Q77777777D666666661V466666663C488888884A17888888888885Q133333331WL77777777W477777774O66666666626666666661WV466666665WVL========WF========WU<<<<<<<<A4:;;;;;;;;;;;5R`D`1V5:::::::5C6<<<<<<<6@18;;;;;;;;;;;91Q7_9WL>>>>>>>>W7>>>>>>>7N5`<@:`7WV5_=WVWWWWWWWWWWJ11111111WWWWWWWWW@L>>>>>>>>WF>>>>>>>>WU`<g6Q;;;;;;;;D<<<<<<<<WL8_=g=1P2;;;;;;;;:51WI<<<<<<<<2222222222222222222222227<<<<<<<6M9`9B7`;WV;;;;;;;;WVL>>>>>>>>WF>>>>>>>>WUp>2P`D`WL8p9Q=p[><94Kph8L2a2B1>`3WT2_>G8pa8CWWWWWWD11111111WWWU122222222222222222222222222222222WWWWWP11111111G11111111111111111111111111111111111CL99999999WF9999999");
+strcat(#ttwm_e, "9WU888888888888888878888888885O88888888D88888888WL4888888888888888878888888871P688888888888888888888888888888888871G88888888888888888888888888888888888888884K2888888887F6888888883WR3888888884G47777777777777777777777777777777774CL`WF`WUg>4<`>2N`D`WL8g:5a9P5pb;Gph8K:`8F6`<WQ4>`4G8pa8CL;;;;;;;;WF;;;;;;;;WUf>3@2a;N`D;;;;;;;;WL8f9A9a4P8pb9Fph8J2`>1G=`4WN147888888887H6<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<6CWWWE88888888888888888888888WWWWWWWWWWWWWWWNL`WF`Q33333333333333333333333Dd7E8a6L`D`WL8c<2D2>`=1P18;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;:E<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<6I6`<J:`7I8pe<I7=================================7CL`WF`Q88888888888888888888888Db>5G<`>2K`D`WL8b;1F5a8R5:>p^5Dph8I=`4J2`>1H8pe3I8pa8CL`WF`Q88888888888888888888888Da>3H2>`;K`D`WL8a9I9a4T133333333333333333346<`:D`1111111111111111111111118_8H7`;L9`9H8pd5J11111111111111111111111111111111111CL88888888WF88888888");
+strcat(#ttwm_e, "WU8888888872J48888888882J88888888D88888888WL4888888886J17888888886WR788888887D55555555W355555553H6888888883L2888888887H4888888888888888888888888888888888884WWBL88888888WF88888888WU88888888M38888888884I88888888D44444444W244444442C488888884M7888888887WR11111111D88888888W488888884G6888888883N2888888887G48888888888888888888888888888888872WWDL`WF`WU`N<`>2H`D>_4V;_7C8_8M5a8H6=======8V1`D`W8_8F3`>1O=`5F8p^>92WWEL`WF`WU`N3>`;H`D<_;U4`5C8_8N:a4G6_=1U8_>D`W8_8F;`6P5`=F8_;8888888888888888888763WWHL`WF`WU`O6a7G`D9`;3Q16>`2C8_8N1=`>1F3`=51Q3:`;D`W8_8E5`=R;`7E8_8WWWFL`WF`WU`P:a3F`D4pf;D8_8O3a:G>pf6D`W8_8E=`5R3`>1D8_8WLph8@WWWWWWR333333333333333333333333333333333333332WW@222222222222222222222222222222222222222WWWWB1111111WM11111111111111111111111111111111111111111@L88888888WF88888888WU88888888Q17888888886E88888888F7888888888888888888888888888888888884E488888884Q58888888882F688888888");
+strcat(#ttwm_e, "88888888888888888888888888882E88888888W488888884D7888888881U7888888881C488888884WL88888888888888888888888888888888888888884@L`WF`WU`R9a5D`F7pb=1E8_8Q2>`<F3pc:F`W8_8C7`;V9`9C8_8WLph8@L`WF`WU`S<`>2C`G8p`>2F8_8R5a8F5pa<1F`W8_8B1>`3V1>`3B8_8WLph8@L`WF`WU`S2>`;C`H7p^<2G8_8S9a4F4>p^:1G`W8_8B9`9W@7`;B8_8WLph8@L`WF`WU`T6a8B`I3;pY>7I8_8S1=`>1F19pZ<5I`W8_8A3`>1WA=`4A8_8WLph8@L`WF`WU`U:a4A`K38<>k=:61J8_8T3a;H17;=k><94K`W8_8A;`7WB5`=A8_8WLph8@");
+strcpy(#ttwm_f, "WWO49::::82K357777777777541O5:::::61D245666666666541WK57772WWEWWN1333333K156666666666666652M2333332E34444444444444442WI133333WWE44444444444444444A244444444444444442O3333D47777741C25552B6666666666666666662A13333C15777773E6777777777777777774B4444K34441H6777773H23333333333333333331B44444444444444444444166666666666666666A366666666666666663O7777C6777773E36663A36666666666666666665A27775B17777771E266666666666666666661A6666K56662G36666666H57777777777777777775B666666666666666666662E48884N8888V8888A18888882F48884A78885I388881@28886A3888887G58886I188883A8888K68882G888888885V588881VE5;;;6N;;;;V::::@5999998H5;;;6A;;;;K68882@3:::8@7999996H79993Q;;;;K8;;;3F7;;;:5;;;;2V8;;;5VE37773N7777V8888788888882G36663A6666Q2888778888887H366652P666611111111111156662E288882@68886V36663VE47774N7777V8888888888884G48884A8888Q28888888888882G48888888888888874E888888888888888888882E48887A488881U58884B28");
+strcat(#ttwm_f, "8888888888888886AE6<<<6N<<<<V;;;;;;;;8;;;;5F6;;;6A<<<<Q3;;;;;;;:9;;;;3G8;;;;;;;;;;;;;;;;8C;;;;;;;;;;;;;;;;;;;;3D3;;;;4B9;;;9T5;;;;2B3;;;;;;;;;;;;;;;;8AE35553N5555H444444444442A88888884178887F48884A6666Q288888882288885G2888888888888888882B888888888888888888882D48887C388881R144444C266666666666666665AE8Z8N[H555555555553A]<2A2>Z<E8Z8A[Q4]:B5[9H6;===============1A>>>>>>>>>>>>>>>>>>>>4C5[4D;Z=D;j4C4>>>>>>>>>>>>>>>>;AE6;;;6N;;;;H444444444442A;;;;91C5;;;;5D6;;;6A;;;;Q3;;;;7D8;;;;2I12222222225;<<<4A::::K8:::3C9;;;9E3;;;;4C8;;;;;;;;;;;;;;;;;6E1111111111111111BE6;;;6N;;;;V;;;;F6;;;;5C6;;;6A9:::1J8:::2@3;;;9F9;;;;2C57772J48884A;;;;K8;;;3B6;;;;1F6;;;;1B8;;;;;;;;;;;;;;;7WBE8Z8N[V[F1=Z>2B8Z8A=Z91H6[2@4Z;F3>Z<C:Z;2H3=Z6A[K;Z4A1>Z9G1>Z9B;Z744444444431WCE48884N8888V8888G388884B48884A59999999999999999998A28886G488883B499999999999999999992A8888K68882A388881H58887B68882Q888888888888888888");
+strcat(#ttwm_f, "882E6;;;6N;;;;V;;;;H4;;;;6A6;;;6B9;;;;;;;;;;;;;;;;;1A3;;;9H7;;;;4B8;;;;;;;;;;;;;;;;;5B;;;;K8;;;3@2;;;;5J:;;;8A8;;;3Q;;;;;;;;;;;;;;;;;;;;3E8Z8N[V[I;[3@8Z8B2=f>5B4Z;H1>Z=1A1<g9C[K;Z4@:Z=1J6[3@;Z4Ql4E8Z8N[V[I1>Z=18Z8C17=b=92C4Z;I4[:C6<>a>;4D[K;Z43[6L<Z<@;Z4Ql4");
+// __WORDMARK_END__
+strcpy(#tt_ver, "v1.0.3");   // P25: the ONE version place in the code (the front draws #tt_ver, check _shared/tt_version_check.py kickshape)
 tth_sync(slider58);   // Farbschema (Werk = 1 CYAN) aus dem versteckten Slider, vor dem ersten Zeichnen
 
 // ---------------------------------------------------------------------
@@ -3815,6 +3903,51 @@ function ks_mask(base, m, n) local(i, v, pv, k, b) (
   );
   curve_setpt(base, k, 1, pv, 0);
   base[0] = k + 1;
+);
+
+// K2 (review 09.11.2026): EEL2 keeps parameters and local() variables once per function - the front and the audio path
+// must not share the same function (rule "threads", CLAUDE.md). The ks_g* copies below serve
+// the front only (preset bar, QUICK, INIT, labels); the audio path (@init/@slider/@block,
+// Q interface) keeps using the original names. Bodies identical to the originals.
+function ks_gsetpt(base, k, x, y, tn) local(p) (
+  p = base + 2 + 3*k;
+  p[0] = x; p[1] = y; p[2] = tn;
+);
+
+// K2: @gfx copy of curve_init (front only), calls ks_gsetpt
+function ks_ginit(base, preset) local(i) (
+  memset(base, 0, CRV_SIZE);
+  base[0] = 2; ks_gsetpt(base, 0, 0, 1, 0); ks_gsetpt(base, 1, 1, 1, 0);      // 0: flat y=1
+  preset == 1 ? (       // Pump: steep drop, exponential recovery
+    base[0] = 3;
+    ks_gsetpt(base, 0, 0, 1, 0);
+    ks_gsetpt(base, 1, 0.08, 0.05, 0.8);
+    ks_gsetpt(base, 2, 1, 1, 0);
+  );
+  preset == 2 ? ( ks_gsetpt(base, 0, 0, 0, 0); ks_gsetpt(base, 1, 1, 1, 0); );
+  preset == 3 ? ( ks_gsetpt(base, 0, 0, 1, 0); ks_gsetpt(base, 1, 1, 0, 0); );
+  preset == 4 ? (       // Sine: 17 points, 0.5 + 0.5*sin(2 pi x)
+    base[0] = 17; i = 0;
+    loop(17,
+      ks_gsetpt(base, i, i/16, 0.5 + 0.5*sin(2*$pi*i/16), 0);
+      i += 1;
+    );
+  );
+  preset == 5 ? (
+    base[0] = 3;
+    ks_gsetpt(base, 0, 0, 0, 0); ks_gsetpt(base, 1, 0.5, 1, 0); ks_gsetpt(base, 2, 1, 0, 0);
+  );
+  preset == 6 ? (       // Stairs: a jump = two points 0.0002 apart
+    base[0] = 8;
+    ks_gsetpt(base, 0, 0, 0.25, 0);      ks_gsetpt(base, 1, 0.2498, 0.25, 0);
+    ks_gsetpt(base, 2, 0.25, 0.5, 0);    ks_gsetpt(base, 3, 0.4998, 0.5, 0);
+    ks_gsetpt(base, 4, 0.5, 0.75, 0);    ks_gsetpt(base, 5, 0.7498, 0.75, 0);
+    ks_gsetpt(base, 6, 0.75, 1, 0);      ks_gsetpt(base, 7, 1, 1, 0);
+  );
+  preset == 7 ? (       // Pluck: fast up, then decaying
+    base[0] = 3;
+    ks_gsetpt(base, 0, 0, 0, 0); ks_gsetpt(base, 1, 0.03, 1, 0); ks_gsetpt(base, 2, 1, 0, 0.5);
+  );
 );
 
 // K2: @gfx-Kopie von ks_mask (nur Front), ruft ks_gsetpt
@@ -5492,7 +5625,7 @@ ks_vb = floor(slider64 + 0.5); ks_gfv = (ks_vb & 1) > 0; ks_gdk = (ks_vb & 2) > 
 xshadow(12, 8, 976, 50, 6);
 xgrad(12, 8, 976, 50, tth_pnR + 0.043, tth_pnG + 0.043, tth_pnB + 0.043, tth_pnR - 0.017, tth_pnG - 0.017, tth_pnB - 0.017);
 tth_tn(0.16, 0.22, 0.15, 1); xrrect(12, 8, 976, 50, 4, 0);
-gfx_setfont(1); colAcid(1); xstr(26, 15, "TT-KICKSHAPE");
+gfx_setfont(1); colAcid(1); xwm(26, 15, "TT-KICKSHAPE");
 // Historie: gfx_setfont(5); colDim(1); xstr(28, 44, "v0.6.0");   // P24: Version sichtbar auf der Front
 tt_vertag(28, 44);   // P25: zeichnet #tt_ver (aus @init) gedimmt in Font 5 an derselben Stelle (Pruefung: _shared/tt_version_check.py kickshape)
 

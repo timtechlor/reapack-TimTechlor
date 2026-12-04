@@ -6,8 +6,8 @@
 <title>TT-LuckyMidiChance Manual – Generative MIDI Processing for REAPER</title>
 <meta name="description" content="Reference manual for TT-LuckyMidiChance, a free generative MIDI JSFX for REAPER: seeded probability gate, bar-cycle conditions, strum and ratchet bursts, velocity/timing humanize, a Euclidean pattern gate and per-note mutation — deterministic chaos for MIDI tracks.">
 <meta name="tt-doc-name" content="TT-LuckyMidiChance">
-<meta name="tt-doc-version" content="1.6.1">
-<meta name="tt-doc-date" content="2026-11-21">
+<meta name="tt-doc-version" content="1.6.2">
+<meta name="tt-doc-date" content="2026-12-03">
 <link rel="canonical" href="https://timtechlor.de/docs/tt-luckymidichance-manual.html">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="author" content="Tim Techlor">
@@ -26,7 +26,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="TT-LuckyMidiChance — User Manual">
-<meta property="article:modified_time" content="2026-11-21">
+<meta property="article:modified_time" content="2026-12-03">
 <meta property="article:author" content="Tim Techlor">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="TT-LuckyMidiChance Manual – Generative MIDI Processing for REAPER">
@@ -45,8 +45,8 @@
    "description": "Reference manual for TT-LuckyMidiChance, a free generative MIDI JSFX for REAPER: seeded probability gate, bar-cycle conditions, strum and ratchet bursts, velocity/timing humanize, a Euclidean pattern gate and per-note mutation — deterministic chaos for MIDI tracks.",
    "url": "https://timtechlor.de/docs/tt-luckymidichance-manual.html",
    "mainEntityOfPage": "https://timtechlor.de/docs/tt-luckymidichance-manual.html",
-   "datePublished": "2026-11-21",
-   "dateModified": "2026-11-21",
+   "datePublished": "2026-12-03",
+   "dateModified": "2026-12-03",
    "inLanguage": "en",
    "image": "https://timtechlor.de/docs/img/og-tt-luckymidichance.png",
    "author": { "@id": "https://timtechlor.de/#artist" },
@@ -54,7 +54,7 @@
    "keywords": "REAPER generative MIDI, MIDI probability plugin, euclidean sequencer, MIDI humanizer, ratchet effect, strum plugin, JSFX MIDI, seeded random music",
    "isPartOf": { "@id": "https://timtechlor.de/docs/#collection" },
    "about": { "@id": "https://timtechlor.de/docs/tt-luckymidichance-manual.html#software" },
-   "version": "1.6.1"
+   "version": "1.6.2"
   },
   {
    "@type": "SoftwareApplication",
@@ -62,7 +62,7 @@
    "name": "TT-LuckyMidiChance",
    "applicationCategory": "MultimediaApplication",
    "operatingSystem": "Windows, macOS, Linux (REAPER 6 or newer)",
-   "softwareVersion": "1.6.1",
+   "softwareVersion": "1.6.2",
    "description": "JSFX MIDI plug-in for REAPER: probability gating, bar-cycle conditions, strum and ratchet bursts, humanizing deviate, a Euclidean pattern gate and seedable per-note mutation — deterministic generative processing driven from a drawn front panel.",
    "author": { "@id": "https://timtechlor.de/#artist" },
    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
@@ -85,157 +85,428 @@
 }
 </script>
 <style>
+@font-face { font-family: "Zilap Orion"; src: url("../fonts/ZilapOrionPersonalUseFuturistic-DzA3.woff2") format("woff2"), url("../fonts/ZilapOrionPersonalUseFuturistic-DzA3.woff") format("woff"); font-display: swap; }
+@font-face { font-family: "TT Pixel"; src: url("data:font/woff2;base64,d09GMgABAAAAAAhwAAoAAAAARLAAAAghAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAgmYK82jeKgE2AiQDgU4LgU4ABCAFhCgHiA4bbThFRm714ARHVE02C1Q9LLA4Nj7telIyQT7yTM/U6WYfTrdtqZEfKyLOrEqQICHYVrJmv8C+Fu4KFxGRPZghwfOUR76fyQKetUrd6lRMZRzrk08Gh8C58OGJCvXuQgcViZgYTLg+NvZ4C0S2yflGTqcRoLKxWHexaAD/fffsdsKqmazOAAbYAkbtggXY+AIGmOAD/KATL0GtsZU0BkiOI3u8KvD/wXkxD4z0b7/aW9P9qV4HxiA0hY1BmgtNHkkwFqF63rzt5fcMMforD1l6hJC37pBYgcJ6CKil019W5S/psrRTEUIWehWSQcURR6kKh5A4gwLjMA6jcB6v2ZZa47C7V7o7BgVkkLGiYOyU1/Wfh7JayyI8+O7QSaCgKIW/ouM8X4BOP6i2mz4PajsrAACsvdZeQANgAQoIRyFAOLY0AxpRCw8CSYWmA50YYxxr2MgO9nCIo5zmHJe4wg1uc5dHPOU17/jEF77zm7/60TE6UafoTclLk1emz0pfnb49/aAxgCadTnRhHKth5YCe2HddHhz94uBXR+v4oxb9GuaReWgemIPmCJgVZq6ZZaabqWaymWjGHXu0GWlGgHFNl522326brbZUWw3VVH6w7f65+6dvV4cfub3l9gYELqieS1LAv5RQi+bq0wBADwBnwb4JYZ0h4jMPYIEHb6dHCEVVpaZ4OVRf3RSmFIYUipeqq5qf2+O2TVNK4WMatrSEtIUh3LZbF4ZquFRv3aFrQgjTsizpsW1NSulyKYrT6dSkpqv/RDL8uVnWWe10HQMkK5nh1UQQ0pnTarvIstvjAE3ORMPrIzxQN2932BRDiOzv8kb9WLoL6CL8XMgYS6upkC30SPZsJRTkBsbFmEirLumBrhkzzRqfjfKRGSpJxZK4JxSmvRVT1+IgDJGQHsCx1JRak9XhoDAeG5ZTPs0G6RxZI68MDJszZ0Pn6Wl0j3W0IOcfxOTWBxTp5/WSPoE8BaQUXg4wP9NvN2HOycNSSZry2PlSRymWfsznVinjHOCGQLONhxIPRG6lZUHTY91BUA+t+RkhMz6HNoUYigOmsZXzQ1XulsXTInURlNMm1mTcLisf5wvOS8ub8KZM2eclVeUSo1YjlXPVNdIYjpwH9RzTH5QjvI5ScjRUCgK6tBQEltPf8qqo8vuwpnTqXV+YyBKoN7xcLG506dhLF240cpNGrLvdGLomW87wUf5E3qJJPjOY292Dhzc4D4/mUE/l0DRNTLcRl1ADdZ/p3eLw4DGYuafFcl3Dod2PydIC08PwJ/GMgIc50k4/NIj/+Mksl9FaENB3caLnMPq7dnUbN7n3JCNc5fqSaXnri020FvKjzfS+wnwz/SqqTb0kEVuGxX286a4XdTNtqM4aWeKslci8hdyeHmzU1LbObd2m681vYTt30Wgkph4nw7hQaQBIbM3hwImg13EfaZegWywMEEa5qKrgmW2Rn1+0+oWcbUHd4oT71NefG9XjWAB2FWK5v3h8qmSC/urF4lfDvK/qvFLpKW2Qr41DXjIkGppM1ixa+CP2C9NqibHFINzw43hI7KNn/l1OrKpW7m3yTSXcSWoqXb0wyYlek7ivHSmeqZZTmymQzP3iwlrzxlY9Aa69RHlAawNPZsdCEjH7fQ3MC/sWtOG1SXEut0cna8PNA3hsY9ho9FVBT2Ywy9ri6aXHRQTVOmMH0ekZHQfkg/Fbtbmr81nLAkBO8bJgx+L9KbjRpNDbzQtkpJaDyAy4BVMbI2T+ag8Us5eK8gsuPSOlcSvm/Mr3NZ/uuPTwE33uHhYKzF600vHHzrZDNvJ5Gy3x43caKlx++WTVYz5j/HDtdfvjPesJxL0Trplu3zauqMhXW46hDSOp+nTskdia4QCkWyLDjxAf+6o02P7LkWhMDzP3IC8v3J2DERNlzT6GI3rgue0zyOLLoKdsr2RRvHWY6nM4sEVhymH7OurJig6Ht8rPhbu/twCbqbNxT6XadXKgWu60NvyYCfcd5zP7W9O49cmcmHUi4bcNzhhkv3roUKahGbQ8z0liU9gCaHyoIKoXoCnwE6ZJr+Hu3xHPMwbWU4v17P0jsM9Y3Cj7mKWeG/Op5R9G2Ec8HanaAzLqeb77DQEEcp1/TKegat+8Rb0EeJEDDZtfMpvkqZoGKCwABH7a4Qet1sCw3VMEfqLxR/huUYAezCO1eslSMZAtSJKdybjgTTYybuFFMXKpiKVSV7QJpln0IICuH3sSxEAKsX2AZkzoikIwF6NFIA+jooz30UZLSvQgVupc8SRR2me52T8Xfqb3+/9j3/UbOETzT0y/1gH/0fT5aMd/SDv7M977jneb+a9r+VAn+ULNLZmwqV9nP9t7IgX47rrp30AWLtloSiiihApoHHrrj8ahO5de9GOgIWgK0dSn32BtGENWB6jEna/NALoYYtQfjYPzmSb0Noru+tGM7noyXD/dtw6OznP577bz8VzkU0xx9/OlwM/pd4st6W4IQ+mNbV5TTAFFP9zB6bMWu647/U96AEosUWKLh3iKl3iLj/iKn/hLgARKkARLiIRKmIRLhERKlERLjMRKnMRLgiRKkmhJlpRUSZN0yZDMLMmWHMk9AcmwBRBhQhkX0vkQU1aljXU+xJRLbX3MtY/zup/3+0ttfUxZ+1yvP6A3wNTEhHEhlTbWefkPAoQJZVxIpY11Xv6DAmFCGRdSaWOdl/9gQJhQxoVU2liX/yI2NOUTJkz+wwJRIZXOLxwRLrRNf5tBQqWyLn8Fc6m3RQWESRZNyywaxfjeAgAA") format("woff2"); font-display: swap; }
+@font-face { font-family: "TT Pixel Mono"; src: url("data:font/woff2;base64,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") format("woff2"); font-display: swap; }
 :root {
-  --black: #000000; --white: #FFFFFF; --acid: #39FF14;
-  --acid-dim: rgba(57,255,20,.55); --acid-faint: rgba(57,255,20,.12);
-  --grey: #8C8C8C; --panel: #0a0d09; --panel2: #101a0d; --line: #1E1E1E; --line-bright: #2c3a27;
+  --ac: #39FF14; --p0: #071206; --p1: #0c2a08; --p2: #145010; --p3: #1f7a17; --p4: #2bb51f; --p6: #c8ffb8;
+  --black: #000; --white: #fff; --acid: #39FF14; --acid-dim: rgba(57,255,20,.55); --acid-faint: rgba(57,255,20,.12);
+  --grey: #9aa396; --panel: #080c07; --panel2: #0f180c; --line: #1c261a; --line-bright: #2c3a27;
+  --text: #e9ece7; --head: #fff;
   --sans: "Liberation Sans", Arimo, Arial, Helvetica, sans-serif;
   --mono: "Liberation Mono", Cousine, Consolas, "Courier New", monospace;
+  --px: "TT Pixel", var(--mono); --pxm: "TT Pixel Mono", var(--mono);
+  --cut6: polygon(0 12px,6px 12px,6px 6px,12px 6px,12px 0,calc(100% - 12px) 0,calc(100% - 12px) 6px,calc(100% - 6px) 6px,calc(100% - 6px) 12px,100% 12px,100% calc(100% - 12px),calc(100% - 6px) calc(100% - 12px),calc(100% - 6px) calc(100% - 6px),calc(100% - 12px) calc(100% - 6px),calc(100% - 12px) 100%,12px 100%,12px calc(100% - 6px),6px calc(100% - 6px),6px calc(100% - 12px),0 calc(100% - 12px));
+  --cut3: polygon(0 3px,3px 3px,3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px));
   color-scheme: dark;
 }
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 16px; }
-body { margin: 0; background: var(--black); color: var(--white); font: 16px/1.62 var(--sans); }
-a { color: var(--acid); text-decoration: none; }
-a:hover { text-decoration: underline; }
-.wrap { max-width: 1240px; margin: 0 auto; padding: 0 16px; }
-header.top { border-bottom: 1px solid var(--acid-dim); position: relative; overflow: hidden; }
-header.top .wrap { display: flex; align-items: center; gap: 24px; min-height: 150px; padding-top: 28px; padding-bottom: 24px; }
-header.top .brand { flex: 1 1 auto; min-width: 0; }
-@font-face { font-family: "Zilap Orion"; src: url("../fonts/ZilapOrionPersonalUseFuturistic-DzA3.woff2") format("woff2"), url("../fonts/ZilapOrionPersonalUseFuturistic-DzA3.woff") format("woff"); font-display: swap; }
-header.top .brand { container-type: inline-size; }
-header.top .wordmark { display: block; margin: 0; white-space: nowrap; color: var(--acid); font: 400 44px/1.05 "Zilap Orion", var(--sans); font-size: min(44px, calc(100cqi / var(--wm-n, 12) / .98)); letter-spacing: .02em; text-transform: uppercase; }
-header.top .wordmark .wm-alt { font-family: var(--sans); font-weight: 700; }
-header.top h1 { margin: 14px 0 4px; font-size: 1.05rem; font-weight: 400; letter-spacing: .02em; color: var(--white); }
-header.top .meta { font: 13px/1.4 var(--mono); color: var(--acid); letter-spacing: .08em; text-transform: uppercase; }
-header.top .lead { max-width: 720px; margin: 14px 0 0; color: #cfcfcf; font-size: .98rem; }
-header.top .lead em { color: var(--white); font-style: normal; }
-.hero-shot { flex: 0 0 auto; display: block; position: relative; margin: 0; padding: 0; line-height: 0; background: #000; border: 1px solid var(--acid-dim); cursor: zoom-in; transition: border-color .18s ease, box-shadow .18s ease; }
-.hero-shot img { display: block; width: auto; height: auto; max-width: 380px; max-height: 240px; }
-.hero-shot .zoom { position: absolute; right: 0; bottom: 0; padding: 5px 7px; font: 700 10px/1 var(--mono); letter-spacing: .12em; color: var(--black); background: var(--acid); }
-.hero-shot:hover, .hero-shot:focus-visible { border-color: var(--acid); box-shadow: 0 0 0 1px var(--acid), 0 0 26px -6px rgba(57,255,20,.55); outline: none; }
-dialog.shot-modal { padding: 0; border: 1px solid var(--acid); background: #000; max-width: 96vw; max-height: 92vh; overflow: auto; }
-dialog.shot-modal::backdrop { background: rgba(0,0,0,.86); }
-dialog.shot-modal img { display: block; width: auto; height: auto; max-width: calc(96vw - 2px); max-height: calc(92vh - 2px); cursor: zoom-out; }
-dialog.shot-modal .close { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; padding: 0; border: 0; font: 700 22px/36px var(--mono); color: var(--black); background: var(--acid); cursor: pointer; }
-dialog.shot-modal .close:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
-.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 48px; padding-top: 32px; padding-bottom: 80px; }
-nav.toc { position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow: auto; font: 13px/1.45 var(--mono); }
-nav.toc .label { color: var(--acid); letter-spacing: .12em; margin-bottom: 10px; }
-nav.toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
-nav.toc li a { display: flex; gap: 10px; padding: 5px 0 5px 12px; color: var(--white); border-left: 2px solid transparent; margin-left: -1px; }
-nav.toc li a:hover { color: var(--acid); border-left-color: var(--acid); text-decoration: none; }
-nav.toc .num, h2 .num { color: var(--acid); margin-right: 10px; font-family: var(--mono); }
-nav.toc .num { flex: 0 0 auto; margin-right: 0; }
-main { min-width: 0; max-width: 860px; }
-section { margin: 0; }
-h2 { position: relative; margin: 56px 0 18px; padding: 0 0 10px 34px; font-size: 1.5rem; line-height: 1.25; border-bottom: 1px solid var(--line); }
-h2::before { content: ""; position: absolute; left: 0; top: 2px; width: 24px; height: 24px;
-  background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolyline points='1,2 11,12 16,12' fill='none' stroke='%2339FF14' stroke-opacity='.6' stroke-width='2'/%3E%3Ccircle cx='18' cy='12' r='3.5' fill='%2339FF14'/%3E%3Ccircle cx='18' cy='12' r='6' fill='none' stroke='%2339FF14' stroke-opacity='.45' stroke-width='1.2'/%3E%3C/svg%3E"); }
-main > h2:first-child, main > section:first-child > h2:first-child { margin-top: 0; }
-h3 { font-size: 1.1rem; margin: 30px 0 8px; color: var(--acid); }
-p, li { color: #E8E8E8; }
-p.lead { font-size: 1.05rem; color: var(--white); }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--black); color: var(--text); font: 17px/1.65 var(--sans); overflow-x: clip; }
+img { max-width: 100%; height: auto; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+a { color: var(--acid); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--p3); }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--ac); outline-offset: 3px; }
+nav.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; font: 20px/1 var(--px); color: var(--grey); }
+nav.crumbs a { color: inherit; text-decoration: none; padding: 6px 0; }
+nav.crumbs a:hover { color: var(--head); }
+nav.crumbs .sep { color: var(--p4); margin: 0 12px; }
+nav.crumbs [aria-current] { color: var(--head); }
+nav.crumbs .px-wm { line-height: 0; }
+nav.crumbs svg { display: block; max-width: none; }
+.stage { position: relative; container-type: inline-size; }
+.stage canvas { display: block; max-width: 100%; }
+.wordmark { white-space: nowrap; color: var(--acid); font: 400 64px/1.1 "Zilap Orion", var(--sans); font-size: min(96px, calc(100cqi / var(--wm-n, 12) / .98)); text-transform: uppercase; }
+.wordmark .wm-alt { font-family: var(--sans); font-weight: 700; }
+.stage.on .wordmark { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+h1 { margin: 0; font: 400 30px/1.15 var(--pxm); color: var(--head); }
+.meta { margin-top: 12px; font: 20px/1.2 var(--pxm); color: var(--acid); }
+p.lead { margin: 16px 0 0; max-width: 66ch; font-size: 18px; line-height: 1.6; color: var(--text); }
+.hero-shot { position: relative; display: block; margin: 0; padding: 0; border: 0; line-height: 0; background: #000; cursor: zoom-in; }
+.hero-shot img { display: block; width: auto; max-width: min(100%, 380px); max-height: 240px; }
+.hero-shot .zoom { font: 20px/1 var(--px); }
+canvas.px-mz { position: absolute; pointer-events: none; image-rendering: pixelated; }
+.lay { display: none; gap: 0; }
+.js .lay { display: inline-flex; }
+.lay button { margin: 0; padding: 9px 12px 7px; border: 0; border-radius: 0; font: 20px/1 var(--px); -webkit-text-stroke: .6px currentColor; background: var(--lay-bg, #060906); color: var(--lay-fg, #9aa396); cursor: pointer; }
+.lay button:hover { color: var(--lay-hov, #fff); }
+.lay button[aria-pressed=true] { background: var(--lay-on, #39FF14); color: var(--lay-onfg, #000); }
+nav.crumbs .lay { margin-left: auto; }
+main { min-width: 0; }
+main p, main li, main dd { color: var(--text); }
+.chb > p, .chb > ul, .chb > ol { max-width: 72ch; }
+.chb > :first-child { margin-top: 0; }
+.chb > :last-child { margin-bottom: 0; }
+p { margin: 0 0 16px; }
+strong, b { color: var(--head); }
+em { font-style: italic; }
+h2 { margin: 0; font-weight: 400; }
+h3 { margin: 36px 0 12px; font: 400 20px/1.3 var(--pxm); text-wrap: balance; }
+ul, ol { margin: 0 0 18px; }
+main ul { list-style: none; padding-left: 26px; }
+main ul > li { position: relative; margin: 8px 0; }
+main ul > li::before { content: ""; position: absolute; left: -22px; top: .62em; width: 8px; height: 8px; background: var(--ac); box-shadow: 4px 4px 0 var(--p3); }
+main ol { list-style: none; counter-reset: st; padding-left: 58px; }
+main ol > li { position: relative; counter-increment: st; margin: 14px 0; min-height: 34px; }
+main ol > li::before { content: counter(st); position: absolute; left: -58px; top: -2px; min-width: 38px; height: 34px; display: grid; place-items: center; font: 20px/1 var(--px); padding-top: 2px; clip-path: var(--cut3); }
+.ctl { font: 700 .86em/1.3 var(--mono); padding: 2px 6px; white-space: nowrap; clip-path: var(--cut3); }
+h3 .ctl, th .ctl { font: inherit; background: none; padding: 0; clip-path: none; color: inherit; }
+code, .path { font: .9em var(--mono); padding: 2px 6px; overflow-wrap: anywhere; }
+kbd { display: inline-block; font: 700 14px/1 var(--mono); padding: 6px 9px 7px; margin: 0 1px; vertical-align: 1px; white-space: nowrap; }
+pre { margin: 20px 0; overflow-x: auto; font: 15px/1.6 var(--mono); }
+pre code { display: block; padding: 0; background: none; font: inherit; white-space: pre-wrap; }
+.tbl { margin: 20px 0 24px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 11px 16px; }
+th { font: 20px/1.2 var(--pxm); font-weight: 400; }
+td:first-child { font-weight: 700; color: var(--head); }
+figure, figure.shot { position: relative; margin: 26px 0 30px; }
+figure img { display: block; cursor: zoom-in; }
+figcaption { margin-top: 14px; font-size: 15px; line-height: 1.5; color: var(--grey); }
 .muted, p.muted, li.muted { color: var(--grey); }
-strong, b { color: var(--white); }
-ul, ol { padding-left: 1.4em; }
-li { margin: 4px 0; }
-li::marker { color: var(--acid); }
-code, .path { font: .9em var(--mono); color: var(--acid); background: var(--panel); border: 1px solid var(--line); padding: 1px 5px; overflow-wrap: anywhere; }
-kbd { font: .85em var(--mono); color: var(--white); background: var(--panel); border: 1px solid var(--line-bright); border-bottom-width: 2px; padding: 1px 6px; }
-pre { background: var(--panel); border: 1px solid var(--line); border-left: 2px solid var(--acid); padding: 14px 16px; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
-pre code { border: 0; padding: 0; background: none; }
-table { width: 100%; border-collapse: collapse; margin: 16px 0 20px; font-size: .95rem; display: block; overflow-x: auto; }
-th, td { text-align: left; padding: 8px 14px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { font: 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--acid); border-bottom-color: var(--acid-dim); }
-td.c { color: var(--grey); }
-figure, figure.shot { margin: 26px 0 30px; }
-figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--acid-dim); background: #000; }
-figcaption { margin-top: 10px; font-size: .92rem; color: var(--grey); }
-figcaption b, figcaption strong { color: var(--white); }
-figcaption .tag { font: 12px var(--mono); color: var(--acid); letter-spacing: .08em; margin-right: 6px; white-space: nowrap; }
-
-.card, .box, .pad {
-  position: relative; overflow: hidden;
-  background: linear-gradient(160deg, var(--panel2) 0%, var(--panel) 55%);
-  border: 1px solid var(--line-bright); border-radius: 3px;
-  box-shadow: 0 0 0 1px rgba(57,255,20,.05), 0 14px 28px -18px rgba(0,0,0,.8);
-  transition: border-color .18s ease, transform .18s ease, background .18s ease, box-shadow .18s ease;
-}
-.card::before, .box::after, .pad::before {
-  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
-  background: linear-gradient(90deg, var(--acid), transparent 70%);
-  opacity: .55; transition: opacity .18s ease;
-}
-.card:hover, .box:hover, .pad:hover {
-  border-color: var(--acid); background: linear-gradient(160deg, #10190d 0%, var(--panel) 55%);
-  transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(57,255,20,.16), 0 18px 34px -16px rgba(0,0,0,.85);
-}
-.card:hover::before, .box:hover::after, .pad:hover::before { opacity: 1; }
-.card { padding: 20px 22px; margin: 14px 0; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 20px 0; }
 .card h3:first-child { margin-top: 0; }
-.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.cols > .card { margin: 0; }
-.box { padding: 14px 18px; margin: 18px 0; font-size: .96rem; }
-.box[data-k]::before { content: attr(data-k); display: block; font: 700 11px var(--mono); letter-spacing: .14em; color: var(--acid); margin-bottom: 6px; text-transform: uppercase; }
-.box.warn { border-color: #3a3a3a; }
-.box.warn::after { background: linear-gradient(90deg, var(--white), transparent 70%); }
-.box.warn[data-k]::before { color: var(--white); content: "! " attr(data-k); }
-.box.warn:hover { border-color: var(--white); }
-.kv { display: grid; grid-template-columns: 170px 1fr; gap: 6px 16px; margin: 14px 0; }
-.kv dt { font: 13px/1.7 var(--mono); color: var(--acid); }
-.kv dd { margin: 0; color: #E8E8E8; }
-.pads { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin: 14px 0; }
-.pad { padding: 8px 10px; font: 12px/1.5 var(--mono); }
-.pad b { display: block; color: var(--acid); }
-.pad span, .pad i { display: block; color: var(--grey); font-style: normal; }
-footer { border-top: 1px solid var(--acid-dim); padding: 22px 0 40px; font: 12px/1.6 var(--mono); color: var(--grey); letter-spacing: .04em; }
-footer .acid { color: var(--acid); }
-footer b { color: var(--white); }
+.card > :last-child { margin-bottom: 0; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 0; margin: 16px 0 24px; }
+.kv dt { font: 700 15px/1.5 var(--mono); padding: 12px 24px 10px 0; }
+.kv dd { margin: 0; padding: 9px 0; }
+.pads { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0; }
+.pad { padding: 12px; font-size: 14px; line-height: 1.4; }
+.pad b, .pad b.ctl { display: block; padding: 0; margin-bottom: 4px; font: 20px/1.15 var(--px); white-space: normal; background: none; clip-path: none; -webkit-text-stroke: .6px currentColor; }
+.ttp .ttp-n { color: #9aa396; }
+.ttp .ctl { font: inherit; font-weight: 700; padding: 0; background: none; clip-path: none; color: inherit; }
+main .kr-tab th, main .kr-tab td { padding: 9px 10px; font-size: 14px; }
+main .kr-tab th.n { font: 700 13px/1.3 var(--mono); }
+.pad span, .pad i { display: block; font-style: normal; }
+nav.crumbs, h1, .meta, h3, th, h2 .num, h2 .t, .label, .num, .zoom, .tag, .pad b, .pb-n, .pb-c, .totop, main ol > li::before, .box::before, .box::after { -webkit-text-stroke: .6px currentColor; }
+h1, h2 .t, h2 .num { -webkit-text-stroke-width: .8px; }
+.ctl, .box .ctl { -webkit-text-stroke: 0; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; }
+nav.toc a { display: flex; text-decoration: none; }
+nav.toc .num { flex: none; font: 20px/1 var(--px); }
+.meter { display: flex; gap: 2px; }
+.meter i { flex: 1; height: 8px; background: var(--line); }
+.meter i.on { background: var(--ac); }
+.pbar { position: fixed; z-index: 20; left: 0; right: 0; top: 0; display: none; align-items: center; gap: 18px; padding: 8px 16px; background: #000; transform: translateY(-110%); transition: transform .2s steps(4); }
+.scrolled .pbar { transform: none; }
+.pbar .meter { flex: 1 1 120px; max-width: 320px; margin-left: auto; }
+.pbar .lay { flex: none; }
+.pbar .lay button { padding: 7px 10px 5px; background: #1b261a; color: #c2cabd; }
+.pbar .lay button[aria-pressed=true] { background: var(--ac); color: #000; }
+.pb-t { display: flex; gap: 12px; align-items: center; text-decoration: none; overflow: hidden; color: #fff; }
+.pb-n { font: 20px/1 var(--px); background: var(--ac); color: #000; padding: 6px 7px 4px; clip-path: var(--cut3); }
+.pb-c { font: 20px/1 var(--pxm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px 0; }
+.px-wave { display: block; width: 100%; height: 96px; }
+footer { padding: 30px 0 44px; font-size: 15px; line-height: 1.6; color: var(--grey); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: center; justify-content: space-between; }
+footer b { color: var(--head); }
+.totop { font: 20px/1 var(--px); text-decoration: none; padding: 13px 16px 11px; clip-path: var(--cut3); background: var(--ac); color: #000; }
+.totop:hover { background: var(--p6); }
+dialog.shot-modal { padding: 0; border: 6px solid var(--ac); background: #000; max-width: 96vw; max-height: 92vh; overflow: auto; }
+dialog.shot-modal::backdrop { background: rgba(0,0,0,.88) url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAGBAMAAAAS4vJ7AAAAMFBMVEUAAAAUUBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABvkd1tAAAAEHRSTlMA/wAAAAAAAAAAAAAAAAAAAnrWUQAAABlJREFUeNpjEBRgYGJgYGBiYGBgZGAUgLEBBAUAPLnR0hoAAAAASUVORK5CYII="); }
+dialog.shot-modal img { display: block; max-width: calc(96vw - 12px); max-height: calc(92vh - 12px); cursor: zoom-out; }
+dialog.shot-modal .close { position: absolute; top: 0; right: 0; width: 44px; height: 44px; padding: 0; border: 0; font: 30px/44px var(--px); color: #000; background: var(--ac); cursor: pointer; }
 @media (max-width: 900px) {
-  .layout { grid-template-columns: 1fr; gap: 8px; }
-  nav.toc { position: static; max-height: none; border: 1px solid var(--line); padding: 14px 16px; }
-  header.top .wrap { flex-wrap: wrap; }
-  header.top .brand { flex-basis: 100%; }
-  .hero-shot { max-width: 100%; }
-  .hero-shot img { max-width: 100%; max-height: 260px; }
-  h2 { font-size: 1.3rem; margin-top: 44px; }
+  html { scroll-padding-top: 64px; }
+  body { font-size: 16px; }
+  .wrap { padding: 0 18px; }
+  .pbar { display: flex; }
   .cols { grid-template-columns: 1fr; }
-  .pads { grid-template-columns: repeat(4, 1fr); }
-  .kv { grid-template-columns: 1fr; gap: 0 0; }
-  .kv dd { margin-bottom: 10px; }
+  .ctl { white-space: normal; }
+  table { font-size: 15px; min-width: 560px; }
+  .tbl table:not(:has(td:nth-child(3), td[colspan])) { min-width: 0; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .card, .box, .pad, .hero-shot { transition: none; }
-  .card:hover, .box:hover, .pad:hover { transform: none; }
+@media (max-width: 560px) {
+  h1 { font-size: 20px; }
+  .meta { font-size: 20px; }
+  .pads { grid-template-columns: repeat(2, 1fr); }
+  .kv { grid-template-columns: 1fr; }
+  .kv dt { padding-bottom: 0; }
+  .kv dd { padding-top: 2px; }
+  .pbar .meter { display: none; }
+  .pbar .lay { margin-left: auto; }
+  nav.crumbs .lay { margin: 10px 0 0; width: 100%; }
+  nav.crumbs .lay button { flex: 1; padding: 13px 12px 11px; }
+  main ol { padding-left: 50px; }
+  main ol > li::before { left: -50px; }
 }
-@media print {
-  nav.toc, .hero-shot .zoom, dialog.shot-modal { display: none; }
-  .layout { display: block; }
-}
-
-nav.crumbs { font: 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--grey); margin-bottom: 18px; }
-nav.crumbs a { color: var(--grey); }
-nav.crumbs a:hover { color: var(--acid); text-decoration: none; }
-nav.crumbs .sep { color: var(--acid-dim); margin: 0 8px; }
-nav.crumbs [aria-current] { color: var(--white); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .pbar { transition: none; } }
 </style>
+<style id="css-b" media="screen and (min-width: 901px)">
+:root { --w: #0a0e09; --bar: #1b261a; --edge: #35452f; }
+body { background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAGBAMAAAAS4vJ7AAAAMFBMVEULEQoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADVcgyCAAAAEHRSTlP/AAAAAAAAAAAAAAAAAAAAE1gGDAAAABVJREFUeNpjYGBgZGJgYEDGjIIMDAAA1AAcK2zNkgAAAABJRU5ErkJggg==") 0 0 / 6px 6px, #030503; }
+header.top { padding: 24px 0 0; }
+header.top .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 452px; gap: 0; }
+header.top .brand { display: contents; }
+nav.crumbs { grid-column: 1 / -1; background: var(--bar); padding: 12px 18px 10px; border: 4px solid var(--edge); border-bottom: 0; }
+.stage { grid-column: 1 / -1; background: #060906; border: 4px solid var(--edge); padding: 10px 0; overflow: hidden; display: flex; justify-content: center; }
+.stage:not(.on) { padding: 30px; }
+.intro { grid-column: 1; padding: 34px 24px 36px 36px; background: var(--w); border: 4px solid var(--edge); border-top: 0; border-right: 0; }
+.shotbox { grid-column: 2; padding: 34px 34px 30px; background: var(--w); border: 4px solid var(--edge); border-top: 0; border-left: 0; display: grid; align-content: center; justify-items: end; }
+.hero-shot { border: 4px solid var(--edge); background: var(--bar); }
+.hero-shot .zoom { display: block; padding: 11px 12px 9px; color: var(--ac); background: var(--bar); border-bottom: 4px solid var(--edge); text-align: left; }
+.hero-shot { display: flex; flex-direction: column-reverse; }
+.hero-shot:hover, .hero-shot:focus-visible { border-color: var(--ac); }
+.px-edge { display: none; }
+.layout { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 28px; padding-top: 28px; padding-bottom: 60px; }
+nav.toc { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow: auto; scrollbar-width: thin; scrollbar-color: var(--edge) var(--w); background: var(--w); border: 4px solid var(--edge); }
+nav.toc .label { position: sticky; top: 0; font: 20px/1 var(--px); color: var(--ac); padding: 13px 14px 11px; background: repeating-linear-gradient(0deg, transparent 0 3px, var(--edge) 3px 6px) 170px 50% / 100% 15px no-repeat, var(--bar); border-bottom: 4px solid var(--edge); }
+nav.toc a { align-items: stretch; color: var(--text); font-size: 15px; line-height: 1.35; }
+nav.toc .num { display: grid; place-items: center; width: 52px; color: var(--p4); background: #060906; padding-top: 2px; border-right: 2px solid var(--line); }
+nav.toc a > span:last-child { padding: 9px 12px; flex: 1; }
+nav.toc li:nth-child(4n+1) a { background: #10190e; }
+nav.toc a:hover { background: var(--p1) !important; color: #fff; }
+nav.toc a[aria-current] { background: var(--ac) !important; color: #000; font-weight: 700; }
+nav.toc a[aria-current] .num { background: #000; color: var(--ac); }
+nav.toc .meter { padding: 12px; border-top: 4px solid var(--edge); background: var(--bar); }
+nav.toc .lay { display: none; }
+.js nav.toc .lay { display: flex; position: sticky; bottom: 0; border-top: 4px solid var(--edge); }
+nav.toc .lay button { flex: 1; padding: 12px 8px 10px; }
+.ch { background: var(--w); border: 4px solid var(--edge); }
+.ch + .ch { margin-top: 28px; }
+.chb { padding: 30px 36px 34px; }
+h2 { display: flex; align-items: center; background: var(--bar); border-bottom: 4px solid var(--edge); }
+h2 .num { flex: none; align-self: stretch; display: grid; place-items: center; min-width: 64px; padding-top: 3px; background: var(--ac); color: #000; font: 30px/1 var(--px); }
+h2 .t { flex: 0 1 auto; padding: 17px 20px 13px; font: 30px/1.1 var(--pxm); color: #fff; }
+h2::after { content: ""; flex: 1 1 30px; min-width: 30px; height: 21px; margin-right: 16px; background: repeating-linear-gradient(0deg, transparent 0 3px, var(--edge) 3px 6px); }
+h3 { color: var(--ac); padding-bottom: 8px; border-bottom: 2px dashed var(--edge); }
+main ol > li::before { background: #060906; color: var(--ac); border: 2px solid var(--p3); clip-path: none; }
+.ctl { background: #14240f; color: var(--ac); }
+code, .path { background: #060906; color: #8dff75; }
+kbd { background: var(--bar); color: #fff; border: 2px solid; border-color: #6c7d64 #20291d #20291d #6c7d64; }
+pre { padding: 20px 22px; background: repeating-linear-gradient(0deg, rgba(57,255,20,.05) 0 1px, transparent 1px 3px), #050805; border: 4px solid var(--edge); color: var(--ac); }
+pre code { color: inherit; }
+.tbl { border: 4px solid var(--edge); }
+th { background: var(--bar); color: var(--ac); border-bottom: 4px solid var(--edge); }
+th + th, td + td { border-left: 2px solid var(--line); }
+td { background: #060906; }
+tr:nth-child(2n) td { background: #0f180d; }
+tr:hover td { background: #17300f; }
+figure img { border: 4px solid var(--edge); }
+figcaption b, figcaption strong { color: #fff; }
+figcaption .tag { font: 20px/1 var(--pxm); color: var(--ac); margin-right: 10px; }
+.box { position: relative; margin: 24px 0; padding: 68px 24px 22px; background: #0d160b; border: 4px solid var(--p3); }
+.box[data-k]::before { content: attr(data-k); position: absolute; left: 0; right: 0; top: 0; padding: 14px 18px 10px 62px; font: 20px/1.1 var(--pxm); color: #fff; background: var(--p2); border-bottom: 4px solid var(--p3); }
+.box::after { content: "i"; position: absolute; left: 14px; top: 8px; width: 32px; height: 32px; display: grid; place-items: center; font: 20px/1 var(--px); padding-top: 2px; background: var(--ac); color: #000; }
+.box:not([data-k]) { padding-top: 22px; padding-left: 64px; }
+.box.warn { border-color: #fff; background: #111; }
+.box.warn[data-k]::before { background: #fff; color: #000; border-color: #fff; }
+.box.warn::after { content: "!"; background: #000; color: #fff; }
+.card { padding: 22px 24px; background: #0f180d; border: 4px solid; border-color: #4b5f43 #1b261a #1b261a #4b5f43; }
+.kv { border: 4px solid var(--edge); background: #060906; }
+.kv dt { color: var(--ac); padding-left: 16px; border-right: 2px solid var(--line); }
+.kv dd { padding-left: 16px; padding-right: 16px; }
+.kv dt:nth-of-type(2n), .kv dd:nth-of-type(2n) { background: #0f180d; }
+.pad { background: var(--bar); border: 4px solid; border-color: #4b5f43 #101a0e #101a0e #4b5f43; color: var(--text); }
+.pad b, .pad b.ctl { color: var(--ac); }
+.pad:hover { background: var(--p2); }
+.px-wave { border-top: 4px solid var(--edge); background: #050805; }
+footer { background: var(--bar); border-top: 4px solid var(--edge); padding: 22px 0 26px; color: #c2cabd; }
+@media (max-width: 1020px) {
+  header.top .wrap { grid-template-columns: minmax(0, 1fr); }
+  .intro { border-right: 4px solid var(--edge); border-bottom: 0; padding: 26px 24px; }
+  .shotbox { grid-column: 1; border-left: 4px solid var(--edge); padding: 0 24px 26px; justify-items: start; }
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  nav.toc { position: static; max-height: none; }
+  .chb { padding: 24px 18px 26px; }
+  h2 .t { font-size: 20px; padding: 15px 14px 11px; }
+  h2 .num { min-width: 50px; font-size: 20px; }
+  h2::after { display: none; }
+}
+</style>
+<style id="css-c" media="print, not all and (min-width: 901px)">
+:root { --lay-bg: transparent; --lay-fg: #000; --lay-hov: #000; --lay-on: #000; --lay-onfg: #39FF14; --black: #fff; --white: #0a0c09; --acid: #0b6b00; --grey: #565e52; --panel: #f2f5f0; --panel2: #e8eee5; --line: #d5dcd1; --line-bright: #aab4a4; --text: #14170f; --head: #000; color-scheme: light; }
+body { background: #fff; }
+a { color: #000; text-decoration-color: var(--ac); text-decoration-thickness: 4px; }
+a:hover { background: var(--ac); }
+:focus-visible { outline: 3px solid #000; }
+header.top { background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAAqBAMAAACOzy/RAAAAMFBMVEUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABaPxwLAAAAEHRSTlMA/wAAAAAAAAAAAAAAAAAAAnrWUQAAASFJREFUeNrtmtEOgyAMRbtlP9D//8j7C3swMyKIOFbU5ZwHo0Kx9KakEh5u8M88CQECAwIDAgMCw+95rZ5lZmb+uZnup/e+uC7xhaE1NxX7zJ9Y+WOpV6sOuWOetlpq2OKPZVbFAW3juzmqTsFKgc1fehYW357O1EQGs0QDAgMCAwJDaBWtjdp1JCrVq/Vu86OCHfMj8VH697E7YE+UyGCWaEBgQGBAYDirilZf2aY2W2uuijvPmRwteovm+mou9QkeHVPdvyRkMEs0IDAgMCAwDDjRcSl0QzfaN4o1JCZkMEs0IDAgMCAw3K6Klp1WPxc3tBU8KQXHSmQwIDACAwIDAsNNqmgF7wzHbTgPOC9dGV/X2FEng1miAYEBgQGBIYA3FfFPdL35ODwAAAAASUVORK5CYII=") repeat-x 0 0, var(--ac); color: #000; }
+header.top .wrap { padding-top: 58px; padding-bottom: 12px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 396px); gap: 0 48px; }
+header.top .brand { display: contents; }
+nav.crumbs { grid-column: 1 / -1; color: #000; }
+nav.crumbs .sep, nav.crumbs [aria-current], nav.crumbs a:hover { color: #000; }
+nav.crumbs a:hover { background: none; text-decoration: underline; }
+nav.crumbs svg rect { fill: #000; }
+.stage { grid-column: 1 / -1; margin-top: 26px; }
+.wordmark { color: #000; }
+.intro { margin-top: 4px; }
+h1 { color: #000; }
+.meta { color: #000; }
+p.lead { color: #000; }
+.shotbox { margin-top: 4px; justify-self: end; }
+.hero-shot { padding: 8px; background: #000; clip-path: var(--cut6); }
+.hero-shot .zoom { display: block; padding: 12px 8px 5px; color: var(--ac); text-align: left; }
+.hero-shot:hover .zoom, .hero-shot:focus-visible .zoom { color: #fff; }
+.px-edge { height: 54px; background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAA2BAMAAAD62+0xAAAAMFBMVEUAAAA5/xQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQBJ/hAAAAEHRSTlMA/wAAAAAAAAAAAAAAAAAAAnrWUQAAAR5JREFUeNrt2lsOgjAURVE1ToD5D/JMwQ9jghaR8ixm7S+BQh87bU5uvHYX/DM3S0AwCAbBIBgEg2AQTDAIBsE4nmtV62fhOq/fKW72W2b0I89X+pXwfG9WXo538XPMU4Y6OK+R+5f36fQnmOJpin4HJ1iuTPflcvBrsYMd0SAYBINgbMK99oUs7jKTA/BavWfu0yyY4LzuurljiB3siAbBIBgEo+EUvTyarhWqc9yqpSZIZ8uuYwc7okEwCAbBOFWK3jrQfqTr8QJvg8E7sxpkck3bDgbBBINgEIyzp+hGcmlrJevamvy6g48d7IgGwSAYBKONFL1WIs0ZAvCe/4i2g0EwCCYYBEMtujZOt5mWz1j6toMd0SAYBINg7MIDXFxEE1e7NQgAAAAASUVORK5CYII=") repeat-x 0 0; }
+.wrap { max-width: 1128px; }
+.layout { padding-top: 26px; padding-bottom: 70px; }
+nav.toc .label { display: inline-block; font: 30px/1 var(--px); color: #000; margin-bottom: 16px; }
+nav.toc ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+nav.toc a { height: 100%; align-items: stretch; color: #000; background: var(--panel2); font-size: 16px; line-height: 1.3; clip-path: var(--cut3); }
+nav.toc .num { display: grid; place-items: center; width: 54px; padding-top: 2px; background: #000; color: var(--ac); }
+nav.toc a > span:last-child { align-self: center; padding: 13px 14px; }
+nav.toc a:hover { background: var(--ac); }
+nav.toc .meter, .js nav.toc .lay { display: none; }
+nav.crumbs .lay { border: 3px solid #000; }
+nav.crumbs .lay button:not([aria-pressed=true]):hover { background: rgba(0,0,0,.16); }
+td b[style*="color"] { display: inline-block; padding: 2px 7px; background: #000; }
+.ttp { --acid: #39FF14; --line-bright: #2c3a27; --head: #fff; --text: #e9ece7; color-scheme: dark; }
+.kr-calc { --acid-dim: #0b6b00; }
+.kr-calc svg text { fill: #b9c2b4 !important; }
+.pbar { display: flex; padding: 8px 24px; }
+html { scroll-padding-top: 76px; }
+main { margin-top: 72px; }
+.ch + .ch { margin-top: 84px; }
+h2 { display: flex; align-items: stretch; margin-bottom: 30px; background: #000; clip-path: var(--cut6); }
+h2 .num { flex: none; display: grid; place-items: center; min-width: 92px; padding: 18px 14px 13px; background: var(--ac); color: #000; font: 40px/1 var(--px); }
+h2 .t { align-self: center; padding: 19px 24px 14px; font: 30px/1.15 var(--px); color: #fff; text-wrap: balance; }
+.chb { padding-left: 92px; }
+.chb > .tbl, .chb > figure, .chb > pre { margin-left: -92px; }
+h3 { color: #000; }
+h3::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 12px; background: var(--ac); box-shadow: 4px 4px 0 #000; }
+main ul > li::before { background: #000; box-shadow: 4px 4px 0 var(--ac); }
+main ol > li::before { background: #000; color: var(--ac); }
+.ctl { background: #000; color: #fff; }
+code, .path { background: #dcf9d5; color: #000; }
+kbd { background: #fff; color: #000; border: 2px solid #000; box-shadow: 0 4px 0 #000; margin-bottom: 4px; }
+pre { padding: 22px 26px; background: #000; color: var(--ac); clip-path: var(--cut6); }
+pre code { color: inherit; background: none; }
+.tbl { border: 4px solid #000; }
+th { background: #000; color: var(--ac); }
+th .ctl { color: var(--ac); }
+td { background: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 6px) 0 100% / 100% 2px no-repeat; }
+tr:last-child td { background-image: none; }
+tr:nth-child(2n) td { background-color: #f2f5f0; }
+tr:hover td { background-color: #dcf9d5; }
+figure { padding: 0 12px 0 0; }
+figure img { border: 6px solid #000; box-shadow: none; }
+figure { background: none; }
+figcaption b, figcaption strong { color: #000; }
+figcaption .tag { display: inline-block; font: 20px/1 var(--px); background: #000; color: var(--ac); padding: 6px 7px 4px; margin-right: 10px; }
+.box { position: relative; margin: 26px 0; padding: 22px 26px 22px 92px; background: linear-gradient(#000 0 0) 0 0 / 68px 100% no-repeat, #c9fbbd; clip-path: var(--cut6); min-height: 84px; }
+.box::after { content: "i"; position: absolute; left: 14px; top: 20px; width: 40px; height: 40px; display: grid; place-items: center; font: 30px/1 var(--px); padding-top: 3px; background: var(--ac); color: #000; clip-path: var(--cut3); }
+.box[data-k]::before { content: attr(data-k); display: block; font: 20px/1.2 var(--px); color: #000; margin-bottom: 8px; }
+.box.warn { color: #fff; background: repeating-linear-gradient(135deg, var(--ac) 0 12px, #000 12px 24px) 0 0 / 68px 100% no-repeat, #000; }
+.box.warn { --text: #fff; --head: #fff; }
+.box.warn b, .box.warn p, .box.warn li { color: #fff; }
+.box.warn a { color: var(--ac); }
+.box.warn::after { content: "!"; background: #fff; }
+.box.warn[data-k]::before { color: var(--ac); }
+.card { padding: 24px 26px; background: var(--panel); border: 4px solid #000; }
+.kv { border-top: 4px solid #000; border-bottom: 4px solid #000; }
+.kv dt { color: #000; }
+.kv dt:not(:last-of-type), .kv dd:not(:last-of-type) { border-bottom: 2px solid var(--line); }
+.pad { background: #000; color: #fff; clip-path: var(--cut3); }
+.pad b, .pad b.ctl { color: var(--ac); }
+.pad:hover { background: var(--ac); color: #000; }
+.pad:hover b, .pad:hover b.ctl { color: #000; }
+footer { background: #000; color: #c6cdc2; }
+footer b { color: #fff; }
+.totop:hover { background: #fff; }
+.meter i { background: #2a2f28; }
+@media (max-width: 1000px) {
+  header.top .wrap { grid-template-columns: minmax(0, 1fr); }
+  .shotbox { justify-self: start; margin-top: 26px; }
+}
+@media (max-width: 900px) {
+  .chb { padding-left: 0; }
+  .chb > .tbl, .chb > figure, .chb > pre { margin-left: 0; }
+  h2 .num { min-width: 64px; font-size: 30px; }
+  h2 .t { font-size: 20px; padding: 16px 16px 12px; }
+  .pbar { padding: 8px 16px; }
+  .box { padding-left: 76px; background-size: 56px 100%, auto; }
+  .box::after { left: 8px; }
+}
+</style>
+<style media="print">
+@page { margin: 14mm 12mm 16mm; }
+html { scroll-padding-top: 0; }
+body { font-size: 10.5pt; line-height: 1.5; background: #fff; }
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.wrap { max-width: none; padding: 0; }
+.pbar, .px-edge, .px-wave, .totop, .zoom, .lay, dialog, .stage canvas, .px-mz, .ttp-now, .ttp-chips, .ttp-filter, .ttp canvas, .kr-btns { display: none !important; }
+header.top { background: #fff; border-bottom: 6px solid #000; }
+header.top .wrap { display: block; padding: 0 0 18px; }
+.stage { margin-top: 14px; }
+.stage.on .wordmark, .wordmark { position: static; width: auto; height: auto; overflow: visible; clip-path: none; color: #000; font-size: 44pt; }
+h1 { font-size: 20px; margin-top: 10px; }
+.shotbox { margin-top: 16px; }
+.hero-shot { padding: 0; background: none; clip-path: none; border: 3px solid #000; }
+.layout { padding: 18px 0 0; }
+nav.toc { break-after: page; }
+nav.toc ol { grid-template-columns: 1fr 1fr; gap: 5px; }
+nav.toc a { font-size: 10pt; }
+nav.toc a > span:last-child { padding: 5px 10px; }
+main { margin-top: 0; }
+.ch + .ch { margin-top: 26px; }
+h2 { margin-bottom: 16px; clip-path: none; break-after: avoid; break-inside: avoid; }
+h2 .num { min-width: 52px; padding: 8px 10px 5px; font-size: 20px; }
+h2 .t { padding: 9px 14px 6px; font-size: 20px; }
+h3 { break-after: avoid; margin-top: 20px; }
+.chb { padding-left: 0; }
+.chb > .tbl, .chb > figure, .chb > pre { margin-left: 0; }
+figure, .box, .card, .kv, pre, tr, li { break-inside: avoid; }
+figure img { max-height: 105mm; width: auto; max-width: 100%; }
+p { orphans: 3; widows: 3; }
+.tbl { overflow: visible; border-width: 2px; }
+table, .tbl table { min-width: 0 !important; font-size: 9.5pt; }
+thead { display: table-header-group; }
+th { font-size: 10pt; font-family: var(--mono); font-weight: 700; }
+th, td { padding: 5px 9px; }
+.cols { grid-template-columns: 1fr 1fr; }
+footer { margin-top: 24px; padding: 10px 0 0; background: none; color: #333; border-top: 3px solid #000; }
+footer b { color: #000; }
+.chb > p, .chb > ul, .chb > ol { max-width: none; }
+tr:first-child { break-after: avoid; }
+.ttp, .ttp * { color: #000 !important; background: none !important; box-shadow: none !important; }
+pre, .ctl, .pad, .box.warn { color: #000 !important; background: #fff !important; border: 2px solid #000; clip-path: none; }
+.ctl { border-width: 1px; padding: 0 4px; }
+.pad b, .pad b.ctl, .box.warn b, .box.warn p, .box.warn li, .box.warn[data-k]::before { color: #000 !important; border: 0; }
+h3 .ctl, th .ctl, .ttp .ctl { border: 0; color: inherit !important; background: none !important; }
+</style>
+<script>
+(function () {
+  'use strict';
+  var r = document.documentElement, b = document.getElementById('css-b'), c = document.getElementById('css-c');
+  var mq = matchMedia('(min-width: 901px)'), KEY = 'tt-manual-layout', pick = null;
+  try { pick = localStorage.getItem(KEY); } catch (e) {}
+  if (pick !== 'b' && pick !== 'c') pick = null;
+  function set() {
+    var v = pick || (mq.matches ? 'b' : 'c');
+    if (r.getAttribute('data-v') === v) return;
+    r.setAttribute('data-v', v);
+    b.media = v === 'b' ? 'screen' : 'not all';
+    c.media = v === 'b' ? 'print' : 'all';
+    if (window.ttOnLayout) window.ttOnLayout(v);
+  }
+  window.ttLayout = function (v) { pick = v; try { localStorage.setItem(KEY, v); } catch (e) {} set(); };
+  if (mq.addEventListener) mq.addEventListener('change', set); else mq.addListener(set);
+  r.classList.add('js'); set();
+})();
+</script>
 </head>
-<body>
+<body id="top">
+<div class="pbar"><a class="pb-t" href="#toc" tabindex="-1" aria-hidden="true"><b class="pb-n">00</b><span class="pb-c">Contents</span></a><span class="meter" aria-hidden="true"></span><span class="lay" role="group" aria-label="Page layout"><button type="button" data-l="b" aria-pressed="false" title="Dark layout for reading on a computer" tabindex="-1">Screen</button><button type="button" data-l="c" aria-pressed="false" title="Light layout for phones and for printing" tabindex="-1">Paper</button></span></div>
 <header class="top">
   <div class="wrap">
     <div class="brand">
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="https://timtechlor.de/">Tim Techlor</a><span class="sep">//</span><a href="https://timtechlor.de/docs/">Docs</a><span class="sep">//</span><span aria-current="page">TT-LuckyMidiChance</span></nav>
-      <div class="wordmark" style="--wm-n:18" role="img" aria-label="TT-LuckyMidiChance">TT-LUCKYMIDICHANCE</div>
-      <h1>TT-LuckyMidiChance — User Manual</h1>
-      <div class="meta">JSFX MIDI plug-in for REAPER // Version 1.6.1 // TimTechlor</div>
-      <p class="lead">A MIDI processor that injects <em>controlled chance</em>: notes pass or drop by probability, get gated by bar position and Euclidean patterns, burst into strums and ratchets, drift in velocity and timing — all driven by a seedable, deterministic random engine that reproduces exactly when you lock the seed, and all operated from a fully drawn front panel.</p>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="https://timtechlor.de/" class="px-wm" aria-label="Tim Techlor"><svg xmlns="http://www.w3.org/2000/svg" width="168" height="22" viewBox="0 0 84 11" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="1" y="0" width="7" height="1" fill="#ffffff"/><rect x="9" y="0" width="2" height="1" fill="#ffffff"/><rect x="12" y="0" width="2" height="1" fill="#ffffff"/><rect x="19" y="0" width="2" height="1" fill="#ffffff"/><rect x="24" y="0" width="7" height="1" fill="#ffffff"/><rect x="32" y="0" width="8" height="1" fill="#ffffff"/><rect x="42" y="0" width="6" height="1" fill="#ffffff"/><rect x="50" y="0" width="2" height="1" fill="#ffffff"/><rect x="56" y="0" width="2" height="1" fill="#ffffff"/><rect x="59" y="0" width="2" height="1" fill="#ffffff"/><rect x="66" y="0" width="1" height="1" fill="#a9b0a4"/><rect x="67" y="0" width="6" height="1" fill="#ffffff"/><rect x="74" y="0" width="1" height="1" fill="#a9b0a4"/><rect x="75" y="0" width="6" height="1" fill="#ffffff"/><rect x="81" y="0" width="1" height="1" fill="#a9b0a4"/><rect x="2" y="1" width="6" height="1" fill="#ffffff"/><rect x="9" y="1" width="2" height="1" fill="#ffffff"/><rect x="12" y="1" width="3" height="1" fill="#ffffff"/><rect x="18" y="1" width="3" height="1" fill="#ffffff"/><rect x="25" y="1" width="6" height="1" fill="#ffffff"/><rect x="32" y="1" width="1" height="1" fill="#a9b0a4"/><rect x="33" y="1" width="7" height="1" fill="#ffffff"/><rect x="41" y="1" width="8" height="1" fill="#ffffff"/><rect x="50" y="1" width="2" height="1" fill="#ffffff"/><rect x="56" y="1" width="2" height="1" fill="#ffffff"/><rect x="59" y="1" width="2" height="1" fill="#ffffff"/><rect x="66" y="1" width="7" height="1" fill="#ffffff"/><rect x="73" y="1" width="1" height="1" fill="#a9b0a4"/><rect x="75" y="1" width="7" height="1" fill="#ffffff"/><rect x="82" y="1" width="1" height="1" fill="#a9b0a4"/><rect x="4" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="9" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="12" y="2" width="3" height="1" fill="#d9ddd6"/><rect x="17" y="2" width="4" height="1" fill="#d9ddd6"/><rect x="27" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="41" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="50" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="52" y="2" width="4" height="1" fill="#a9b0a4"/><rect x="56" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="59" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="65" y="2" width="1" height="1" fill="#a9b0a4"/><rect x="66" y="2" width="1" height="1" fill="#d9ddd6"/><rect x="72" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="81" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="4" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="9" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="12" y="3" width="1" height="1" fill="#d9ddd6"/><rect x="13" y="3" width="1" height="1" fill="#a9b0a4"/><rect x="14" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="16" y="3" width="1" height="1" fill="#a9b0a4"/><rect x="17" y="3" width="4" height="1" fill="#d9ddd6"/><rect x="27" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="33" y="3" width="6" height="1" fill="#d9ddd6"/><rect x="39" y="3" width="1" height="1" fill="#a9b0a4"/><rect x="41" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="50" y="3" width="8" height="1" fill="#d9ddd6"/><rect x="59" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="65" y="3" width="1" height="1" fill="#a9b0a4"/><rect x="66" y="3" width="1" height="1" fill="#d9ddd6"/><rect x="72" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="75" y="3" width="5" height="1" fill="#a9b0a4"/><rect x="80" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="82" y="3" width="1" height="1" fill="#a9b0a4"/><rect x="4" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="9" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="12" y="4" width="1" height="1" fill="#d9ddd6"/><rect x="13" y="4" width="1" height="1" fill="#a9b0a4"/><rect x="15" y="4" width="3" height="1" fill="#d9ddd6"/><rect x="19" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="27" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="33" y="4" width="6" height="1" fill="#a9b0a4"/><rect x="41" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="50" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="56" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="59" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="65" y="4" width="1" height="1" fill="#a9b0a4"/><rect x="66" y="4" width="1" height="1" fill="#d9ddd6"/><rect x="72" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="74" y="4" width="1" height="1" fill="#a9b0a4"/><rect x="75" y="4" width="7" height="1" fill="#d9ddd6"/><rect x="4" y="5" width="2" height="1" fill="#d9ddd6"/><rect x="9" y="5" width="2" height="1" fill="#d9ddd6"/><rect x="12" y="5" width="1" height="1" fill="#d9ddd6"/><rect x="13" y="5" width="1" height="1" fill="#a9b0a4"/><rect x="15" y="5" width="2" height="1" fill="#d9ddd6"/><rect x="19" y="5" width="2" height="1" fill="#d9ddd6"/><rect x="27" y="5" width="2" height="1" fill="#d9ddd6"/><rect x="32" y="5" width="1" height="1" fill="#a9b0a4"/><rect x="33" y="5" width="7" height="1" fill="#d9ddd6"/><rect x="41" y="5" width="8" height="1" fill="#d9ddd6"/><rect x="50" y="5" width="2" height="1" fill="#d9ddd6"/><rect x="56" y="5" width="2" height="1" fill="#d9ddd6"/><rect x="59" y="5" width="5" height="1" fill="#d9ddd6"/><rect x="64" y="5" width="1" height="1" fill="#a9b0a4"/><rect x="66" y="5" width="7" height="1" fill="#d9ddd6"/><rect x="73" y="5" width="2" height="1" fill="#a9b0a4"/><rect x="75" y="5" width="1" height="1" fill="#d9ddd6"/><rect x="79" y="5" width="1" height="1" fill="#a9b0a4"/><rect x="80" y="5" width="1" height="1" fill="#d9ddd6"/><rect x="81" y="5" width="1" height="1" fill="#a9b0a4"/><rect x="4" y="6" width="2" height="1" fill="#d9ddd6"/><rect x="9" y="6" width="2" height="1" fill="#d9ddd6"/><rect x="12" y="6" width="1" height="1" fill="#d9ddd6"/><rect x="13" y="6" width="1" height="1" fill="#a9b0a4"/><rect x="19" y="6" width="2" height="1" fill="#d9ddd6"/><rect x="27" y="6" width="2" height="1" fill="#d9ddd6"/><rect x="32" y="6" width="8" height="1" fill="#d9ddd6"/><rect x="42" y="6" width="6" height="1" fill="#d9ddd6"/><rect x="50" y="6" width="2" height="1" fill="#d9ddd6"/><rect x="56" y="6" width="2" height="1" fill="#d9ddd6"/><rect x="59" y="6" width="6" height="1" fill="#d9ddd6"/><rect x="66" y="6" width="1" height="1" fill="#a9b0a4"/><rect x="67" y="6" width="6" height="1" fill="#d9ddd6"/><rect x="74" y="6" width="1" height="1" fill="#a9b0a4"/><rect x="75" y="6" width="1" height="1" fill="#d9ddd6"/><rect x="80" y="6" width="2" height="1" fill="#d9ddd6"/><rect x="5" y="7" width="1" height="1" fill="#39FF14"/><rect x="46" y="7" width="1" height="1" fill="#39FF14"/><rect x="80" y="7" width="1" height="1" fill="#39FF14"/><rect x="5" y="8" width="1" height="1" fill="#c8ffb8"/><rect x="46" y="8" width="1" height="1" fill="#2bb51f"/><rect x="80" y="8" width="1" height="1" fill="#2bb51f"/><rect x="46" y="9" width="1" height="1" fill="#2bb51f"/><rect x="80" y="9" width="1" height="1" fill="#c8ffb8"/><rect x="46" y="10" width="1" height="1" fill="#c8ffb8"/></svg></a><span class="sep">//</span><a href="https://timtechlor.de/docs/">Docs</a><span class="sep">//</span><span aria-current="page">TT-LuckyMidiChance</span><span class="lay" role="group" aria-label="Page layout"><button type="button" data-l="b" aria-pressed="false" title="Dark layout for reading on a computer">Screen</button><button type="button" data-l="c" aria-pressed="false" title="Light layout for phones and for printing">Paper</button></span></nav>
+      <div class="stage"><div class="wordmark" style="--wm-n:18" role="img" aria-label="TT-LuckyMidiChance">TT-LUCKYMIDICHANCE</div></div>
+      <div class="intro">
+        <h1>TT-LuckyMidiChance — User Manual</h1>
+        <div class="meta">JSFX MIDI plug-in for REAPER // Version 1.6.2 // TimTechlor</div>
+        <p class="lead">A MIDI processor that injects <em>controlled chance</em>: notes pass or drop by probability, get gated by bar position and Euclidean patterns, burst into strums and ratchets, drift in velocity and timing — all driven by a seedable, deterministic random engine that reproduces exactly when you lock the seed, and all operated from a fully drawn front panel.</p>
+      </div>
     </div>
-    <button type="button" class="hero-shot" data-full="img/tt-ui-options/lmc-front.png" aria-label="Enlarge screenshot of the TT-LuckyMidiChance user interface" title="Click to enlarge"><img src="img/tt-ui-options/lmc-front.png" width="924" height="590" alt="TT-LuckyMidiChance user interface: the current front" fetchpriority="high" decoding="async"><span class="zoom">CLICK TO ENLARGE</span></button>
+    <div class="shotbox"><button type="button" class="hero-shot" data-full="img/tt-ui-options/lmc-front.png" aria-label="Enlarge screenshot of the TT-LuckyMidiChance user interface" title="Click to enlarge"><img src="img/tt-ui-options/lmc-front.png" width="924" height="590" alt="TT-LuckyMidiChance user interface: the current front" fetchpriority="high" decoding="async"><span class="zoom">CLICK TO ENLARGE</span></button></div>
   </div>
 </header>
+<div class="px-edge" aria-hidden="true"></div>
 <div class="wrap layout">
-  <nav class="toc" aria-label="Contents">
+  <nav class="toc" id="toc" aria-label="Contents">
     <div class="label">CONTENTS //</div>
     <ol>
 <li><a href="#concept"><span class="num">01</span><span>The concept</span></a></li>
@@ -255,10 +526,15 @@ nav.crumbs [aria-current] { color: var(--white); }
 <li><a href="#options"><span class="num">15</span><span>Options / Color &amp; Font</span></a></li>
 <li><a href="#trouble"><span class="num">16</span><span>Troubleshooting</span></a></li>
 <li><a href="#ui-size-settings"><span class="num">17</span><span>UI Size & Saved Options</span></a></li>
+<li><a href="#changelog"><span class="num">18</span><span>Changelog</span></a></li>
     </ol>
+    <span class="meter" aria-hidden="true"></span>
+    <span class="lay" role="group" aria-label="Page layout"><button type="button" data-l="b" aria-pressed="false" title="Dark layout for reading on a computer">Screen</button><button type="button" data-l="c" aria-pressed="false" title="Light layout for phones and for printing">Paper</button></span>
   </nav>
   <main>
-<h2 id="concept"><span class="num">01</span>The concept</h2>
+<section class="ch">
+<h2 id="concept"><span class="num">01</span><span class="t">The concept</span></h2>
+<div class="chb">
 <p>TT-LuckyMidiChance sits between your MIDI source and the instrument and
 decides — note by note — what happens to each event. It is not a random
 filter that gives different results every run: every stochastic decision
@@ -288,7 +564,11 @@ it (<a href="#panel">section 03</a>).</p>
 monosynths keep working — and the plug-in adds <b>zero latency</b>: every
 delay it creates is a scheduled event offset inside the MIDI stream.</p>
 
-<h2 id="quickstart"><span class="num">02</span>Quick start</h2>
+</div>
+</section>
+<section class="ch">
+<h2 id="quickstart"><span class="num">02</span><span class="t">Quick start</span></h2>
+<div class="chb">
 <ol>
   <li>Insert <code>TT-LuckyMidiChance</code> <b>before</b> the instrument in
       the track's FX chain (it is a MIDI-only FX — no audio passes through).</li>
@@ -307,12 +587,16 @@ delay it creates is a scheduled event offset inside the MIDI stream.</p>
       save your own settings with <code>SAVE</code>.</li>
 </ol>
 
-<h2 id="panel"><span class="num">03</span>The front panel</h2>
+</div>
+</section>
+<section class="ch">
+<h2 id="panel"><span class="num">03</span><span class="t">The front panel</span></h2>
+<div class="chb">
 <p>Everything you touch is drawn by the plug-in — there is no slider page.
 Layout top to bottom:</p>
-<figure class="shot"><img src="img/tt-ui-options/lmc-front.png" alt="Current suite front at 125% UI size, version 1.6.1"><figcaption>Current front in v1.6.1, at the default UI size of 125%.</figcaption></figure>
+<figure class="shot"><img src="img/tt-ui-options/lmc-front.png" alt="Current suite front at 125% UI size, version 1.6.2"><figcaption>Current front in v1.6.2, at the default UI size of 125%.</figcaption></figure>
 <dl class="kv">
-  <dt>HEADER</dt><dd>Wordmark <b>LUCKY MIDI CHANCE</b> with the subtitle
+  <dt>HEADER</dt><dd>Wordmark <b class="ctl">LUCKY MIDI CHANCE</b> with the subtitle
   <i>MIDI PROBABILITY + GENERATIVE</i>; to its right the
   <a href="#presets">preset bar</a> and the <code>OPTIONS</code> button. The second header
   row holds the seed LED (green FREE / amber LOCKED), the SEED readout box with
@@ -323,7 +607,7 @@ Layout top to bottom:</p>
   <code>COND MODE</code> combo (11 states), the <code>COND CYCLE</code>
   combo (2–16 <code>BARS</code>), the COND state line (<code>OPEN</code> /
   <code>CLOSED</code> with the bar in the cycle, <a href="#cond">section 07</a>) and the
-  <b>PASS</b> (green, a note-on is sent) / <b>DROP</b> (amber, a note is dropped) LEDs.</dd>
+  <b class="ctl">PASS</b> (green, a note-on is sent) / <b class="ctl">DROP</b> (amber, a note is dropped) LEDs.</dd>
   <dt>BURST &amp; SPREAD</dt><dd>Top right: <code>STRUM TIME</code> knob and
   direction combo <code>UP/DOWN/ALT/RAND</code> with the <code>LAST STRUM</code>
   readout; <code>RATCHET</code> division combo <code>OFF…1/16</code>, the
@@ -346,7 +630,7 @@ Layout top to bottom:</p>
 <p>The front shows both the settings and what they did to the last notes. All readouts below are display
 only: they draw no random numbers and change nothing in the MIDI stream. They reset together with
 the counters when playback starts.</p>
-<table>
+<div class="tbl"><table>
   <tr><th>Readout</th><th>Where</th><th>What it tells you</th></tr>
   <tr><td>Chain stages</td><td>MONITOR title row</td><td>A bright name is a stage that is switched on, a dim one is off. The dot flashes when the stage handles a note: COND, EUCLID and CHANCE when they check one, MUTATE on a hit, HUMAN, STRUM and RATCH when they change a queued note, OUT when a note-on is sent. RATCH can light with RATCHET OFF when MUTATE picks a division.</td></tr>
   <tr><td><code>DROPS</code></td><td>MONITOR, middle row</td><td>Every dropped note counted once, under one cause: <code>COND</code>, <code>EUCLID</code>, <code>CHANCE</code>, <code>MUTATE</code> or <code>QUEUE</code> (no room in the output queue). The five add up to <code>EV DROP</code>. If several gates reject the same note, COND wins, then a MUTATE gate flip, then EUCLID, then CHANCE. A note that MUTATE rescues is not a drop.</td></tr>
@@ -356,12 +640,12 @@ the counters when playback starts.</p>
   <tr><td><code>LAST NOTE</code>, white marks</td><td>HUMAN DEVIATE</td><td>The last queued note's final velocity change (VEL DEV, MUTATE VEL and the 1–127 limit together) and its HUMAN delay; the white marks show the same values on the range bars.</td></tr>
   <tr><td><code>LAST STRUM</code></td><td>BURST &amp; SPREAD</td><td>The strum delay the last queued note received, without the HUMAN delay.</td></tr>
   <tr><td><code>LAST xN</code></td><td>under DECAY</td><td>The number of hits scheduled for the last queued note after MUTATE (<code>x1</code> = no ratchet). <code>EV OUT</code> counts the hits actually sent.</td></tr>
-</table>
+</table></div>
 <div class="box" data-k="new in 1.6.0">The readouts above, the stage chain and the <code>DROPS</code> row are new in v1.6.0.
 The MUTATE target formerly labelled <code>CHANCE</code> is now shown as <code>GATE FLIP</code>; it is the same setting, so presets and projects are unchanged.
 The knobs in HUMAN DEVIATE and EUCLID &amp; MUTATE are centred in their panels, and the LED flashes no longer depend on the screen frame rate.
 MIDI processing and random sequences are unchanged: a locked SEED gives the same notes as in v1.5.1.</div>
-<table>
+<div class="tbl"><table>
   <tr><th>Widget</th><th>Gesture</th><th>Behaviour</th></tr>
   <tr><td>Knob</td><td>drag vertically</td><td>set value; <kbd>Shift</kbd> = fine</td></tr>
   <tr><td></td><td>mouse wheel</td><td>whole-number knobs (CHANCE, DECAY, VEL DEV, PULSES, STEPS, ROTATE, MUTATE AMT): one step per detent; STRUM TIME and TIME DEV: 2 % of the range per detent</td></tr>
@@ -370,26 +654,30 @@ MIDI processing and random sequences are unchanged: a locked SEED gives the same
   <tr><td>Combo</td><td>click</td><td>on the name: next state (wraps); on an arrow: one step, no wrap</td></tr>
   <tr><td></td><td>right-click</td><td>previous state (wraps)</td></tr>
   <tr><td></td><td>mouse wheel</td><td>one step per detent, stops at the ends</td></tr>
-</table>
+</table></div>
 <p>Every control on the front has a <b>tooltip</b> in English that appears after the mouse rests on it for a moment (not while you drag).
 <code>OPTIONS &gt; TOOLTIPS ON / OFF</code> switches them off per instance; the setting is saved with the project.</p>
 <div class="box" data-k="defaults">CHANCE 100 · SEED 0 · STRUM TIME 0 ·
 RATCHET DEC 0 · VEL/TIME DEV 0 · PULSES 0 · STEPS 16 · ROTATE 0 ·
 MUTATE AMT 0.</div>
 
-<h2 id="presets"><span class="num">04</span>Preset bar &amp; user bank</h2>
+</div>
+</section>
+<section class="ch">
+<h2 id="presets"><span class="num">04</span><span class="t">Preset bar &amp; user bank</span></h2>
+<div class="chb">
 <figure class="shot"><img src="img/tt-luckymidichance/tt-luckymidichance-presets.png" alt="TT-LuckyMidiChance front with the preset bar on the first header row (previous, name with drop-down, next, SAVE, menu) left of OPTIONS and the open preset list with the FACTORY and USER sections — User 01 loaded" width="700" height="460"><figcaption><span class="tag">PRESETS</span><b>The preset bar</b> sits on the first header row, directly left of <code>OPTIONS</code>: <code>&lt;</code> name <code>&gt;</code> <code>SAVE</code> <code>...</code>. The name opens the list with the FACTORY and USER sections; the preset in use is marked (<code>User 01</code> here).</figcaption></figure>
 <p>The bar loads and saves the <b>whole musical setting</b> of the instance in one step: <code>SEED</code>, <code>CHANCE</code>, the condition mode and cycle, strum time and direction,
 ratchet division and decay, velocity and time deviation, the three Euclid values and the mutate amount and target (parameters 2&ndash;16). Not part of a preset: the <code>ENABLED</code>/<code>BYPASS</code> switch
 (a preset must never silence the track), the colour scheme (<code>OPTIONS</code>) and the hidden diagnostic and test parameters.</p>
-<table>
+<div class="tbl"><table>
   <tr><th>Control</th><th>Function</th></tr>
   <tr><td><code>&lt;</code> / <code>&gt;</code></td><td>Previous / next preset: first the 13 factory presets, then the used user slots; wraps around and loads immediately.</td></tr>
-  <tr><td>Name field</td><td>Opens the list: <b>FACTORY</b> (13 presets) and <b>USER</b> (32 slots, empty ones show <code>- empty -</code>). Mouse wheel scrolls, click loads. A <code>*</code> behind the name means the settings differ from the loaded preset.</td></tr>
+  <tr><td>Name field</td><td>Opens the list: <b class="ctl">FACTORY</b> (13 presets) and <b class="ctl">USER</b> (32 slots, empty ones show <code>- empty -</code>). Mouse wheel scrolls, click loads. A <code>*</code> behind the name means the settings differ from the loaded preset.</td></tr>
   <tr><td><code>SAVE</code></td><td>Saves the current settings into the selected user slot; with a factory preset (or none) selected, into the first free slot. A name box opens (up to 24 characters, default <code>User 07</code>): type, <kbd>Enter</kbd> or <code>OK</code> saves, <code>CANCEL</code> or a click outside cancels.</td></tr>
   <tr><td><code>...</code></td><td><code>RENAME</code>, <code>COPY</code> (into the next free slot) and <code>DELETE</code> (a second click confirms) for the selected user preset, and <code>INIT</code> (all preset parameters back to their defaults).</td></tr>
-</table>
-<table>
+</table></div>
+<div class="tbl"><table>
   <tr><th>Factory preset</th><th>Settings</th><th>Use</th></tr>
   <tr><td><code>Subtle Human</code></td><td>VEL DEV 12, TIME DEV 6 ms; everything else default</td><td>Organic feel without dropping a note; free seed.</td></tr>
   <tr><td><code>Locked Groove</code></td><td>SEED 42, CHANCE 80, VEL DEV 10, TIME DEV 5 ms</td><td>A sparse but <em>reproducible</em> variation: the same notes drop on every play.</td></tr>
@@ -404,7 +692,7 @@ ratchet division and decay, velocity and time deviation, the three Euclid values
   <tr><td><code>Trap Hat Stutter</code></td><td>MUTATE 18 % RATCH, DECAY +25 %, VEL DEV 12</td><td>About one hat in six turns into a rising stutter roll of 2&ndash;16 hits inside its 16th; free seed, different on every play.</td></tr>
   <tr><td><code>Tresillo 3-3-2</code></td><td>EUCLID 3 pulses / 8 steps, VEL DEV 8</td><td>Masks a straight 16th grid to the tresillo x..x..x. (3+3+2), repeating every two beats &mdash; rim, clap, perc or dembow hats.</td></tr>
   <tr><td><code>Ghost Accents</code></td><td>MUTATE 40 % VEL, VEL DEV 6, TIME DEV 3 ms</td><td>Keeps every hit but turns roughly every third one into a ghost note or an accent, with a few ms of timing slack.</td></tr>
-</table>
+</table></div>
 <p>A factory preset starts from the defaults (INIT) and changes only the listed parameters, so it never inherits settings from what you had before. <code>ENABLED</code> and the colour stay as they are.</p>
 <p><b>Where the user bank lives.</b> Plug-ins cannot write files, so the 32 user slots are part of the plug-in state: they are saved with the project, with FX-chain and track-template copies,
 and in every <b>REAPER preset</b> of this plug-in (the <code>+</code> button in the FX window toolbar). To take your bank to another project or computer, save a REAPER preset once
@@ -412,12 +700,16 @@ and in every <b>REAPER preset</b> of this plug-in (the <code>+</code> button in 
 <p><b>Typing names.</b> REAPER keeps <kbd>Space</kbd> for the transport, so type <kbd>Shift</kbd>+<kbd>Space</kbd> for a blank. Depending on your REAPER settings <kbd>Esc</kbd> closes the whole FX window; use <code>CANCEL</code> instead. (The <code>+</code> menu of the FX window also has <i>Send all keyboard input to plug-in</i>.)</p>
 <p class="muted">The preset bar has the suite-standard 250-unit width on the 700&times;460 header; long names are shortened with <code>..</code> in the bar and shown in full in the list.</p>
 
-<h2 id="seed"><span class="num">05</span>SEED: FREE &amp; LOCKED</h2>
-<table>
+</div>
+</section>
+<section class="ch">
+<h2 id="seed"><span class="num">05</span><span class="t">SEED: FREE &amp; LOCKED</span></h2>
+<div class="chb">
+<div class="tbl"><table>
   <tr><th>SEED</th><th>LED</th><th>Behaviour</th></tr>
   <tr><td><code>0000</code></td><td>green · FREE</td><td>Free-running: a fresh seed is drawn from time at every transport start — every pass differs</td></tr>
   <tr><td><code>0001–9999</code></td><td>amber · LOCKED</td><td>Locked: identical decisions on every play from the same material — reproducible across plays, bounces, reloads and even between two instances</td></tr>
-</table>
+</table></div>
 <p>The PRNG is re-seeded on every transport start <em>and</em> immediately
 when you change SEED in the panel, so A/B-ing two seeds is instant. Pause
 followed by resume counts as a transport start too: the counters reset and
@@ -445,23 +737,31 @@ stream is re-seeded only at the transport start and on a SEED change, so a rende
 start equals the first pass only. And starting playback mid-song decides differently from a run
 from bar 1.</p>
 
-<h2 id="chance"><span class="num">06</span>CHANCE: probability gate</h2>
-<table>
+</div>
+</section>
+<section class="ch">
+<h2 id="chance"><span class="num">06</span><span class="t">CHANCE: probability gate</span></h2>
+<div class="chb">
+<div class="tbl"><table>
   <tr><th>Control</th><th>Values</th><th>Function</th></tr>
   <tr><td><code>CHANCE</code></td><td>0–100 %, def. 100</td><td>Per-note pass probability: each note-on draws against the seeded stream; 100 = all pass, 0 = all dropped</td></tr>
-</table>
+</table></div>
 <p>At 100 the gate is open and costs no random draw. Below 100, dropped
 notes are removed completely — their note-off is swallowed too, so nothing
-hangs. The <b>PASS</b> (green) LED in the PROBABILITY panel flashes when a
-note-on is sent (each ratchet hit flashes), the <b>DROP</b> (amber) LED when
+hangs. The <b class="ctl">PASS</b> (green) LED in the PROBABILITY panel flashes when a
+note-on is sent (each ratchet hit flashes), the <b class="ctl">DROP</b> (amber) LED when
 a note is dropped; MONITOR &gt; <code>DROPS</code> &gt; <code>CHANCE</code> counts the
 notes this gate removed.</p>
 
-<h2 id="cond"><span class="num">07</span>COND: bar conditions</h2>
+</div>
+</section>
+<section class="ch">
+<h2 id="cond"><span class="num">07</span><span class="t">COND: bar conditions</span></h2>
+<div class="chb">
 <p>COND gates notes by <b>where in the song</b> they land — it reads the
 host transport, not the clip. The COND MODE combo steps through 11
 states:</p>
-<table>
+<div class="tbl"><table>
   <tr><th>Mode</th><th>Meaning</th></tr>
   <tr><td><code>OFF</code></td><td>No condition (default)</td></tr>
   <tr><td><code>1:2 · 2:2</code></td><td>Pass only in bar 1 / bar 2 of every 2-bar cycle</td></tr>
@@ -470,7 +770,7 @@ states:</p>
   <tr><td><code>!FILL</code></td><td>Inverse of FILL — everything except those 2 quarter notes</td></tr>
   <tr><td><code>FIRST</code></td><td>Pass only inside the bar where playback started</td></tr>
   <tr><td><code>LAST</code></td><td>Pass only in the last bar of the COND CYCLE</td></tr>
-</table>
+</table></div>
 <p>The <code>COND CYCLE</code> combo (2 / 4 / 8 / 16 bars) sets the cycle
 length used by <code>FILL</code>, <code>!FILL</code> and <code>LAST</code>
 — the 1:2…4:4 modes have their own fixed 2- or 4-bar grid. Bars are counted on the
@@ -491,14 +791,18 @@ for FIRST). With FILL and !FILL it switches inside the last bar of the cycle. It
 position block by block; each note is still decided at its exact position.</p>
 <figure class="shot"><img src="img/tt-luckymidichance/tt-luckymidichance-prob.png" alt="TT-LuckyMidiChance PROBABILITY panel — CHANCE knob at 80 %, COND MODE combo on 2:4, COND CYCLE combo on 4 BARS, COND state line, PASS and DROP LEDs" width="338" height="162"><figcaption><span class="tag">PROBABILITY</span><b>Gate and bar conditions.</b> The CHANCE knob, the COND MODE combo, the COND CYCLE combo and the COND state line — the PASS/DROP LEDs flash per note.</figcaption></figure>
 
-<h2 id="burst"><span class="num">08</span>STRUM &amp; RATCHET</h2>
-<table>
+</div>
+</section>
+<section class="ch">
+<h2 id="burst"><span class="num">08</span><span class="t">STRUM &amp; RATCHET</span></h2>
+<div class="chb">
+<div class="tbl"><table>
   <tr><th>Control</th><th>Values</th><th>Function</th></tr>
   <tr><td><code>STRUM TIME</code></td><td>0–100 ms, 0.1 steps</td><td>Spacing <em>per note</em>: within a 15 ms chord window, passing notes get sorted ranks and the k-th note is delayed k × TIME — a 4-note chord at 20 ms lands 0/20/40/60 ms</td></tr>
   <tr><td><code>STRUM DIR</code></td><td>UP · DOWN · ALT · RAND</td><td>Rank order: low→high, high→low, alternating per chord (a single note does not count as a group; first UP), or a seeded shuffle</td></tr>
   <tr><td><code>RATCHET DIV</code></td><td>OFF · 1/2 · 1/3 · 1/4 · 1/6 · 1/8 · 1/12 · 1/16</td><td>Replaces each note by a burst of N hits inside one 16th note at the note's position — the original note-off is swallowed, so the burst length follows tempo, not your finger</td></tr>
   <tr><td><code>RATCHET DEC %</code></td><td>−100…+100</td><td>Linear velocity ramp across the burst hits: negative fades out (−50 % at vel 100 → 100/83/66/50), positive builds, clamped 1–127</td></tr>
-</table>
+</table></div>
 <p>Strum note-offs are delayed by the same amount as their ons — chords
 stay intact, just rolled, and no note is ever moved earlier than it was
 played: when rank × TIME is smaller than the spread of the played onsets,
@@ -509,12 +813,16 @@ pairs (off halfway to the next hit) and every hit counts in
 note, <code>LAST xN</code> under DECAY its scheduled hits (MUTATE RATCH included).</p>
 <figure class="shot"><img src="img/tt-luckymidichance/tt-luckymidichance-burst.png" alt="TT-LuckyMidiChance BURST &amp; SPREAD panel — STRUM TIME knob at 0 ms with direction combo DOWN, RATCHET division combo 1/8 and DECAY % knob at +0 (factory preset Euclid 5 of 8)" width="338" height="162"><figcaption><span class="tag">BURST</span><b>Strum and ratchet.</b> STRUM TIME with its direction combo on the left, the RATCHET division combo and DECAY % ramp on the right.</figcaption></figure>
 
-<h2 id="deviate"><span class="num">09</span>DEVIATE: human jitter</h2>
-<table>
+</div>
+</section>
+<section class="ch">
+<h2 id="deviate"><span class="num">09</span><span class="t">DEVIATE: human jitter</span></h2>
+<div class="chb">
+<div class="tbl"><table>
   <tr><th>Control</th><th>Values</th><th>Function</th></tr>
   <tr><td><code>VEL DEV</code></td><td>0–64, def. 0</td><td>Uniform ± velocity jitter around the played value, clamped 1–127</td></tr>
   <tr><td><code>TIME DEV</code></td><td>0–50 ms, 0.1 steps</td><td>Random <em>late</em> per note: adds a seeded delay between 0 and TIME DEV. Never early — that is why the plug-in needs no lookahead and adds zero latency</td></tr>
-</table>
+</table></div>
 <p>The two range bars under the knobs show the set ± window. The white mark
 on each bar and the <code>LAST NOTE</code> line show what the last queued note
 actually got: its final velocity change (MUTATE VEL and the 1–127 limit
@@ -523,19 +831,23 @@ master seed — a locked seed gives you the same “human” player every time,
 dragging and pushing identically on each bounce.</p>
 <figure class="shot"><img src="img/tt-luckymidichance/tt-luckymidichance-dev.png" alt="TT-LuckyMidiChance HUMAN DEVIATE panel — VEL DEV and TIME DEV knobs with range bars and the LAST NOTE line below" width="338" height="168"><figcaption><span class="tag">DEVIATE</span><b>Human jitter.</b> VEL DEV and TIME DEV knobs; the range bars underneath show the set window, the white marks and the LAST NOTE line the last note's values.</figcaption></figure>
 
-<h2 id="euclid"><span class="num">10</span>EUCLID pattern gate</h2>
+</div>
+</section>
+<section class="ch">
+<h2 id="euclid"><span class="num">10</span><span class="t">EUCLID pattern gate</span></h2>
+<div class="chb">
 <p>EUCLID is a <b>gate, not a generator</b>: it distributes
 <code>PULSES</code> hits over a <code>STEPS</code>-long ring using the
 Bjorklund algorithm — the same maximally-even distribution as every
 classic Euclidean box — and lets a note pass only when its onset lands on
 a pulse step of the 16th-note grid. <code>ROTATE</code> shifts which step
 the pattern starts on.</p>
-<table>
+<div class="tbl"><table>
   <tr><th>Control</th><th>Values</th><th>Function</th></tr>
   <tr><td><code>PULSES</code></td><td>0–32, def. 0</td><td>Active hits in the ring. <b>0 = EUCLID bypassed</b> (status shows <code>BYPASS</code>, no gating). PULSES above STEPS: every step of the ring is active, all notes pass</td></tr>
   <tr><td><code>STEPS</code></td><td>1–32, def. 16</td><td>Ring length in 16th steps (16 = one 4/4 bar)</td></tr>
   <tr><td><code>ROTATE</code></td><td>0–31, def. 0</td><td>Rotates the pattern (mod STEPS) — moves where the hits sit against the beat</td></tr>
-</table>
+</table></div>
 <p>While transport plays, the step is the project's 16th-note position —
 the pattern repeats every STEPS sixteenths across the timeline. With
 transport stopped, a step counter advances per played note group (notes
@@ -549,17 +861,21 @@ green on a pulse, amber when EUCLID vetoed it; MONITOR &gt; <code>DROPS</code> &
 x..x.x.x..x.x.x.</p>
 <figure class="shot"><img src="img/tt-luckymidichance/tt-luckymidichance-euclid.png" alt="TT-LuckyMidiChance EUCLID &amp; MUTATE panel — PULSES 5 / STEPS 8 / ROTATE 0 knobs, E(5,8) R0 status, step LEDs with the white step marker, MUTATE AMT knob, target combo and MUTATE hit LED" width="338" height="168"><figcaption><span class="tag">EUCLID</span><b>Pattern gate and mutation.</b> PULSES/STEPS/ROTATE knobs with the step-LED ring below; MUTATE AMT and its target combo at the bottom.</figcaption></figure>
 
-<h2 id="mutate"><span class="num">11</span>MUTATE</h2>
+</div>
+</section>
+<section class="ch">
+<h2 id="mutate"><span class="num">11</span><span class="t">MUTATE</span></h2>
+<div class="chb">
 <p>MUTATE is a <b>per-note seeded dice roll</b>, not a slow drift: every
 note-on draws once against <code>MUTATE AMT</code>; on a hit, the chosen
 target is perturbed for that note only.</p>
-<table>
+<div class="tbl"><table>
   <tr><th>MUTATE TGT</th><th>What a hit does</th></tr>
   <tr><td><code>GATE FLIP</code></td><td>Reverses the combined EUCLID and CHANCE verdict — a dropped note plays, a passing note drops. COND still applies. (Labelled <code>CHANCE</code> up to v1.5.1; same setting.)</td></tr>
   <tr><td><code>VEL</code></td><td>Offsets velocity by a seeded ±48 (clamped 1–127)</td></tr>
   <tr><td><code>RATCH</code></td><td>Replaces the ratchet division for this note by a random one (1/2…1/16)</td></tr>
   <tr><td><code>ALL</code></td><td>All three at once</td></tr>
-</table>
+</table></div>
 <p><code>MUTATE AMT</code> (0–100 %) is the hit probability — low values
 give occasional “wrong” notes, high values reorganise whole passages.
 COND is never mutated: the bar condition is a hard rule. Like everything
@@ -567,7 +883,11 @@ else, mutation is fully seeded — a locked SEED replays the same hits.
 The LED right of the target combo flashes on every hit; MONITOR &gt; <code>DROPS</code> &gt;
 <code>MUTATE</code> counts the notes a gate flip dropped (notes it rescued are not counted).</p>
 
-<h2 id="practice"><span class="num">12</span>In practice</h2>
+</div>
+</section>
+<section class="ch">
+<h2 id="practice"><span class="num">12</span><span class="t">In practice</span></h2>
+<div class="chb">
 <p>Three recipes that show how the modules are meant to work together.
 Every control named here is documented in the sections above — what matters
 here is the order of moves and what to watch while it runs.</p>
@@ -668,7 +988,11 @@ each burst). With transport stopped the pattern advances per note group
 while the loop plays. If a burst ever hangs, a transport jump flushes
 everything instantly, a <code>CC&nbsp;123</code> its channel.</p>
 
-<h2 id="midi"><span class="num">13</span>MIDI thru &amp; panic</h2>
+</div>
+</section>
+<section class="ch">
+<h2 id="midi"><span class="num">13</span><span class="t">MIDI thru &amp; panic</span></h2>
+<div class="chb">
 <ul>
   <li>Non-note traffic (CC, pitchbend, aftertouch, program change) passes
       with its <b>original timing</b> — everything travels through one
@@ -702,14 +1026,18 @@ while the input queue is drained (verified on REAPER 7.79: F0…F7 intact,
 sample offset preserved). With ENABLE off the unit is a plain MIDI thru with sample-exact timing; it only keeps track of held keys, so a note-off
 that the panic has already sent is not sent twice and switching back never leaves a note hanging.</div>
 
-<h2 id="automation"><span class="num">14</span>Automation &amp; parameters</h2>
+</div>
+</section>
+<section class="ch">
+<h2 id="automation"><span class="num">14</span><span class="t">Automation &amp; parameters</span></h2>
+<div class="chb">
 <p>All panel controls are ordinary JSFX parameters — hidden from the
 generic slider page by design, but fully exposed to REAPER: they appear in
 the parameter list for envelopes, MIDI/OSC learn, track controls and
 parameter modulation. Every panel gesture also reports itself as a real
 parameter change, so touch/latch/write automation recorded from the front
 panel works exactly like automating the slider.</p>
-<table>
+<div class="tbl"><table>
   <tr><th>Param #</th><th>Parameter</th><th>Panel control</th></tr>
   <tr><td>1</td><td><code>ENABLE</code></td><td>Header toggle ENABLED/BYPASS</td></tr>
   <tr><td>2</td><td><code>SEED (0=free)</code></td><td>Header readout, −/+/FREE, wheel, right-click</td></tr>
@@ -726,7 +1054,7 @@ panel works exactly like automating the slider.</p>
   <tr><td>15</td><td><code>MUTATE AMT %</code></td><td>MUTATE knob</td></tr>
   <tr><td>16</td><td><code>MUTATE TGT</code></td><td>GATE FLIP/VEL/RATCH/ALL combo (value 0 = GATE FLIP)</td></tr>
   <tr><td>40</td><td><code>UI Color</code></td><td>OPTIONS box, COLOR (colour scheme 0&ndash;9)</td></tr>
-</table>
+</table></div>
 <p>Parameters 41&ndash;45 (<code>PB CMD/ARG/A/B/C</code>) are the test interface of the preset bank (save, load and check slots without the mouse); leave them alone.
 The commands that write (save, load, factory preset, INIT) only work while a test script has unlocked them; an envelope, MIDI learn or
 parameter modulation on parameter 41 does nothing to your presets.
@@ -742,19 +1070,27 @@ them is pointless, and users can safely ignore them; the interesting ones
 are mirrored on the front panel anyway.</p>
 <figure class="shot"><img src="img/tt-luckymidichance/tt-luckymidichance-footer.png" alt="TT-LuckyMidiChance MONITOR strip — processing chain stages, DROPS row by cause, EV IN / EV OUT / EV DROP counters and Q LOAD with level bar" width="684" height="58"><figcaption><span class="tag">STATUS</span><b>The MONITOR strip.</b> The processing chain with stage LEDs, the DROPS row by cause, live EV IN/OUT/DROP statistics and Q LOAD with a level bar.</figcaption></figure>
 
-<h2 id="options"><span class="num">15</span>Options / Color &amp; Font</h2>
+</div>
+</section>
+<section class="ch">
+<h2 id="options"><span class="num">15</span><span class="t">Options / Color &amp; Font</span></h2>
+<div class="chb">
 <figure class="shot"><img src="img/tt-ui-options/lmc-options.png" alt="TT-LuckyMidiChance front with the OPTIONS box open — COLOR schemes row (ACID marked with a white frame), FONT SIZE controls for FONT 1 and FONT 2, and the CUSTOM COLOR picker with FONT 1 / FONT 2 / BG tabs, an HSV field and RESET / RESET ALL" width="700" height="447"><figcaption><span class="tag">OPTIONS</span><b>Colour, font and custom style.</b> The OPTIONS button sits on the first header row, directly right of the preset bar. The white frame marks the active scheme; the name of the scheme under the mouse is shown at the bottom left of the box.</figcaption></figure>
-<p>Click <b>OPTIONS</b> in the header to open the box. Under <b>COLOR</b> pick one of ten schemes: ACID, CYAN, ORANGE, MAGENTA, YELLOW, RED, BLUE, VIOLET, MINT or ICE.
+<p>Click <b class="ctl">OPTIONS</b> in the header to open the box. Under <b class="ctl">COLOR</b> pick one of ten schemes: ACID, CYAN, ORANGE, MAGENTA, YELLOW, RED, BLUE, VIOLET, MINT or ICE.
 A click on a swatch changes the whole front at once (accent, dimmed accent, panel and ground tint, knob discs); the choice rides on hidden parameter <code>UI Color</code> (40).
-<b>FONT SIZE</b> offsets the two font slots in steps of ~8 % (<code>FONT 1 (TITLE)</code> for panel titles and the wordmark, <code>FONT 2 (TEXT)</code> for labels and values, −4…+8 each).
+<b class="ctl">FONT SIZE</b> offsets the two font slots in steps of ~8 % (<code>FONT 1 (TITLE)</code> for panel titles and the wordmark, <code>FONT 2 (TEXT)</code> for labels and values, −4…+8 each).
 Since v1.4.0 every text on the front grows only as far as its place allows: a label that would run into its neighbour stays at the largest step that fits (the texts inside buttons, combo boxes and the panel titles follow the setting freely).
-Under <b>CUSTOM COLOR</b> pick a target — <code>FONT 1</code>, <code>FONT 2</code> or <code>BG</code> (the background) — and dial it with the saturation/brightness field and the hue strip; the swatch on the right previews the target's active colour.
+Under <b class="ctl">CUSTOM COLOR</b> pick a target — <code>FONT 1</code>, <code>FONT 2</code> or <code>BG</code> (the background) — and dial it with the saturation/brightness field and the hue strip; the swatch on the right previews the target's active colour.
 <code>RESET</code> returns the chosen target to the scheme, <code>RESET ALL</code> clears every custom style.
-<b>TOOLTIPS ON / OFF</b> in the title row of the box turns the control tooltips on or off.
-Everything in the box applies <b>per plug-in instance</b> and is saved with the project and with FX chains; a click outside the box closes it. The factory colour of TT-LuckyMidiChance is <b>ACID</b>.
+<b class="ctl">TOOLTIPS ON / OFF</b> in the title row of the box turns the control tooltips on or off.
+Everything in the box applies <b>per plug-in instance</b> and is saved with the project and with FX chains; a click outside the box closes it. The factory colour of TT-LuckyMidiChance is <b class="ctl">ACID</b>.
 The LOCKED seed LED uses the warning colour of the scheme (orange under ACID); the Q LOAD bar keeps fixed zones instead — green below 60 %, yellow to 85 %, red beyond — whatever the scheme. Colour has no effect on the MIDI processing.</p>
 
-<h2 id="trouble"><span class="num">16</span>Troubleshooting</h2>
+</div>
+</section>
+<section class="ch">
+<h2 id="trouble"><span class="num">16</span><span class="t">Troubleshooting</span></h2>
+<div class="chb">
 <ul>
   <li>Notes go missing and you do not know why — read MONITOR &gt; <code>DROPS</code>: it names
       the stage that dropped them (COND, EUCLID, CHANCE, MUTATE or QUEUE).</li>
@@ -785,17 +1121,21 @@ The LOCKED seed LED uses the warning colour of the scheme (orange under ACID); t
       amber past 60 % and red past 85 % of the 512-slot queue: shorten
       bursts or lower the ratchet division.</li>
 </ul>
-<section class="section">
-<h2 id="ui-size-settings"><span class="num">17</span>UI Size &amp; Saved Options</h2>
+
+</div>
+</section>
+<section class="ch">
+<h2 id="ui-size-settings"><span class="num">17</span><span class="t">UI Size &amp; Saved Options</span></h2>
+<div class="chb">
 <p>Updated in <b>v1.3.5</b>. New instances open at <b>125%</b> UI size for clearer text.
 The controls and text are redrawn at the selected size; the colour scheme and background retain their appearance.</p>
 <figure class="shot"><img src="img/tt-ui-options/lmc-front.png" alt="Current front at the new default UI size" loading="lazy"><figcaption>Current front at the default UI size of 125%.</figcaption></figure>
-<p>Open <b>OPTIONS</b> and choose <b>UI SIZE: 100% / 125% / 150% / 200% / 300%</b>,
+<p>Open <b class="ctl">OPTIONS</b> and choose <b>UI SIZE: 100% / 125% / 150% / 200% / 300%</b>,
 or click the percentage field and enter a whole number from <b>25 to 400</b>.
 <b>Enter</b> or a click outside the field applies it; <b>Escape</b> cancels the edit.
 Values outside the range are limited to the nearest supported value.</p>
 <figure class="shot"><img src="img/tt-ui-options/lmc-options.png" alt="OPTIONS with UI size buttons and the custom percentage field" loading="lazy"><figcaption>The shared OPTIONS box, including the UI size controls.</figcaption></figure>
-<p><b>AUTO FIT.</b> When you drag the edge of the FX window, the front rescales to the new window size (the largest whole percentage that shows the whole front, 25 to 400&nbsp;%) and the scrollbars disappear. The UI SIZE buttons and the percentage field still set a fixed size, which stays until you change the window again. <b>AUTO FIT ON / OFF</b> in the UI SIZE row of OPTIONS switches the rescaling off for this instance; the setting is saved with the project. Switching it on fits the front to the current window at once.</p>
+<p><b class="ctl">AUTO FIT.</b> When you drag the edge of the FX window, the front rescales to the new window size (the largest whole percentage that shows the whole front, 25 to 400&nbsp;%) and the scrollbars disappear. The UI SIZE buttons and the percentage field still set a fixed size, which stays until you change the window again. <b class="ctl">AUTO FIT ON / OFF</b> in the UI SIZE row of OPTIONS switches the rescaling off for this instance; the setting is saved with the project. Switching it on fits the front to the current window at once.</p>
 <p>If the enlarged front exceeds the host window, use the horizontal and vertical scrollbars to reach every control.
 The mouse wheel over a scrollbar moves that view. OPTIONS stays visible at the upper right.
 You can also enlarge the REAPER FX window to show more of the front.</p>
@@ -805,12 +1145,30 @@ Closing and reopening the FX window keeps them; saving and reopening the project
 They also travel with FX chains and native REAPER FX presets. Save the project to keep changes between sessions.</p>
 <p>The sound presets in the plugin's own preset bar retain the instance's appearance settings.
 Older projects and style blocks remain readable; projects that predate UI SIZE use the new 125% default.</p>
+
+
+</div>
+</section>
+<section class="ch">
+<h2 id="changelog"><span class="num">18</span><span class="t">Changelog</span></h2>
+<div class="chb">
+<h3>1.6.2 — Name as image</h3><ul><li>The product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.</li></ul>
+<h3>1.6.1 — Label spacing</h3><ul><li>FIX: value labels next to a caption keep their gap at every UI size. The caption width was scaled twice.</li></ul>
+<h3>1.6.0 — Clearer front</h3><ul>
+<li>MONITOR shows the processing order as stages (IN &gt; COND &gt; EUCLID &gt; CHANCE &gt; MUTATE &gt; HUMAN &gt; STRUM &gt; RATCH &gt; OUT). A lit stage is enabled; its dot flashes when the stage handles a note.</li>
+<li>A DROPS row splits EV DROP by cause (COND, EUCLID, CHANCE, MUTATE, QUEUE); the five add up to EV DROP.</li>
+<li>COND shows OPEN / CLOSED and the bar position in its cycle. The EUCLID ring marks the last checked note (green = pulse, amber = veto). MUTATE has a hit LED; its target CHANCE is now shown as GATE FLIP (same setting, presets unchanged).</li>
+<li>HUMAN DEVIATE shows the last note's final velocity change and delay, STRUM the last added strum delay, RATCHET the last scheduled hit count.</li>
+<li>Knobs in HUMAN DEVIATE and EUCLID &amp; MUTATE are centred; LED flashes run on time instead of frame rate; SEED tooltips explain FREE and LOCKED more precisely.</li>
+<li>MIDI processing and random sequences unchanged.</li></ul>
+</div>
 </section>
 
   </main>
 </div>
+<canvas class="px-wave" aria-hidden="true"></canvas>
 <footer>
-  <div class="wrap"><b>TT-LuckyMidiChance v1.6.1</b> — JSFX MIDI plug-in for REAPER · Tim Techlor design series<br> Manual revision 1.6.1 · Free JSFX, installable via the TimTechlor ReaPack repository · License: MIT</div>
+  <div class="wrap"><div><b>TT-LuckyMidiChance v1.6.2</b> — JSFX MIDI plug-in for REAPER · Tim Techlor design series<br> Manual revision 1.6.2 · Free JSFX, installable via the TimTechlor ReaPack repository · License: MIT</div><a class="totop" href="#top">Back to top</a></div>
 </footer>
 <dialog class="shot-modal" aria-label="Screenshot">
   <button type="button" class="close" aria-label="Close" title="Close (Esc)">&times;</button>
@@ -818,17 +1176,211 @@ Older projects and style blocks remain readable; projects that predate UI SIZE u
 </dialog>
 <script>
 (function () {
-  var b = document.querySelector(".hero-shot"), d = document.querySelector("dialog.shot-modal");
-  if (!b) return;
-  b.addEventListener("click", function () {
-    var src = b.getAttribute("data-full");
-    if (!d || !d.showModal) { window.location.href = src; return; }
-    var i = d.querySelector("img");
-    i.src = src; i.alt = b.querySelector("img").alt;
-    d.showModal();
+  'use strict';
+  var D = document, H = D.documentElement, V = H.getAttribute('data-v') || 'b', gen = 0;
+  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var DPR = Math.min(2, window.devicePixelRatio || 1);
+  var P = ['#071206', '#0c2a08', '#145010', '#1f7a17', '#2bb51f', '#39FF14', '#c8ffb8'];
+  var BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  function by(x, y) { return BY[(y & 3) * 4 + (x & 3)] / 16; }
+  function fit(cv, w, h) {
+    cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR); cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    var x = cv.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); return x;
+  }
+  function loop(el, step, ms) {
+    if (RM || !window.IntersectionObserver) return;
+    var raf = 0, last = 0;
+    function f(t) { raf = requestAnimationFrame(f); if (t - last < ms) return; last = t; step(t); }
+    new IntersectionObserver(function (e) {
+      var on = e[e.length - 1].isIntersecting;
+      if (on && !raf) raf = requestAnimationFrame(f);
+      if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
+    }).observe(el);
+  }
+  function rng(s) { return function () { s = s * 16807 % 2147483647; return s / 2147483647; }; }
+  var wm = D.querySelector('.wordmark'), stage = D.querySelector('.stage'), ready = 0;
+  function mask(rows) {
+    var k = 8, size = 400, c = D.createElement('canvas'), o = c.getContext('2d');
+    function runs() {
+      return [].map.call(wm.childNodes, function (n) {
+        return { t: n.textContent, f: n.nodeType === 1 ? '700 ' + size * .74 + 'px Arial, sans-serif' : size + 'px "Zilap Orion"' };
+      });
+    }
+    var R = runs(), w = 0, up = 0, dn = 0;
+    R.forEach(function (r) {
+      o.font = r.f; var m = o.measureText(r.t); r.w = m.width; w += m.width;
+      up = Math.max(up, m.actualBoundingBoxAscent); dn = Math.max(dn, m.actualBoundingBoxDescent);
+    });
+    var sc = rows * k / (up + dn), cols = Math.ceil(w * sc / k) + 1;
+    c.width = cols * k; c.height = rows * k; o = c.getContext('2d', { willReadFrequently: true });
+    o.scale(sc, sc); o.fillStyle = '#fff'; var x = 0;
+    R.forEach(function (r) { o.font = r.f; o.fillText(r.t, x, up); x += r.w; });
+    var d = o.getImageData(0, 0, c.width, c.height).data, M = [];
+    for (var y = 0; y < rows; y++) for (var q = 0; q < cols; q++) {
+      var n = 0;
+      for (var j = 1; j < k; j += 2) for (var i = 1; i < k; i += 2) if (d[((y * k + j) * c.width + q * k + i) * 4 + 3] > 120) n++;
+      M.push(n > 7 ? 1 : 0);
+    }
+    return { m: M, cols: cols, rows: rows };
+  }
+  function wordmark() {
+    var id = ++gen, W = stage.clientWidth, rows = W < 520 ? 11 : 16, M = mask(rows), s, extra, cv, x, HT, off = 0, colsAll;
+    if (V === 'b') {
+      s = Math.max(1.5, Math.min(7, Math.floor((W - 24) / (M.cols + 4) * 2) / 2));
+      colsAll = Math.floor(W / s); off = Math.max(1, Math.floor((colsAll - M.cols) / 2)); extra = 12;
+    } else {
+      s = Math.max(1.5, Math.min(7, Math.floor(W / M.cols * 2) / 2));
+      colsAll = M.cols; extra = 6;
+    }
+    var g = s > 3 ? 1 : 0, top = V === 'b' ? 4 : 0, N = rows + top + extra;
+    HT = N * s;
+    cv = stage.querySelector('canvas') || stage.appendChild(D.createElement('canvas'));
+    cv.setAttribute('aria-hidden', 'true'); x = fit(cv, colsAll * s, HT); stage.classList.add('on');
+    function at(c, r) { return c >= 0 && c < M.cols && r >= 0 && r < rows && M.m[r * M.cols + c]; }
+    function cell(c, r, col) { x.fillStyle = col; x.fillRect(c * s, r * s, s - g, s - g); }
+    var rnd = rng(303), dr = [];
+    if (V !== 'b') for (var c = 0; c < M.cols; c++) {
+      var b = -1; for (var r = rows - 1; r >= 0; r--) if (at(c, r)) { b = r; break; }
+      var z = rnd(), l = rnd();
+      if (b >= rows - 3 && z < (.22)) dr.push({ c: c, y: b + 1, n: 1 + Math.floor(Math.pow(l, 1.7) * (extra - 1)), at: rnd() * .5 });
+    }
+    function letters(k) {
+      for (var r = 0; r < rows; r++) for (var c = 0; c < M.cols; c++) if (at(c, r) && by(c, r) <= k) {
+        var col;
+        if (V === 'c') col = '#000';
+        else {
+          var f = r / rows, lv = 6 - f * 1.9 + (by(c, r) - .5) * 1.1;
+          col = P[Math.max(4, Math.min(6, Math.round(lv)))];
+          if (V === 'b') col = f < .16 ? P[6] : P[5];
+        }
+        cell(c + off, r + top, col);
+      }
+    }
+    function drips(t) {
+      dr.forEach(function (d) {
+        var n = Math.floor(Math.max(0, Math.min(1, (t - d.at) / (1 - d.at))) * d.n);
+        for (var i = 0; i < n; i++) cell(d.c, d.y + i, V === 'c' ? '#000' : i === n - 1 ? P[6] : P[Math.max(3, 5 - Math.floor(i / d.n * 3))]);
+      });
+    }
+    var tick = 0;
+    function matrix() {
+      for (var r = 0; r < N; r++) for (var c = 0; c < colsAll; c++) cell(c, r, '#0d140c');
+      for (c = 0; c < colsAll; c += 1) {
+        var bar = Math.floor(c / 3); if (c % 3 === 2) continue;
+        var a = (Math.sin(bar * .35 + tick * .11) * .4 + Math.sin(bar * .83 - tick * .17) * .35 + Math.sin(bar * 2.1 + tick * .23) * .25 + 1) / 2;
+        var h = Math.round(a * 8);
+        for (var q = 0; q < h; q++) cell(c, N - 1 - q, q === h - 1 ? P[5] : P[2 + (q > 4 ? 1 : 0)]);
+      }
+    }
+    if (V === 'b') {
+      matrix(); letters(1); stage._redraw = function () { tick++; matrix(); letters(1); };
+      return;
+    }
+    if (RM || stage._done) { letters(1); drips(1); return; }
+    stage._done = 1; var t0 = performance.now();
+    (function step(now) {
+        if (id !== gen) return;
+      var t = (now - t0) / 1000; x.clearRect(0, 0, colsAll * s, HT);
+      letters(Math.min(1, Math.floor(t / .07) / 8)); drips(Math.max(0, Math.min(1, (t - .5) / 1.4)));
+      if (t < 2) requestAnimationFrame(step);
+    })(t0);
+  }
+  if (wm && D.fonts) D.fonts.load('40px "Zilap Orion"', 'TT').then(function () {
+    wordmark(); ready = 1; loop(stage, function () { if (V === 'b' && stage._redraw) stage._redraw(); }, 80);
+    var tm, lw = innerWidth; addEventListener('resize', function () { if (innerWidth === lw) return; lw = innerWidth; clearTimeout(tm); tm = setTimeout(wordmark, 120); });
+  }, function () {});
+  function sharpen(img) {
+    var w = img.offsetWidth, h = img.offsetHeight; if (!w || !h || !img.naturalWidth) return;
+    var S = [28, 18, 11, 7, 4, 2], k = 0, cv = D.createElement('canvas'), t = D.createElement('canvas');
+    cv.className = 'px-mz'; cv.setAttribute('aria-hidden', 'true'); cv.style.left = img.offsetLeft + 'px'; cv.style.top = img.offsetTop + 'px';
+    img.insertAdjacentElement('afterend', cv); var x = fit(cv, w, h);
+    function draw() {
+      t.width = Math.max(1, Math.round(w / S[k])); t.height = Math.max(1, Math.round(h / S[k]));
+      t.getContext('2d').drawImage(img, 0, 0, t.width, t.height);
+      x.imageSmoothingEnabled = false; x.drawImage(t, 0, 0, w, h);
+    }
+    draw(); var iv = setInterval(function () { if (++k >= S.length || img.offsetWidth !== w || img.offsetHeight !== h) { clearInterval(iv); cv.remove(); return; } draw(); }, 90);
+  }
+  var dlg = D.querySelector('dialog.shot-modal');
+  function zoom(src, alt) {
+    if (!dlg || !dlg.showModal) { location.href = src; return; }
+    var i = dlg.querySelector('img'); i.src = src; i.alt = alt || ''; dlg.showModal();
+  }
+  if (dlg) dlg.addEventListener('click', function () { dlg.close(); });
+  var hero = D.querySelector('.hero-shot');
+  if (hero) hero.addEventListener('click', function () { zoom(hero.getAttribute('data-full'), hero.querySelector('img').alt); });
+  var io = !RM && window.IntersectionObserver && new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return; io.unobserve(e.target); var i = e.target;
+      if (i.complete) sharpen(i); else i.addEventListener('load', function () { sharpen(i); }, { once: true });
+    });
+  }, { threshold: .15 });
+  [].forEach.call(D.querySelectorAll('.hero-shot img, main figure img'), function (i) {
+    if (io) io.observe(i);
+    if (!i.closest('.hero-shot')) {
+      i.tabIndex = 0; i.setAttribute('role', 'button');
+      i.addEventListener('click', function () { zoom(i.currentSrc || i.src, i.alt); });
+      i.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zoom(i.currentSrc || i.src, i.alt); } });
+    }
   });
-  // jeder Klick im Modal schliesst es: Bild, Hintergrund, Schliessen-Taste
-  if (d) d.addEventListener("click", function () { d.close(); });
+  var hs = [].slice.call(D.querySelectorAll('main h2[id]')), links = {}, meters = D.querySelectorAll('.meter'), cur = -2, lit = -1;
+  [].forEach.call(D.querySelectorAll('nav.toc a'), function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  [].forEach.call(meters, function (m) { for (var i = 0; i < 24; i++) m.appendChild(D.createElement('i')); });
+  function spy() {
+    var k = -1, max = D.documentElement.scrollHeight - innerHeight;
+    hs.forEach(function (h, i) { if (h.getBoundingClientRect().top < 140) k = i; });
+    if (max > 0 && scrollY > max - 4) k = hs.length - 1;
+    if (k !== cur) {
+      cur = k;
+      hs.forEach(function (h, i) { var a = links[h.id]; if (a) { if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); } });
+      var n = D.querySelector('.pb-n'), c = D.querySelector('.pb-c');
+      n.textContent = k < 0 ? '00' : ('0' + (k + 1)).slice(-2);
+      c.textContent = k < 0 ? 'Contents' : (hs[k].querySelector('.t') || hs[k]).textContent;
+      var a = k >= 0 && links[hs[k].id], nav = D.querySelector('nav.toc');
+      if (a && nav.scrollHeight > nav.clientHeight + 4) nav.scrollTop = a.offsetTop - nav.clientHeight / 2;
+    }
+    var f = max > 0 ? Math.round(scrollY / max * 24) : 0;
+    if (f !== lit) { lit = f; [].forEach.call(meters, function (m) { [].forEach.call(m.children, function (i, q) { i.className = q < f ? 'on' : ''; }); }); }
+    D.body.classList.toggle('scrolled', scrollY > 420);
+  }
+  var q = 0; addEventListener('scroll', function () { if (!q) q = requestAnimationFrame(function () { q = 0; spy(); }); }, { passive: true });
+  addEventListener('resize', spy); spy();
+  var wv = D.querySelector('.px-wave'), wdraw;
+  if (wv) {
+    var wx, ww, wt = 0, WH = 96;
+    wdraw = function () {
+      var pal = V === 'c' ? ['#fff', '#e9efe7', '#39FF14', '#39FF14', '#1f7a17', '#000', '#000'] : P, offc = V === 'c' ? '#f1f4ef' : '#0c120b';
+      var cols = Math.ceil(ww / 6); wx.clearRect(0, 0, ww, WH);
+      for (var c = 0; c < cols; c++) {
+        var a = c / cols * 6.283, n = Math.abs(Math.sin(a * 3 + wt * .05) * .5 + Math.sin(a * 7 - wt * .08 + 1.3) * .35 + Math.sin(a * 13 + wt * .13) * .25) / 1.1 * 8;
+        for (var r = 0; r < 16; r++) {
+          var d = Math.abs(r - 7.5);
+          wx.fillStyle = d > n ? offc : n - d < 1 ? pal[6] : pal[Math.max(2, Math.min(5, Math.round(2 + d / Math.max(1, n) * 3 + by(c, r) - .5)))];
+          wx.fillRect(c * 6, r * 6, 5, 5);
+        }
+      }
+    };
+    var wsize = function () { wv.style.width = ''; ww = wv.parentNode.clientWidth; wx = fit(wv, ww, WH); wv.style.width = '100%'; wdraw(); };
+    wsize(); addEventListener('resize', wsize); loop(wv, function () { wt++; wdraw(); }, 66);
+  }
+  var btns = [].slice.call(D.querySelectorAll('.lay button'));
+  function marks() { btns.forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-l') === V ? 'true' : 'false'); }); }
+  function redraw() {
+    V = H.getAttribute('data-v'); marks(); stage._done = 1; if (ready) wordmark(); if (wdraw) wsize(); cur = -2; lit = -1; spy();
+  }
+  btns.forEach(function (x) {
+    x.addEventListener('click', function () {
+      var v = x.getAttribute('data-l'); if (v === V) return;
+      var el = null;
+      if (scrollY > 200) [].some.call(D.querySelectorAll('main h2, main h3, main p, main li, main figure, main tr, main pre, main .box'), function (n) {
+        var r = n.getBoundingClientRect(); if (r.height && r.bottom > 90) { el = n; return true; }
+      });
+      var y = el && el.getBoundingClientRect().top, sb = H.style.scrollBehavior;
+      window.ttLayout(v);
+      if (el) { H.style.scrollBehavior = 'auto'; scrollBy(0, el.getBoundingClientRect().top - y); H.style.scrollBehavior = sb; }
+    });
+  });
+  window.ttOnLayout = redraw; marks();
 })();
 </script>
 </body>

@@ -1,7 +1,7 @@
-desc:TT-303PATGEN v1.2.1 (acid pattern generator, MIDI) [Tim Techlor]
+desc:TT-303PATGEN v1.2.2 (acid pattern generator, MIDI) [Tim Techlor]
 // @description TT-303PATGEN - Acid pattern generator with MIDI output (TT-303 or any synth)
 // @author TimTechlor
-// @version 1.2.1
+// @version 1.2.2
 // Historie: Manual und Screenshots dieser Version nachgezogen (2026-11-22).
 // @license MIT
 // @tags midi acid 303 pattern generator sequencer markov euclid slide accent
@@ -31,6 +31,7 @@ desc:TT-303PATGEN v1.2.1 (acid pattern generator, MIDI) [Tim Techlor]
 //   (C2 = original pitch) and an optional gmem link (namespace tt303pg).
 //   Operated from the drawn front panel; all parameters stay automatable.
 // @changelog
+//   1.2.2 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
 //   1.2.1 - FIX: CLASSIC MUT keeps a tie on the same pitch as the note it follows. The degree-shift command is bounded. A lock word that is not finite is rejected. The about text lists all six algorithms, including TECHNO BASS.
 //   1.2.0 - FIX: repair CLASSIC MUT ties, bound degree shifts and validate loaded lock masks.
 //   1.2.0 - TECHNO BASS generator, weighted rhythm families and slot roles; 16 phrase scenes S25-S40 with alternate answers.
@@ -1623,8 +1624,12 @@ function tt_pb_post(px, py, sc)
 
 // ---------- Grund-Primitive (Designraster-Koordinaten, nicht Pixel) ----------
 
-function xrect(x, y, w, h) (
-  gfx_rect(OX + x*SC, OY + y*SC, max(1, w*SC), max(1, h*SC), 1);
+// 13.11.2026: round edges to whole pixels, width/height from the rounded edges (adjoining rectangles
+// stay seamless at every zoom; before, gfx_rect truncated x, y, w, h individually -> gaps/double rows). History:
+//   gfx_rect(OX + x*SC, OY + y*SC, max(1, w*SC), max(1, h*SC), 1);
+function xrect(x, y, w, h) local(x0, y0) (
+  x0 = floor(OX + x*SC + 0.5); y0 = floor(OY + y*SC + 0.5);
+  gfx_rect(x0, y0, max(1, floor(OX + (x + w)*SC + 0.5) - x0), max(1, floor(OY + (y + h)*SC + 0.5) - y0), 1);
 );
 
 function xline(x1, y1, x2, y2) (
@@ -1644,6 +1649,106 @@ function xat(x, y) ( gfx_x = OX + x*SC; gfx_y = OY + y*SC; );
 function uk_txt() ( tth_txt(); );
 
 function xstr(x, y, s) ( xat(x, y); uk_txt(); gfx_drawstr(s); );
+
+// ---------- Wordmark as an image (03.12.2026) ----------
+// Nobody has the font "Zilap Orion" (Linear) installed: a title drawn in a system font looked different there
+// (fallback to a sans font). As in the VST plug-ins, the product name is therefore embedded as an image: alpha mask,
+// 16 levels, run-length coded, generated from the suite's wordmark tool; the data sits in the product's WORDMARK block
+// (ttwm_set() sets name, image size and geometry in em, then #ttwm_d). Drawn like the text in font 1: same colour
+// (FONT-1 colour included), same position and size (sz = cell height of the font in pixels, as with gfx_setfont).
+// Without data (ttwm_ok = 0) or for another text, xwm/xwmsz simply draw the text (xstr).
+// Image number UK_WMIMG = 127 (JSFX only has image buffers 0..127, measured 03.12.2026; products avoid 127). Repainted only when the colour changes.
+// __WMLIB_START__  (this section up to __WMLIB_STOP__ is also inlined into products WITHOUT the kit, marker __WMLIB_BEGIN__; it only needs the
+// THEME functions (tth_txt), OX, OY, SC, fBig, tth_f1on and a function xstr(x, y, s) before the marker)
+UK_WMIMG = 127;
+ttwm_ok = 0; ttwm_key = -1; ttwm_sx = 0; ttwm_two = 0;
+// Three levels (image height h, h/2, h/4; the smaller ones are exact 2x2 averages of the largest): one string per level (#ttwm_d, #ttwm_e, #ttwm_f; JSFX strings are cut off at about 16384 characters, so never several levels in one),
+// n0 and n1 = character count of levels 0 and 1. The level is painted that is shrunk by at most a factor of 2 for the target size
+// (shrinking by more than 2 makes the blit skip rows: the Linear font with its stripes then looks grey).
+function ttwm_set(name, w, h, lx, ty, ww, hh, n0, n1) (
+  strcpy(#ttwm_nm, name);
+  ttwm_w = w; ttwm_h = h; ttwm_lx = lx; ttwm_ty = ty; ttwm_ww = ww; ttwm_hh = hh; ttwm_n0 = n0; ttwm_n1 = n1;
+  ttwm_sx = 0; ttwm_key = -1; ttwm_ok = 1;
+);
+// Optional (two colours): from column sx of the largest level a second colour; xwm2 / xwm2fit use it (only there, never with the FONT-1 colour)
+function ttwm_split(sx) ( ttwm_sx = sx; );
+// Paint the mask in colour (r, g, b) into image UK_WMIMG (6-bit characters, coding see the wordmark tool)
+function ttwm_paint(r, g, b, lv, sx2) local(i, n, v, x, y, od, o2, w, h, sx, c2, k) (
+  od = gfx_dest; o2 = gfx_a2;
+  w = floor(ttwm_w/2^lv); h = floor(ttwm_h/2^lv);
+  gfx_setimgdim(UK_WMIMG, 0, 0);
+  gfx_setimgdim(UK_WMIMG, w, h);
+  gfx_dest = UK_WMIMG;
+  gfx_set(r, g, b, 1);
+  i = 0;
+  n = lv == 0 ? strlen(#ttwm_d) : lv == 1 ? strlen(#ttwm_e) : strlen(#ttwm_f);
+  x = 0; y = 0; c2 = 0;
+  sx = sx2 ? floor(ttwm_sx/2^lv) : 0;                   // colour-change column of this level (0 = single colour)
+  loop(n,
+    v = lv == 0 ? str_getchar(#ttwm_d, i) : lv == 1 ? str_getchar(#ttwm_e, i) : str_getchar(#ttwm_f, i); i += 1;
+    v = v > 92 ? v - 49 : v - 48;
+    (x == 0 && c2) ? ( gfx_set(r, g, b, 1); c2 = 0; );   // start of row: colour 1 again
+    v < 16 ? (
+      (sx > 0 && !c2 && x >= sx) ? ( gfx_set(ttwm_r2, ttwm_g2, ttwm_b2, 1); c2 = 1; );
+      gfx_a2 = v/15; gfx_rect(x, y, 1, 1); x += 1;
+    ) : v < 40 ? ( x += v - 15; )
+    : (
+      k = v - 39; gfx_a2 = 1;
+      (sx > 0 && !c2 && x < sx && x + k > sx) ? (
+        gfx_rect(x, y, sx - x, 1); gfx_set(ttwm_r2, ttwm_g2, ttwm_b2, 1); c2 = 1; gfx_rect(sx, y, x + k - sx, 1);
+      ) : (
+        (sx > 0 && !c2 && x >= sx) ? ( gfx_set(ttwm_r2, ttwm_g2, ttwm_b2, 1); c2 = 1; );
+        gfx_rect(x, y, k, 1);
+      );
+      x += k;
+    );
+    x >= w ? ( x = 0; y += 1; );
+  );
+  gfx_dest = od; gfx_a2 = o2;
+);
+// Text s as a wordmark at (x, y) on the design grid, font size sz (pixels). Fallback: xstr.
+// Afterwards gfx_x is at the right edge of the image and gfx_y at y (as after gfx_drawstr), font 1 is selected.
+function xwmsz(x, y, s, sz) local(key, em, dx, dy, dw, dh, lv, om, two, c2) (
+  (ttwm_ok && strcmp(s, #ttwm_nm) == 0) ? (
+    gfx_setfont(1); tth_txt();
+    em = sz/1.3984375;                                   // cell height = (winAscent + winDescent)/UPM = 2864/2048 em
+    dw = max(1, floor(ttwm_ww*em + 0.5));
+    dh = max(1, floor(ttwm_hh*em + 0.5));
+    lv = dh <= ttwm_h/4 ? 2 : dh <= ttwm_h/2 ? 1 : 0;   // level: shrink by at most a factor of 2
+    two = ttwm_two && ttwm_sx > 0 && !tth_f1on;         // two colours only without the FONT-1 colour (that applies to the whole title)
+    c2 = two ? floor(ttwm_r2*255 + 0.5)*65536 + floor(ttwm_g2*255 + 0.5)*256 + floor(ttwm_b2*255 + 0.5) + 16777216 : 0;
+    key = (floor(gfx_r*255 + 0.5)*65536 + floor(gfx_g*255 + 0.5)*256 + floor(gfx_b*255 + 0.5))*4 + lv;
+    key = key*33554432 + c2;
+    key != ttwm_key ? ( ttwm_key = key; ttwm_paint(gfx_r, gfx_g, gfx_b, lv, two); );
+    dx = floor(OX + x*SC + ttwm_lx*em + 0.5);
+    dy = floor(OY + y*SC + sz*0.76171875 - ttwm_ty*em + 0.5);   // baseline = winAscent/cell height = 2181/2864
+    om = gfx_mode; gfx_mode = 0;
+    gfx_blit(UK_WMIMG, 1, 0, 0, 0, floor(ttwm_w/2^lv), floor(ttwm_h/2^lv), dx, dy, dw, dh);
+    gfx_mode = om;
+    gfx_x = dx + dw; gfx_y = OY + y*SC;
+  ) : xstr(x, y, s);
+);
+function xwm(x, y, s) ( xwmsz(x, y, s, fBig); );
+// Two colours: the beginning (ttwm_split) in the current colour, the rest in (r2, g2, b2); with the FONT-1 colour on, single colour in that.
+function xwm2(x, y, s, r2, g2, b2) ( ttwm_r2 = r2; ttwm_g2 = g2; ttwm_b2 = b2; ttwm_two = 1; xwmsz(x, y, s, fBig); ttwm_two = 0; );
+// Width/height in pixels that xwm(.., s) occupies (replaces gfx_measurestr for the title: that measures the system font, which the user may lack).
+// Result in ttwm_mw / ttwm_mh; without a wordmark for s, like gfx_measurestr in font 1.
+function xwmmeas(s) (
+  (ttwm_ok && strcmp(s, #ttwm_nm) == 0) ? ( ttwm_mw = (ttwm_lx + ttwm_ww)*fBig/1.3984375; ttwm_mh = fBig; )
+  : ( gfx_setfont(1); gfx_measurestr(s, ttwm_mw, ttwm_mh); );
+);
+// Like xwm, but never larger than the field mw x mh (design grid): like the fit helpers of the fronts (uk_fit, *_xs) for text.
+function xwmfit(x, y, s, mw, mh) local(sz) (
+  sz = fBig;
+  ttwm_ok && strcmp(s, #ttwm_nm) == 0 ? (
+    sz = min(sz, mh*SC);                                  // cell height of the text must not exceed the field
+    sz = min(sz, mw*SC*1.3984375/(ttwm_lx + ttwm_ww));    // width of the image (incl. left margin) fits into the field
+    sz = max(8, floor(sz));
+  );
+  xwmsz(x, y, s, sz);
+);
+function xwm2fit(x, y, s, mw, mh, r2, g2, b2) ( ttwm_r2 = r2; ttwm_g2 = g2; ttwm_b2 = b2; ttwm_two = 1; xwmfit(x, y, s, mw, mh); ttwm_two = 0; );
+// __WMLIB_STOP__
 
 // String s zentriert in der Box (x, y, w, h)
 function xctr(x, y, w, h, s) local(tw, th) (
@@ -2232,9 +2337,13 @@ function uk_arc(cx, cy, rad, a1, a2) (
 
 // Abgerundetes Rechteck (AA). fill=1: gefuellt (ohne Selbstueberlappung, also auch mit
 // Transparenz sauber), fill=0: nur Kontur. Farbe vorher mit gfx_set/colXxx setzen.
+// 13.11.2026: edges on whole pixels, width/height from the rounded edges. gfx_rect truncates x, y, w, h individually;
+// with fractional values (odd zoom, AUTO FIT) one pixel row stayed empty between the middle block and the lower corner rows -
+// a visible line in the lower half of semi-transparent flat buttons. History:
+//   px = OX + x*SC; py = OY + y*SC; pw = max(2, w*SC); ph = max(2, h*SC);
 function xrrect(x, y, w, h, r, fill) local(px, py, pw, ph, pr, k, ins, dd) (
-  px = OX + x*SC; py = OY + y*SC;
-  pw = max(2, w*SC); ph = max(2, h*SC);
+  px = floor(OX + x*SC + 0.5); py = floor(OY + y*SC + 0.5);
+  pw = max(2, floor(OX + (x + w)*SC + 0.5) - px); ph = max(2, floor(OY + (y + h)*SC + 0.5) - py);
   pr = floor(min(r*SC, min(pw, ph)*0.5));
   fill ? (
     pr < 2 ? ( gfx_rect(px, py, pw, ph, 1); )
@@ -2242,7 +2351,7 @@ function xrrect(x, y, w, h, r, fill) local(px, py, pw, ph, pr, k, ins, dd) (
       k = 0;
       loop(pr,
         dd = pr - k - 0.5;
-        ins = pr - sqrt(max(0, pr*pr - dd*dd));
+        ins = floor(pr - sqrt(max(0, pr*pr - dd*dd)) + 0.5);   // 13.11.2026: integer (corner rows seamless with the edge)
         gfx_rect(px + ins, py + k, pw - 2*ins, 1, 1);
         gfx_rect(px + ins, py + ph - k - 1, pw - 2*ins, 1, 1);
         k += 1;
@@ -3240,7 +3349,7 @@ function knoblv(id, cx, cy, r, val, vmn, vmx, def, st, lbl, fmt, tip) local(nv, 
 // Wordmark (Font 1, Akzent) bei (x, y), darunter der Untertitel (Font 5, gedimmt) und dahinter die Versionsmarke #tt_ver.
 // Rueckgabe: x hinter der Versionsmarke (Rastereinheiten), z. B. fuer eine Statusanzeige daneben.
 function uk_head(x, y, title, sub) local(sw, sh, vx) (
-  gfx_setfont(1); colAcid(1); xstr(x, y, title);
+  gfx_setfont(1); colAcid(1); xwm(x, y, title);   // 03.12.2026: wordmark (image) if the product has one; otherwise text as before
   gfx_setfont(5); colDim(1); xstr(x + 2, y + 34, sub);
   gfx_measurestr(sub, sw, sh);
   vx = x + 2 + sw/SC + 8;
@@ -3678,9 +3787,37 @@ function ukf_node(id, x, y, lab) local(hot, r, act, rv, w, h, lx) (
   rv;
 );
 // __UIKIT_END__
+// __WORDMARK_BEGIN__   // generated from _shared/wordmarks/TT-303 PATGEN.wm.jsfx-inc
+// Wordmark "TT-303 PATGEN" (generated by _shared/tt_wordmarks.py, image 1024x72, 18167 characters)
+ttwm_set("TT-303 PATGEN", 1024, 72, 0.04762, 0.68571, 9.75238, 0.68571, 10722, 5285);
+ttwm_split(468);                 // colour change after "TT-303"
+strcpy(#ttwm_d, "WWWWWWWWWN134555555555555555555555555555555431WW26:<===================================<:62WW134555555555555555555555555555555431WWWWWWWK1::::::::::::::3WWWWWS136789999999999999999999999999999999999987631WWWWWWWWHWWWWWWWWWI3555555555555555555555555555555555555555555553WWWWWH3555555555555555555555555555555555555555555553WWWWWWWF66666666666666662WWWWWWWWWWWWWWWW@WWWWWWWWWH144444444444444444444444444444444444444444444441WK2:===================================================:2WK144444444444444444444444444444444444444444444441WWWWWWWE33333333333333331WWWWWM4777777777777777777777777777777777777777777777777777763WWWWWWWWCWWWWWWWWWE277777777777777777777777777777777777777777777777777772WF33333333333333333333333333333333333333333333333333333333333WF277777777777777777777777777777777777777777777777777772WWWWWWW@19999999999999999993WWWWWI244444444444444444444444444444444444444444");
+strcat(#ttwm_d, "4444444444444444442WWWWWWWW@WWWWWWWWWE344444444444444444444444444444444444444444444444444443WE2444444444444444444444444444444444444444444444444444444444442WE344444444444444444444444444444444444444444444444444443WWWWWWWWWWWWWF4555555555555555555555555555555555555555555555555555555555554WWWWWWWW@WWWWWWWWWC7888888888888888888888888888888888888888888888888888888887WA;===============================================================;WA7888888888888888888888888888888888888888888888888888888887WWWWWWU1777777777777777777773WWWWWF67777777777777777777777777777777777777777777777777777777777777776WWWWWWWVWWWWWWWWWC2222222222222222222222222222222222222222222222222222222222WWWWT2222222222222222222222222222222222222222222222222222222222WWWWWWU1333333333333333333332WWWWWE1444444444444444444444444444444444444444444444444444444444444444441WWWWWWWUWWWWWWWWWA3333333333333333333333333333333");
+strcat(#ttwm_d, "3333333333333333333333333333333U666666666666666666666666666666666666666666666666666666666666666666666U33333333333333333333333333333333333333333333333333333333333333WWWWWWR133333333333333333333332WWWWWC222222222222222222222222222222222222222222222222222222222222222222222WWWWWWWTWWWWWWWWW@4;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;4S38888888888888888888888888888888888888888888888888888888888888888888883S4;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;4WWWWWWQ5::::::::::::::::::::::8WWWWWB5;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;5WWWWWWWS22222222222222222222222222222222222222222222222222222222222222222222I22222222222222222222222222222222222222222222222222222222222222222222WWWWWWWWWWWWWWWWWWWWWWG22222222222222222222222222222222222222222222222222222222222222222222WWWWD222222222222222222222222222222222222222222");
+strcat(#ttwm_d, "222222222222222222222222222222222222222I22222222222222222222222222221WK2222222222222222@pplIpplWWT2::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::2O2=========================================================================2O2::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::2WN===========================================================================;1WR9;;;;;;;;;;;;;;;;;;;;;;;;;2WMpplL199999999999999999999999999999999999999999999999999999999999999999999999992LpppaIp[>3WJh1WWWWWWWWV58888888888888888888888888888888888888888888888888888888888888888885O355555555555555555555555555555555555555555555555555555555555555555555555553O58888888888888888888888888888888888888888888888888888888888888888885WWWWWWM1777777777777777777777777773WWWWV599999999999999999999999999999999999999999999999999999999999999999999999995WWWWWWWQ222222222222222222222");
+strcat(#ttwm_d, "22222222222222222222222222222222222222222222222I22222222222222222222222222222222222222222222222222222222222222222222WWWWWWWWWWWWWWWWWWWWWWG22222222222222222222222222222222222222222222222222222222222222222222WWWWD222222222222222222222222222222222222222222222222222222222222222222222222222222222I1111111111111111111111111111111WI1111111111111111@pplIpplWWS8999999999999999999999999999999999999999999999999999999999999999999998M;===========================================================================;M8999999999999999999999999999999999999999999999999999999999999999999998WM=============================================================================9WO7<<<<<<<<<<<<<<<<<<<<<<<<<<<<9WLpplK79999999999999999999999999999999999999999999999999999999999999999999999999998KpppaIp_:WHh177777777777777777777777777777777777777777777777777777777777777777777I777777777777777777777777777777");
+strcat(#ttwm_d, "77777777777777777777777777777777777777WWR3ppn4K2;<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<2K3ppn4WLppp^2WM1;<<<<<<<<<<<<<<<<<<<<<<<<<<<<<3WK77777777777777777777777777777777777777777777777777777777777777777777J3ppp]3J888888888888888888888888888888888888888888888888888888888888888888888888888888888I999999999999999999999999999999993WG9999999999999999@WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWOWA8888888888888888WWM8888888888888888WWWT2222222222222222222WH12222222222222222222K22222222222222222221WF2222222222222222222222222222K2222222222222222222WH12222222222222222222WWWW222222222222222222221WK1333333333333333333333333333333332WWL8888888888888888WWWWWWWWWA33333333333333333333333333333333331WE3333333333333333@WAh1WWLh1WWWR4i>5WI5>i5I3i>5WE1:p[4I4i>5WI5>i5WWWV4<j7WK;p`>1WWKh1WJ3i>5WP4=i4WWWWDpb=2WDh1WA;;;;;;;;;;;;;;;;1WWL;;;;;;;;;;;;;;;;1WWW");
+strcat(#ttwm_d, "R8h=2WK2=h9I7h>2WE3=p]8I8h=2WK2=h9WWWW@9i<WJ4pb8WWK;;;;;;;;;;;;;;;;1WJ7h>2WR2=h7WWWWDpc<1WCh1WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWO122222222222222221WT122222222222222221WWWWWWWNWA3333333333333333WWM3333333333333333WWWWWWWG1111111111111111WF1111111111111111111111111111111111WWWWWWWWWWWWWR3333333333333333WWWWWWWWWWWWKWAh1WWLh1WWWRh4WO4h1H>g4WC3=pbIh4WO4h1WWWWA3================7WH;=================52==================3WWIh1WJ<===============4WV3===============<WWWWD================1;====================6WA================1WAh1WWLh1WWWRh1WO1h1Hh1WB7pdIh1WO1h1WWWWB<g:WG7i=1@:i;WWIh1WJh2WV1hWWWWDh12>l5W@h1WA::::::::::::::::WWM::::::::::::::::WWWS2222222222222222WQ6666666666666666I::::::::::::::::WB5:::::::::::::::::::::::::::::::::::::I2222222222222222WQ6666666666666666WWWWC7g<WF1>i6A2j4WWH::::::::::::::::WKh1WW5555555555555555WWWWDh1@4l>3Wh1WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW");
+strcat(#ttwm_d, "WWWWOWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWOWA<<<<<<<<<<<<<<<<1WWL<<<<<<<<<<<<<<<<1WWWWWWA6<<<<<<<<<<<<<<<<<;IhU1;pi1WWO6<<<<<<<<<<<<<<<<<;WWWWD8888888888888888WE=i7E3j3WWF<<<<<<<<<<<<<<<<1WJ8888888888888888WWWWWWUh1C3m4Th1WAh1WWLh1WWWWS2333333333333333333333333457:>j<IhT2<pX5h1WI2333333333333333333333333457:>j<WWWWC1hWD6i>1F;i:WWFh1WJh1WWWWWWTh1D6l>2Sh1WAh1WWLh1WWWWS9po8IhS3>p>3@h1WI9po8WWWWC3g>WD=i7G3j3WWEh1WJh1WWWHpplOh1E9l<1Rh1WA>>>>>>>>>>>>>>>>1WWL>>>>>>>>>>>>>>>>1WWWWS9po4IhR5pX<2Ah1WI9po4WWWWC7g=WC6i>1H;i:WWE>>>>>>>>>>>>>>>>1WJh1WWWHpplOh1F;l:Rh1WWWWWWWWWWWWWWWWWWWWWWWH13333333333333332WWWWWWWM2222222222222222WWWI22222222222222222222222222222222222222222222222222222222222222222222WWWWAWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWOWA3333333333333333WWM3333333333333333WWWWWWWWWWWWWWWWWWWWWWWWK3333333333333333WWWWWWWWWWWWKWAh1WWLh1WWWWS9pm9KhM3>p>3Fh1WI9pm9WWWWC:");
+strcat(#ttwm_d, "i1WA8i=M9i<WWCh1WJh1V7ph1OpplOh1I7l=1Nh1WAh1WWLh1WWWWS9pl>1KhL5>p=2Gh1WI9pl>1WWWWB:i;WA1>i5M2j4WWBh1WJh1V7ph1OpplOh1J:l;Nh1WAh1WWLh1WWWWS9pl5LhK7pX;1Hh1WI9pl5WWWWA3=j5WA8i<O9i<WWBh1WJh1V7ph1OpplOh1J1<l8Mh1WAh1WWLh1WWWWS9pk=MhJ9pX9Jh1WI9pk=WWWV136;k=WA1>i5O2j5WWAh1WJh1V7ph1OpplOh1K2>l5Lh1WA6666666666666666WWM6666666666666666WWWWT9pl6LhH1;pX7Kh1WI9pl6WWWWWW8i<Q8i<WWA6666666666666666WKh1V7ph1O::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::Oh1L4l>3Kh1WWWWWWK1111111111111111111111111111111111111111111111WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWEWWWWWWKpnWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWEWAh1WWLh1WWWWS9pn8JhD5>p<2Oh1WI9pn8WLppp[>1W@7i=1T:i;WWh1WJh1V7ph1O<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<Oh1O3m4Hh1WAh1WWLh1WJ5555555555555555555555555555555555555555555555WJ9pn>JhC8pX:1Ph1WI9pn>WLppp[6W@1>i6U2j4WVh1WJh1V7ph1OpplOh1P5l>2Gh1WAh1WW");
+strcat(#ttwm_d, "Lh1WJpnWJ9po4IhA1;pX7Rh1WI9po4WKpppZ:WA8i=W9i<WVh1WJh1V7ph1OpplOh1Q7l=1Fh1WAh1WWLh1WJ1111111111111111111111111111111111111111111111WJ9po9Ih@3=p>4Sh1WI9po9WKpppY=1W@2j5W1>i5WUh1WJh1V7ph1OpplOh1R:l;Fh1WAh1WWLh1WJ2222222222222222222222222222222222222222222222WWJ11257<j<Ih6pX<2Th1WWI11257<j<WKpppX>2WA9i;WA8i=WUh1WJh1V7ph1O22222222222222222222222222222222222222222222222222222222222222222222Oh1S;l9Eh1WAh1WWLh1WJpnWWP3;h>Ipi:1Uh1WWO3;h>WKppp>3WA2j3WA1>i6WTh1WJh1V7ph1WWWWCh1S1=l7Dh1WAh1WWLh1WWWWWWC8::::::::::::::::1Hph7Wh1WWQ8::::::::::::::::1WJppo>3WB:i:WC7i>1WSh1WJh1V7ph1WWWWCh1T2>l5Ch1WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWOWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWOWAh1WWLh1WWWR>>>>>>>>>>>>>>>>1WO1>>>>>>>>>>>>>>>>Ipc=3WB1hI>>>>>>>>>>>>>>>>1WO1>>>>>>>>>>>>>>>>WKppj>71WD8i<WG8i<WRh1WJ88888888888888881WV18888888888888888WWWWDh1W3>l5@h1WAh1WWLh1WWWR>g4WO5hI>pa;1WC5hI>g4WO5");
+strcat(#ttwm_d, "hWKpph>81WE2j4WG1>i6WQh1WJ>g5WV4hWWWWDh1W@4l>3h1WAh1WWLh1WWWR=g:WO;g>I=p`8WE:g=I=g:WO;g>WKppf;61WG:i:WI7i>1WPh1WJ=g:WV9g>WWWWDh1WA6l>h1WAh1WWLh1WWWR;h3WM4h;I:p^>5WE4h;I;h3WM4h;WKpp_>=<;841WI3j2WJ=i8WPh1WJ;h3WT2h<WWWWDh1WB8pd1WAh1WWLh1WWWR8h>2WK3>h9I8p]=2WE2>h8I8h>2WK3>h9WKh1WWWF<i9WK5i>1WOh1WJ8h=1WR1<h9WWWWDh1WC9pc1WAh1WWLh1WWWR4i>5WI5>i5I4p[:1WE5>i4I4i>5WI5>i5WKh1WWWE5i>1WL<i9WOh1WJ5i<2WP2<i5WWWWDh1WD;pb1WAh1WWLh1WWWR1k<74333333333333333333333333333347<k1J>pY:4444444444444444444444444444447<k1I1k<74333333333333333333333333333347<k1WKh1WWWE=i7WM4j3WNh1WJ1k941WJ138>j1WWWWDh1WD1<pa1WAh1WWLh1WWWS:ppn;K9ppp]:K:ppn;WLh1WWWD7i=WO:i;WNh1WK:ppp];JpppaIh1WE2=p`1WAh1WWLh1WWWS4ppn5K3ppp]4K4ppn5WLh1WWWC1>i6WO2j4WMh1WK4ppp]4JpppaIh1WF3>p_1WWWWWWWWWWWWWWWWWWWWP2222222222222222WWWWWWWWWWH66666666666666666666666666666666666666666666666666666666666666666666666666666K222222222222222222");
+strcat(#ttwm_d, "222222222222222222222222222222222222222222222222222222222222222WWWSWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWOWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWOWAh1WWLh1WWWU3ppj4O3pppX3O3ppj4WNh1WWWA2>i4WS1>i5WKh1WM1>ppo>2LpppaIh1WJ;p[1WAh1WWLh1WWWV7pph8Q6ppo7Q7pph8WOh1WWWA:i;WU6i=1WJh1WN4ppo4MpppaIh1WJ1<pZ1WAh1WWLh1WWWW;ppf<S:ppm;S;ppf<WPh1WWW@3j2WV=i7WJh1WO8ppm8NpppaIh1WK2=pY1WAh1WWLh1WWWW1<ppd=1S1;ppk<1S1<ppd=1WPh1WWW@<i9WW5i>1WIh1WP9ppk:OpppaIh1WL2>pX1WAh1WWLh1WWWW@1<ppb=1V;ppi;1U1<ppb=1WQh1WWW5i>1WW@;i9WIh1WQ9ppi:PpppaIh1WM4pX1WAh1WWLh1WWWWA1;pp`<1W@:ppg;1W1;pp`<1WRh1WWW=i7WWA3j3WHh1WR8ppg8QpppaIh1WN5p1WAh1WWLh1WWWWC7pp^8WC6>ppd7WC7pp^8WTh1WWV7i=WWC:i;WHh1WS4>ppc>5RpppaIh1WO6o1WAh1WWLh1WWWWD3<ppY=4WE2;ppa<3WE3<ppY=4WUh1WWU1>i5WWC2>i5WGh1WT2:ppa:2SpppaIh1WP8n1WAh1WWLh1WWWWF5=pn=6WI4<pp]<5WI5=pn=6WWh1WWU9i<WWE8i=WGh1WV3;pp];3UpppaIh1WQ9m1WAh1WWLh1WWWWH5:pj;5WM4:>pp:5WM5:p");
+strcat(#ttwm_d, "j;5WWAh1WWT3j3WWE1>i7WFh1WW@39>po>93WpppaIh1WR;l1WAh1WWLh1WWWWJ148:=>p^>=;851WQ148:<>pe>=;841WQ148:=>p^>=;851WWCh1WWT;i:WWG6i>1WEh1WWC47:<>>pd><:74WBpppaIh1WR1<k1");
+strcpy(#ttwm_e, "WWWWP23345555555555555554332U467777777777777777762T133455555555555555554331WWWN68888886WWU1344444444444444444442WWWWDWWWWN245555555555555555555555542N127888888888888888888888888842O35555555555555555555555553WWWL3666666663WWP236666666666666666666666666652WWWW@WWWWM46666666666666666666666666664L688888888888888888888888888888873K256666666666666666666666666652WWWJ33333333331WWN356666666666666666666666666666642WWWVWWWWL1222222222222222222222222222222J33333333333333333333333333333333332I12222222222222222222222222222221WWWH133333333332WWM13333333333333333333333333333333321WWWU1111111111111111111111111111111111D1111111111111111111111111111111111WJ155555555555555555555555555555551H144444444444444444444444444444444443I45555555555555555555555555555554WWWH455555555554S1111111111111111111111111111111111F155555555555555555555555555555555554F11111111111111111111111111111111111111111");
+strcat(#ttwm_e, "D11111111111111Q1111111118888888888888888888888888888888888D8888888888888888888888888888888888WI29999999999999999999999999999999992F19999999999999999999999999999999999996G6999999999999999999999999999999996R377777777777777777777777777777777777773T49999999999996R8888888888888888888888888888888888E19999999999999999999999999999999999996E48888888888888888888888888888888888888888D888888888888884P4888888849999999999999999999999999999999999D9999999999999999999999999999999999WI45555555555555555555555555555555554F666666666666666666666666666666666666663E255555555555555555555555555555555552Q3666666666666666666666666666666666666662R2666666666666662Q9999999999999999999999999999999999E444444444444444444444444444444444444442D48888888888888888888888888888888888888888D8888888888888887O4888888843333333333333333333333333333333333D3333333333333333333333333333333333WH1888888888888888888888");
+strcat(#ttwm_e, "888888888888881E666666666666666666666666666666666666663E488888888888888888888888888888888885Q4888888888888888888888888888888888888884R3666666666666664Q3333333333333333333333333333333333D1888888888888888888888888888888888888884D24444444444444444444444444444444444444444D55555555555555551N255555552L;;;;;;;;WF;;;;;;;;WU5999999996P6999999996D5999999996N3999999999999991C19999999982O28999999991WV59999999992P399999999999999994WE;;;;;;;;Q5888888885S17888888881WWA999999999999999994M499999995L66666666WF66666666WU6888888871P1788888886D6888888871M17888888888888882C2888888884Q4888888882WW6888888883P588888888888888886WE66666666Q6999999981T4999999992WWA888888888888888887M488888884L99999999WF99999999WU788888881R188888888D888888881L1788888888888888884C488888885S588888884WW@466666665O36666666654666666664WD99999999Q666666661V466666663WWA66666666366666666662K366666663L========WF========WU");
+strcat(#ttwm_e, "99999999T::::::::D<<<<<<<<L1:<<<<<<<<<<<<<<<<<6C499999994S5:::::::5WW@5_=O=`53`>1WC========Q`1V5:::::::5WWA`1<a<1J8_8WWWWWWWWWWWWWWWWWWWWWGL>>>>>>>>WF>>>>>>>>WWJ111111111111249=>>>>>>><D`J:d=_8P111111111111236<>>>>>>>>6WWA;;;;;;;;M2a2A1>`3WB>>>>>>>>Q;;;;;;;;WWWJ`A1=a<I8_8L>>>>>>>>WF>>>>>>>>WWI5o;D`H1<c>58_8P<o3WW@2_>M9`9C7`;WB>>>>>>>>Q`WPpbG`B2>a9H8_8WWWWWWWWWWWP11111111WWWR11111111WP1111111111111111111111111111111111WW@L99999999WF99999999WWI288888888888888888888886E88888887F48888888888884B488888884P688888888888888888888882WW@3888888884L6888888883E2888888887WA99999999Q88888888K688888888888888888884G7777777777777777777777777777777777G88888888D288888888884F488888884L`WF`WWI5n5E`E7d:C8_8P<m<WW@4>`4K2`>1F=`4W@`Q`K;k8GpbG`E9a>2E8_8L;;;;;;;;WF;;;;;;;;WWI5m>2E`D9d8D8_8P<m8WV147888888887L:`8G6`<W@;;;;;;;;Q`K;k8G<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<G`F<a<1D8_8WWWE8888888888888888");
+strcat(#ttwm_e, "8888888WWWWWWWWWWWWWWWWWBL`WF`Q33333333333333333333333P5o6D`A7d91F8_8P<n=Q8pe<L=`5I3`>1V`Q`K;k8G==================================G`G1<a<1B8_8L`WF`Q88888888888888888888888P5o;D`1:d6H8_8P<o3P8pe3K6`<K:`8V`Q`K;k8GpbG`H2>a:B8_8L`WF`Q88888888888888888888888WE137>_>D`=c>4I8_8WE25;`7P8pd5K1>`4K2`>2U`Q`K;k8G1111111111111111111111111111111111G`I3>a8A8_8L88888888WF88888888WWWA255555555D888888888888888888872J488888884WH455555553P4888888888888888888888888888888888884L3888888886M5888888884U88888888Q88888888K688888888888888888884WWA88888888J488888888871@488888884L88888888WF88888888WU77777777T77777777D7888888888888888871L488888884C477777774S477777774P48888888888888888888888888888888872M2888888887O6888888883T88888888Q44444444W244444442WWA88888888K178888888885488888884L`WF`WU>_4R4`D>g=3M;_7C7_;S;_7P8p^>92N:`7O5`<T`Q>_4V;_7WWA`L6b<_8L`WF`WU<_<1P1<_=D<f;1M5`5C5`5Q5`5P8_;888888888888888");
+strcat(#ttwm_e, "8888763P4`=1P<`6S`Q<_;U4`5WWA`M8i8L`WF`WU9`<52222222222222225<`9D8e:2222222222222238a1C1a832222222222222238a2P8_8WN<`6Q4`=1R`Q9`;3Q16>`2WWA`N:h8L`WF`WU3pc4D3pf;E;pb<Q8_8WM5`<S;`7R`Q4pf;D8phD`O;g8WWWWWWWWWWH1111111WWWWWD333333333333333333333333333333333333332D11111111111111111111111111111111111111111WUL88888888WF88888888WV17888888888888888888888888888888871F17888888888888888888888888888888888884G5888888888888888888888888888888885R488888884WL4888888885U4888888885Q88888888S7888888888888888888888888888888888884E48888888888888888888888888888888888888888D88888888Q788888888888884L`WF`WW8p_9H8pb>2G2>p^>2R8_8WK1>`3U2>`2P`S7pb=1E8phD`Q4e8L`WF`WW@:p]:J9p`>3I3>p[>4S8_8WK8`:W8`:P`T8p`>2F8phD`R5d8L`WF`WWA8pZ9L8p^=3K3=pY=3T8_8WJ2a2W1>`3O`U7p^<2G8phD`S6c8L`WF`WWB4<o<4N3;pY>81M18>o81U8_8WJ:`8WA6`<O`V3;pY>7I8phD`T8b8L`WF`WWD49<>g><94R39<>k=;61Q16;=h=;71W8_8WI3`>1WB<`5N`W@38<>k=:61J8phD");
+strcat(#ttwm_e, "`U9a8");
+strcpy(#ttwm_f, "WWF13455555555541G24777777777753G13455555555431WQ47774WH235555555555431WWWWF444444444444442D156666666666666652D1444444444444441WP333331WF44444444444444441WV44444444444444444A244444444444444442P67777777777777773C6666666666666666661B277777777777777772H23333333333333333331I4777775H244444444444444442B6777777777777777772A144444444444444444444A24444443G1444366666666666666666A366666666666666663O366666666666666666B36666666666666666665B566666666666666665H57777777777777777775H166666662G366666666666666663A36666666666666666665A266666666666666666666A366666663F26665E48884N8888V78886G288883A78886F388888881@188884G488881V588881G688888887N8888H78885I388881W4888888883E28886E5;;;6N;;;;V8888I59995A::::F8::::::::3@28886I79992W8;;;5F4;;;;4;;;;5M;;;;H;;;;K68882W5;;;6:;;;;4D3;;;8E37773N7777WE111111377773A8887D388888778882G1111111577771W36663F78884@488881L7777H6666WP48884@788883C28886E47774N7");
+strcat(#ttwm_f, "777WD5888888888883A8887D788888568882G7888888888881W58884E288882@288883L7777H8888S488888888888888884B48884@488886C28886E6<<<6N<<<<WD7;;;;;;;;;;8B;;;;B6;;;;;:1@8;;;3G:;;;;;;;;;;6W5;;;;2D1;;;;7B6;;;;1K<<<<H;;;;E:;;;;;;;;;3B6;;;;;;;;;;;;;;;;6B6;;;6A5;;;;:1A3;;;9E35553N5555H444444444442G588888888884B8887A28888882A68882G788888888882V144444E288882B288883K5555H8888E78888888882B366666666666666663B48884B788883A28886E8Z8N[H555555555553G:c4A[3=]8C;Z4G>b>1G;j4D2>Z8D7[2J[H[E=a4B7>>>>>>>>>>>>>>>>7B8Z8C;[9@4Z;E6;;;6N;;;;H444444444442N39:::5A;;;;;;;;;;5D8;;;3M14::::2G8;;;;;;;;;;;;;;;;;6E6;;;;1D1;;;;7J;;;;H;;;;E:;;;;;;;;;3C1111111111111111C6;;;6C1:;;;;43;;;9E6;;;6N;;;;V;;;;1H7;;;5A;;;;;;;;8F9;;;3@3;;;9I9;;;3G8;;;;;;;;;;;;;;;7F3;;;;3F3;;;;4I;;;;H9:::1J8:::2W6;;;6E9;;;;9;;;9E8Z8N[V=Z:211111114>Z5A=^911111117[2@1[7111111117[2G;Z744444444431G;Z<H;Z<I[H=Z91H6[2W8Z8E2>_;E48884N8888V588888888");
+strcat(#ttwm_f, "8888888881A58888888888888888886B688888888888888887H68882Q188883H388882H8888H59999999999999999998A288888888888888888888A48884F388888886E6;;;6N;;;;W:;;;;;;;;;;;;;;;4C9;;;;;;;;;;;;;;;;;2B2;;;;;;;;;;;;;;;;2H8;;;3Q:;;;8J7;;;;H;;;;I9;;;;;;;;;;;;;;;;;1A3;;;;;;;;;;;;;;;;;;;;A6;;;6G3;;;;;;9E8Z8N[W3=e9D2=f>5D5f5I;Z4P6[3J2[7G[I2=f>5B4lA8Z8H7];E8Z8N[W@18=`>;4F17=b>92F29=`>92J;Z4O1>Z9L8Z>1F[J17=b=92C4lA8Z8I8[;");
+// __WORDMARK_END__
 uikit_accent(0.224, 1.000, 0.078);   // Produktakzent Acid #39FF14 (Kit-Default; Werks-Schema 0 ACID)
 tth_sync(slider64);                  // Farbschema aus dem versteckten Slider (Theme-Modul, Options-Box)
-strcpy(#tt_ver, "v1.2.1");          // P25: die EINE Versionsstelle im Code; die Front zeichnet #tt_ver (Kopfzeile, 820/14)
+strcpy(#tt_ver, "v1.2.2");          // P25: the ONE version place in the code; the front draws #tt_ver (header, 820/14)
 
 // ---------- Speicherkarte (Offsets, keine Ueberschneidungen) ----------
 PG_SER   = 1;        // serVer des @serialize-Formats
@@ -7388,11 +7525,11 @@ xshadow(12, 8, 876, 40, 6);
 pg_tn(0.06, 0.065, 0.06, 1); xrrect(12, 8, 876, 40, 6, 1);
 colAcid(0.85); xrrect(12, 8, 876, 40, 6, 0);
 // Historie: gfx_setfont(1);   P26: Wortmarke "TT-303 PATGEN" endet vor der Preset-Leiste (x 292) und bleibt in der Kopfzeile
-pg_fit(1, "TT-303 PATGEN", 256, 40);
-gfx_measurestr("TT-303", ui_tw, ui_th);
-ui_ty = 8 + (40 - ui_th / SC) * 0.5;
-colWhite(0.95); pg_capCol(); xstr(30, ui_ty, "TT-303");
-colAcid(1); pg_capCol(); xstr(30 + ui_tw / SC + 6, ui_ty, "PATGEN");
+// 03.12.2026: wordmark (image, two colours: "TT-303" white, "PATGEN" accent). History: pg_fit(1, ...); xstr(30, ui_ty, "TT-303"); xstr(30 + ui_tw/SC + 6, ui_ty, "PATGEN")
+gfx_setfont(1);
+ui_ty = 8 + (40 - fBig / SC) * 0.5;
+colAcid(1); pg_ar = gfx_r; pg_ag = gfx_g; pg_ab = gfx_b;
+colWhite(0.95); xwm2fit(30, ui_ty, "TT-303 PATGEN", 256, 40, pg_ar, pg_ag, pg_ab);
 // (MIDI-Monitor sitzt seit 0.5.0 in der Slot-Zeile rechts, weil die Preset-Leiste + OPTIONS die Mitte der Kopfzeile belegen;
 //  0.5.0-0.5.3 lag das GENERATOR-Panel darueber - seit 0.5.4 beginnt das Panel bei y 84, P25 A3)
 pg_tgl(30, 660, 14, 84, 24, slider30 > 0.5 ? "RUN" : "HALT", "RUN: play the pattern with the host transport. HALT stops output and releases held notes");

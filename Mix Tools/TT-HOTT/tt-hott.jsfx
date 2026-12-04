@@ -1,7 +1,7 @@
-desc:TT-HOTT Multiband Up/Down Compressor
+desc:TT-HOTT Multiband Up/Down Compressor 1.0.1
 // @description TT-HOTT - OTT-style 3-band upward/downward compressor with a glass-box front: live transfer curves, per-band numbers and meters
 // @author TimTechlor
-// @version 1.0.0
+// @version 1.0.1
 // @link Manual https://timtechlor.de/docs/tt-hott-manual.html
 // @license MIT
 // @tags compressor multiband upward downward ott dynamics loud edm dubstep
@@ -23,6 +23,7 @@ desc:TT-HOTT Multiband Up/Down Compressor
 //   EXPERT mode shows and edits the real numbers behind it: thresholds, ratios, attack, release, make-up, crossover frequencies.
 //   Zero latency at LOOKAHEAD 0 and CEILING 0 dB. Not affiliated with any product. The twin with five linear-phase bands is TT-HOTTER.
 // @changelog
+//   1.0.1 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
 //   1.0.0 - First stable release (Drop 07 of Acid Season), together with TT-HOTTER. No sound change from 0.9.12 (comment fixes only).
 //   0.9.12 - First public release (Drop 07 of Acid Season), together with TT-HOTTER. Three minimum-phase Linkwitz-Riley bands, CLASSIC and EXPERT mode, START guided setup, true-peak CEILING, 30 factory presets including six techno presets.
 // Historie: Spec auftraege/P29_TT-HOTT.md; Formeln MODEL.md; Entscheidungen im LOGBUCH.md.
@@ -1578,6 +1579,106 @@ function xat(x, y) ( gfx_x = OX + x*SC; gfx_y = OY + y*SC; );
 function uk_txt() ( tth_txt(); );
 
 function xstr(x, y, s) ( xat(x, y); uk_txt(); gfx_drawstr(s); );
+
+// ---------- Wordmark as an image (03.12.2026) ----------
+// Nobody has the font "Zilap Orion" (Linear) installed: a title drawn in a system font looked different there
+// (fallback to a sans font). As in the VST plug-ins, the product name is therefore embedded as an image: alpha mask,
+// 16 levels, run-length coded, generated from the suite's wordmark tool; the data sits in the product's WORDMARK block
+// (ttwm_set() sets name, image size and geometry in em, then #ttwm_d). Drawn like the text in font 1: same colour
+// (FONT-1 colour included), same position and size (sz = cell height of the font in pixels, as with gfx_setfont).
+// Without data (ttwm_ok = 0) or for another text, xwm/xwmsz simply draw the text (xstr).
+// Image number UK_WMIMG = 127 (JSFX only has image buffers 0..127, measured 03.12.2026; products avoid 127). Repainted only when the colour changes.
+// __WMLIB_START__  (this section up to __WMLIB_STOP__ is also inlined into products WITHOUT the kit, marker __WMLIB_BEGIN__; it only needs the
+// THEME functions (tth_txt), OX, OY, SC, fBig, tth_f1on and a function xstr(x, y, s) before the marker)
+UK_WMIMG = 127;
+ttwm_ok = 0; ttwm_key = -1; ttwm_sx = 0; ttwm_two = 0;
+// Three levels (image height h, h/2, h/4; the smaller ones are exact 2x2 averages of the largest): one string per level (#ttwm_d, #ttwm_e, #ttwm_f; JSFX strings are cut off at about 16384 characters, so never several levels in one),
+// n0 and n1 = character count of levels 0 and 1. The level is painted that is shrunk by at most a factor of 2 for the target size
+// (shrinking by more than 2 makes the blit skip rows: the Linear font with its stripes then looks grey).
+function ttwm_set(name, w, h, lx, ty, ww, hh, n0, n1) (
+  strcpy(#ttwm_nm, name);
+  ttwm_w = w; ttwm_h = h; ttwm_lx = lx; ttwm_ty = ty; ttwm_ww = ww; ttwm_hh = hh; ttwm_n0 = n0; ttwm_n1 = n1;
+  ttwm_sx = 0; ttwm_key = -1; ttwm_ok = 1;
+);
+// Optional (two colours): from column sx of the largest level a second colour; xwm2 / xwm2fit use it (only there, never with the FONT-1 colour)
+function ttwm_split(sx) ( ttwm_sx = sx; );
+// Paint the mask in colour (r, g, b) into image UK_WMIMG (6-bit characters, coding see the wordmark tool)
+function ttwm_paint(r, g, b, lv, sx2) local(i, n, v, x, y, od, o2, w, h, sx, c2, k) (
+  od = gfx_dest; o2 = gfx_a2;
+  w = floor(ttwm_w/2^lv); h = floor(ttwm_h/2^lv);
+  gfx_setimgdim(UK_WMIMG, 0, 0);
+  gfx_setimgdim(UK_WMIMG, w, h);
+  gfx_dest = UK_WMIMG;
+  gfx_set(r, g, b, 1);
+  i = 0;
+  n = lv == 0 ? strlen(#ttwm_d) : lv == 1 ? strlen(#ttwm_e) : strlen(#ttwm_f);
+  x = 0; y = 0; c2 = 0;
+  sx = sx2 ? floor(ttwm_sx/2^lv) : 0;                   // colour-change column of this level (0 = single colour)
+  loop(n,
+    v = lv == 0 ? str_getchar(#ttwm_d, i) : lv == 1 ? str_getchar(#ttwm_e, i) : str_getchar(#ttwm_f, i); i += 1;
+    v = v > 92 ? v - 49 : v - 48;
+    (x == 0 && c2) ? ( gfx_set(r, g, b, 1); c2 = 0; );   // start of row: colour 1 again
+    v < 16 ? (
+      (sx > 0 && !c2 && x >= sx) ? ( gfx_set(ttwm_r2, ttwm_g2, ttwm_b2, 1); c2 = 1; );
+      gfx_a2 = v/15; gfx_rect(x, y, 1, 1); x += 1;
+    ) : v < 40 ? ( x += v - 15; )
+    : (
+      k = v - 39; gfx_a2 = 1;
+      (sx > 0 && !c2 && x < sx && x + k > sx) ? (
+        gfx_rect(x, y, sx - x, 1); gfx_set(ttwm_r2, ttwm_g2, ttwm_b2, 1); c2 = 1; gfx_rect(sx, y, x + k - sx, 1);
+      ) : (
+        (sx > 0 && !c2 && x >= sx) ? ( gfx_set(ttwm_r2, ttwm_g2, ttwm_b2, 1); c2 = 1; );
+        gfx_rect(x, y, k, 1);
+      );
+      x += k;
+    );
+    x >= w ? ( x = 0; y += 1; );
+  );
+  gfx_dest = od; gfx_a2 = o2;
+);
+// Text s as a wordmark at (x, y) on the design grid, font size sz (pixels). Fallback: xstr.
+// Afterwards gfx_x is at the right edge of the image and gfx_y at y (as after gfx_drawstr), font 1 is selected.
+function xwmsz(x, y, s, sz) local(key, em, dx, dy, dw, dh, lv, om, two, c2) (
+  (ttwm_ok && strcmp(s, #ttwm_nm) == 0) ? (
+    gfx_setfont(1); tth_txt();
+    em = sz/1.3984375;                                   // cell height = (winAscent + winDescent)/UPM = 2864/2048 em
+    dw = max(1, floor(ttwm_ww*em + 0.5));
+    dh = max(1, floor(ttwm_hh*em + 0.5));
+    lv = dh <= ttwm_h/4 ? 2 : dh <= ttwm_h/2 ? 1 : 0;   // level: shrink by at most a factor of 2
+    two = ttwm_two && ttwm_sx > 0 && !tth_f1on;         // two colours only without the FONT-1 colour (that applies to the whole title)
+    c2 = two ? floor(ttwm_r2*255 + 0.5)*65536 + floor(ttwm_g2*255 + 0.5)*256 + floor(ttwm_b2*255 + 0.5) + 16777216 : 0;
+    key = (floor(gfx_r*255 + 0.5)*65536 + floor(gfx_g*255 + 0.5)*256 + floor(gfx_b*255 + 0.5))*4 + lv;
+    key = key*33554432 + c2;
+    key != ttwm_key ? ( ttwm_key = key; ttwm_paint(gfx_r, gfx_g, gfx_b, lv, two); );
+    dx = floor(OX + x*SC + ttwm_lx*em + 0.5);
+    dy = floor(OY + y*SC + sz*0.76171875 - ttwm_ty*em + 0.5);   // baseline = winAscent/cell height = 2181/2864
+    om = gfx_mode; gfx_mode = 0;
+    gfx_blit(UK_WMIMG, 1, 0, 0, 0, floor(ttwm_w/2^lv), floor(ttwm_h/2^lv), dx, dy, dw, dh);
+    gfx_mode = om;
+    gfx_x = dx + dw; gfx_y = OY + y*SC;
+  ) : xstr(x, y, s);
+);
+function xwm(x, y, s) ( xwmsz(x, y, s, fBig); );
+// Two colours: the beginning (ttwm_split) in the current colour, the rest in (r2, g2, b2); with the FONT-1 colour on, single colour in that.
+function xwm2(x, y, s, r2, g2, b2) ( ttwm_r2 = r2; ttwm_g2 = g2; ttwm_b2 = b2; ttwm_two = 1; xwmsz(x, y, s, fBig); ttwm_two = 0; );
+// Width/height in pixels that xwm(.., s) occupies (replaces gfx_measurestr for the title: that measures the system font, which the user may lack).
+// Result in ttwm_mw / ttwm_mh; without a wordmark for s, like gfx_measurestr in font 1.
+function xwmmeas(s) (
+  (ttwm_ok && strcmp(s, #ttwm_nm) == 0) ? ( ttwm_mw = (ttwm_lx + ttwm_ww)*fBig/1.3984375; ttwm_mh = fBig; )
+  : ( gfx_setfont(1); gfx_measurestr(s, ttwm_mw, ttwm_mh); );
+);
+// Like xwm, but never larger than the field mw x mh (design grid): like the fit helpers of the fronts (uk_fit, *_xs) for text.
+function xwmfit(x, y, s, mw, mh) local(sz) (
+  sz = fBig;
+  ttwm_ok && strcmp(s, #ttwm_nm) == 0 ? (
+    sz = min(sz, mh*SC);                                  // cell height of the text must not exceed the field
+    sz = min(sz, mw*SC*1.3984375/(ttwm_lx + ttwm_ww));    // width of the image (incl. left margin) fits into the field
+    sz = max(8, floor(sz));
+  );
+  xwmsz(x, y, s, sz);
+);
+function xwm2fit(x, y, s, mw, mh, r2, g2, b2) ( ttwm_r2 = r2; ttwm_g2 = g2; ttwm_b2 = b2; ttwm_two = 1; xwmfit(x, y, s, mw, mh); ttwm_two = 0; );
+// __WMLIB_STOP__
 
 // String s zentriert in der Box (x, y, w, h)
 function xctr(x, y, w, h, s) local(tw, th) (
@@ -3178,7 +3279,7 @@ function knoblv(id, cx, cy, r, val, vmn, vmx, def, st, lbl, fmt, tip) local(nv, 
 // Wordmark (Font 1, Akzent) bei (x, y), darunter der Untertitel (Font 5, gedimmt) und dahinter die Versionsmarke #tt_ver.
 // Rueckgabe: x hinter der Versionsmarke (Rastereinheiten), z. B. fuer eine Statusanzeige daneben.
 function uk_head(x, y, title, sub) local(sw, sh, vx) (
-  gfx_setfont(1); colAcid(1); xstr(x, y, title);
+  gfx_setfont(1); colAcid(1); xwm(x, y, title);   // 03.12.2026: wordmark (image) if the product has one; otherwise text as before
   gfx_setfont(5); colDim(1); xstr(x + 2, y + 34, sub);
   gfx_measurestr(sub, sw, sh);
   vx = x + 2 + sw/SC + 8;
@@ -3618,6 +3719,21 @@ function ukf_node(id, x, y, lab) local(hot, r, act, rv, w, h, lx) (
 // __UIKIT_END__
 // GENERIERT von build_hott.py aus ht_spec.py / presets.json - nicht von Hand aendern.
 // Konstanten, die Klangkern und Front gemeinsam benutzen (Vertrag: auftraege/P29_TT-HOTT.md, Abschnitt 5).
+ttwm_set("TT-HOTT", 540, 72, 0.04762, 0.68571, 5.14286, 0.68571, 5117, 2377);
+strcpy(#ttwm_d, "WWWWWWWWWWWWWH159;<===================================<;951WWWWWWWEWWWWWWWWWWWWWWWWWWWWWWKWWWWWWWWWWWWWC5=====================================================5WWWWWWW@WWWWWWWWWWWWW@2444444444444444444444444444444444444444444444444444444444442WWWWWWUWWWWWWWWWWWWW@3333333333333333333333333333333333333333333333333333333333333WWWWWWUWWWWWWWWWWWWU2================================================================<2WWWWWWRWWWWWWWWWWWWWWWWWWWWWWKWWWWWWWWWWWWS16666666666666666666666666666666666666666666666666666666666666666666661WWWWWWPWWWWWWWWWWWWS58888888888888888888888888888888888888888888888888888888888888888888885WWWWWWP22222222222222222222222222222222222222222222222222222222222222222222I22222222222222222222222222222222222222222222222222222222222222222222WWWWWWWWWWG22222222222222222222222222222222222222222222222222222222222222222222I2222222222222222222222222222222222222222");
+strcat(#ttwm_d, "2222222222222222222222222222pplIpplWWQ================WW@================1K4<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<3LpplIpplWWWWWWWWS4444444444444444WW@4444444444444444L577777777777777777777777777777777777777777777777777777777777777777777777774WWWWWWN22222222222222222222222222222222222222222222222222222222222222222222I22222222222222222222222222222222222222222222222222222222222222222222WWWWWWWWWWG22222222222222222222222222222222222222222222222222222222222222222222I22222222222222222222222222222222222222222222222222222222222222222222pplIpplWWQ================WW@================1J:;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;9KpplIppl77777777777777777777777777777777777777777777777777777777777777777777I77777777777777777777777777777777777777777777777777777777777777777777WWQ;;;;;;;;;;;;;;;;WW@;;;;;;;;;;;;;;;;J4>");
+strcat(#ttwm_d, ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>3J77777777777777777777777777777777777777777777777777777777777777777777I77777777777777777777777777777777777777777777777777777777777777777777WWWWWWWWWWWWWWWWWWWWWWKWA8888888888888888WWM8888888888888888WWWS3333333333333333WW@3333333333333333WWWWWF8888888888888888WWM8888888888888888WAWAh1WWLh1WWWRhWW@h1H5i=4WP4>i4WKh1WWLh1W@WA;;;;;;;;;;;;;;;;1WWL;;;;;;;;;;;;;;;;1WWWRhWW@h1H8h=1WR2=h7WK;;;;;;;;;;;;;;;;1WWL;;;;;;;;;;;;;;;;1W@WWWWWWWWWWWWN222222222222222221WT122222222222222221WWWWWWKWA3333333333333333WWM3333333333333333WWWWWWWWWWWWK3333333333333333WWM3333333333333333WAWAh1WWLh1WWWR>>>>>>>>>>>>>>>>WW@>>>>>>>>>>>>>>>>1H================2WV3===============<WKh1WWLh1W@WAh1WWLh1WWWRhWW@h1HhWW1hWKh1WWLh1W@WA::::::::::::::::WWM::::::::::::::::WWWS================WW@================1Hg>WW@h1WJ::::::::::::::::");
+strcat(#ttwm_d, "WWM::::::::::::::::WAWWWWWWWWWWWWWWWWWWWWWWKWWWWWWWWWWWWWWWWWWWWWWKWA<<<<<<<<<<<<<<<<1WWL<<<<<<<<<<<<<<<<1WWWR9999999999999999WW@9999999999999999I8888888888888887WW@8888888888888888WK<<<<<<<<<<<<<<<<1WWL<<<<<<<<<<<<<<<<1W@WAh1WWLh1WWWRh3333333333333333333333333333333333333333333333333h1Hg>WW@h1WJh1WWLh1W@WAh1WWLh1WWWRpppa1Hg>WW@h1WJh1WWLh1W@WA>>>>>>>>>>>>>>>>1WWL>>>>>>>>>>>>>>>>1WWWRpppa1Hg>WW@h1WJ>>>>>>>>>>>>>>>>1WWL>>>>>>>>>>>>>>>>1W@WWWWWWWWWWWWN2222222222222222WW@2222222222222222WWWWWWKWWWWWWWWWWWWWWWWWWWWWWKWA3333333333333333WWM3333333333333333WWWWWWWWWWWWK3333333333333333WWM3333333333333333WAWAh1WWLh1WWWRpppa1Hg>WW@h1WJh1WWLh1W@WAh1WWLh1WWWRpppa1Hg>WW@h1WJh1WWLh1W@WAh1WWLh1WWWRpppa1Hg>WW@h1WJh1WWLh1W@WAh1WWLh1WWWRpppa1Hg>WW@h1WJh1WWLh1W@WA6666666666666666WWM6666666666666666WWWSpppa1Hg>WW@h1WJ6666666666666666WWM6666666666666666WAWWWWWWK111111111111111111111111111");
+strcat(#ttwm_d, "1111111111111111111WWWWWWWWWWWWWWAWWWWWWKpnWWWWWWWWWWWWWWAWAh1WWLh1WWWR999999999999999999999999999999999999999999999999999999999999999999999999999999999Ig>WW@h1WJh1WWLh1W@WAh1WWLh1WJ5555555555555555555555555555555555555555555555Ipppa1Hg>WW@h1WJh1WWLh1W@WAh1WWLh1WJpnIpppa1Hg>WW@h1WJh1WWLh1W@WAh1WWLh1WJ1111111111111111111111111111111111111111111111Ipppa1Hg>WW@h1WJh1WWLh1W@WAh1WWLh1WJ2222222222222222222222222222222222222222222222Ih2222222222222222222222222222222222222222222222222h1Hg>WW@h1WJh1WWLh1W@WAh1WWLh1WJpnIhWW@h1Hg>WW@h1WJh1WWLh1W@WAh1WWLh1WWWR;;;;;;;;;;;;;;;;WW@;;;;;;;;;;;;;;;;Ig>WW@h1WJh1WWLh1W@WWWWWWWWWWWWWWWWWWWWWWKWWWWWWWWWWWWWWWWWWWWWWKWAh1WWLh1WWWRhWW@h1H9999999999999999WW19999999999999999WKh1WWLh1W@WAh1WWLh1WWWRhWW@h1H>g3WV4hWKh1WWLh1W@WAh1WWLh1WWWRhWW@h1H=g8WV9g>WKh1WWLh1W@WAh1WWLh1WWWRhWW@h1H;g>1WT2h<WKh1WWLh1W@WAh1WWLh1WWWRhWW@h1H8h;WS1<h9WKh1WWLh1W@WAh");
+strcat(#ttwm_d, "1WWLh1WWWRhWW@h1H5i;1WP2<i5WKh1WWLh1W@WAh1WWLh1WWWRhWW@h1H1j>831WJ138>j1WKh1WWLh1W@WAh1WWLh1WWWRhWW@h1I;ppp];WLh1WWLh1W@WAh1WWLh1WWWRhWW@h1I5ppp]5WLh1WWLh1W@WWWWWWWWWWWWP66666666666666666666666666666666666666666666666666666666666666666666666666666WWWWWWMWWWWWWWWWWWWWWWWWWWWWWKWWWWWWWWWWWWWWWWWWWWWWKWAh1WWLh1WWWRhWW@h1K2>ppo>2WNh1WWLh1W@WAh1WWLh1WWWRhWW@h1L5ppo4WOh1WWLh1W@WAh1WWLh1WWWRhWW@h1M9ppm8WPh1WWLh1W@WAh1WWLh1WWWRhWW@h1N;ppk:WQh1WWLh1W@WAh1WWLh1WWWRhWW@h1O;ppi:WRh1WWLh1W@WAh1WWLh1WWWRhWW@h1P:ppg9WSh1WWLh1W@WAh1WWLh1WWWRhWW@h1Q6>ppc>5WTh1WWLh1W@WAh1WWLh1WWWRhWW@h1R2;ppa;2WUh1WWLh1W@WAh1WWLh1WWWRhWW@h1T4<pp]<4WWh1WWLh1W@WAh1WWLh1WWWRhWW@h1V4:pp>:4WWAh1WWLh1W@WAh1WWLh1WWWRhWW@h1W@148:=>pe><:84WWDh1WWLh1W@");
+strcpy(#ttwm_e, "WWWWWWP4677777777777777777652WWWNWWWWWWL268888888888888888888888888831WWWJWWWWWWJ478888888888888888888888888888886WWWIWWWWWWI23333333333333333333333333333333333WWWH1111111111111111111111111111111111D1111111111111111111111111111111111WWWH344444444444444444444444444444444441F1111111111111111111111111111111111D11111111111111111111111111111111118888888888888888888888888888888888D8888888888888888888888888888888888WH99999999W499999995E79999999999999999999999999999999999992E8888888888888888888888888888888888D88888888888888888888888888888888889999999999999999999999999999999999D9999999999999999999999999999999999WH77777777W377777774D255555555555555555555555555555555555555E9999999999999999999999999999999999D99999999999999999999999999999999993333333333333333333333333333333333D3333333333333333333333333333333333WH55555555W355555553D5777777777777777777777777777777777777771D333333333");
+strcat(#ttwm_e, "3333333333333333333333333D3333333333333333333333333333333333L;;;;;;;;WF;;;;;;;;WU99999999W599999995C18888888871S5888888885Q;;;;;;;;WF;;;;;;;;LL66666666WF66666666WU77777777W477777774C2999999994U899999997Q66666666WF66666666LL99999999WF99999999WU77777777W477777774C366666664V166666666Q99999999WF99999999LL========WF========WU>>>>>>>>W7>>>>>>>7C8_7W`Q========WF========LWWWWWWWWWWWEL>>>>>>>>WF>>>>>>>>WU<<<<<<<<2222222222222222222222227<<<<<<<6C6<<<<<<<5W<<<<<<<<Q>>>>>>>>WF>>>>>>>>LL>>>>>>>>WF>>>>>>>>WUph8C8_7W`Q>>>>>>>>WF>>>>>>>>LWWWWWWF111111111W11111111WWWEL99999999WF99999999WU88888888888888888888888888888888888888884C488888883W88888888Q99999999WF99999999LL`WF`WUph8C8_7W`Q`WF`LL;;;;;;;;WF;;;;;;;;WUph8C8_7W`Q;;;;;;;;WF;;;;;;;;LWWWE88888888888888888888888WWWWWWW@L`WF`Q33333333333333333333333D<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<6C8_7W`Q`WF`LL`WF`Q88888888888888888888888Dp");
+strcat(#ttwm_e, "h8C8_7W`Q`WF`LL`WF`Q88888888888888888888888D`1111111111111111111111118_8C8_7W`Q`WF`LL88888888WF88888888WU55555555W355555553C488888883W88888888Q88888888WF88888888LL88888888WF88888888WU88888888W488888884C244444442W44444444Q88888888WF88888888LL`WF`WU`W8_8C7_:V3`Q`WF`LL`WF`WU`W8_8C5`3U;_=Q`WF`LL`WF`WU`W8_8C1`>61Q3;`9Q`WF`LL`WF`WU`W8_8D;pf4Q`WF`LWWWWWWG233333333333333333333333333333333333333WWWFL88888888WF88888888WU88888888W488888884E4888888888888888888888888888888888887S88888888WF88888888LL`WF`WU`W8_8E1>pb7S`WF`LL`WF`WU`W8_8F3>p`9T`WF`LL`WF`WU`W8_8G2=p^7U`WF`LL`WF`WU`W8_8H18>pY;3V`WF`LL`WF`WU`W8_8J16:=k><83W@`WF`L");
+strcpy(#ttwm_f, "WWWE145788888888753WQWWWD256666666666666651WO44444444444444444A244444444444444442O4444K34441A2677777777777777776B244444444444444442A4444444444444444466666666666666666A366666666666666663O6666K56662A56666666666666666663A366666666666666663A66666666666666666E48884N8888V8888K68882@188883I58887H8888N48884EE5;;;6N;;;;V;;;;K8;;;3@3;;;8K;;;;H;;;;N5;;;6EE37773N7777V666611111111111156662@16664K6666H7777N37773EE47774N7777V888888888888888888882@28886K8888H7777N47774EE6<<<6N<<<<V;;;;;;;;;;;;;;;;;;;;3@3;;;8K;;;;H<<<<N6<<<6EE35553N5555H444444444442A888888888888888888882@28885K8888H5555N35553EE8Z8N[H555555555553A>>>>>>>>>>>>>>>>>>>>4@4Z;K[H[N8Z8EE6;;;6N;;;;H444444444442A::::K8:::3@3;;;8K;;;;H;;;;N6;;;6EE6;;;6N;;;;V;;;;K8;;;3@2:::8J1::::H;;;;N6;;;6EE8Z8N[V[K;Z4@2[6H19Z=H[N8Z8EE48884N8888V8888K68882A89999999999999999996H8888N48884EE6;;;6N;;;;V;;;;K8;;;3A1;;;;;;;;;;;;;;;;;9I;;;;N6;;;6EE8");
+strcat(#ttwm_f, "Z8N[V[K;Z4B5>f=2I[N8Z8EE8Z8N[V[K;Z4C29=b=71J[N8Z8E");
+// __WORDMARK_END__
+// GENERATED by build_hott.py from ht_spec.py / presets.json - do not edit by hand.
+// Constants shared by the sound core and the front (contract: auftraege/P29_TT-HOTT.md, section 5).
 // Speicher: Zellen 0..255 gehoeren diesem Vertrag, ab HT_MEM0 gehoert der Speicher dem Klangkern (ht10_mem.jsfx).
 HT_PV   = 0;      // 64 Worte: Preset-Wertetabelle, Index = Slider-Nummer (1..62)
 HT_RES  = 64;     // 3 * HT_RESW Worte: aufgeloeste Parameter je Band (Klangkern schreibt, Front liest)
@@ -3692,7 +3808,7 @@ HT_MG_OUTR    = 3;   // global: HT_MET + HT_NB*HT_METW + HT_MG_*
 HT_MG_AG      = 4;   // global: HT_MET + HT_NB*HT_METW + HT_MG_*
 HT_MG_LAT     = 5;   // global: HT_MET + HT_NB*HT_METW + HT_MG_*
 HT_MG_LIM     = 6;   // global: HT_MET + HT_NB*HT_METW + HT_MG_*
-strcpy(#tt_ver, "v1.0.0");   // EINE Versionsstelle im Code (tt_version_check.py)
+strcpy(#tt_ver, "v1.0.1");   // ONE version place in the code (tt_version_check.py)
 // ht10_mem.jsfx — Speicherkarte des Klangkerns ab HT_MEM0 (256).
 // Vertrag: auftraege/P29_TT-HOTT.md Abschnitt 5.1. Benannte Offsets, keine Ueberlappung.
 // HT_END = erste freie Adresse nach dem Klangkern (die Front legt dort u. a. HT_BANK an).
@@ -6817,7 +6933,7 @@ ht_msmooth();                                  // HT_MET -> HT_UST (Glaettung + 
 // ---------- Kopfzeile ----------
 // 0.7.0: Kopfkarte; CLASSIC/EXPERT als Segmente. Historie: btn() des Kits ohne Karte.
 ht_card(8, 3, 984, 46);
-gfx_setfont(1); colAcid(1); xstr(16, 2, "TT-HOTT");
+gfx_setfont(1); colAcid(1); xwm(16, 2, "TT-HOTT");
 gfx_setfont(5); colDim(1); xstr(18, 36, "MULTIBAND UP/DOWN COMPRESSOR");
 tt_vertag(214, 37);
 
