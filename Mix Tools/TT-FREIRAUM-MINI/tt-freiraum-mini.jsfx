@@ -1,7 +1,7 @@
 desc:TT-FREIRAUM MINI (spectral ducking)
 // @description TT-FREIRAUM MINI - One-band spectral sidechain ducking
 // @author TimTechlor
-// @version 1.0.3
+// @version 1.0.4
 // Historie: Manual und Screenshots dieser Version nachgezogen (2026-11-22).
 // @link Manual https://timtechlor.de/docs/tt-freiraum-mini-manual.html
 // @license MIT
@@ -18,6 +18,7 @@ desc:TT-FREIRAUM MINI (spectral ducking)
 //   MIX, OUT, EASY mode, tempo SYNC, DELTA and SC LISTEN (click or hold), A/B compare, reduction history.
 //   Sidechain via channels 3/4, or the GMEM link from TT-FREIRAUM SEND (installed with TT-FREIRAUM).
 // @changelog
+//   1.0.4 - FIX: a change of the band edges (HP/LP) or the mode that arrives while a spectral hop is being processed is now applied to the detector as soon as the hop ends; before, the detector could stay on the old band edges until the next slider move. The engine is again identical to TT-FREIRAUM. No parameter or saved-data changes.
 //   1.0.3 - Shared UI-kit corrections and one fix, no sound or parameter changes: the LEARN average and the band activity value now snap to zero below a tiny threshold, so they cannot linger as denormal numbers after a long silence; image buffer number inside the documented range, value bars and drawn curves guarded against division by zero, a double-click that ends a drag resets the drag state, curve data and the stored preset-bank header checked more strictly when a state is loaded, theme command word compared exactly. Saved data is unchanged.
 //   1.0.2 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
 //   1.0.1 - FIX: CURVE, CURSOR and HINTS report the slider change to the host, so undo and automation see the switch.
@@ -2242,6 +2243,12 @@ function fr_maskupd() (
     fr_fx2 = fr_nfx2;
     fr_masks();
     fr_coefs_det();   // 1.6.1 (F-B): Detektor mit demselben Crossover wie die Masken
+  );
+  // Mode and band edges that arrived during a hop. fr_slider takes them over only
+  // when no hop is running, and is not called again afterwards.
+  // history: the check lived only in fr_slider, so a change in the middle of a hop stayed stuck on the detector biquads.
+  ((fr_mode !== fr_modp || fr_blo != fr_blop || fr_bhi != fr_bhip) && fr_hst < 0) ? (
+    fr_modp = fr_mode; fr_blop = fr_blo; fr_bhip = fr_bhi; fr_coefs_det();
   );
 );
 
@@ -5823,11 +5830,14 @@ function fg_cfreq(c) ( 20 * exp((c + 0.5) / fg_cols * fg_lr); );
 function fg_measstep() local(c, pk, tot, s, clo, chi, e, tg, f, lo, hi, bm, n, dt) (
   fg_mm > 0 ? (
     dt = time_precise() - fg_mlast; fg_mlast = time_precise();
-    (dt > 0 && dt < 0.5) ? ( fg_macc += dt; );
+// history: (dt > 0 && dt < 0.5) ? ( fg_macc += dt; );
+    // Measuring time only grows in frames with a new hop.
     // nur frisch gerechnete Spektren: steht der Transport, laeuft kein Hop und FM_DS haelt den alten Stand
     fr_hops < fg_mh0 ? ( fg_mh0 = fr_hops; );
-    fr_hops > fg_mh0 ? ( c = 0; loop(fg_cols, FG_ACC[c] = max(FG_ACC[c], FM_DS[c]); c += 1; ); );
-    (fg_macc > 1.5 && fr_hops <= fg_mh0) ? ( fg_say("PLAY THE SIDECHAIN"); fg_mm = 0; );
+// history: fr_hops > fg_mh0 ? ( c = 0; loop(fg_cols, FG_ACC[c] = max(FG_ACC[c], FM_DS[c]); c += 1; ); );
+    fr_hops > fg_mh0 ? ( c = 0; loop(fg_cols, FG_ACC[c] = max(FG_ACC[c], FM_DS[c]); c += 1; ); fg_mh0 = fr_hops; (dt > 0 && dt < 0.5) ? fg_macc += dt; );
+// history: (fg_macc > 1.5 && fr_hops <= fg_mh0) ? ( fg_say("PLAY THE SIDECHAIN"); fg_mm = 0; );
+    // Without new hops the measurement rests; it stays active so it can resume.
     (fg_mm > 0 && fg_macc > 1.5) ? (
       fg_mm == 1 ? (
         // FIT: Spalten innerhalb 30 dB unter der Spitze, Energieanteil 5 % .. 95 %, Rand 1/6 Oktave
@@ -6811,7 +6821,7 @@ fr_lmix = fr_learn;
 fr_learnPrev = fr_snapok == 1 ? fr_learn : 0;
 fr_lhold = 0;
 tth_sync(slider36);   // P14: Farbschema aus dem versteckten Slider
-strcpy(#tt_ver, "v1.0.3");   // P25: einzige Versionsstelle im Code (Front: tt_vertag in fg_header)
+strcpy(#tt_ver, "v1.0.4");   // P25: einzige Versionsstelle im Code (Front: tt_vertag in fg_header)
 fr_gN = fr_tgN; fr_gD = fr_tgD; fr_gS = fr_tgS;
 fr_zs = fr_zsT;              // P25 (A3): beim Init gleich die Zielzone (Ringe leer, nichts auszublenden)
 fr_sm = fr_solo > 0;
