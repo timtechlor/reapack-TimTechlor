@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<index version="1" name="TimTechlor ReaScripts" commit="4c8fe748368f61225eb2c66144b11b54a111346d">
+<index version="1" name="TimTechlor ReaScripts" commit="0e1c97a22244660ebff2f2a7a9fc6dfa378150dc">
   <category name="MIDI Tools/TT-303PATGEN">
     <reapack name="TT-303PATGEN Print Song Chain.lua" type="script" desc="TT-303PATGEN Print Song Chain">
       <metadata>
@@ -1076,6 +1076,18 @@ Historie: Earlier first release: spectral ducking, 3 zones, SC pre-EQ, lookahead
         <source>https://github.com/timtechlor/reapack-TimTechlor/raw/4c8fe748368f61225eb2c66144b11b54a111346d/Mix%20Tools/TT-FREIRAUM-MINI/tt-freiraum-mini.jsfx</source>
         <source file="img/tt-ui-options/freiraummini-front.png">https://github.com/timtechlor/reapack-TimTechlor/raw/4c8fe748368f61225eb2c66144b11b54a111346d/Mix%20Tools/TT-FREIRAUM-MINI/img/tt-ui-options/freiraummini-front.png</source>
         <source file="tt-freiraum-mini-manual.html">https://github.com/timtechlor/reapack-TimTechlor/raw/4c8fe748368f61225eb2c66144b11b54a111346d/Mix%20Tools/TT-FREIRAUM-MINI/tt-freiraum-mini-manual.html</source>
+      </version>
+      <version name="1.0.4" author="TimTechlor" time="2026-12-04T21:10:18Z">
+        <changelog><![CDATA[1.0.4 - FIX: a change of the band edges (HP/LP) or the mode that arrives while a spectral hop is being processed is now applied to the detector as soon as the hop ends; before, the detector could stay on the old band edges until the next slider move. The engine is again identical to TT-FREIRAUM. No parameter or saved-data changes.
+1.0.3 - Shared UI-kit corrections and one fix, no sound or parameter changes: the LEARN average and the band activity value now snap to zero below a tiny threshold, so they cannot linger as denormal numbers after a long silence; image buffer number inside the documented range, value bars and drawn curves guarded against division by zero, a double-click that ends a drag resets the drag state, curve data and the stored preset-bank header checked more strictly when a state is loaded, theme command word compared exactly. Saved data is unchanged.
+1.0.2 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
+1.0.1 - FIX: CURVE, CURSOR and HINTS report the slider change to the host, so undo and automation see the switch.
+1.0.0 - First public release (Drop 06 of Acid Season), together with TT-FREIRAUM 1.0.0. FIT and AUTO now count only the time the window is open.
+0.10.0 - NEW front from a survey of eight AI agents. Display: the band is the only bright area, the sidechain is highlighted where it crosses THRESH, a triangle marks its recent peak, optional CURVE (reduction per frequency) and CURSOR (levels at the mouse), a HINTS line explains the control under the mouse. Band: drag the edges or tabs (Shift = third octaves, double-click = default), drag inside the band sideways to move it or up/down for THRESH, mouse wheel for the width, drag on empty space to draw a new band, quick chips SUB/KICK/BASS/MUD/VOX/AIR/FULL, FIT sets the band from the sidechain, AUTO sets THRESH from it (also double-click on the THRESH line). Controls: AMOUNT is the main knob with a live reduction ring; EASY lets AMOUNT set speed and range too; SPEED labels DRUM/PAD, can be split into attack and release, SYNC sets the release from the project tempo (1/32 to 1/4); RANGE (how far above THRESH until full ducking), MIX and OUT are now on the front; LOOK starts at 4 ms. DELTA and SC LISTEN latch on a click and act only while held on a long press, and a bar in the header shows that you are not hearing the normal output. Header: A/B compare, PIN keeps the band when loading presets. Presets named by job (Kick > Bass, Vocal > Pad ...) with a description in the HINTS line. Sidechain box: latency, reduction with a 3 s history and peak, a short setup guide while no sidechain arrives. Audio engine unchanged.
+0.9.0 - First version: one-band spectral ducking on the TT-FREIRAUM engine. AMOUNT, THRESH and SPEED (attack and release on one knob), HP/LP band edges as knobs and as handles in the spectrum, LOOK, SENS (-24 to +24 dB for quiet sidechains), DELTA, SC LISTEN, sidechain over channels 3/4 or the GMEM link, 9 factory presets, AUTO FIT and tooltips.]]></changelog>
+        <source>https://github.com/timtechlor/reapack-TimTechlor/raw/0e1c97a22244660ebff2f2a7a9fc6dfa378150dc/Mix%20Tools/TT-FREIRAUM-MINI/tt-freiraum-mini.jsfx</source>
+        <source file="img/tt-ui-options/freiraummini-front.png">https://github.com/timtechlor/reapack-TimTechlor/raw/0e1c97a22244660ebff2f2a7a9fc6dfa378150dc/Mix%20Tools/TT-FREIRAUM-MINI/img/tt-ui-options/freiraummini-front.png</source>
+        <source file="tt-freiraum-mini-manual.html">https://github.com/timtechlor/reapack-TimTechlor/raw/0e1c97a22244660ebff2f2a7a9fc6dfa378150dc/Mix%20Tools/TT-FREIRAUM-MINI/tt-freiraum-mini-manual.html</source>
       </version>
     </reapack>
   </category>
