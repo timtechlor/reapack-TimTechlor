@@ -6,8 +6,8 @@
 <title>TT-KICKSHAPE Manual – Drawable Volume &amp; Sidechain Shaper for REAPER</title>
 <meta name="description" content="Reference manual for TT-KICKSHAPE, a free drawable volume and sidechain shaper JSFX for REAPER: a curve editor with 8 slots, 22 presets and one-click ducking shapes the volume, triggered by host beat, MIDI note, audio transient or a free clock. Includes a 3-band Linkwitz-Riley split, a low-pass target and the curve as MIDI CC output.">
 <meta name="tt-doc-name" content="TT-KICKSHAPE">
-<meta name="tt-doc-version" content="1.0.3">
-<meta name="tt-doc-date" content="2026-12-03">
+<meta name="tt-doc-version" content="1.0.4">
+<meta name="tt-doc-date" content="2026-12-04">
 <link rel="canonical" href="https://timtechlor.de/docs/tt-kickshape-manual.html">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="author" content="Tim Techlor">
@@ -26,7 +26,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="TT-KICKSHAPE — User Manual">
-<meta property="article:modified_time" content="2026-12-03">
+<meta property="article:modified_time" content="2026-12-04">
 <meta property="article:author" content="Tim Techlor">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="TT-KICKSHAPE Manual – Drawable Volume &amp; Sidechain Shaper for REAPER">
@@ -45,8 +45,8 @@
    "description": "Reference manual for TT-KICKSHAPE, a free drawable volume and sidechain shaper JSFX for REAPER: a curve editor with 8 slots, 22 presets and one-click ducking shapes the volume, triggered by host beat, MIDI note, audio transient or a free clock. Includes a 3-band Linkwitz-Riley split, a low-pass target and the curve as MIDI CC output.",
    "url": "https://timtechlor.de/docs/tt-kickshape-manual.html",
    "mainEntityOfPage": "https://timtechlor.de/docs/tt-kickshape-manual.html",
-   "datePublished": "2026-12-03",
-   "dateModified": "2026-12-03",
+   "datePublished": "2026-12-04",
+   "dateModified": "2026-12-04",
    "inLanguage": "en",
    "image": "https://timtechlor.de/docs/img/og-tt-kickshape.png",
    "author": { "@id": "https://timtechlor.de/#artist" },
@@ -54,7 +54,7 @@
    "keywords": "REAPER volume shaper, sidechain without compressor, kickstart alternative, LFOTool alternative, trance gate JSFX, drawable curve ducking, MIDI CC LFO REAPER, JSFX",
    "isPartOf": { "@id": "https://timtechlor.de/docs/#collection" },
    "about": { "@id": "https://timtechlor.de/docs/tt-kickshape-manual.html#software" },
-   "version": "1.0.3"
+   "version": "1.0.4"
   },
   {
    "@type": "SoftwareApplication",
@@ -62,7 +62,7 @@
    "name": "TT-KICKSHAPE",
    "applicationCategory": "MultimediaApplication",
    "operatingSystem": "Windows, macOS, Linux (REAPER 6 or newer)",
-   "softwareVersion": "1.0.3",
+   "softwareVersion": "1.0.4",
    "description": "JSFX plug-in for REAPER that shapes the volume with a drawable curve: sidechain pumping without a compressor, trance gates and tremolos, triggered by host beat, MIDI note, audio transient or a free clock, with a 3-band split, a low-pass target and the curve as MIDI CC.",
    "author": { "@id": "https://timtechlor.de/#artist" },
    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
@@ -497,7 +497,7 @@ h3 .ctl, th .ctl, .ttp .ctl { border: 0; color: inherit !important; background: 
       <div class="stage"><div class="wordmark" style="--wm-n:12" role="img" aria-label="TT-KICKSHAPE">TT-KICKSHAPE</div></div>
       <div class="intro">
         <h1>TT-KICKSHAPE — User Manual</h1>
-        <div class="meta">JSFX plug-in for REAPER // Version 1.0.3 // TimTechlor</div>
+        <div class="meta">JSFX plug-in for REAPER // Version 1.0.4 // TimTechlor</div>
         <p class="lead">TT-KICKSHAPE draws the volume. A curve you edit with the mouse is played back on every trigger — by the host beat, a MIDI note, an audio transient or a free clock — and multiplies the signal. That is sidechain pumping without a compressor, a trance gate, a tremolo or a swell, sample-accurate for beat and MIDI triggers, with a separate depth per frequency band and the curve available as MIDI CC.</p>
       </div>
     </div>
@@ -542,7 +542,7 @@ exact timing and no detector in the way.</p>
 <pre><code>trigger  →  curve phase 0..1  →  c = curve(phase)
 gain = max( 1 − DEPTH · (1 − c'), floor )     c' = c, or 1 − c with INVERT
 gain → 1-pole SMOOTH → multiplies the signal (or one band, or a low-pass cutoff)</code></pre>
-<figure class="shot"><img src="img/tt-ui-options/kickshape-front.png" alt="Current suite front at 125% UI size, version 1.0.3"><figcaption>Current front in v1.0.3, at the default UI size of 125%.</figcaption></figure>
+<figure class="shot"><img src="img/tt-ui-options/kickshape-front.png" alt="Current suite front at 125% UI size, version 1.0.4"><figcaption>Current front in v1.0.4, at the default UI size of 125%.</figcaption></figure>
 
 </div>
 </section>
@@ -728,7 +728,7 @@ skirts: a sine 80 Hz with X1 = 150 Hz lies only 0.9 octaves below the crossover,
 
 <h3>FREQ view: the split by frequency</h3>
 <p><b class="ctl">FREQ</b> (title row of the curve panel, next to CURVE) replaces the curve editor by a frequency display from 20 Hz to 20 kHz, in the manner of multiband shaper plug-ins: the live spectrum of the input (grey), of the sidechain pins 3/4 (white line) and of the output after ducking (accent colour), and the three bands as coloured zones (LOW orange, MID green, HIGH pink). In each band a bar falls from the top with the current gain of that band, so you see which band ducks when. Muted bands and bands outside a solo are dimmed.</p>
-<p>The two white <b>crossover lines</b> are the split frequencies: drag the line with the mouse to move <code>X1</code> (40–400 Hz) or <code>X2</code> (400 Hz–8 kHz); right-click a line to return to 150 Hz or 2500 Hz. The lines keep a distance of at least 1.25 times between X1 and X2. The same values are on the X1 and X2 knobs below the plot, together with <code>3-BAND SPLIT</code>, the depth of each band and M / S. With the split off the zones stay visible but dimmed, and the audio is unchanged. The FREQ view is only a display: switching it on or off never changes the sound. The setting is saved with the project; the spectrum is only computed while FREQ is shown.</p>
+<p>The two white <b>crossover lines</b> are the split frequencies: drag the line with the mouse to move <code>X1</code> (40–400 Hz) or <code>X2</code> (400 Hz–8 kHz); right-click a line to return to 150 Hz or 2500 Hz. When you drag them, the lines keep a distance of at least 1.25 times between X1 and X2 (the two knobs below the plot can still be set to the same 400 Hz). The same values are on the X1 and X2 knobs below the plot, together with <code>3-BAND SPLIT</code>, the depth of each band and M / S. With the split off the zones stay visible but dimmed, and the audio is unchanged. The FREQ view is only a display: switching it on or off never changes the sound. The setting is saved with the project; the spectrum is only computed while FREQ is shown.</p>
 <figure class="shot"><img src="img/tt-kickshape/tt-kickshape-freq.png" alt="FREQ view: spectrum, three coloured band zones, live band gains and the two draggable crossover lines" width="1220" height="402"><figcaption><span class="tag">FREQ</span><b>FREQ view.</b> Spectrum, bands with live gain, crossover lines X1 / X2 and the band controls below.</figcaption></figure>
 <figure class="shot"><img src="img/tt-kickshape/tt-kickshape-freq-full.png" alt="Whole TT-KICKSHAPE front in the FREQ view with the 3-band split on" width="1258" height="884"><figcaption><span class="tag">FREQ</span><b>The whole front in the FREQ view.</b> The band panel at the bottom right holds the same controls as the strip under the plot.</figcaption></figure>
 <h3>Band LEN: different lengths per band</h3>
@@ -887,7 +887,11 @@ Older projects and style blocks remain readable; projects that predate UI SIZE u
 </section>
 <section class="ch">
 <h2 id="changelog"><span class="num">16</span><span class="t">Changelog</span></h2>
-<div class="chb"><h3>1.0.3 — Name as image</h3><ul><li>The product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.</li></ul>
+<div class="chb">
+<h3>1.0.4 — Review fixes</h3>
+<ul><li>SC SOLO is switched off whenever a project state, a REAPER preset or an undo step is loaded into a running instance.</li><li>The transient detector no longer fires at once when the sidechain source is taken over at start or when AUTO falls back from SC 3/4 to the main input.</li><li>Switching TRIGGER MODE also stops a curve run that is still going.</li><li>The segment buttons show the rounded value for fractional automation; WAVE closes its last column while only the ducked output rings; the GAIN tooltip no longer covers the IN label; the WAVE and DUCKED tooltips say CURVE view only.</li></ul>
+<h3>1.0.3 — Name as image</h3>
+<ul><li>The product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.</li></ul>
 <h3>1.0.2 — Review fixes</h3>
 <ul><li>The comment on the finite-value check matches the range test in the code. Sound is unchanged.</li></ul>
 </div>
@@ -897,7 +901,7 @@ Older projects and style blocks remain readable; projects that predate UI SIZE u
 </div>
 <canvas class="px-wave" aria-hidden="true"></canvas>
 <footer>
-  <div class="wrap"><div><b>TT-KICKSHAPE v1.0.3</b> — JSFX plug-in for REAPER · Tim Techlor design series<br> Manual revision 1.0.3 · Free JSFX, installable via the TimTechlor ReaPack repository · License: MIT</div><a class="totop" href="#top">Back to top</a></div>
+  <div class="wrap"><div><b>TT-KICKSHAPE v1.0.4</b> — JSFX plug-in for REAPER · Tim Techlor design series<br> Manual revision 1.0.4 · Free JSFX, installable via the TimTechlor ReaPack repository · License: MIT</div><a class="totop" href="#top">Back to top</a></div>
 </footer>
 <dialog class="shot-modal" aria-label="Screenshot">
   <button type="button" class="close" aria-label="Close" title="Close (Esc)">&times;</button>

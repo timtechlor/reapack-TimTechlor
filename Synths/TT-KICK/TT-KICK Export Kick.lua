@@ -1,28 +1,27 @@
 -- ============================================================
--- TT-KICK Export Kick (v0.7.1)
+-- TT-KICK Export Kick (version 1.1.4)
 -- TimTechlor / TT-KICK Kick Machine
 --
 -- Rendert einen Kick der ausgewaehlten Spur in ein Audio-Item -
 -- das REAPER-native "Export by drag&drop" (PLAN.md § 4.3): das
 -- WAV-Item kann direkt weiterverwendet oder aus dem Projekt
--- gezogen werden. Geschwister-Skript zu "TT-PHALYX Save Bank.lua":
+-- gezogen werden. As with the other actions of the suite:
 -- JSFX kann Dateien lesen, aber nicht rendern - diese Aktion
 -- steuert deshalb REAPER selbst.
 --
 -- Mechanik: ein temporaeres MIDI-Item feuert ueber die Export-
--- Range eine Note (Pitch = PG_ROOT-Mirror slider63), dann rendert
+-- Range eine Note (Pitch = Root-Mirror-Parameter), dann rendert
 -- die native Aktion "Item: apply track/take FX to items"
 -- (Command 40209) das Item in-place durch die Spur-Kette. Der
 -- neue Take heisst TTKICK_<preset>.wav; der Preset-Index kommt
--- aus dem Mirror slider64. Range = bestehende Time Selection,
+-- aus dem Preset-Mirror-Parameter. Range = bestehende Time Selection,
 -- sonst 4 Takte (16 Viertelnoten) ab Edit-Cursor.
 --
 -- v0.7.1 (Findings 8/9): der Render-Rumpf laeuft in xpcall -
 -- PreventUIRefresh und der Undo-Block werden auch im Fehlerfall
 -- geschlossen, die Item-Auswahl des Nutzers wird vorher gemerkt
--- und restauriert. Mirror-Reads (Param 62/63) laufen nur, wenn
--- die FX-Kette wirklich > 63 Parameter meldet - sonst Fallback
--- ROOT 36 / Preset "kick".
+-- und restauriert. Die Mirror-Parameter werden per NAME gesucht (s. u.);
+-- ohne Treffer gilt der Fallback ROOT 36 / Preset "kick".
 -- Die Mirror-Parameter werden per NAME gesucht ("Root note (Lua mirror)",
 -- "Preset index (Lua mirror)"); REAPER zaehlt die Parameter fortlaufend.
 --
@@ -30,7 +29,7 @@
 -- Actions -> "TT-KICK Export Kick".
 -- ============================================================
 
--- v0.9.4: INIT + 44 Werks-Presets (Index = slider64, gleiche Reihenfolge wie psetName)
+-- Stand 1.1.4: INIT + 44 Werks-Presets (Index = slider64, gleiche Reihenfolge wie psetName)
 local PRESETS = {
   "INIT", "909 TIGHT", "909 PUNCH", "909 DEEP", "909 SOFT", "808 SUB",
   "808 LONG", "808 PUNCHY", "HARD TECHNO", "HARDER", "HARDCORE",
@@ -87,6 +86,11 @@ local function renderCore(tr, root, rs, re_, preset)
       reaper.GetSetMediaItemTakeInfo_String(atake, "P_NAME",
         "TTKICK_" .. preset .. ".wav", true)
       ok = true
+    end
+    -- 1.1.4: without an audio take, remove the temporary MIDI item again (otherwise it fires a kick on every playback)
+    if not ok and reaper.ValidatePtr(item, "MediaItem*") then
+      local t0 = reaper.GetActiveTake(item)
+      if t0 and reaper.TakeIsMIDI(t0) then reaper.DeleteTrackMediaItem(tr, item); rendered = nil end
     end
     return ok, rendered
   end, function(e) return e end)
@@ -159,8 +163,9 @@ local function main()
     rs, re_ = s0, s1
   else
     rs = curPos
-    local qn = reaper.TimeMap_timeToQN(0, rs)
-    re_ = reaper.TimeMap_QNToTime(0, qn + 16)   -- 4 Takte in 4/4
+    local qn = reaper.TimeMap2_timeToQN(0, rs)         -- 1.1.4: TimeMap_* has no project argument, TimeMap2_* does
+    re_ = reaper.TimeMap2_QNToTime(0, qn + 16)         -- 4 bars in 4/4
+    if not re_ or re_ <= rs then re_ = rs + 4.0 end    -- safeguard: never a range that ends before it starts
     reaper.GetSet_LoopTimeRange(true, false, rs, re_, false)
   end
 

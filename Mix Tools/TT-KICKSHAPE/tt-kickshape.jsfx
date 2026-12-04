@@ -1,8 +1,7 @@
-desc:TT-KICKSHAPE Volume Shaper 1.0.3
+desc:TT-KICKSHAPE Volume Shaper 1.0.4
 // @description TT-KICKSHAPE - Drawable volume / sidechain shaper (VolumeShaper / LFOTool / Kickstart style)
 // @author TimTechlor
-// @version 1.0.3
-// Historie: Manual und Screenshots dieser Version nachgezogen (2026-11-22).
+// @version 1.0.4
 // @link Manual https://timtechlor.de/docs/tt-kickshape-manual.html
 // @license MIT
 // @tags sidechain ducking pump volume shaper gate envelope lfo curve trance-gate
@@ -31,6 +30,13 @@ desc:TT-KICKSHAPE Volume Shaper 1.0.3
 //   mute, solo and curve length per band; a FREQ view with spectrum, live band gain and draggable crossovers; sidechain level
 //   meters and SC SOLO to hear what the detector hears; a waveform view with the ducked output; the curve as MIDI CC output.
 // @changelog
+//   1.0.4 - Code review fixes (04.12.2026).
+//     - FIX: SC SOLO is switched off whenever a project state, a REAPER preset or an undo step is loaded into a running instance, as the tooltip and manual promise.
+//     - FIX: the transient detector no longer fires at once when the sidechain source is taken over at start or when AUTO falls back from SC 3/4 to the main input; the start-disarm and the -6 dB re-arm stay in force.
+//     - FIX: switching TRIGGER MODE now also stops a curve run that is still going, so switching back to MIDI or AUDIO no longer ducks without a trigger.
+//     - FIX: the segment buttons (TRIG MODE, TARGET, ...) show the rounded value for fractional automation, like the audio does.
+//     - FIX: WAVE closes its last column also while only the ducked output is still ringing; the GAIN tooltip no longer covers the IN label; WAVE and DUCKED tooltips say CURVE view only.
+//     - Comments corrected (band lengths in the user preset, lookahead limit). No parameter or saved-data changes.
 //   1.0.3 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
 //   1.0.2 - FIX: the comment on the finite-value check matches the range test in the code. Sound unchanged.
 //   1.0.1 - Robustness and thread hygiene (code review 09.11.2026). No parameter, sound or saved-data changes.
@@ -152,7 +158,8 @@ slider55:0<0,7,1>-Q STATE (ro)
 slider56:0<0,20,1>-Q CMD
 slider57:0<0,2,1{AUTO,MAIN,SC PINS 3/4}>-DETECT SOURCE
 slider58:1<0,9,1>-UI Color
-// 0.8.0: Ansicht, Wellenform, Band-Laengen (versteckt, im Projekt gespeichert; nicht im Anwender-Preset, Layout der Bank bleibt)
+// 0.8.0: view + waveform (59/60): hidden, project only, not in the user preset.
+// Band lengths (61..63): hidden, saved in the project and, since 0.8.0, also in the user preset (spare words 838/839, ks_pbCapture/ks_pbApply); the bank layout stays 840 words.
 slider59:0<0,1,1{FULL,SIMPLE}>-VIEW
 slider60:1<0,1,1{OFF,ON}>-WAVEFORM
 slider61:100<10,100,0.1>-BAND LEN LOW
@@ -494,9 +501,9 @@ tth_gmb == 0 ? ( tth_gmb = 5190; );
 function tt_testok() ( gmem[tth_gmb - 1] == 20261001; );
 function tth_testcmd() (
   tth_gm = gmem[tth_gmb];
-  tth_gm == 1 ? ( tth_open = 1; gmem[tth_gmb] = 0; )
-  : tth_gm == 2 ? ( tth_open = 0; gmem[tth_gmb] = 0; )
-  : tth_gm == 3 ? (
+  tth_gm === 1 ? ( tth_open = 1; gmem[tth_gmb] = 0; )
+  : tth_gm === 2 ? ( tth_open = 0; gmem[tth_gmb] = 0; )
+  : tth_gm === 3 ? (
       tth_f1sz = max(-4, min(8, floor(gmem[tth_gmb + 1]))); tth_f2sz = max(-4, min(8, floor(gmem[tth_gmb + 2])));
       gmem[tth_gmb + 3] >= 0 ? (
         tth_ctgt = max(0, min(2, floor(gmem[tth_gmb + 3])));
@@ -506,7 +513,7 @@ function tth_testcmd() (
       : gmem[tth_gmb + 7] == -2 ? ( tth_f1on = 0; tth_f2on = 0; tth_bgon = 0; tth_f1sz = 0; tth_f2sz = 0; tth_apply(tth_cur); );
       gmem[tth_gmb] = 0;
     )
-  : tth_gm == 4 ? (
+  : tth_gm === 4 ? (
       gmem[tth_gmb + 10] = tth_f1sz; gmem[tth_gmb + 11] = tth_f2sz;
       gmem[tth_gmb + 12] = tth_f1on; gmem[tth_gmb + 13] = tth_f1R; gmem[tth_gmb + 14] = tth_f1G; gmem[tth_gmb + 15] = tth_f1B;
       gmem[tth_gmb + 16] = tth_f2on; gmem[tth_gmb + 17] = tth_f2R; gmem[tth_gmb + 18] = tth_f2G; gmem[tth_gmb + 19] = tth_f2B;
@@ -514,11 +521,11 @@ function tth_testcmd() (
       gmem[tth_gmb + 24] = tth_tipoff;
       gmem[tth_gmb + 25] = tth_uisize; gmem[tth_gmb + 26] = tth_panx; gmem[tth_gmb + 27] = tth_pany;
       gmem[tth_gmb + 28] = tth_ctgt; gmem[tth_gmb + 29] = SC; gmem[tth_gmb + 30] = tth_cur;
-      gmem[tth_gmb + 33] = tth_autooff;      // 10.10.2026 (31/32 belegt S3 PRE)
+      gmem[tth_gmb + 33] = tth_autooff;      // 10.10.2026 (31/32 occupied elsewhere)
       gmem[tth_gmb + 35] = gfx_w; gmem[tth_gmb + 36] = gfx_h; gmem[tth_gmb + 37] = tth_vbar + 2*tth_hbar;   // 10.10.2026: Fenstermass und Scrollleisten (Test)
       gmem[tth_gmb] = 0;
     )
-  : tth_gm == 5 ? (
+  : tth_gm === 5 ? (
       gmem[tth_gmb + 10] = tth_cr(tth_dmR, tth_dmG, tth_dmB, tth_pnR, tth_pnG, tth_pnB);
       gmem[tth_gmb + 11] = tth_cr(tth_ikR, tth_ikG, tth_ikB, tth_pnR, tth_pnG, tth_pnB);
       gmem[tth_gmb + 12] = tth_cr(tth_alR, tth_alG, tth_alB, tth_pnR, tth_pnG, tth_pnB);
@@ -528,10 +535,10 @@ function tth_testcmd() (
       gmem[tth_gmb + 16] = tth_cr(accR, accG, accB, tth_bgR, tth_bgG, tth_bgB);
       gmem[tth_gmb] = 0;
     )
-  : tth_gm == 6 ? ( tth_apply(max(0, min(9, floor(gmem[tth_gmb + 1])))); gmem[tth_gmb] = 0; )
-  : tth_gm == 7 ? ( tth_tipoff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; gmem[tth_gmb] = 0; )
-  : tth_gm == 8 ? ( tth_size(gmem[tth_gmb + 1]); gmem[tth_gmb] = 0; )
-  : tth_gm == 9 ? ( tth_autooff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; !tth_autooff ? tth_afreq = 1; gmem[tth_gmb] = 0; );      // 10.10.2026: AUTO FIT setzen (1 = an)
+  : tth_gm === 6 ? ( tth_apply(max(0, min(9, floor(gmem[tth_gmb + 1])))); gmem[tth_gmb] = 0; )
+  : tth_gm === 7 ? ( tth_tipoff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; gmem[tth_gmb] = 0; )
+  : tth_gm === 8 ? ( tth_size(gmem[tth_gmb + 1]); gmem[tth_gmb] = 0; )
+  : tth_gm === 9 ? ( tth_autooff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; !tth_autooff ? tth_afreq = 1; gmem[tth_gmb] = 0; );      // 10.10.2026: set AUTO FIT (1 = on)
 );
 
 // ---------- P25: Host-Meldungen aus @gfx (gemessen in REAPER, _shared/spikes/spk_hostnotify) ----------
@@ -1260,7 +1267,7 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
     i = 0;
     while (ok && i < sw) (
       k = 0; file_var(0, k);
-      ok = (k < 0 && i - k <= sw) || (k > 0 && i + k <= sw);
+      ok = k === floor(k) && k !== 0 && abs(k) <= sw - i;
       i0 = i; i += ok ? abs(k) : 0;
       (ok && k > 0) ? ( ok = file_mem(0, tt_pb_buf + i0, k) == k; );   // Review 11.10.2026. Historie: file_mem(0, tt_pb_buf + i0, k);
     );
@@ -1314,7 +1321,7 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
       abs(m - TTPB_MAGIC) < 256 ? (
         ver = 0; nu = 0; sw = 0; cu = 0; ck = 0;
         file_var(0, ver); file_var(0, nu); file_var(0, sw); file_var(0, cu); file_var(0, ck);
-        (ver == 1 && nu >= 1 && nu <= tt_pb_nusr && sw >= 1 && sw <= tt_pb_wps) ? (   // P22: Alt-Chunk mit weniger Anwender-Slots bleibt ladbar (Rest = leer)
+        (ver === 1 && nu === floor(nu) && nu >= 1 && nu <= tt_pb_nusr && sw === floor(sw) && sw >= 1 && sw <= tt_pb_wps) ? (   // P22: an old chunk with fewer user slots stays loadable (rest = empty)
           // P24: Slots, die der Chunk nicht mitbringt (nu < tt_pb_nusr), ausdruecklich leeren - sonst blieben die
           // Presets der bisherigen Instanz in den hinteren Slots stehen.
           ok = 1; j = nu;
@@ -1363,7 +1370,7 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
                 // exakt v1: ein unbekannter Spaeter-Block wird nicht fehlinterpretiert
                 // (der Zeiger bleibt dann stehen - der Stil-Block ist der letzte im Chunk,
                 // beim naechsten Speichern wird er ohnehin neu geschrieben)
-                (v2 == 1 || v2 == 2 || v2 == 3 || v2 == 4) ? (       // P23: v2 = v1 + ein Wert dahinter (tth_tipoff); 10.10.2026: v4 = v3 + tth_autooff (Historie: v2 == 1 || v2 == 2 || v2 == 3)
+                (v2 === 1 || v2 === 2 || v2 === 3 || v2 === 4) ? (       // P23: v2 = v1 + one value behind it (tth_tipoff); 10.10.2026: v4 = v3 + tth_autooff (history: v2 == 1 || v2 == 2 || v2 == 3)
                   file_var(0, tth_f1sz); file_var(0, tth_f2sz);
                   file_var(0, tth_f1on); file_var(0, tth_f1R); file_var(0, tth_f1G); file_var(0, tth_f1B);
                   file_var(0, tth_f2on); file_var(0, tth_f2R); file_var(0, tth_f2G); file_var(0, tth_f2B);
@@ -1386,7 +1393,7 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
                     m3 = 0; file_var(0, m3);
                     abs(m3 - TTPB_MAG3) < 256 ? (
                       v3 = 0; mk = 0; file_var(0, v3); file_var(0, mk);
-                      tt_pb_stk = (v3 == 1 && mk > 0.5) ? 1 : 0;
+                      tt_pb_stk = (v3 === 1 && mk > 0.5) ? 1 : 0;
                     );
                   );
                   tth_edit=0; tth_cdrag=0; tth_sdrag=0; tth_stini=0;
@@ -2169,7 +2176,7 @@ UKIT_VER    = 8;     // Kit-Version (uikit_ver() liefert dieselbe Zahl); v8: 23.
 CRV_MAXPTS  = 32;    // max. Punkte je Kurve
 CRV_SIZE    = 98;    // Slots je Kurve: [0]=n, [1]=frei, dann 3 Werte je Punkt (x, y, Spannung)
 CRV_MINDX   = 0.002; // Mindestabstand zweier Punkte in x (beim Setzen/Ziehen)
-UK_IMG      = 1000;  // Bildpuffer-Nummer fuer den gecachten Grund (uikit_ground2); Produkte meiden 1000
+UK_IMG      = 126;   // image buffer inside the documented range 0..127 (rule 44); 127 = wordmark, 126 free
 // Akzent-Vorbelegung auch schon zur Initzeit (uikit_begin holt sie sonst nach)
 (accR == 0 && accG == 0 && accB == 0) ? ( accR = 0.224; accG = 1.000; accB = 0.078; );
 
@@ -2322,7 +2329,7 @@ function curve_move(base, idx, x, y) local(n, p, lo, hi, ox, oy, res) (
 
 // Serialisierung (@serialize): CRV_SIZE Slots kopieren
 function curve_save(base, dst) ( memcpy(dst, base, CRV_SIZE); );
-function curve_load(base, src) ( memcpy(base, src, CRV_SIZE); );
+function curve_load(base, src) ( memcpy(base, src, CRV_SIZE); base[0] = min(CRV_MAXPTS, max(2, floor(base[0]))); );   // no loop(-1) from damaged data
 
 // ---------- Optik-Bausteine (v2) ----------
 
@@ -2549,7 +2556,7 @@ function ukf_kctl(id, cx, cy, r, val, vmn, vmx, def, st) local(nv, hot, sh, dv) 
 function ukf_knob(id, cx, cy, r, val, vmn, vmx, def, st) local(nv, t, t0, ta, tb, act, rb, a, k, ax, ay) (
   nv = ukf_kctl(id, cx, cy, r, val, vmn, vmx, def, st);
   act = ukf_khot;
-  t = ukf_cl01((nv - vmn)/(vmx - vmn));
+  t = vmx > vmn ? ukf_cl01((nv - vmn)/(vmx - vmn)) : 0;
   t0 = (vmn < 0 && vmx > 0 && abs(def) < 0.0001) ? (0 - vmn)/(vmx - vmn) : 0;
   ta = min(t, t0); tb = max(t, t0);
   rb = r - 6;
@@ -2596,7 +2603,7 @@ function ukf_hsl(id, x, y, w, h, val, vmn, vmx, def, st) local(nv, hot, t, sh, c
     nv = min(vmx, max(vmn, nv));
     mouse_wheel = 0;
   );
-  t = ukf_cl01((nv - vmn)/(vmx - vmn));
+  t = vmx > vmn ? ukf_cl01((nv - vmn)/(vmx - vmn)) : 0;
   act = hot || dragId == id;
   cy = y + h*0.5;
   gfx_set(1, 1, 1, 0.08); xrrect(x, cy - 2, w, 4, 2, 1);
@@ -3043,7 +3050,7 @@ function curve_edit(id, x, y, w, h, base, gridX, gridY, phase)
     d <= best ? ( best = d; hit = i; );
     i += 1;
   );
-  nxv = (mX - x)/w; nyv = 1 - (mY - y)/h;
+  nxv = w > 0 ? (mX - x)/w : 0; nyv = h > 0 ? 1 - (mY - y)/h : 0;
   sx = (gridX > 0 && !sh) ? floor(nxv*gridX + 0.5)/gridX : nxv;      // Raster-Einrasten (Shift = frei)
   sy = (gridY > 0 && !sh) ? floor(nyv*gridY + 0.5)/gridY : nyv;
   uiRClk && hov && hit >= 0 ? (
@@ -3060,7 +3067,7 @@ function curve_edit(id, x, y, w, h, base, gridX, gridY, phase)
       curve_del(base, uk_cAdd);
       seg = curve_seg(base, min(1, max(0, nxv)));
       base[4 + 3*seg] = 0;
-      uk_cAdd = -1; clickWait = 0; chg = 1;
+      uk_cAdd = -1; clickWait = 0; dragId = -1; uk_cMode = 0; chg = 1;
     )
     : hit >= 0 ? (
       dragId = id; uk_cMode = 1; uk_cIdx = hit; uk_cAdd = -1;
@@ -3185,6 +3192,7 @@ uk_iniB != 1 ? ( uk_iniB = 1; uk_bDbl = -1; uk_bLast = -1; uk_bV = 0; uk_sLast =
 function bars_edit(id, x, y, w, h, base, n, vmn, vmx, def, cursor)
   local(chg, i, bw, idx, v, hov, k, a, b, va, vb, top, ib, y0, y1, bl) (
   chg = 0;
+  n = max(1, n);   // rule 17: no idx = -1 / base[-1]
   bw = w/n;
   hov = inBox(x, y, w, h);
   idx = min(n - 1, max(0, floor((mX - x)/bw)));
@@ -3264,6 +3272,7 @@ function bars_edit(id, x, y, w, h, base, n, vmn, vmx, def, cursor)
 // cursor = laufender Schritt oder -1. Rueckgabe 1 bei Aenderung.
 function steps_row(id, x, y, w, h, base, n, cursor) local(chg, i, bw, idx, hov, a, b, k, on) (
   chg = 0;
+  n = max(1, n);   // rule 17: no idx = -1 / base[-1]
   bw = w/n;
   hov = inBox(x, y, w, h);
   idx = min(n - 1, max(0, floor((mX - x)/bw)));
@@ -3807,7 +3816,7 @@ strcpy(#ttwm_f, "WWO49::::82K357777777777541O5:::::61D245666666666541WK57772WWEW
 strcat(#ttwm_f, "8888888888888886AE6<<<6N<<<<V;;;;;;;;8;;;;5F6;;;6A<<<<Q3;;;;;;;:9;;;;3G8;;;;;;;;;;;;;;;;8C;;;;;;;;;;;;;;;;;;;;3D3;;;;4B9;;;9T5;;;;2B3;;;;;;;;;;;;;;;;8AE35553N5555H444444444442A88888884178887F48884A6666Q288888882288885G2888888888888888882B888888888888888888882D48887C388881R144444C266666666666666665AE8Z8N[H555555555553A]<2A2>Z<E8Z8A[Q4]:B5[9H6;===============1A>>>>>>>>>>>>>>>>>>>>4C5[4D;Z=D;j4C4>>>>>>>>>>>>>>>>;AE6;;;6N;;;;H444444444442A;;;;91C5;;;;5D6;;;6A;;;;Q3;;;;7D8;;;;2I12222222225;<<<4A::::K8:::3C9;;;9E3;;;;4C8;;;;;;;;;;;;;;;;;6E1111111111111111BE6;;;6N;;;;V;;;;F6;;;;5C6;;;6A9:::1J8:::2@3;;;9F9;;;;2C57772J48884A;;;;K8;;;3B6;;;;1F6;;;;1B8;;;;;;;;;;;;;;;7WBE8Z8N[V[F1=Z>2B8Z8A=Z91H6[2@4Z;F3>Z<C:Z;2H3=Z6A[K;Z4A1>Z9G1>Z9B;Z744444444431WCE48884N8888V8888G388884B48884A59999999999999999998A28886G488883B499999999999999999992A8888K68882A388881H58887B68882Q888888888888888888");
 strcat(#ttwm_f, "882E6;;;6N;;;;V;;;;H4;;;;6A6;;;6B9;;;;;;;;;;;;;;;;;1A3;;;9H7;;;;4B8;;;;;;;;;;;;;;;;;5B;;;;K8;;;3@2;;;;5J:;;;8A8;;;3Q;;;;;;;;;;;;;;;;;;;;3E8Z8N[V[I;[3@8Z8B2=f>5B4Z;H1>Z=1A1<g9C[K;Z4@:Z=1J6[3@;Z4Ql4E8Z8N[V[I1>Z=18Z8C17=b=92C4Z;I4[:C6<>a>;4D[K;Z43[6L<Z<@;Z4Ql4");
 // __WORDMARK_END__
-strcpy(#tt_ver, "v1.0.3");   // P25: the ONE version place in the code (the front draws #tt_ver, check _shared/tt_version_check.py kickshape)
+strcpy(#tt_ver, "v1.0.4");   // P25: the ONE version spot in the code (the front draws #tt_ver)
 tth_sync(slider58);   // Farbschema (Werk = 1 CYAN) aus dem versteckten Slider, vor dem ersten Zeichnen
 
 // ---------------------------------------------------------------------
@@ -4527,7 +4536,7 @@ function ks_derive() local(q) (   // Review 13.10.2026 (F4): Historie: local(la,
 // ---------------------------------------------------------------------
 // Lookahead-Verzoegerung + gemeldete Latenz (P26 K4, Nachtrag 2): EINE Funktion, Aufruf aus @init, @slider und - nur wenn
 // sich der Wert geaendert hat (ks_laW != ks_laN) - aus @block, also nie in jedem Block neu (kein Ringleeren, kein
-// PDC-Neuaufbau im Leerlauf). Wert wie bis 0.6.2: AUDIO-Modus min(2047, round(LOOKAHEAD ms * srate/1000)) Samples, sonst 0.
+// PDC rebuild while idle). Value: AUDIO mode min(4095, round(LOOKAHEAD ms * srate/1000)) samples, else 0 (KC-06: rings 2 x 4096; up to 0.6.2 it was 2047).
 // Verzoegerung im @sample und pdc_delay aendern sich immer gemeinsam (nie eine Latenz ohne passende Verzoegerung).
 // Aenderungen ueber Parameter/Automation/Preset/Projekt-Laden wirken sofort (@slider), Aenderungen an der FRONT (aus @gfx
 // laeuft @slider nie, _shared/spikes/spk_hostnotify_results.txt) im naechsten Audioblock (@block). Verarbeitet REAPER das FX
@@ -4602,7 +4611,7 @@ ks_gLs = 1; ks_gRs = 1; ks_laN = 0; ks_wp = 0;
 ks_af0 = 1; ks_af1 = 1; ks_af2 = 1;
 KS_GS[0] = 1; KS_GS[1] = 1; KS_GS[2] = 1; KS_GS[3] = 1; KS_GS[4] = 1; KS_GS[5] = 1;
 // ks_armed = 0: ein beim Start schon lautes Signal loest nicht sofort aus, erst nach einer leisen Stelle (Wiederscharfschaltung)
-ks_env = 0; ks_armed = 0; ks_hold = 0; ks_scPk = 0; ks_useSC = 0; ks_useSCp = 0;
+ks_env = 0; ks_armed = 0; ks_hold = 0; ks_scPk = 0; ks_useSC = 0; ks_useSCp = -1;   // 1.0.4: -1 = source not taken over yet (the first takeover does not arm)
 ks_envRel = exp(0 - 1/(srate*0.010));
 ks_scDec = exp(0 - 1/(srate*0.5));
 // Historie (Review 13.10.2026, F4: seit B6 nie gelesen, der Meter-Abfall rechnet ks_mdecB je Block): ks_mdec = exp(0 - 1/(srate*0.3));
@@ -4848,7 +4857,7 @@ function ks_tog(n, x, y, w, h, lbl, tip) (
 // Auswahlknopf (Segment): setzt slider n auf idx
 function ks_seg(n, idx, x, y, w, h, lbl, tip) (
   gfx_setfont(5);
-  btn(x, y, w, h, slider(n) == idx, lbl) ? ( ks_set(n, idx); );
+  btn(x, y, w, h, floor(slider(n) + 0.5) == idx, lbl) ? ( ks_set(n, idx); );   // 1.0.4: snapped like in the audio part (automation can deliver in-between values)
   tt_hov(x, y, w, h, tip);
 );
 
@@ -5158,7 +5167,7 @@ ks_bpos = 0;
 ks_smpl += ks_lsb; ks_lsb = samplesblock;   // B6: Samplezaehler je Block (nur fuer die Test-Logs); im Sample gilt ks_smpl + ks_bpos
 ks_tok = tt_testok();
 ks_mode = min(3, max(0, floor(slider1 + 0.5)));   // 16.10.2026: Trigger-Modus ganzzahlig auswerten (Automation kann Zwischenwerte liefern); Historie: ks_mode = slider1;
-ks_mode != ks_modeP ? ( ks_pend = 0; ks_modeP = ks_mode; );   // P24: Moduswechsel verwirft einen vorgemerkten Trigger
+ks_mode != ks_modeP ? ( ks_pend = 0; ks_run = 0; ks_modeP = ks_mode; );   // P24: a mode change discards a pending trigger; 1.0.4: also a running curve run
 ks_perio = (ks_mode == 0 || ks_mode == 3);
 ks_playP = ks_play;
 ks_play = (play_state & 1) ? 1 : 0;
@@ -5412,8 +5421,13 @@ ks_mode == 2 ? (
   ks_scPk = max(ks_sca, ks_scPk*ks_scDec); ks_scPk < 0.000000000000001 ? ks_scPk = 0;   // B5: Denormale
   // Quelle: SC-Pins 3/4 (falls belegt: Pegel > -70 dB in den letzten 0.5 s oder in diesem Sample) oder Hauptsignal
   ks_useSC = ks_src == 2 ? 1 : ks_src == 1 ? 0 : (ks_scPk > 0.0003);
-  // Quellenwechsel (AUTO): Huellkurve verwerfen und scharf schalten, sonst geht der erste SC-Impuls im Pegel der alten Quelle unter
-  ks_useSC != ks_useSCp ? ( ks_env = 0; ks_armed = 1; ks_useSCp = ks_useSC; );
+  // Source change (AUTO): discard the envelope; arm only on MAIN -> SC, otherwise the first SC pulse is lost in the level of the old source
+  ks_useSC != ks_useSCp ? (
+    ks_env = 0;
+    (ks_useSCp === 0 && ks_useSC) ? ( ks_armed = 1; );   // MAIN -> SC: the first SC pulse should trigger
+    (ks_useSCp === 1) ? ( ks_armed = 0; );                // SC -> MAIN (AUTO fall-back): armed again only after a quiet spot (-6 dB)
+    ks_useSCp = ks_useSC;                                 // 1.0.4: the first takeover after start (-1) does not change ks_armed
+  );
   ks_a = ks_useSC ? ks_sca : max(abs(ks_l), abs(ks_r));
   ks_env = max(ks_a, ks_env*ks_envRel); ks_env < 0.000000000000001 ? ks_env = 0;   // B5: Denormale
   ks_hold > 0 ? ( ks_hold -= 1; );
@@ -5461,7 +5475,7 @@ ks_wany && (ks_perio ? ks_inc > 0 : ks_run) ? (
 ) : (
   // Lauf zu Ende / Phase eingefroren: die angefangene Spalte abschliessen (sonst fehlt der letzte Peak dauerhaft)
   ks_wrun = 0;
-  (ks_wAcc > 0 || ks_wAccI > 0) ? (
+  (ks_wAcc > 0 || ks_wAccI > 0 || ks_wAccO > 0) ? (
     KS_WAVE[ks_wcP] = KS_WAVE[ks_wcP] > 0 ? KS_WAVE[ks_wcP]*0.5 + ks_wAcc*0.5 : ks_wAcc;
     KS_WAVI[ks_wcP] = KS_WAVI[ks_wcP] > 0 ? KS_WAVI[ks_wcP]*0.5 + ks_wAccI*0.5 : ks_wAccI;
     KS_WAVO[ks_wcP] = KS_WAVO[ks_wcP] > 0 ? KS_WAVO[ks_wcP]*0.5 + ks_wAccO*0.5 : ks_wAccO;
@@ -5577,7 +5591,7 @@ ks_ser == 1 ? (
   // K6 (Review 09.11.2026): file_mem meldet die tatsaechlich gelesenen Worte - ein beschnittener Chunk las sonst einen
   // Mischstand aus Kurven und PIDX ohne Meldung; dann sauber auf die Werksbelegung zurueck (ks_validate laeuft danach ohnehin).
   (file_mem(0, KS_SLOT, 8*CRV_SIZE) < 8*CRV_SIZE || file_mem(0, KS_PIDX, 8) < 8) ? ks_defaultSlots();
-  ks_rd ? ( ks_validate(); ks_pmodFix(); ks_dirty = 1; );   // P24: Stern "*" (editiert) nach dem Laden wiederherstellen
+  ks_rd ? ( ks_validate(); ks_pmodFix(); ks_dirty = 1; ks_scl = 0; );   // 1.0.4: SC SOLO is never loaded and is switched off after every load (also undo/preset into the running instance)   // P24: restore the star "*" (edited) after loading wiederherstellen
   // P25 (geprueft): REAPER-Undo spielt diesen Lesezweig in die LAUFENDE Instanz. Danach ist alles neu abgeleitet:
   // ks_dirty = 1 -> @block backt die LUT des aktiven Slots neu; Slider-Ableitungen laufen ohnehin in jedem @block (ks_derive);
   // KS_PMOD aus ks_pmodFix; keine Stimmen/Noten (Trigger sind Phasen, keine gehaltenen Noten); PRESET LOAD (Slider 44) ist
@@ -5660,7 +5674,7 @@ ks_gpname(KS_PIDX[ks_sel]);
 sprintf(#ks_ttl, "CURVE   SLOT %c   %s%s", 65 + ks_sel, #ks_pn, KS_PMOD[ks_sel] ? "*" : "");
 panel2(12, 64, 976, 322 + ks_dy, #ks_ttl);
 gfx_setfont(5);
-ks_tog(60, 828, 66, 66, 18, "WAVE", "Shows the waveform of the trigger signal behind the curve: in AUDIO mode the signal the detector listens to (see DETECT ON), else the input");
+ks_tog(60, 828, 66, 66, 18, "WAVE", "CURVE view only: shows the waveform of the trigger signal behind the curve: in AUDIO mode the signal the detector listens to (see DETECT ON), else the input");
 // 0.9.5: Editor-Ansicht CURVE / FREQ, SC SOLO (Erkennungssignal hoeren) und DUCKED (geduckte Wellenform)
 gfx_setfont(5);
 btn(472, 66, 54, 18, !ks_gfv, "CURVE") ? ks_set64(ks_vb & 2);
@@ -5670,7 +5684,7 @@ tt_hov(530, 66, 50, 18, "Frequency view: spectrum, the three bands with their li
 toggle(590, 66, 80, 18, ks_scl, "SC SOLO") ? ( ks_scl = ks_scl ? 0 : 1; );
 tt_hov(590, 66, 80, 18, "SC SOLO: listen to the detection signal instead of the shaped output, to check the sidechain. In AUDIO mode the detector source (sidechain pins 3/4, or the main input when DETECT = MAIN or AUTO has fallen back to it), in the other modes the sidechain pins 3/4. Not saved, off after loading");
 toggle(676, 66, 74, 18, ks_gdk, "DUCKED") ? ks_set64(ks_gdk ? ks_vb - 2 : ks_vb + 2);
-tt_hov(676, 66, 74, 18, "Draws the input (outline) and the ducked output (filled) over the curve, so you see what the shaper does to the signal");
+tt_hov(676, 66, 74, 18, "CURVE view only: draws the input (outline) and the ducked output (filled) over the curve, so you see what the shaper does to the signal");
 ks_tog(59, 898, 66, 78, 18, "SIMPLE", "Simple view: only QUICK shapes, DEPTH and LENGTH, with a bigger curve editor. Switch off for all controls");
 ks_gx = slider15 < 0.5 ? 0 : 2^(slider15 + 1);
 ks_gy = slider16 < 0.5 ? 0 : 2^slider16;
@@ -5795,7 +5809,7 @@ tt_hov(888, 340 + ks_dy, 98, 24, ks_laW != ks_laN
 tt_hov(518, 340 + ks_dy, 82, 24, "Input level (L / R)");
 tt_hov(610, 340 + ks_dy, 102, 24, "Sidechain input level on pins 3/4 (L / R). Empty = nothing is connected. Use SC SOLO to listen to it");
 tt_hov(756, 340 + ks_dy, 130, 24, "Output level (L / R) after the shaper");
-tt_hov(360, 340 + ks_dy, 170, 24, "Real gain of the curve right now (after DEPTH, INVERT, MIN LEVEL, SMOOTH)");
+tt_hov(360, 340 + ks_dy, 120, 24, "Real gain of the curve right now (after DEPTH, INVERT, MIN LEVEL, SMOOTH)");
 
 ks_dy == 0 ? (   // 0.8.0: Panels A/B/C nur in der vollen Ansicht
 // ------------------------------ Panel A: Trigger ------------------------------

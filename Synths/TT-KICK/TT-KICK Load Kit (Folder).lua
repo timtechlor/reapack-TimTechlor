@@ -139,7 +139,17 @@ local function sendKit(tr, fx, k, slots, title, report, take, tkfx)
   end
   if n == 0 then return end   -- nichts zu uebergeben: keine Anfrage, kein Undo-Punkt, keine Erfolgsmeldung
   if type(report) == "function" then report = report(n) end
-  reaper.gmem_attach("ttkk")
+  -- 1.1.4 (review kick-R016 adopted): check the gmem access - gmem_attach returns the PREVIOUS namespace name
+  -- (no success flag); proof by a write/read probe on KQ_SER (overwritten with the serial number right after).
+  local attOk = pcall(reaper.gmem_attach, "ttkk")
+  if attOk then
+    reaper.gmem_write(KQ_SER, -1)
+    attOk = (reaper.gmem_read(KQ_SER) == -1)
+  end
+  if not attOk then
+    reaper.MB("Could not attach to the shared memory namespace 'ttkk' - kit was not sent. Please run the action again.", title, 0)
+    return
+  end
   for s = 1, 3 do
     local p = sent[s]
     local a = KQ_DAT + (s - 1) * 256
@@ -343,8 +353,7 @@ local function main()
 
   -- copy into the kit folder (for Recent Kits); best effort
   local copied = writeBin(folder .. "/tt-kick-kit.bin", slots)
-  if copied then writeTxt(folder .. "/tt-kick-kit.txt", slots) end
-  addRecent(folder)
+  if copied then writeTxt(folder .. "/tt-kick-kit.txt", slots); addRecent(folder) end   -- 1.1.4: only when the kit file was written
 
   sendKit(tr, fx, k, slots, TITLE, function(n)
     return string.format("Kit: %d slot(s) assigned (TRANSIENT / BODY / TAIL).%s", n,

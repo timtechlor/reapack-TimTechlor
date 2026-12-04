@@ -1,8 +1,7 @@
-desc:TT-KICK Kick Machine v1.1.3
+desc:TT-KICK Kick Machine v1.1.4
 // @description TT-KICK Kick Machine
 // @author TimTechlor
-// @version 1.1.3
-// Historie: Manual und Screenshots dieser Version nachgezogen (2026-11-22).
+// @version 1.1.4
 // @license MIT
 // @tags instrument drums kick techno synthesis sample hybrid
 // @link Manual https://timtechlor.de/docs/tt-kick-manual.html
@@ -34,7 +33,7 @@ desc:TT-KICK Kick Machine v1.1.3
 //   img/tt-kick/tt-kick-presets.png
 //   img/tt-kick/tt-kick-presets-entry.png
 // @about
-//   # TT-KICK Kick Machine v1.1.2
+//   # TT-KICK Kick Machine v1.1.4
 //
 //   Kick designer for techno. One kick, three sequential segments on
 //   the time axis (TRANSIENT / BODY / TAIL), joined by equal-power
@@ -158,7 +157,7 @@ desc:TT-KICK Kick Machine v1.1.3
 //   Click CAP (lane shows "REC ARMED - PLAY YOUR SOURCE"), then play
 //   the source into the plugin's audio input (track input or items
 //   before this FX). Recording starts when the mono input exceeds
-//   -40 dB for 3 samples in a row, stops after 8 s, or after 1 s of
+//   -40 dB for 3 samples in a row, stops after 8 s (7.3 s at 192 kHz), or after 1 s of
 //   silence (min. 0.2 s recorded); the silent tail is trimmed. Click
 //   CAP again on the armed/recording lane = ABORT (discard). On
 //   commit the lane switches to SAMPLE automatically. Outside an armed
@@ -230,6 +229,15 @@ desc:TT-KICK Kick Machine v1.1.3
 //   never touch it.
 //
 // @changelog
+//   1.1.4 - Code review fixes (04.12.2026).
+//     - FIX: CAPTURE ignores a value that is not finite from the host input (NaN / Inf no longer ends up in the recorded sample).
+//     - FIX: the EXPERT knobs F0 and F1 of the SYNTH lanes cover the range the lane presets use (F0 up to 6000 Hz, F1 up to 3000 Hz); before, a preset value above the knob range jumped down on the first touch.
+//     - FIX: a NaN in the shared kit request word can no longer be taken as a kit request.
+//     - FIX: RAND on a lane shows the edit star in the lane preset browser (the rolled sound is not a bank entry).
+//     - FIX: the wave preview no longer counts a lane that starts after the 10 s window past the 10 s limit.
+//     - FIX: the footer hint on the SYS page describes that page, not the MAIN page.
+//     - Export Kick: the render range is now 4 bars from the edit cursor (TimeMap call fixed), a failed render removes its temporary MIDI item again; the Load Kit actions check the shared-memory attach; Recent Kits only lists a folder whose kit file was written.
+//     - Comments corrected (names, formulas, memory map). No saved-data changes.
 //   1.1.3 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
 //   1.1.2 - FIX: comments and tooltips match the code. Tail drift is 5 to 14 Hz, the crossfade defaults are the current times, and the user bank stores the lane view. Sound unchanged.
 //   1.1.1 - NEW: INV per lane, next to REV: flips the polarity of that lane's sample (SAMPLE mode only). The switch stays put on lane presets and RAND, resets with INIT and CTRL+click, and is saved with the project. Older projects load with INV off. Synth lanes are unchanged.
@@ -286,7 +294,7 @@ slider71:0<0,16777215,1>-Lane request (Lua)
 // ======================================================================
 // TT-KICK Kick Machine - Arbeitsdatei. REAPER laedt diese Datei direkt
 // und kompiliert beim Instanziieren (hot reload beim Speichern).
-// Konventionen seit TT-PHALYX v1.03: nutzersichtbare Texte englisch,
+// Conventions since a sibling product v1.03: user-visible texts in English,
 // Quellkommentare deutsch. Plan/Regeln: PLAN.md im TT-KICK-Ordner.
 // ======================================================================
 
@@ -622,9 +630,9 @@ tth_gmb == 0 ? ( tth_gmb = 5190; );
 function tt_testok() ( gmem[tth_gmb - 1] == 20261001; );
 function tth_testcmd() (
   tth_gm = gmem[tth_gmb];
-  tth_gm == 1 ? ( tth_open = 1; gmem[tth_gmb] = 0; )
-  : tth_gm == 2 ? ( tth_open = 0; gmem[tth_gmb] = 0; )
-  : tth_gm == 3 ? (
+  tth_gm === 1 ? ( tth_open = 1; gmem[tth_gmb] = 0; )
+  : tth_gm === 2 ? ( tth_open = 0; gmem[tth_gmb] = 0; )
+  : tth_gm === 3 ? (
       tth_f1sz = max(-4, min(8, floor(gmem[tth_gmb + 1]))); tth_f2sz = max(-4, min(8, floor(gmem[tth_gmb + 2])));
       gmem[tth_gmb + 3] >= 0 ? (
         tth_ctgt = max(0, min(2, floor(gmem[tth_gmb + 3])));
@@ -634,7 +642,7 @@ function tth_testcmd() (
       : gmem[tth_gmb + 7] == -2 ? ( tth_f1on = 0; tth_f2on = 0; tth_bgon = 0; tth_f1sz = 0; tth_f2sz = 0; tth_apply(tth_cur); );
       gmem[tth_gmb] = 0;
     )
-  : tth_gm == 4 ? (
+  : tth_gm === 4 ? (
       gmem[tth_gmb + 10] = tth_f1sz; gmem[tth_gmb + 11] = tth_f2sz;
       gmem[tth_gmb + 12] = tth_f1on; gmem[tth_gmb + 13] = tth_f1R; gmem[tth_gmb + 14] = tth_f1G; gmem[tth_gmb + 15] = tth_f1B;
       gmem[tth_gmb + 16] = tth_f2on; gmem[tth_gmb + 17] = tth_f2R; gmem[tth_gmb + 18] = tth_f2G; gmem[tth_gmb + 19] = tth_f2B;
@@ -646,7 +654,7 @@ function tth_testcmd() (
       gmem[tth_gmb + 35] = gfx_w; gmem[tth_gmb + 36] = gfx_h; gmem[tth_gmb + 37] = tth_vbar + 2*tth_hbar;   // 10.10.2026: Fenstermass und Scrollleisten (Test)
       gmem[tth_gmb] = 0;
     )
-  : tth_gm == 5 ? (
+  : tth_gm === 5 ? (
       gmem[tth_gmb + 10] = tth_cr(tth_dmR, tth_dmG, tth_dmB, tth_pnR, tth_pnG, tth_pnB);
       gmem[tth_gmb + 11] = tth_cr(tth_ikR, tth_ikG, tth_ikB, tth_pnR, tth_pnG, tth_pnB);
       gmem[tth_gmb + 12] = tth_cr(tth_alR, tth_alG, tth_alB, tth_pnR, tth_pnG, tth_pnB);
@@ -656,10 +664,10 @@ function tth_testcmd() (
       gmem[tth_gmb + 16] = tth_cr(accR, accG, accB, tth_bgR, tth_bgG, tth_bgB);
       gmem[tth_gmb] = 0;
     )
-  : tth_gm == 6 ? ( tth_apply(max(0, min(9, floor(gmem[tth_gmb + 1])))); gmem[tth_gmb] = 0; )
-  : tth_gm == 7 ? ( tth_tipoff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; gmem[tth_gmb] = 0; )
-  : tth_gm == 8 ? ( tth_size(gmem[tth_gmb + 1]); gmem[tth_gmb] = 0; )
-  : tth_gm == 9 ? ( tth_autooff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; !tth_autooff ? tth_afreq = 1; gmem[tth_gmb] = 0; );      // 10.10.2026: AUTO FIT setzen (1 = an)
+  : tth_gm === 6 ? ( tth_apply(max(0, min(9, floor(gmem[tth_gmb + 1])))); gmem[tth_gmb] = 0; )
+  : tth_gm === 7 ? ( tth_tipoff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; gmem[tth_gmb] = 0; )
+  : tth_gm === 8 ? ( tth_size(gmem[tth_gmb + 1]); gmem[tth_gmb] = 0; )
+  : tth_gm === 9 ? ( tth_autooff = gmem[tth_gmb + 1] > 0.5 ? 0 : 1; !tth_autooff ? tth_afreq = 1; gmem[tth_gmb] = 0; );      // 10.10.2026: set AUTO FIT (1 = on)
 );
 
 // ---------- P25: Host-Meldungen aus @gfx (gemessen in REAPER, _shared/spikes/spk_hostnotify) ----------
@@ -1393,7 +1401,7 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
     i = 0;
     while (ok && i < sw) (
       k = 0; file_var(0, k);
-      ok = (k < 0 && i - k <= sw) || (k > 0 && i + k <= sw);
+      ok = k === floor(k) && k !== 0 && abs(k) <= sw - i;
       i0 = i; i += ok ? abs(k) : 0;
       (ok && k > 0) ? ( ok = file_mem(0, tt_pb_buf + i0, k) == k; );   // Review 11.10.2026. Historie: file_mem(0, tt_pb_buf + i0, k);
     );
@@ -1447,7 +1455,7 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
       abs(m - TTPB_MAGIC) < 256 ? (
         ver = 0; nu = 0; sw = 0; cu = 0; ck = 0;
         file_var(0, ver); file_var(0, nu); file_var(0, sw); file_var(0, cu); file_var(0, ck);
-        (ver == 1 && nu >= 1 && nu <= tt_pb_nusr && sw >= 1 && sw <= tt_pb_wps) ? (   // P22: Alt-Chunk mit weniger Anwender-Slots bleibt ladbar (Rest = leer)
+        (ver === 1 && nu === floor(nu) && nu >= 1 && nu <= tt_pb_nusr && sw === floor(sw) && sw >= 1 && sw <= tt_pb_wps) ? (   // P22: an old chunk with fewer user slots stays loadable (rest = empty)
           // P24: Slots, die der Chunk nicht mitbringt (nu < tt_pb_nusr), ausdruecklich leeren - sonst blieben die
           // Presets der bisherigen Instanz in den hinteren Slots stehen.
           ok = 1; j = nu;
@@ -1496,7 +1504,7 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
                 // exakt v1: ein unbekannter Spaeter-Block wird nicht fehlinterpretiert
                 // (der Zeiger bleibt dann stehen - der Stil-Block ist der letzte im Chunk,
                 // beim naechsten Speichern wird er ohnehin neu geschrieben)
-                (v2 == 1 || v2 == 2 || v2 == 3 || v2 == 4) ? (       // P23: v2 = v1 + ein Wert dahinter (tth_tipoff); 10.10.2026: v4 = v3 + tth_autooff (Historie: v2 == 1 || v2 == 2 || v2 == 3)
+                (v2 === 1 || v2 === 2 || v2 === 3 || v2 === 4) ? (       // P23: v2 = v1 + one value behind it (tth_tipoff); 10.10.2026: v4 = v3 + tth_autooff (history: v2 == 1 || v2 == 2 || v2 == 3)
                   file_var(0, tth_f1sz); file_var(0, tth_f2sz);
                   file_var(0, tth_f1on); file_var(0, tth_f1R); file_var(0, tth_f1G); file_var(0, tth_f1B);
                   file_var(0, tth_f2on); file_var(0, tth_f2R); file_var(0, tth_f2G); file_var(0, tth_f2B);
@@ -1519,7 +1527,7 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
                     m3 = 0; file_var(0, m3);
                     abs(m3 - TTPB_MAG3) < 256 ? (
                       v3 = 0; mk = 0; file_var(0, v3); file_var(0, mk);
-                      tt_pb_stk = (v3 == 1 && mk > 0.5) ? 1 : 0;
+                      tt_pb_stk = (v3 === 1 && mk > 0.5) ? 1 : 0;
                     );
                   );
                   tth_edit=0; tth_cdrag=0; tth_sdrag=0; tth_stini=0;
@@ -2306,7 +2314,7 @@ UKIT_VER    = 8;     // Kit-Version (uikit_ver() liefert dieselbe Zahl); v8: 23.
 CRV_MAXPTS  = 32;    // max. Punkte je Kurve
 CRV_SIZE    = 98;    // Slots je Kurve: [0]=n, [1]=frei, dann 3 Werte je Punkt (x, y, Spannung)
 CRV_MINDX   = 0.002; // Mindestabstand zweier Punkte in x (beim Setzen/Ziehen)
-UK_IMG      = 1000;  // Bildpuffer-Nummer fuer den gecachten Grund (uikit_ground2); Produkte meiden 1000
+UK_IMG      = 126;   // image buffer inside the documented range 0..127 (rule 44); 127 = wordmark, 126 free
 // Akzent-Vorbelegung auch schon zur Initzeit (uikit_begin holt sie sonst nach)
 (accR == 0 && accG == 0 && accB == 0) ? ( accR = 0.224; accG = 1.000; accB = 0.078; );
 
@@ -2459,7 +2467,7 @@ function curve_move(base, idx, x, y) local(n, p, lo, hi, ox, oy, res) (
 
 // Serialisierung (@serialize): CRV_SIZE Slots kopieren
 function curve_save(base, dst) ( memcpy(dst, base, CRV_SIZE); );
-function curve_load(base, src) ( memcpy(base, src, CRV_SIZE); );
+function curve_load(base, src) ( memcpy(base, src, CRV_SIZE); base[0] = min(CRV_MAXPTS, max(2, floor(base[0]))); );   // no loop(-1) from damaged data
 
 // ---------- Optik-Bausteine (v2) ----------
 
@@ -2686,7 +2694,7 @@ function ukf_kctl(id, cx, cy, r, val, vmn, vmx, def, st) local(nv, hot, sh, dv) 
 function ukf_knob(id, cx, cy, r, val, vmn, vmx, def, st) local(nv, t, t0, ta, tb, act, rb, a, k, ax, ay) (
   nv = ukf_kctl(id, cx, cy, r, val, vmn, vmx, def, st);
   act = ukf_khot;
-  t = ukf_cl01((nv - vmn)/(vmx - vmn));
+  t = vmx > vmn ? ukf_cl01((nv - vmn)/(vmx - vmn)) : 0;
   t0 = (vmn < 0 && vmx > 0 && abs(def) < 0.0001) ? (0 - vmn)/(vmx - vmn) : 0;
   ta = min(t, t0); tb = max(t, t0);
   rb = r - 6;
@@ -2733,7 +2741,7 @@ function ukf_hsl(id, x, y, w, h, val, vmn, vmx, def, st) local(nv, hot, t, sh, c
     nv = min(vmx, max(vmn, nv));
     mouse_wheel = 0;
   );
-  t = ukf_cl01((nv - vmn)/(vmx - vmn));
+  t = vmx > vmn ? ukf_cl01((nv - vmn)/(vmx - vmn)) : 0;
   act = hot || dragId == id;
   cy = y + h*0.5;
   gfx_set(1, 1, 1, 0.08); xrrect(x, cy - 2, w, 4, 2, 1);
@@ -3180,7 +3188,7 @@ function curve_edit(id, x, y, w, h, base, gridX, gridY, phase)
     d <= best ? ( best = d; hit = i; );
     i += 1;
   );
-  nxv = (mX - x)/w; nyv = 1 - (mY - y)/h;
+  nxv = w > 0 ? (mX - x)/w : 0; nyv = h > 0 ? 1 - (mY - y)/h : 0;
   sx = (gridX > 0 && !sh) ? floor(nxv*gridX + 0.5)/gridX : nxv;      // Raster-Einrasten (Shift = frei)
   sy = (gridY > 0 && !sh) ? floor(nyv*gridY + 0.5)/gridY : nyv;
   uiRClk && hov && hit >= 0 ? (
@@ -3197,7 +3205,7 @@ function curve_edit(id, x, y, w, h, base, gridX, gridY, phase)
       curve_del(base, uk_cAdd);
       seg = curve_seg(base, min(1, max(0, nxv)));
       base[4 + 3*seg] = 0;
-      uk_cAdd = -1; clickWait = 0; chg = 1;
+      uk_cAdd = -1; clickWait = 0; dragId = -1; uk_cMode = 0; chg = 1;
     )
     : hit >= 0 ? (
       dragId = id; uk_cMode = 1; uk_cIdx = hit; uk_cAdd = -1;
@@ -3322,6 +3330,7 @@ uk_iniB != 1 ? ( uk_iniB = 1; uk_bDbl = -1; uk_bLast = -1; uk_bV = 0; uk_sLast =
 function bars_edit(id, x, y, w, h, base, n, vmn, vmx, def, cursor)
   local(chg, i, bw, idx, v, hov, k, a, b, va, vb, top, ib, y0, y1, bl) (
   chg = 0;
+  n = max(1, n);   // rule 17: no idx = -1 / base[-1]
   bw = w/n;
   hov = inBox(x, y, w, h);
   idx = min(n - 1, max(0, floor((mX - x)/bw)));
@@ -3401,6 +3410,7 @@ function bars_edit(id, x, y, w, h, base, n, vmn, vmx, def, cursor)
 // cursor = laufender Schritt oder -1. Rueckgabe 1 bei Aenderung.
 function steps_row(id, x, y, w, h, base, n, cursor) local(chg, i, bw, idx, hov, a, b, k, on) (
   chg = 0;
+  n = max(1, n);   // rule 17: no idx = -1 / base[-1]
   bw = w/n;
   hov = inBox(x, y, w, h);
   idx = min(n - 1, max(0, floor((mX - x)/bw)));
@@ -3971,13 +3981,13 @@ function kkInvStrip(x, y, sm) local(ivTw, ivTh, ivX) (
 APP_NAME = "TT-KICK";
 // P25 (Harmonisierung Punkt 6): EINE Versionsstelle im Code - #tt_ver (UI-Kit-Vertrag, tt_version_check.py).
 // Kopfzeile, SYS-Seite (BUILD) und Fusszeile zeichnen #tt_ver; APP_VER entfaellt.
-strcpy(#tt_ver, "v1.1.3");
+strcpy(#tt_ver, "v1.1.4");
 
 // ----------------------------------------------------------------------
 // SPEICHERKARTE v1 - FIXED ab v0.2, Regel 5 (PLAN.md, Abschnitt 4.1):
 // nur mit ausdruecklichem Task aendern. Hausregeln: Basis in lokale
 // Variable, dann b[idx] - niemals REGION[b+idx] (doppelt gezaehlte
-// Basis war in PHALYX ein echter Bug); Regionen lueckenlos; memset
+// base was a real bug in a sibling product); regions without gaps; memset
 // nur ueber M_EVT/M_SCOPE; M_GEN bleibt memset-Luecke, damit der
 // Player-State Transportstart und Serialize-Restore ueberlebt
 // (M_SEQ-Muster aus dem TT-303).
@@ -4010,7 +4020,7 @@ M_TOP   = 2688;   //       Sample-RAM, dynamisch, sequenziell (3 Regionen)
 // Rest (+170..255 = 86 Worte) fasst keine 20 Snapshots von je 224
 // Worten, deshalb liegt der Ring hier (gleiche Logik wie der
 // Detect-Scratch: Untermenge von M_TOP, kein neuer Regions-Eintrag).
-// Volatile wie TT-303 M_UND / PHALYX M_UND - ein Projekt-Reload
+// Volatile like TT-303 M_UND - a project reload
 // setzt die Historie nicht zurueck, der Ring ueberlebt im RAM.
 //   M_TOP+0      wr   naechster Schreibslot 0..UND_N-1
 //   M_TOP+1      n    Fuellstand 0..UND_N
@@ -4038,7 +4048,7 @@ SM0      = M_TOP + UNDSZ; // ab hier: Sample-RAM (bisheriges M_TOP-Verhalten)
 //                       getestet: capOk = 0 -> CAP-Button gesperrt)
 // Volatile: nicht im Serialize-Blob, kein Karteneintrag im memset.
 CAP_BASE = M_TOP + 12582912;
-CAP_END  = 16777216;      // = maxmem
+CAP_END  = 16777216;      // 16 M = end of the CAP region; maxmem has been 17060352 since v1.0.0 (bank, voice pool, WV behind it)
 CAP_LANE = floor((CAP_END - CAP_BASE)/3);   // 1397205 Worte je Lane-Bank
 CAP_THR  = 0.01;          // Start-/Stille-Schwelle -40 dBFS linear
 
@@ -4256,7 +4266,7 @@ WV_MAXS  = 10;               // Vorschau rechnet hoechstens 10 s der Kette
 
 // M_SLI-Feldbelegung (64 Worte): Master-Kette M4 [serialisiert ueber
 // file_mem(M_SLI, 16) -> Blob-Worte 979..994]. "Slider-Spiegel" im
-// PHALYX-Sinn entfaellt - die Datei hat keine JSFX-Slider mehr;
+// Sibling-product logic does not apply - the file has no JSFX sliders any more;
 // M_SLI ist der autorisierende Reglerspeicher der Front. Er liegt
 // wie M_SEG ausserhalb der memset-Regionen: Werke/Transportstart und
 // Serialize-Restore ueberschreiben ihn nur ueber ihre eigenen Pfade.
@@ -4294,7 +4304,7 @@ function fastTanh(x) local(a) (
   (1 - exp(-a))/(1 + exp(-a));
 );
 
-// Weiche Ausgangssaettigung (TT-303/PHALYX-Muster): bis 0.7 linear,
+// Soft output saturation (TT-303 pattern): linear up to 0.7,
 // oben tanh-Knie mit stetiger Steigung (seit v0.7.2 wirklich stetig:
 // Knie-Steigung links = rechts = 1), Grenzwert exakt 1.0
 function softClip(x) local(a) (
@@ -4302,7 +4312,7 @@ function softClip(x) local(a) (
   a <= 0.7 ? x : (x >= 0 ? 1 : -1)*(0.7 + 0.3*fastTanh((a - 0.7)*3.3333333));
 );
 
-// Hash ueber einen Pfad-String (Aenderungserkennung, PHALYX-Muster)
+// Hash over a path string (change detection, sibling-product pattern)
 // v0.7.4: Modul 1000003 statt 1000000007. EEL2-'%' rechnet ganzzahlig;
 // ist die Wandlung 32-bittig (x86-FPU-Pfad fistpl/divl), laeuft
 // h*31 ab h > ~69 Mio. ueber 2^31 und saettigt - der Hash jedes
@@ -4339,7 +4349,7 @@ function pathBase(s) local(b, i, L, st) (
   loop(L - st, str_setchar(#nmstr, i - st, b[i]); i += 1; );
 );
 
-// Notenname in #vstr, z. B. "C#2" (PHALYX-Muster)
+// Note name in #vstr, e.g. "C#2" (sibling-product pattern)
 // Naechstgelegene MIDI-Note zu einer Frequenz (A4 = 440 Hz = Note 69, Oktavzaehlung wie noteStr: C4 = 60)
 function hzNote(f) ( floor(69 + 12*log(max(1, f)/440)/log(2) + 0.5); );
 
@@ -4376,7 +4386,8 @@ function kitReq() local(q, i, j, L, c, a, mp, fm) (
   q = floor(slider70 + 0.5);
   q != kqLast ? (
     kqLast = q;
-    (q > 0 && gmem[KQ_SER] == q && gmem[KQ_ACK] != q) ? (
+    // 1.1.4: gmem[KQ_SER] > 0.5 first: == is true with NaN in EEL2 (trap list item 6), as in laneReq
+    (q > 0 && gmem[KQ_SER] > 0.5 && gmem[KQ_SER] == q && gmem[KQ_ACK] != q) ? (
       i = 0;
       loop(3,
         a = KQ_DAT + i*256;
@@ -4404,8 +4415,8 @@ function kitReq() local(q, i, j, L, c, a, mp, fm) (
 );
 
 // ----------------------------------------------------------------------
-// Sample-Loader (PHALYX-Muster): file_riff resampled auf die Projekt-
-// Rate (Hint 'rqsr'), Mono-Mixdown, Peak-Cache 128 Buckets je Slot.
+// Sample loader (sibling-product pattern): file_riff resampled to the project
+// rate (hint 'rqsr'), mono mixdown, peak cache of 128 buckets per slot.
 // Cap 20 s je Slot reicht ueppig (Tail-Spec: 1,5 s).
 // ----------------------------------------------------------------------
 // Eine Lade-Scheibe des Sample-Scans (Review kick-R017, 25.10.): der komplette WAV-Read stand frueher
@@ -4618,6 +4629,7 @@ function capCommit(n) local(bk, mt, sm, pk, k) (
 // Ein Eingangs-Sample (Mono-Summe am @sample-Eintritt). Nur aufgerufen,
 // solange capSt > 0.
 function capStep(x) local(a, bk, mt) (
+  x = (x > -1000 && x < 1000) ? x : 0;   // 1.1.4: the host input can deliver NaN/Inf (suite bounds check, as in the WAV loader)
   a = abs(x);
   capSt == 1 ? (
     a > CAP_THR ? ( capHi += 1; ) : ( capHi = 0; );
@@ -4724,8 +4736,8 @@ function synthFrames(s) local(sm, ms) (
   max(64, floor(sm[SG_LEN]*0.001*ms*0.001*srate + 0.5));
 );
 
-// Kurvenform-Exponent p aus SG_CRVE (Promille): 0 -> 0.125 (lange
-// Hochtonhaltung), 500 -> 2 (Kick-Sweep), 1000 -> 16 (harter Drop).
+// Curve-shape exponent p from SG_CRVE (per mille): 0 -> 0.125 (long
+// treble hold), 500 -> 1 (linear sweep), 1000 -> 8 (hard drop).
 function synthP(s) local(sm) (
   sm = M_SEG + s*64;
   2^(sm[SG_CRVE]*0.006 - 3);
@@ -5337,7 +5349,7 @@ function wvSetup(mb, solo) local(k, vb, r, st, nf, mx, tot) (
       nf = ceil(vb[VX_LEN]/r);
       st >= mx ? ( nf = 0; mb[5] = 1; ) : st + nf > mx ? ( nf = mx - st; mb[5] = 1; ) : 0;
       wvTrkSet(mb + 8 + vb[VX_LANE]*8, st, nf, solo);
-      tot = max(tot, st + nf);
+      tot = min(mx, max(tot, st + nf));   // 1.1.4: a lane after the 10 s window does not extend the sum
     ) : 0;
     k += 1;
   );
@@ -5950,8 +5962,8 @@ function validateState() local(s, b, i, v) (
 // Snapshot-Layout (UND_SNAP = 224 Worte): der serialisierte Kernzustand
 // ohne Pfade - Pfade sind Kit-Assets (kommen vom Lua-Loader) und
 // gehoeren nicht zum Edit-Undo.
-//   [0..191]    M_SEG Segment-Parameter (3 x 64, belegt 0..21; v0.9.1 SG 17..21
-//               = XFI/MUTE/SOLO/FCUT/FRES sind damit undo-faehig)
+//   [0..191]    M_SEG segment parameters (3 x 64, used 0..25: plus SG_OFF/SG_FLIP/SG_LP/SG_LPS; v0.9.1 SG 17..21
+//               = XFI/MUTE/SOLO/FCUT/FRES are thus undoable)
 //   [192..207]  M_GEN-Kopf (Player/Preset/Seite, +0..15)
 //   [208..223]  M_SLI Master-Kette
 // Die reinen UI-Felder PG_SEGSEL (M_GEN+4) und PG_PAGE (+8) werden
@@ -6004,7 +6016,7 @@ function undoMark() (
 // Edit-Ende (Loslassen): ein abweichender Pending-Snapshot wandert in
 // den Ring (FIFO-Ueberschreibung des aeltesten Slots). REAPER feuert
 // fuer diese Regler kein eigenes Undo -> Eigenbau im Linien-Muster
-// (TT-303 M_UND / PHALYX M_UND sind 1-Slot-Versionen davon).
+// (TT-303 M_UND and the sibling product are 1-slot versions of this).
 // undPset: ein Preset-Apply markiert das Resultat nicht als modified.
 function undoCommit() local(hb) (
   undArm && undoDiffers(UND_PD) ? (
@@ -6066,8 +6078,8 @@ function undoPop() local(hb, pg, ps, tp, ex, v0, v1, v2, v3, v4, v5,
 );
 
 // --- Werks-Tabellen -----------------------------------------------
-// Die fuenf Werks-Kicks sind rein synthetisch (SG_MODE = 0) - sie
-// klingen ohne geladene Samples und sind lizenzfrei. Jedes Preset
+// The factory kicks are purely synthetic (SG_MODE = 0) - they
+// sound without loaded samples and are royalty-free. Each preset
 // schreibt den VOLLEN serialisierten Zustand (Segmente, Master,
 // Player-Kopf). M_PATH bleibt bewusst unangetastet: die Kit-Zuordnung
 // ist ein Asset, kein Klangparameter.
@@ -6113,8 +6125,8 @@ function segSet(s, ga, pi, ln, rv, xf, ph, f0, f1, cv, dr, rm, mx, xi) local(b) 
 );
 
 // segOff(seg): Lane stummschalten (SG_MUTE = 1) - fuer Labor-Presets mit
-// ausgeschalteter Lane (REVERSE BLOOM / REVERSE RISE: kein Body). Nach
-// segSet(s, ...) aufrufen; die Lane bleibt editierbar (M-Knopf hebt es auf).
+// switched-off lane. Spare: no preset calls it (REVERSE BLOOM / REVERSE RISE
+// have an active body, gain 63). Call it after segSet(s, ...); the lane stays editable.
 function segOff(s) local(b) (
   b = M_SEG + s*64;
   b[SG_MUTE] = 1;
@@ -6587,7 +6599,7 @@ function applyPatch(p) local(b, pg, ps, tp, ex, c0, c1, c2, bp, on, ro) (
   p == 0 ? (
     // v0.7.4: Basis in lokale Variable, dann bp[idx] (Hausregel) -
     // die Vorform (M_PATH + 256)[0] ist in keiner Referenzdatei
-    // (TT-303/PHALYX) als REAPER-kompilierbar belegt.
+    // (TT-303) confirmed as compilable in REAPER.
     bp = M_PATH;
     c0 = bp[0];
     c1 = bp[256];
@@ -7579,7 +7591,7 @@ function knobRow(s, T) local(sm, md, fmin, fmax, nv, cx, kk, ms) (
   md ? (
     // ---- Slot 0 / 1: F0, F1 (logarithmisch)
     fmin = s == 0 ? 300 : s == 1 ? 35 : 30;
-    fmax = s == 0 ? 4000 : s == 1 ? 350 : 90;
+    fmax = s == 0 ? 6000 : s == 1 ? 350 : 90;   // 1.1.4: lane presets go up to 6000 Hz
     cx = kbCx(0);
     kbNoteLbl("F0", sm[SG_F0]);
     nv = kbKnob(cx, T, kk, #kbLbl, sm[SG_F0], fmin, fmax, 1, laneDef(s, SG_F0), 0, 1);
@@ -7588,7 +7600,7 @@ function knobRow(s, T) local(sm, md, fmin, fmax, nv, cx, kk, ms) (
     sprintf(#kbTip, "F0: start of the sweep, %d-%d Hz (log), with the nearest note (A4 = 440 Hz)|Frozen when a kick triggers|CTRL+click: reset", fmin, fmax);
     kbTipCell(cx, T, #kbTip);
     fmin = s == 0 ? 100 : s == 1 ? 30 : 25;
-    fmax = s == 0 ? 1200 : s == 1 ? 120 : 70;
+    fmax = s == 0 ? 3000 : s == 1 ? 120 : 70;   // 1.1.4: lane presets go up to 3000 Hz
     cx = kbCx(1);
     kbNoteLbl("F1", sm[SG_F1]);
     nv = kbKnob(cx, T, kk + 1, #kbLbl, sm[SG_F1], fmin, fmax, 1, laneDef(s, SG_F1), 0, 1);
@@ -7755,7 +7767,7 @@ function randLane(s) local(sm, st, f0, f1, f0lo, f0hi, f1lo, f1hi) (
   ) : 0;
   // v0.9.5: RAND loest die Lane-Preset-Assoziation (INIT-Stern zeigt Edit)
   sm[SG_LP]  = 0;
-  sm[SG_LPS] = chkLane(s);
+  sm[SG_LPS] = chkLane(s) + 1;   // 1.1.4: star = rolled sound, not a bank entry (as with the Lua import)
 );
 
 // RAND + CTRL: die Lane zurueck auf INIT (laneInit), die reine Ansicht
@@ -7931,7 +7943,7 @@ function fusDur(s) ( s == 0 ? fuOd0 : s == 1 ? fuOd1 : fuOd2; );
 function fusOwnOk(s) ( s == 0 ? fuOw0 : s == 1 ? fuOw1 : fuOw2; );
 function fusGated(s) ( s == 0 ? fuGt0 : s == 1 ? fuGt1 : fuGt2; );
 
-function fusBuild() local(s, sm, gm, ok, dur, fa, fbb, qm, fxe, fb, ost, nFi,
+function fusBuild() local(s, sm, gm, ok, dur, fa, fbb, fxe, fb, ost, nFi,
     prev, pSt, pDu, pFi, pXF, pA, pB, offF, mxE) (
   fusSet(0, 0, 0, 0, 0, 0, 0, 1);
   fusSet(1, 0, 0, 0, 0, 0, 0, 1);
@@ -7993,7 +8005,7 @@ function fusBuild() local(s, sm, gm, ok, dur, fa, fbb, qm, fxe, fb, ost, nFi,
 // 0.45), Sample = Peak-Bucket aus M_PEAK am Fensteranteil; dazu
 // Equal-Power-Fades (sin-Viertelwelle) und GAIN. REV spiegelt die
 // Lesrichtung, die Fades bleiben in Spielrichtung.
-function fusAmp(s, t) local(sm, st, du, fi, fo, p, e, u, pw, bi, pk, fa, fbb) (
+function fusAmp(s, t) local(sm, st, du, fi, fo, p, e, u, bi, pk, fa, fbb) (
   st = s == 0 ? fuSt0 : s == 1 ? fuSt1 : fuSt2;
   du = s == 0 ? fuDu0 : s == 1 ? fuDu1 : fuDu2;
   p = t - st;
@@ -8425,7 +8437,7 @@ function wvLupe(x, y, w, h) local(s0, s1, s2, s3, f1, s, a, b) (
 // STACK: Zeilen S1/S2/S3 (jede Lane an ihrer echten Stelle der Kette) und die Summe, gemeinsame Zeitachse [0, Kette].
 // big = 1 (EXPAND): hohe Zeilen mit Griffen, Klick auf eine Zeile = Lane waehlen + anhoeren (50 + s wie die Lane-Box),
 // Klick auf die Summe = Kick spielen (77). big = 0: schmale Zeilen, reine Anzeige. Zeilengeometrie in wsY0..2/wsH/wsSY/wsSH.
-function wvStack(x, y, w, h, big, vid) local(gp, lh, sh, s, ry, pk, amp, t, ok, used, a, b) (
+function wvStack(x, y, w, h, big, vid) local(gp, lh, sh, s, ry, pk, t, ok, used, a, b) (
   gp = big ? 8 : 1;
   sh = big ? 170 : max(24, h - 3*16 - 3);
   lh = floor((h - sh - 3*gp)/3);
@@ -8574,7 +8586,7 @@ kickInit != 1 ? ( writeDefaults(); kickInit = 1; psetMod = 0; );
 
 // needDefaults bewusst NICHT hier zuruecksetzen: @serialize kann vor
 // @init laufen (frische Instanz) und das Flag fuer @block vorbereitet
-// haben (PHALYX-Muster).
+// have (sibling-product pattern).
 
 // Capture (v0.8.2): Runtime-Zustand NUR beim allerersten Init nullen -
 // @init laeuft auch bei Transportstart, und genau dann spielt der Nutzer
@@ -8744,7 +8756,7 @@ kkFirst ? (
 // Instanz) ist der Slot leer; ein Restore in eine laufende Instanz
 // laesst die Aufnahme dagegen stehen (REAPER-Undo ruft @serialize).
 // Frische Instanz: @serialize kann vor @init laufen - dann nur das
-// Defaults-Flag setzen (PHALYX-Muster).
+// Set the defaults flag (sibling-product pattern).
 kickInit != 1 ? (
   needDefaults = 1;
 ) : (
@@ -8975,12 +8987,12 @@ plWant != plRun ? (
     lastFire = 0;
   ) : 0;
 );
-// An der Timeline haengen, aber NICHT jeden Block hart resetten -
-// beat_position rundet, ein gerade uebersprungener Schlag wuerde sonst
-// doppelt feuern. Neu-Andocken nur bei echtem Versatz (Loop, Positions-
-// oder Tempo-Sprung). 0,02 Achtel sind ~4,6 ms bei 130 BPM. Beim
-// Historie: 0,02 Achtel sind ~2,3 ms bei 130 BPM.
-// Nachjustieren im Lauf gilt das Achtel unter dem Cursor bereits als
+// Stay attached to the timeline, but do NOT hard-reset on every block -
+// beat_position rounds, a beat that was just skipped would otherwise
+// fire twice. Re-attach only on a real offset (loop, position or
+// tempo jump). 0.02 eighth is ~4.6 ms at 130 BPM.
+// History: up to v0.13.3 this said ~2.3 ms (miscalculated).
+// When re-adjusting while running, the eighth under the cursor already counts as
 // erledigt (lastEi = floor, KEIN -1) - das -1 (Schlag feuert sofort)
 // gehoert nur zum Anlauf-/Neu-Andock-Pfad oben.
 // P25 (Review A4): liegt das neue Ziel GENAU auf einer Achtelgrenze N (Loop-Start auf dem Takt, Seek mit
@@ -9182,7 +9194,7 @@ sv1b = 2*fv1 - sv1b;        sv2b = 2*fv2 - sv2b;
 // Zustaende unter 1e-18 hart auf 0 - Denormale kosten auf den
 // meisten CPUs ein Mehrfaches, ohne dass etwas davon hoerbar waere.
 // (Dezimal statt 1e-18: wissenschaftliche Notation ist in EEL2
-// ungueltig - PHALYX-Lektion 5.)
+// invalid - sibling-product lesson 5.)
 abs(sv1a) < 0.000000000000000001 ? sv1a = 0 : 0;
 abs(sv2a) < 0.000000000000000001 ? sv2a = 0 : 0;
 abs(sv1b) < 0.000000000000000001 ? sv1b = 0 : 0;
@@ -9265,7 +9277,7 @@ smplPos += 1;
 /* ============================================================
    @gfx — Geraetefront nach dem Tim-Techlor-Designkit
    Core Black als Grund, Acid Green als einzige Akzentfarbe,
-   Core White fuer Zeiger. Gezeichnet wird im 900 x 560-Raster,
+   Core White for pointers. Drawn on the 900 x 700 grid (UI_W/UI_H),
    SC skaliert auf die Fenstergroesse.
 
    Vergabene Drag-IDs (dragId), Registry PLAN.md § 4.2:
@@ -9453,7 +9465,7 @@ undN = M_TOP[1];
 btn(352, 8, 64, 18, undN > 0, "UNDO") ? undoPop();
 tipAt(352, 8, 64, 18, "UNDO: step back one edit (20 states)|Drags and button edits count as one step each");
 
-// Seitenwechsel MAIN|SYSTEM (PHALYX-Tab-Muster, zwei Zustaende)
+// Page switch MAIN|SYSTEM (sibling-product tab pattern, two states)
 // v1.0.0 (Wellenansicht): vierter Reiter WAVE; MAIN/SYS/EXPERT ruecken zusammen (Kit-btn passt den Text ein).
 //           btn(756, 42, 58, 16, pgb[PG_PAGE] > 0.5, "SYS")  ? ( pgb[PG_PAGE] = 1; );
 //           EXPERT sass bei (820, 42, 64, 16), die Tooltips von MAIN/SYS/EXPERT bei 692/756/820.
@@ -10756,7 +10768,7 @@ loop(128,
 ) : (
 
 // ---------- SYSTEM-Seite (M6) ----------
-// PHALYX-Tab-Muster: gleiche Kopfzeile, der Content wechselt.
+// Sibling-product tab pattern: same header row, the content changes.
 // Links: Werks-Presets + Undo + Export-Hinweis; rechts: Status,
 // Navigationshinweis und Build-Info.
 
@@ -10930,6 +10942,7 @@ colInk(0.8);
 // P26 (Schriftstufen, p26_fontcheck.py): ohne "PHASE-LOCKED SYNTH" (lief ab +2 in die Versionsangabe bei 660).
 // v1.0.0 (Wellenansicht): auf der Seite WAVE scrollt SHIFT+Rad und ein Klick spielt die ganze Kick
 pgb[PG_PAGE] > 1.5 ? xstr(170, 680, "DRAG FLAGS + DIAMONDS  //  WHEEL ZOOM  SHIFT SCROLL  //  CLICK PLAYS")
+                   : pgb[PG_PAGE] > 0.5 ? xstr(170, 680, "CLICK A PRESET TO LOAD  //  UNDO STEPS BACK  //  STATUS IS READ-ONLY")   // 1.1.4: SYS page
                    : xstr(170, 680, "DRAG FLAGS + DIAMONDS  //  WHEEL ZOOM  SHIFT SKEW  //  CLICK AUDITION");
 // P25 (Punkt 6): Version aus #tt_ver, Position und Schrift unveraendert
 sprintf(#vstr, "TT-KICK %s", #tt_ver);
