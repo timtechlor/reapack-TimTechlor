@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<index version="1" name="TimTechlor ReaScripts" commit="7c86a3cb51e605f4a5d3d041208fac976b3a2362">
+<index version="1" name="TimTechlor ReaScripts" commit="a6c474f93572b509dff5b7c36fd9d58e942153eb">
   <category name="MIDI Tools/TT-303PATGEN">
     <reapack name="TT-303PATGEN Print Song Chain.lua" type="script" desc="TT-303PATGEN Print Song Chain">
       <metadata>
@@ -1007,7 +1007,7 @@ Historie: Earlier first release: spectral ducking, 3 zones, SC pre-EQ, lookahead
     </reapack>
   </category>
   <category name="Mix Tools/TT-HOTT">
-    <reapack name="tt-hott.jsfx" type="effect" desc="TT-HOTT Multiband Up/Down Compressor 1.0.1">
+    <reapack name="tt-hott.jsfx" type="effect" desc="TT-HOTT Multiband Up/Down Compressor 1.0.2">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
@@ -1064,10 +1064,27 @@ Historie: Earlier first release: spectral ducking, 3 zones, SC pre-EQ, lookahead
         <source file="img/tt-hott/tt-hott-start-shape.png">https://github.com/timtechlor/reapack-TimTechlor/raw/95b30b0769441d05e3fea6b4ac579780516c1e00/Mix%20Tools/TT-HOTT/img/tt-hott/tt-hott-start-shape.png</source>
         <source file="img/tt-hott/tt-hott-start-compare.png">https://github.com/timtechlor/reapack-TimTechlor/raw/95b30b0769441d05e3fea6b4ac579780516c1e00/Mix%20Tools/TT-HOTT/img/tt-hott/tt-hott-start-compare.png</source>
       </version>
+      <version name="1.0.2" author="TimTechlor" time="2026-12-04T18:43:49Z">
+        <changelog><![CDATA[1.0.2 - Shared UI-kit corrections and one fix, no sound or parameter changes: the mouse wheel on stepped knobs (UP, DOWN, MAKEUP, CEILING) now collects the wheel remainder, so a fast spin moves several steps and a touchpad no longer jumps a full step per tiny value; image buffer number inside the documented range, value bars and drawn curves guarded against division by zero, a double-click that ends a drag resets the drag state, curve data and the stored preset-bank header checked more strictly when a state is loaded, theme command word compared exactly. Saved data is unchanged.
+1.0.1 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
+1.0.0 - First stable release (Drop 07 of Acid Season), together with TT-HOTTER. No sound change from 0.9.12 (comment fixes only).
+0.9.12 - First public release (Drop 07 of Acid Season), together with TT-HOTTER. Three minimum-phase Linkwitz-Riley bands, CLASSIC and EXPERT mode, START guided setup, true-peak CEILING, 30 factory presets including six techno presets.]]></changelog>
+        <source>https://github.com/timtechlor/reapack-TimTechlor/raw/a6c474f93572b509dff5b7c36fd9d58e942153eb/Mix%20Tools/TT-HOTT/tt-hott.jsfx</source>
+        <source file="img/tt-ui-options/hott-front.png">https://github.com/timtechlor/reapack-TimTechlor/raw/a6c474f93572b509dff5b7c36fd9d58e942153eb/Mix%20Tools/TT-HOTT/img/tt-ui-options/hott-front.png</source>
+        <source file="img/tt-ui-options/hott-options.png">https://github.com/timtechlor/reapack-TimTechlor/raw/a6c474f93572b509dff5b7c36fd9d58e942153eb/Mix%20Tools/TT-HOTT/img/tt-ui-options/hott-options.png</source>
+        <source file="tt-hott-manual.html">https://github.com/timtechlor/reapack-TimTechlor/raw/a6c474f93572b509dff5b7c36fd9d58e942153eb/Mix%20Tools/TT-HOTT/tt-hott-manual.html</source>
+        <source file="img/tt-hott/tt-hott-macros.png">https://github.com/timtechlor/reapack-TimTechlor/raw/a6c474f93572b509dff5b7c36fd9d58e942153eb/Mix%20Tools/TT-HOTT/img/tt-hott/tt-hott-macros.png</source>
+        <source file="img/tt-hott/tt-hott-expert.png">https://github.com/timtechlor/reapack-TimTechlor/raw/a6c474f93572b509dff5b7c36fd9d58e942153eb/Mix%20Tools/TT-HOTT/img/tt-hott/tt-hott-expert.png</source>
+        <source file="img/tt-hott/tt-hott-bandoff.png">https://github.com/timtechlor/reapack-TimTechlor/raw/a6c474f93572b509dff5b7c36fd9d58e942153eb/Mix%20Tools/TT-HOTT/img/tt-hott/tt-hott-bandoff.png</source>
+        <source file="img/tt-hott/tt-hott-presets.png">https://github.com/timtechlor/reapack-TimTechlor/raw/a6c474f93572b509dff5b7c36fd9d58e942153eb/Mix%20Tools/TT-HOTT/img/tt-hott/tt-hott-presets.png</source>
+        <source file="img/tt-hott/tt-hott-start.png">https://github.com/timtechlor/reapack-TimTechlor/raw/a6c474f93572b509dff5b7c36fd9d58e942153eb/Mix%20Tools/TT-HOTT/img/tt-hott/tt-hott-start.png</source>
+        <source file="img/tt-hott/tt-hott-start-shape.png">https://github.com/timtechlor/reapack-TimTechlor/raw/a6c474f93572b509dff5b7c36fd9d58e942153eb/Mix%20Tools/TT-HOTT/img/tt-hott/tt-hott-start-shape.png</source>
+        <source file="img/tt-hott/tt-hott-start-compare.png">https://github.com/timtechlor/reapack-TimTechlor/raw/a6c474f93572b509dff5b7c36fd9d58e942153eb/Mix%20Tools/TT-HOTT/img/tt-hott/tt-hott-start-compare.png</source>
+      </version>
     </reapack>
   </category>
   <category name="Mix Tools/TT-HOTTER">
-    <reapack name="tt-hotter.jsfx" type="effect" desc="TT-HOTTER Five-Band Linear-Phase Compressor 1.0.1">
+    <reapack name="tt-hotter.jsfx" type="effect" desc="TT-HOTTER Five-Band Linear-Phase Compressor 1.0.2">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
@@ -1114,6 +1131,20 @@ Historie: Earlier first release: spectral ducking, 3 zones, SC pre-EQ, lookahead
         <source file="img/tt-hotter/tt-hotter-scope.png">https://github.com/timtechlor/reapack-TimTechlor/raw/95b30b0769441d05e3fea6b4ac579780516c1e00/Mix%20Tools/TT-HOTTER/img/tt-hotter/tt-hotter-scope.png</source>
         <source file="img/tt-hotter/tt-hotter-expert.png">https://github.com/timtechlor/reapack-TimTechlor/raw/95b30b0769441d05e3fea6b4ac579780516c1e00/Mix%20Tools/TT-HOTTER/img/tt-hotter/tt-hotter-expert.png</source>
         <source file="img/tt-hotter/tt-hotter-presets.png">https://github.com/timtechlor/reapack-TimTechlor/raw/95b30b0769441d05e3fea6b4ac579780516c1e00/Mix%20Tools/TT-HOTTER/img/tt-hotter/tt-hotter-presets.png</source>
+      </version>
+      <version name="1.0.2" author="TimTechlor" time="2026-12-04T18:43:49Z">
+        <changelog><![CDATA[1.0.2 - Shared UI-kit corrections and one fix, no sound or parameter changes: in BALANCE, LEARNED is selected automatically only once per LEARN run, so a target curve you pick while LEARN is still running stays selected; image buffer number inside the documented range, value bars and drawn curves guarded against division by zero, a double-click that ends a drag resets the drag state, curve data and the stored preset-bank header checked more strictly when a state is loaded, theme command word compared exactly. Saved data is unchanged.
+1.0.1 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
+1.0.0 - First stable release (Drop 07 of Acid Season), together with TT-HOTT. No sound change from 0.9.10.
+0.9.10 - First public release (Drop 07 of Acid Season), together with TT-HOTT. Five linear-phase bands, own level-neutral tuning, target curves with LEARN and MATCH, 23 factory presets including seven techno presets.]]></changelog>
+        <source>https://github.com/timtechlor/reapack-TimTechlor/raw/a6c474f93572b509dff5b7c36fd9d58e942153eb/Mix%20Tools/TT-HOTTER/tt-hotter.jsfx</source>
+        <source file="img/tt-ui-options/hotter-front.png">https://github.com/timtechlor/reapack-TimTechlor/raw/a6c474f93572b509dff5b7c36fd9d58e942153eb/Mix%20Tools/TT-HOTTER/img/tt-ui-options/hotter-front.png</source>
+        <source file="img/tt-ui-options/hotter-options.png">https://github.com/timtechlor/reapack-TimTechlor/raw/a6c474f93572b509dff5b7c36fd9d58e942153eb/Mix%20Tools/TT-HOTTER/img/tt-ui-options/hotter-options.png</source>
+        <source file="tt-hotter-manual.html">https://github.com/timtechlor/reapack-TimTechlor/raw/a6c474f93572b509dff5b7c36fd9d58e942153eb/Mix%20Tools/TT-HOTTER/tt-hotter-manual.html</source>
+        <source file="img/tt-hotter/tt-hotter-balance.png">https://github.com/timtechlor/reapack-TimTechlor/raw/a6c474f93572b509dff5b7c36fd9d58e942153eb/Mix%20Tools/TT-HOTTER/img/tt-hotter/tt-hotter-balance.png</source>
+        <source file="img/tt-hotter/tt-hotter-scope.png">https://github.com/timtechlor/reapack-TimTechlor/raw/a6c474f93572b509dff5b7c36fd9d58e942153eb/Mix%20Tools/TT-HOTTER/img/tt-hotter/tt-hotter-scope.png</source>
+        <source file="img/tt-hotter/tt-hotter-expert.png">https://github.com/timtechlor/reapack-TimTechlor/raw/a6c474f93572b509dff5b7c36fd9d58e942153eb/Mix%20Tools/TT-HOTTER/img/tt-hotter/tt-hotter-expert.png</source>
+        <source file="img/tt-hotter/tt-hotter-presets.png">https://github.com/timtechlor/reapack-TimTechlor/raw/a6c474f93572b509dff5b7c36fd9d58e942153eb/Mix%20Tools/TT-HOTTER/img/tt-hotter/tt-hotter-presets.png</source>
       </version>
     </reapack>
   </category>
