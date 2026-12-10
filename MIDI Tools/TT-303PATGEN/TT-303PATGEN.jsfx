@@ -1,7 +1,7 @@
-desc:TT-303PATGEN v1.2.4 (acid pattern generator, MIDI) [Tim Techlor]
+desc:TT-303PATGEN v1.2.5 (acid pattern generator, MIDI) [Tim Techlor]
 // @description TT-303PATGEN - Acid pattern generator with MIDI output (TT-303 or any synth)
 // @author TimTechlor
-// @version 1.2.4
+// @version 1.2.5
 // @license MIT
 // @tags midi acid 303 pattern generator sequencer markov euclid slide accent
 // @link Manual https://timtechlor.de/docs/tt-303patgen-manual.html
@@ -30,6 +30,7 @@ desc:TT-303PATGEN v1.2.4 (acid pattern generator, MIDI) [Tim Techlor]
 //   (C2 = original pitch) and an optional gmem link (namespace tt303pg).
 //   Operated from the drawn front panel; all parameters stay automatable.
 // @changelog
+//   1.2.5 - FIX: in all algorithms except CLASSIC, tied steps at the start of the pattern now take the right pitch when a tie chain runs over the loop boundary (as CLASSIC already did). Shared UI-kit corrections: loading the user preset bank no longer overwrites a preset name that is being typed, and the dark shading at the right edge of the front is drawn as intended again. No parameter or saved-data changes.
 //   1.2.4 - Review fixes: the MIDI output queue can no longer lock up after weeks of continuous running, a preset or project with a broken value can no longer push it into the sliders, chain repeat counts are always whole numbers, and the presence cell reports the real version. The about text now says 1 to 32 steps and nine scales plus CUSTOM. No sound, parameter or saved-data changes.
 //   1.2.3 - Review fixes: exact comparisons for modes/IDs/status bytes, guarded divisions and step/point counts in the UI kit, PANIC note-offs sent directly so a full MIDI queue cannot drop them, cached background image moved into the documented 0..127 buffer range, double-click in the curve editor no longer drags a neighbouring point. About text and changelog corrected. No parameter, sound or saved-data changes.
 //   1.2.2 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
@@ -1263,7 +1264,7 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
   // Review zcode 17.10.2026: Chunk endet vor dem Slot-Wort (abgeschnitten) = Fehler (BANK DAMAGED) statt still leerer Slot. Historie: u = 0; file_var(0, u); ok = 1;
   file_avail(0) > 0 ? ( file_var(0, u); ) : ( ok = 0; );
   u > 0 && ok ? (
-    ok = file_mem(0, tt_pb_ebuf, TTPB_NW) == TTPB_NW;   // Review 11.10.2026: Rueckgabe = gelesene Worte; abgeschnittene Datei = Fehler. Historie: file_mem(0, tt_pb_ebuf, TTPB_NW);
+    ok = file_mem(0, tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, TTPB_NW) == TTPB_NW;   // The return value is the number of words read; a truncated file counts as an error. 09.12.2026: the name goes straight into the slot (on error tt_pb_serialize empties the slot); tt_pb_ebuf stays the edit buffer of an open SAVE/RENAME field (loading used to overwrite the typed name).
     memset(tt_pb_buf, 0, tt_pb_wps);
     i = 0;
     while (ok && i < sw) (
@@ -1274,7 +1275,6 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
     );
     ok ? (
       memcpy(tt_pb_data + j*tt_pb_wps, tt_pb_buf, tt_pb_wps);
-      memcpy(tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, tt_pb_ebuf, TTPB_NW);
       tt_pb_used[j] = 1;
     );
   ) : (
@@ -2686,7 +2686,7 @@ function uikit_ground2() local(bw, gh, gw) (
     gfx_gradrect(0, 0, gw, bw, 0, 0, 0, 0.34, 0, 0, 0, 0, 0, 0, 0, -0.34/bw);            // oben
     gfx_gradrect(0, gh - bw, gw, bw, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.34/bw);       // unten
     gfx_gradrect(0, 0, bw, gh, 0, 0, 0, 0.34, 0, 0, 0, -0.34/bw, 0, 0, 0, 0);            // links
-    gfx_gradrect(gw - bw, 0, bw, gh, 0, 0, 0, 0, 0, 0, 0, 0, 0.34/bw, 0, 0, 0, 0);       // rechts
+    gfx_gradrect(gw - bw, 0, bw, gh, 0, 0, 0, 0, 0, 0, 0, 0.34/bw, 0, 0, 0, 0);       // right (09.12.2026: 16 instead of 17 arguments, 0.34/bw on dadx; before, it sat on drdy and the vignette was invisible)
     gfx_dest = -1;
   );
   // Leere Fensterraender bleiben Schema-Grund; keine Farbverschiebung durch Fenstergroesse.
@@ -3819,7 +3819,7 @@ strcat(#ttwm_f, "8888888881A58888888888888888886B688888888888888887H68882Q188883
 // __WORDMARK_END__
 uikit_accent(0.224, 1.000, 0.078);   // Produktakzent Acid #39FF14 (Kit-Default; Werks-Schema 0 ACID)
 tth_sync(slider64);                  // Farbschema aus dem versteckten Slider (Theme-Modul, Options-Box)
-strcpy(#tt_ver, "v1.2.4");          // P25: the ONE version place in the code; the front draws #tt_ver (header, 820/14)
+strcpy(#tt_ver, "v1.2.5");          // P25: the ONE version place in the code; the front draws #tt_ver (header, 820/14)
 
 // ---------- Speicherkarte (Offsets, keine Ueberschneidungen) ----------
 PG_SER   = 1;        // serVer des @serialize-Formats
@@ -4498,12 +4498,16 @@ function pg_gen(base, len, algo) local(mk, s, ss) (
     pg_pickSlides(len, pg_sldp);
     pg_octave(len);
     algo == 5 ? pg_tkRole(len, floor(slider1) & 3);
-    // Tie-Steps uebernehmen den Ton des Vorgaengers
+    // Tie steps take over the pitch of the previous step
+    // 09.12.2026: twice, as in pg_fixTies/CLASSIC, so that tie chains resolve across the loop boundary
+    loop(2,
+    // Tie steps take over the pitch of the previous step
     s = 0;
     while (s < len) (
       ss = s;
       s += 1;
       M_GM[ss] == 2 ? ( M_EE[ss] = M_EE[(ss + len - 1) % len]; );
+    );
     );
     s = 0;
     while (s < 32) (

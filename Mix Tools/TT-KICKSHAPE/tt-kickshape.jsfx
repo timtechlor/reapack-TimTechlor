@@ -1,7 +1,7 @@
-desc:TT-KICKSHAPE Volume Shaper 1.0.4
+desc:TT-KICKSHAPE Volume Shaper 1.0.5
 // @description TT-KICKSHAPE - Drawable volume / sidechain shaper (VolumeShaper / LFOTool / Kickstart style)
 // @author TimTechlor
-// @version 1.0.4
+// @version 1.0.5
 // @link Manual https://timtechlor.de/docs/tt-kickshape-manual.html
 // @license MIT
 // @tags sidechain ducking pump volume shaper gate envelope lfo curve trance-gate
@@ -30,6 +30,7 @@ desc:TT-KICKSHAPE Volume Shaper 1.0.4
 //   mute, solo and curve length per band; a FREQ view with spectrum, live band gain and draggable crossovers; sidechain level
 //   meters and SC SOLO to hear what the detector hears; a waveform view with the ducked output; the curve as MIDI CC output.
 // @changelog
+//   1.0.5 - FIX: switching TRIG MODE to AUDIO starts the follower from rest, so no stale envelope or trigger carries over; loading a user preset switches SC SOLO off; the LOOKAHEAD tooltip now says that a change applies with the next audio block. Shared UI-kit corrections: loading the user preset bank no longer overwrites a preset name that is being typed, and the dark shading at the right edge of the front is drawn as intended again. No parameter or saved-data changes.
 //   1.0.4 - Code review fixes (04.12.2026).
 //     - FIX: SC SOLO is switched off whenever a project state, a REAPER preset or an undo step is loaded into a running instance, as the tooltip and manual promise.
 //     - FIX: the transient detector no longer fires at once when the sidechain source is taken over at start or when AUTO falls back from SC 3/4 to the main input; the start-disarm and the -6 dB re-arm stay in force.
@@ -1262,7 +1263,7 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
   // Review zcode 17.10.2026: Chunk endet vor dem Slot-Wort (abgeschnitten) = Fehler (BANK DAMAGED) statt still leerer Slot. Historie: u = 0; file_var(0, u); ok = 1;
   file_avail(0) > 0 ? ( file_var(0, u); ) : ( ok = 0; );
   u > 0 && ok ? (
-    ok = file_mem(0, tt_pb_ebuf, TTPB_NW) == TTPB_NW;   // Review 11.10.2026: Rueckgabe = gelesene Worte; abgeschnittene Datei = Fehler. Historie: file_mem(0, tt_pb_ebuf, TTPB_NW);
+    ok = file_mem(0, tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, TTPB_NW) == TTPB_NW;   // The return value is the number of words read; a truncated file counts as an error. 09.12.2026: the name goes straight into the slot (on error tt_pb_serialize empties the slot); tt_pb_ebuf stays the edit buffer of an open SAVE/RENAME field (loading used to overwrite the typed name).
     memset(tt_pb_buf, 0, tt_pb_wps);
     i = 0;
     while (ok && i < sw) (
@@ -1273,7 +1274,6 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
     );
     ok ? (
       memcpy(tt_pb_data + j*tt_pb_wps, tt_pb_buf, tt_pb_wps);
-      memcpy(tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, tt_pb_ebuf, TTPB_NW);
       tt_pb_used[j] = 1;
     );
   ) : (
@@ -2689,7 +2689,7 @@ function uikit_ground2() local(bw, gh, gw) (
     gfx_gradrect(0, 0, gw, bw, 0, 0, 0, 0.34, 0, 0, 0, 0, 0, 0, 0, -0.34/bw);            // oben
     gfx_gradrect(0, gh - bw, gw, bw, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.34/bw);       // unten
     gfx_gradrect(0, 0, bw, gh, 0, 0, 0, 0.34, 0, 0, 0, -0.34/bw, 0, 0, 0, 0);            // links
-    gfx_gradrect(gw - bw, 0, bw, gh, 0, 0, 0, 0, 0, 0, 0, 0, 0.34/bw, 0, 0, 0, 0);       // rechts
+    gfx_gradrect(gw - bw, 0, bw, gh, 0, 0, 0, 0, 0, 0, 0, 0.34/bw, 0, 0, 0, 0);       // right (09.12.2026: 16 instead of 17 arguments, 0.34/bw on dadx; before, it sat on drdy and the vignette was invisible)
     gfx_dest = -1;
   );
   // Leere Fensterraender bleiben Schema-Grund; keine Farbverschiebung durch Fenstergroesse.
@@ -3816,7 +3816,7 @@ strcpy(#ttwm_f, "WWO49::::82K357777777777541O5:::::61D245666666666541WK57772WWEW
 strcat(#ttwm_f, "8888888888888886AE6<<<6N<<<<V;;;;;;;;8;;;;5F6;;;6A<<<<Q3;;;;;;;:9;;;;3G8;;;;;;;;;;;;;;;;8C;;;;;;;;;;;;;;;;;;;;3D3;;;;4B9;;;9T5;;;;2B3;;;;;;;;;;;;;;;;8AE35553N5555H444444444442A88888884178887F48884A6666Q288888882288885G2888888888888888882B888888888888888888882D48887C388881R144444C266666666666666665AE8Z8N[H555555555553A]<2A2>Z<E8Z8A[Q4]:B5[9H6;===============1A>>>>>>>>>>>>>>>>>>>>4C5[4D;Z=D;j4C4>>>>>>>>>>>>>>>>;AE6;;;6N;;;;H444444444442A;;;;91C5;;;;5D6;;;6A;;;;Q3;;;;7D8;;;;2I12222222225;<<<4A::::K8:::3C9;;;9E3;;;;4C8;;;;;;;;;;;;;;;;;6E1111111111111111BE6;;;6N;;;;V;;;;F6;;;;5C6;;;6A9:::1J8:::2@3;;;9F9;;;;2C57772J48884A;;;;K8;;;3B6;;;;1F6;;;;1B8;;;;;;;;;;;;;;;7WBE8Z8N[V[F1=Z>2B8Z8A=Z91H6[2@4Z;F3>Z<C:Z;2H3=Z6A[K;Z4A1>Z9G1>Z9B;Z744444444431WCE48884N8888V8888G388884B48884A59999999999999999998A28886G488883B499999999999999999992A8888K68882A388881H58887B68882Q888888888888888888");
 strcat(#ttwm_f, "882E6;;;6N;;;;V;;;;H4;;;;6A6;;;6B9;;;;;;;;;;;;;;;;;1A3;;;9H7;;;;4B8;;;;;;;;;;;;;;;;;5B;;;;K8;;;3@2;;;;5J:;;;8A8;;;3Q;;;;;;;;;;;;;;;;;;;;3E8Z8N[V[I;[3@8Z8B2=f>5B4Z;H1>Z=1A1<g9C[K;Z4@:Z=1J6[3@;Z4Ql4E8Z8N[V[I1>Z=18Z8C17=b=92C4Z;I4[:C6<>a>;4D[K;Z43[6L<Z<@;Z4Ql4");
 // __WORDMARK_END__
-strcpy(#tt_ver, "v1.0.4");   // P25: the ONE version spot in the code (the front draws #tt_ver)
+strcpy(#tt_ver, "v1.0.5");   // P25: the ONE version spot in the code (the front draws #tt_ver)
 tth_sync(slider58);   // Farbschema (Werk = 1 CYAN) aus dem versteckten Slider, vor dem ersten Zeichnen
 
 // ---------------------------------------------------------------------
@@ -5167,7 +5167,7 @@ ks_bpos = 0;
 ks_smpl += ks_lsb; ks_lsb = samplesblock;   // B6: Samplezaehler je Block (nur fuer die Test-Logs); im Sample gilt ks_smpl + ks_bpos
 ks_tok = tt_testok();
 ks_mode = min(3, max(0, floor(slider1 + 0.5)));   // 16.10.2026: Trigger-Modus ganzzahlig auswerten (Automation kann Zwischenwerte liefern); Historie: ks_mode = slider1;
-ks_mode != ks_modeP ? ( ks_pend = 0; ks_run = 0; ks_modeP = ks_mode; );   // P24: a mode change discards a pending trigger; 1.0.4: also a running curve run
+ks_mode != ks_modeP ? ( ks_pend = 0; ks_run = 0; ks_modeP = ks_mode; ks_mode == 2 ? ( ks_env = 0; ks_armed = 0; ks_hold = 0; ks_useSCp = -1; ); );   // P24: a mode change discards a pending trigger; 1.0.4: also a running curve run
 ks_perio = (ks_mode == 0 || ks_mode == 3);
 ks_playP = ks_play;
 ks_play = (play_state & 1) ? 1 : 0;
@@ -5848,7 +5848,7 @@ ks_gmode == 3 ? (
     ks_knob(11, 67, 476, 22, -60, 0, -24, 0.1, 4, "THRESH", "Trigger threshold on the transient detector");
     ks_knob(12, 177, 476, 22, 5, 500, 80, 1, 1, "HOLD", "Retrigger lock after a trigger (the level must also fall 6 dB below THRESH)");
     // P26 (K4): Tooltip nennt, wann eine Aenderung an der Front greift. Historie: "...Adds plug-in delay compensation"
-    ks_knob(13, 287, 476, 22, 0, 10, 0, 0.1, 1, "LOOKAHEAD", "Delays the audio so the curve starts before the transient. Adds plug-in delay compensation; a change applies at once");
+    ks_knob(13, 287, 476, 22, 0, 10, 0, 0.1, 1, "LOOKAHEAD", "Delays the audio so the curve starts before the transient. Adds plug-in delay compensation; a change applies with the next audio block");
   );
   ks_seg(4, 0, 24, 548, 44, 24, "SYNC", "Curve length in note values");
   ks_seg(4, 1, 72, 548, 36, 24, "MS", "Curve length in milliseconds");
@@ -5970,7 +5970,7 @@ ks_knobS(42, 880, 671, 13, 1, 16, 1, 1, 5, "CH", "MIDI channel of the CC output"
 // P25: Laden (Werks/Anwender) und INIT aendern Kurven-Slots ohne Slider -> tt_undo(). SAVE (3) meldet das Modul selbst (tt_pb_commit).
 ks_pa = tt_pb_post(OX + 658*SC, OY + 8*SC, SC);
 ks_pa == 1 ? ( ks_gloadPreset(tt_pb_arg); tt_undo(); )
-: ks_pa == 2 ? ( tt_pb_fetch(tt_pb_arg) > 0 ? ( ks_gpbApply(); tt_undo(); ); )
+: ks_pa == 2 ? ( tt_pb_fetch(tt_pb_arg) > 0 ? ( ks_gpbApply(); ks_scl = 0; tt_undo(); ); )
 : ks_pa == 3 ? ( ks_pbCapture(); tt_pb_commit(tt_pb_arg, KS_PSW); )
 : ks_pa == 4 ? ( ks_gpbInit(); tt_undo(); );
 tt_pb_track(ks_pbSum());

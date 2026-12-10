@@ -1,7 +1,7 @@
 desc:TT-FREIRAUM (spectral ducking)
 // @description TT-FREIRAUM - Spectral sidechain ducking
 // @author TimTechlor
-// @version 1.0.3
+// @version 1.0.4
 // Historie: Manual und Screenshots dieser Version nachgezogen (2026-11-22).
 // @link Manual https://timtechlor.de/docs/tt-freiraum-manual.html
 // @license MIT
@@ -32,6 +32,7 @@ desc:TT-FREIRAUM (spectral ducking)
 //   delta / SC listen / zone solo audition. Sidechain via channels 3/4 or
 //   gmem link (TT-FREIRAUM SEND on the other track, included in this package; shared-memory namespace ttab).
 // @changelog
+//   1.0.4 - New tooltip on the band tabs (LO / HI): drag sideways to move the band edges. Shared UI-kit corrections: loading the user preset bank no longer overwrites a preset name that is being typed, and the dark shading at the right edge of the front is drawn as intended again. No parameter or saved-data changes.
 //   1.0.3 - Shared UI-kit corrections and one fix, no sound or parameter changes: the LEARN average and the three band activity values now snap to zero below a tiny threshold, so they cannot linger as denormal numbers after a long silence; image buffer number inside the documented range, value bars and drawn curves guarded against division by zero, a double-click that ends a drag resets the drag state, curve data and the stored preset-bank header checked more strictly when a state is loaded, theme command word compared exactly. Saved data is unchanged.
 //   1.0.2 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
 //   1.0.1 - FIX: MODE, BAND LOW and BAND HIGH changed while a hop is running reach the detector filters as soon as that hop ends.
@@ -1241,7 +1242,7 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
   // Review zcode 17.10.2026: Chunk endet vor dem Slot-Wort (abgeschnitten) = Fehler (BANK DAMAGED) statt still leerer Slot. Historie: u = 0; file_var(0, u); ok = 1;
   file_avail(0) > 0 ? ( file_var(0, u); ) : ( ok = 0; );
   u > 0 && ok ? (
-    ok = file_mem(0, tt_pb_ebuf, TTPB_NW) == TTPB_NW;   // Review 11.10.2026: Rueckgabe = gelesene Worte; abgeschnittene Datei = Fehler. Historie: file_mem(0, tt_pb_ebuf, TTPB_NW);
+    ok = file_mem(0, tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, TTPB_NW) == TTPB_NW;   // The return value is the number of words read; a truncated file counts as an error. 09.12.2026: the name goes straight into the slot (on error tt_pb_serialize empties the slot); tt_pb_ebuf stays the edit buffer of an open SAVE/RENAME field (loading used to overwrite the typed name).
     memset(tt_pb_buf, 0, tt_pb_wps);
     i = 0;
     while (ok && i < sw) (
@@ -1252,7 +1253,6 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
     );
     ok ? (
       memcpy(tt_pb_data + j*tt_pb_wps, tt_pb_buf, tt_pb_wps);
-      memcpy(tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, tt_pb_ebuf, TTPB_NW);
       tt_pb_used[j] = 1;
     );
   ) : (
@@ -3860,7 +3860,7 @@ function uikit_ground2() local(bw, gh, gw) (
     gfx_gradrect(0, 0, gw, bw, 0, 0, 0, 0.34, 0, 0, 0, 0, 0, 0, 0, -0.34/bw);            // oben
     gfx_gradrect(0, gh - bw, gw, bw, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.34/bw);       // unten
     gfx_gradrect(0, 0, bw, gh, 0, 0, 0, 0.34, 0, 0, 0, -0.34/bw, 0, 0, 0, 0);            // links
-    gfx_gradrect(gw - bw, 0, bw, gh, 0, 0, 0, 0, 0, 0, 0, 0, 0.34/bw, 0, 0, 0, 0);       // rechts
+    gfx_gradrect(gw - bw, 0, bw, gh, 0, 0, 0, 0, 0, 0, 0, 0.34/bw, 0, 0, 0, 0);       // right (09.12.2026: 16 instead of 17 arguments, 0.34/bw on dadx; before, it sat on drdy and the vignette was invisible)
     gfx_dest = -1;
   );
   // Leere Fensterraender bleiben Schema-Grund; keine Farbverschiebung durch Fenstergroesse.
@@ -5756,15 +5756,16 @@ function fg_display() local(k) (
   tt_hov(724, 58, 160, 18, "1 BAND ducks only between the two band handles; zone cards (trim, attack, release, solo) do not affect the sound then.");
   slider42 >= 0.5 ? (
     tt_hov(fg_px, fg_py, fg_pw, fg_ph, "Band edge: drag to set where ducking acts in 1 BAND mode, drag inside the band to move it; right-click resets.");
-    tt_hov(fg_px, fg_ty, fg_pw, fg_th, "Band trim: ducking sensitivity; above +12 dB a quiet sidechain reaches full reduction once it is above THRESH.");
+      tt_hov(fg_px - 4, fg_py - 22, fg_pw + 8, 14, "Band tabs (LO / HI): drag sideways to move the band edges.");
+  tt_hov(fg_px, fg_ty, fg_pw, fg_th, "Band trim: ducking sensitivity; above +12 dB a quiet sidechain reaches full reduction once it is above THRESH.");
+    tt_hov(fg_px + 4, fg_py + fg_ph - 22, 182, 20, "Legend: main spectrum (grey, louder of L/R), sidechain (white), and the coloured area under the main curve = what the ducking removes right now, one colour for the band");
   ) : (
-  // Tooltips: zuerst die Flaechen, spaeter gemeldete Elemente gewinnen
-  tt_hov(fg_px + 4, fg_py + fg_ph - 22, 182, 20, "Legend: main spectrum (grey, louder of L/R), sidechain (white), and the coloured area under the main curve = what the ducking removes right now, one colour per zone");
   tt_hov(fg_px, fg_py, fg_x1 - fg_px, fg_ph, "LOW zone (below XOVER LOW): own attack, release and trim in the LOW card below; its SOLO is in that card");
   tt_hov(fg_x1, fg_py, fg_x2 - fg_x1, fg_ph, "MID zone (between the crossovers): own attack, release and trim in the MID card below; its SOLO is in that card");
   tt_hov(fg_x2, fg_py, fg_px + fg_pw - fg_x2, fg_ph, "HIGH zone (above XOVER HIGH): own attack, release and trim in the HIGH card below; its SOLO is in that card");
   tt_hov(fg_px, fg_ty, fg_pw, fg_th, "Zone trim: drag vertically to set how hard this zone ducks (-24 to +24 dB); right-click resets to 0.");
   tt_hov(fg_px - 4, fg_py - 22, fg_pw + 8, 14, "Crossover tabs: drag sideways to move the zone borders");
+  tt_hov(fg_px + 4, fg_py + fg_ph - 22, 182, 20, "Legend: main spectrum (grey, louder of L/R), sidechain (white), and the coloured area under the main curve = what the ducking removes right now, one colour per zone");
   tt_hov(fg_x1 - 5, fg_py, 11, fg_ph, "LOW/MID crossover (40-500 Hz): drag sideways, right-click = 140 Hz");
   tt_hov(fg_x2 - 5, fg_py, 11, fg_ph, "MID/HIGH crossover (1-12 kHz, at least 2x XOVER LOW): drag sideways, right-click = 3500 Hz");
   tt_hov(min(fg_px + fg_pw - 52, max(fg_px, fg_x1 - 26)), fg_py - 22, 52, 14, "LOW/MID crossover (40-500 Hz): drag sideways, right-click = 140 Hz");
@@ -6145,7 +6146,7 @@ fr_lmix = fr_learn;
 fr_learnPrev = fr_snapok == 1 ? fr_learn : 0;
 fr_lhold = 0;
 tth_sync(slider36);   // P14: Farbschema aus dem versteckten Slider
-strcpy(#tt_ver, "v1.0.3");   // P25: einzige Versionsstelle im Code (Front: tt_vertag in fg_header)
+strcpy(#tt_ver, "v1.0.4");   // P25: einzige Versionsstelle im Code (Front: tt_vertag in fg_header)
 fr_gN = fr_tgN; fr_gD = fr_tgD; fr_gS = fr_tgS;
 fr_zs = fr_zsT;              // P25 (A3): beim Init gleich die Zielzone (Ringe leer, nichts auszublenden)
 fr_sm = fr_solo > 0;

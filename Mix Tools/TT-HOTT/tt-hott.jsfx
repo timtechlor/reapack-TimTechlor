@@ -1,7 +1,7 @@
-desc:TT-HOTT Multiband Up/Down Compressor 1.0.2
+desc:TT-HOTT Multiband Up/Down Compressor 1.0.3
 // @description TT-HOTT - OTT-style 3-band upward/downward compressor with a glass-box front: live transfer curves, per-band numbers and meters
 // @author TimTechlor
-// @version 1.0.2
+// @version 1.0.3
 // @link Manual https://timtechlor.de/docs/tt-hott-manual.html
 // @license MIT
 // @tags compressor multiband upward downward ott dynamics loud edm dubstep
@@ -23,6 +23,7 @@ desc:TT-HOTT Multiband Up/Down Compressor 1.0.2
 //   EXPERT mode shows and edits the real numbers behind it: thresholds, ratios, attack, release, make-up, crossover frequencies.
 //   Zero latency at LOOKAHEAD 0 and CEILING 0 dB. Not affiliated with any product. The twin with five linear-phase bands is TT-HOTTER.
 // @changelog
+//   1.0.3 - FIX: values from damaged project data (KNEE, MAKEUP, DEPTH, MIX) are kept in their ranges; the mouse wheel on selector fields steps at most once every 0.15 s; switching BYPASS on while the output limiter is still reducing no longer makes the level jump. Shared UI-kit corrections: loading the user preset bank no longer overwrites a preset name that is being typed, and the dark shading at the right edge of the front is drawn as intended again. No parameter or saved-data changes.
 //   1.0.2 - Shared UI-kit corrections and one fix, no sound or parameter changes: the mouse wheel on stepped knobs (UP, DOWN, MAKEUP, CEILING) now collects the wheel remainder, so a fast spin moves several steps and a touchpad no longer jumps a full step per tiny value; image buffer number inside the documented range, value bars and drawn curves guarded against division by zero, a double-click that ends a drag resets the drag state, curve data and the stored preset-bank header checked more strictly when a state is loaded, theme command word compared exactly. Saved data is unchanged.
 //   1.0.1 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
 //   1.0.0 - First stable release (Drop 07 of Acid Season), together with TT-HOTTER. No sound change from 0.9.12 (comment fixes only).
@@ -1194,7 +1195,7 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
   // Review zcode 17.10.2026: Chunk endet vor dem Slot-Wort (abgeschnitten) = Fehler (BANK DAMAGED) statt still leerer Slot. Historie: u = 0; file_var(0, u); ok = 1;
   file_avail(0) > 0 ? ( file_var(0, u); ) : ( ok = 0; );
   u > 0 && ok ? (
-    ok = file_mem(0, tt_pb_ebuf, TTPB_NW) == TTPB_NW;   // Review 11.10.2026: Rueckgabe = gelesene Worte; abgeschnittene Datei = Fehler. Historie: file_mem(0, tt_pb_ebuf, TTPB_NW);
+    ok = file_mem(0, tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, TTPB_NW) == TTPB_NW;   // The return value is the number of words read; a truncated file counts as an error. 09.12.2026: the name goes straight into the slot (on error tt_pb_serialize empties the slot); tt_pb_ebuf stays the edit buffer of an open SAVE/RENAME field (loading used to overwrite the typed name).
     memset(tt_pb_buf, 0, tt_pb_wps);
     i = 0;
     while (ok && i < sw) (
@@ -1205,7 +1206,6 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
     );
     ok ? (
       memcpy(tt_pb_data + j*tt_pb_wps, tt_pb_buf, tt_pb_wps);
-      memcpy(tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, tt_pb_ebuf, TTPB_NW);
       tt_pb_used[j] = 1;
     );
   ) : (
@@ -2617,7 +2617,7 @@ function uikit_ground2() local(bw, gh, gw) (
     gfx_gradrect(0, 0, gw, bw, 0, 0, 0, 0.34, 0, 0, 0, 0, 0, 0, 0, -0.34/bw);            // oben
     gfx_gradrect(0, gh - bw, gw, bw, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.34/bw);       // unten
     gfx_gradrect(0, 0, bw, gh, 0, 0, 0, 0.34, 0, 0, 0, -0.34/bw, 0, 0, 0, 0);            // links
-    gfx_gradrect(gw - bw, 0, bw, gh, 0, 0, 0, 0, 0, 0, 0, 0, 0.34/bw, 0, 0, 0, 0);       // rechts
+    gfx_gradrect(gw - bw, 0, bw, gh, 0, 0, 0, 0, 0, 0, 0, 0.34/bw, 0, 0, 0, 0);       // right (09.12.2026: 16 instead of 17 arguments, 0.34/bw on dadx; before, it sat on drdy and the vignette was invisible)
     gfx_dest = -1;
   );
   // Leere Fensterraender bleiben Schema-Grund; keine Farbverschiebung durch Fenstergroesse.
@@ -3811,7 +3811,7 @@ HT_MG_OUTR    = 3;   // global: HT_MET + HT_NB*HT_METW + HT_MG_*
 HT_MG_AG      = 4;   // global: HT_MET + HT_NB*HT_METW + HT_MG_*
 HT_MG_LAT     = 5;   // global: HT_MET + HT_NB*HT_METW + HT_MG_*
 HT_MG_LIM     = 6;   // global: HT_MET + HT_NB*HT_METW + HT_MG_*
-strcpy(#tt_ver, "v1.0.2");   // ONE version place in the code (tt_version_check.py)
+strcpy(#tt_ver, "v1.0.3");   // ONE version place in the code (tt_version_check.py)
 // ht10_mem.jsfx — Speicherkarte des Klangkerns ab HT_MEM0 (256).
 // Vertrag: auftraege/P29_TT-HOTT.md Abschnitt 5.1. Benannte Offsets, keine Ueberlappung.
 // HT_END = erste freie Adresse nach dem Klangkern (die Front legt dort u. a. HT_BANK an).
@@ -4135,8 +4135,8 @@ function ht_resband(rb, k, expert) local(b, d, T, U, Dn, tp, tsh, pp, kn, upon, 
   rb[HT_R_DNON] = dnon;
   rb[HT_R_GAIN] = slider(b + HT_F_GAIN);          // Band-Gain-Slider [dB], beide Modi
   expert >= 0.5 ? (
-    // --- EXPERT (MODEL.md 2.2): echte Zahlen ---
-    kn = slider(HT_S_KNEE)*0.01;
+    // --- EXPERT (MODEL.md 2.2): real numbers ---
+    kn = min(4, max(0.1, slider(HT_S_KNEE)*0.01));  // 09.12.2026: foreign value clamped to the slider range 10..400 %. Before: kn = slider(HT_S_KNEE)*0.01;
     rb[HT_R_UPTHR] = slider(b + HT_F_UPTHR);
     s = max(1, slider(b + HT_F_UPRATIO));          // 1..20 (0.9.10: max(1, ..), sonst 1 - 1/0 = -Inf bei einem Fremdwert 0)
     rb[HT_R_UPSLOPE] = upon >= 0.5 ? 1 - 1/s : 0;
@@ -4149,10 +4149,10 @@ function ht_resband(rb, k, expert) local(b, d, T, U, Dn, tp, tsh, pp, kn, upon, 
     rb[HT_R_FLOOR] = HT_CGM[k];
     rb[HT_R_ATTACK] = slider(b + HT_F_ATTACK);     // ms
     rb[HT_R_RELEASE] = slider(b + HT_F_RELEASE);   // ms
-    rb[HT_R_MAKEUP] = slider(b + HT_F_MAKEUP);     // dB
+    rb[HT_R_MAKEUP] = min(48, max(-24, slider(b + HT_F_MAKEUP)));   // dB; 09.12.2026: foreign value clamped to the slider range -24..48
   ) : (
-    // --- CLASSIC (MODEL.md 2.1): Makros -> Modellwerte ---
-    d = slider(HT_S_DEPTH)*0.01;                   // 0..1
+    // --- CLASSIC (MODEL.md 2.1): macros -> model values ---
+    d = min(1, max(0, slider(HT_S_DEPTH)*0.01));   // 0..1; 09.12.2026: a foreign value < 0 made the DOWN slope negative (expander). Before: d = slider(HT_S_DEPTH)*0.01;
     T = slider(HT_S_TIME)*0.01;                    // 0..10
     U = slider(HT_S_UP)*0.01;                      // 0..2
     Dn = slider(HT_S_DOWN)*0.01;                   // 0..2
@@ -4401,7 +4401,7 @@ function ht_params() local(k, b, rb) (
   // Glaettungsziele global (linear)
   ht_iaT  = 10^(min(96, max(-96, slider(HT_S_IN)))*0.05);   // 0.9.11: +-96 dB (Fremdwert bis 1e6 gaebe Inf -> NaN in Weiche und Glaettern)             // IN_GAIN -> Amplitude (/20)
   ht_oaT  = 10^(min(96, max(-96, slider(HT_S_OUT)))*0.05);            // OUT_GAIN
-  ht_mixT = slider(HT_S_MIX)*0.01;                 // MIX -> 0..1
+  ht_mixT = min(100, max(0, slider(HT_S_MIX)))*0.01;   // MIX -> 0..1; 09.12.2026: foreign value clamped to 0..100
   // Lookahead + pdc_delay zuletzt (schreibt pdc_delay nur bei Aenderung)
   ht_pdc();
 );
@@ -4789,7 +4789,7 @@ function ht_cmb(n, x, y, w, h, cnt, s0, s1, s2, tip) local(v, nv, i, sw, hov) (
     i += 1;
   );
   uiRClk && hov ? ( nv = (v + cnt - 1) % cnt; );
-  hov && mouse_wheel != 0 ? ( nv = min(cnt - 1, max(0, v + (mouse_wheel > 0 ? 1 : -1))); mouse_wheel = 0; );
+  hov && mouse_wheel != 0 ? ( time_precise() - ht_whT > 0.15 ? ( nv = min(cnt - 1, max(0, v + (mouse_wheel > 0 ? 1 : -1))); ht_whT = time_precise(); ); mouse_wheel = 0; );
   nv != v ? ( tt_slset(n, nv); );
   tt_hov(x, y, w, h, tip);
 );
@@ -6886,7 +6886,7 @@ ht_lon ? (
   ht_lbx < ht_lgn ? ( ht_lgn = ht_lbx; ) : ( ht_lgn += (ht_lbx - ht_lgn)*ht_lrc; );
   HT_LIM[ht_lw] = spl0; (HT_LIM + HT_LRW)[ht_lw] = spl1;         // Verzoegerungsring schreiben, dann D zurueck lesen
   ht_lr = ht_lw - ht_lD; ht_lr < 0 ? ( ht_lr += HT_LRW; );
-  ht_lg = ht_bx < 1 ? ht_lgn : 1;
+  ht_lg = (ht_bx < 1 || ht_lgn < 0.999999) ? ht_lgn : 1;   // 09.12.2026: with BYPASS the gain fades out instead of jumping to 1
   spl0 = HT_LIM[ht_lr]*ht_lg; spl1 = (HT_LIM + HT_LRW)[ht_lr]*ht_lg;
   ht_lmn = min(ht_lmn, ht_lg);
   ht_lw += 1;

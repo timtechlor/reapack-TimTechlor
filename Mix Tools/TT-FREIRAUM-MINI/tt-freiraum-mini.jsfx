@@ -1,7 +1,7 @@
 desc:TT-FREIRAUM MINI (spectral ducking)
 // @description TT-FREIRAUM MINI - One-band spectral sidechain ducking
 // @author TimTechlor
-// @version 1.0.4
+// @version 1.0.5
 // Historie: Manual und Screenshots dieser Version nachgezogen (2026-11-22).
 // @link Manual https://timtechlor.de/docs/tt-freiraum-mini-manual.html
 // @license MIT
@@ -18,6 +18,7 @@ desc:TT-FREIRAUM MINI (spectral ducking)
 //   MIX, OUT, EASY mode, tempo SYNC, DELTA and SC LISTEN (click or hold), A/B compare, reduction history.
 //   Sidechain via channels 3/4, or the GMEM link from TT-FREIRAUM SEND (installed with TT-FREIRAUM).
 // @changelog
+//   1.0.5 - Shared UI-kit corrections: loading the user preset bank no longer overwrites a preset name that is being typed, and the dark shading at the right edge of the front is drawn as intended again. No sound, parameter or saved-data changes.
 //   1.0.4 - FIX: a change of the band edges (HP/LP) or the mode that arrives while a spectral hop is being processed is now applied to the detector as soon as the hop ends; before, the detector could stay on the old band edges until the next slider move. The engine is again identical to TT-FREIRAUM. No parameter or saved-data changes.
 //   1.0.3 - Shared UI-kit corrections and one fix, no sound or parameter changes: the LEARN average and the band activity value now snap to zero below a tiny threshold, so they cannot linger as denormal numbers after a long silence; image buffer number inside the documented range, value bars and drawn curves guarded against division by zero, a double-click that ends a drag resets the drag state, curve data and the stored preset-bank header checked more strictly when a state is loaded, theme command word compared exactly. Saved data is unchanged.
 //   1.0.2 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
@@ -1203,7 +1204,7 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
   // Review zcode 17.10.2026: Chunk endet vor dem Slot-Wort (abgeschnitten) = Fehler (BANK DAMAGED) statt still leerer Slot. Historie: u = 0; file_var(0, u); ok = 1;
   file_avail(0) > 0 ? ( file_var(0, u); ) : ( ok = 0; );
   u > 0 && ok ? (
-    ok = file_mem(0, tt_pb_ebuf, TTPB_NW) == TTPB_NW;   // Review 11.10.2026: Rueckgabe = gelesene Worte; abgeschnittene Datei = Fehler. Historie: file_mem(0, tt_pb_ebuf, TTPB_NW);
+    ok = file_mem(0, tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, TTPB_NW) == TTPB_NW;   // The return value is the number of words read; a truncated file counts as an error. 09.12.2026: the name goes straight into the slot (on error tt_pb_serialize empties the slot); tt_pb_ebuf stays the edit buffer of an open SAVE/RENAME field (loading used to overwrite the typed name).
     memset(tt_pb_buf, 0, tt_pb_wps);
     i = 0;
     while (ok && i < sw) (
@@ -1214,7 +1215,6 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
     );
     ok ? (
       memcpy(tt_pb_data + j*tt_pb_wps, tt_pb_buf, tt_pb_wps);
-      memcpy(tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, tt_pb_ebuf, TTPB_NW);
       tt_pb_used[j] = 1;
     );
   ) : (
@@ -3822,7 +3822,7 @@ function uikit_ground2() local(bw, gh, gw) (
     gfx_gradrect(0, 0, gw, bw, 0, 0, 0, 0.34, 0, 0, 0, 0, 0, 0, 0, -0.34/bw);            // oben
     gfx_gradrect(0, gh - bw, gw, bw, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.34/bw);       // unten
     gfx_gradrect(0, 0, bw, gh, 0, 0, 0, 0.34, 0, 0, 0, -0.34/bw, 0, 0, 0, 0);            // links
-    gfx_gradrect(gw - bw, 0, bw, gh, 0, 0, 0, 0, 0, 0, 0, 0, 0.34/bw, 0, 0, 0, 0);       // rechts
+    gfx_gradrect(gw - bw, 0, bw, gh, 0, 0, 0, 0, 0, 0, 0, 0.34/bw, 0, 0, 0, 0);       // right (09.12.2026: 16 instead of 17 arguments, 0.34/bw on dadx; before, it sat on drdy and the vignette was invisible)
     gfx_dest = -1;
   );
   // Leere Fensterraender bleiben Schema-Grund; keine Farbverschiebung durch Fenstergroesse.
@@ -6821,7 +6821,7 @@ fr_lmix = fr_learn;
 fr_learnPrev = fr_snapok == 1 ? fr_learn : 0;
 fr_lhold = 0;
 tth_sync(slider36);   // P14: Farbschema aus dem versteckten Slider
-strcpy(#tt_ver, "v1.0.4");   // P25: einzige Versionsstelle im Code (Front: tt_vertag in fg_header)
+strcpy(#tt_ver, "v1.0.5");   // P25: einzige Versionsstelle im Code (Front: tt_vertag in fg_header)
 fr_gN = fr_tgN; fr_gD = fr_tgD; fr_gS = fr_tgS;
 fr_zs = fr_zsT;              // P25 (A3): beim Init gleich die Zielzone (Ringe leer, nichts auszublenden)
 fr_sm = fr_solo > 0;

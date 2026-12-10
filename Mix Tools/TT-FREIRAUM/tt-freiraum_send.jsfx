@@ -1,7 +1,7 @@
 desc:TT-FREIRAUM SEND (sidechain sender)
 // @description TT-FREIRAUM SEND - Sidechain sender for the GMEM link of TT-FREIRAUM
 // @author TimTechlor
-// @version 1.0.3
+// @version 1.0.4
 // @license MIT
 // @tags sidechain sender utility spectral ducking
 // @noindex
@@ -19,6 +19,7 @@ desc:TT-FREIRAUM SEND (sidechain sender)
 //   then arrives late during playback, offline renders stay aligned).
 //   Channels 3/4 on TT-FREIRAUM stay the recommended path.
 // @changelog
+//   1.0.4 - Version number follows TT-FREIRAUM 1.0.4. Shared UI-kit corrections: loading the user preset bank no longer overwrites a preset name that is being typed, and the dark shading at the right edge of the front is drawn as intended again. No sound, parameter or saved-data changes.
 //   1.0.3 - Version number follows TT-FREIRAUM 1.0.3. No change to the send.
 //   1.0.2 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
 //   1.0.1 - Version follows TT-FREIRAUM 1.0.1. The sender audio is unchanged.
@@ -1131,7 +1132,7 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
   // Review zcode 17.10.2026: Chunk endet vor dem Slot-Wort (abgeschnitten) = Fehler (BANK DAMAGED) statt still leerer Slot. Historie: u = 0; file_var(0, u); ok = 1;
   file_avail(0) > 0 ? ( file_var(0, u); ) : ( ok = 0; );
   u > 0 && ok ? (
-    ok = file_mem(0, tt_pb_ebuf, TTPB_NW) == TTPB_NW;   // Review 11.10.2026: Rueckgabe = gelesene Worte; abgeschnittene Datei = Fehler. Historie: file_mem(0, tt_pb_ebuf, TTPB_NW);
+    ok = file_mem(0, tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, TTPB_NW) == TTPB_NW;   // The return value is the number of words read; a truncated file counts as an error. 09.12.2026: the name goes straight into the slot (on error tt_pb_serialize empties the slot); tt_pb_ebuf stays the edit buffer of an open SAVE/RENAME field (loading used to overwrite the typed name).
     memset(tt_pb_buf, 0, tt_pb_wps);
     i = 0;
     while (ok && i < sw) (
@@ -1142,7 +1143,6 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
     );
     ok ? (
       memcpy(tt_pb_data + j*tt_pb_wps, tt_pb_buf, tt_pb_wps);
-      memcpy(tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, tt_pb_ebuf, TTPB_NW);
       tt_pb_used[j] = 1;
     );
   ) : (
@@ -2554,7 +2554,7 @@ function uikit_ground2() local(bw, gh, gw) (
     gfx_gradrect(0, 0, gw, bw, 0, 0, 0, 0.34, 0, 0, 0, 0, 0, 0, 0, -0.34/bw);            // oben
     gfx_gradrect(0, gh - bw, gw, bw, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.34/bw);       // unten
     gfx_gradrect(0, 0, bw, gh, 0, 0, 0, 0.34, 0, 0, 0, -0.34/bw, 0, 0, 0, 0);            // links
-    gfx_gradrect(gw - bw, 0, bw, gh, 0, 0, 0, 0, 0, 0, 0, 0, 0.34/bw, 0, 0, 0, 0);       // rechts
+    gfx_gradrect(gw - bw, 0, bw, gh, 0, 0, 0, 0, 0, 0, 0, 0.34/bw, 0, 0, 0, 0);       // right (09.12.2026: 16 instead of 17 arguments, 0.34/bw on dadx; before, it sat on drdy and the vignette was invisible)
     gfx_dest = -1;
   );
   // Leere Fensterraender bleiben Schema-Grund; keine Farbverschiebung durch Fenstergroesse.
@@ -3772,7 +3772,7 @@ memset(FSD_DLB, 0, 2 * FSD_DLN);
 pdc_delay = fsd_al; pdc_bot_ch = 0; pdc_top_ch = 2;
 
 // ---------- Front (nach den Modulen; kein DSP) ----------
-strcpy(#tt_ver, "v1.0.3");     // the ONE version place in the code, always the version of TT-FREIRAUM (tt_version_check.py), drawn via tt_vertag
+strcpy(#tt_ver, "v1.0.4");     // the ONE version place in the code, always the version of TT-FREIRAUM (tt_version_check.py), drawn via tt_vertag
 uk_fsmax = 2;                  // Schriftstufen der Front hoechstens +2 (OPTIONS zeigt weiter die gewaehlte Stufe)
 uk_f1max = 0.5;                // FONT 1 (Wortmarke) bleibt auf Stufe 0: sie reicht bis kurz vor den OPTIONS-Knopf
 // Preset-Modul nur fuer den Stil-Block im @serialize: keine Werks-Presets, ein Anwender-Slot zu einem Wort, keine Leiste.

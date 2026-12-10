@@ -1,7 +1,7 @@
-desc:TT-RUMBLER Rumble Machine v1.1.3
+desc:TT-RUMBLER Rumble Machine v1.1.4
 // @description TT-RUMBLER Rumble Machine - kick-triggered techno rumble with three engines (VERB/NOISE/PITCH), sample-accurate trigger, separate kick and rumble levels with mutes, and host latency compensation (PDC)
 // @author TimTechlor
-// @version 1.1.3
+// @version 1.1.4
 // Historie: Manual und Screenshots dieser Version nachgezogen (2026-11-22).
 // @license MIT
 // @tags effect rumble sub bass techno reverb noise pitch
@@ -122,6 +122,7 @@ desc:TT-RUMBLER Rumble Machine v1.1.3
 //   to REAPER - one undo point, project marked as changed.
 //
 // @changelog
+//   1.1.4 - Shared UI-kit corrections: loading the user preset bank no longer overwrites a preset name that is being typed, and the dark shading at the right edge of the front is drawn as intended again. No sound, parameter or saved-data changes.
 //   1.1.3 - Shared UI-kit corrections and two small fixes, no sound or parameter changes: the footer no longer draws the product name as font text (the name on the front stays the embedded image); the short description no longer promises separate kick and rumble outputs (kick and rumble are summed to the stereo output and have their own levels and mutes); image buffer number inside the documented range, value bars and drawn curves guarded against division by zero, a double-click that ends a drag resets the drag state, curve data and the stored preset-bank header checked more strictly when a state is loaded, theme command word compared exactly. Saved data is unchanged.
 //   1.1.2 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
 //   1.1.1 - FIX: the about text says 22 factory presets plus INIT, and the latency comment matches 4096 samples. Sound unchanged.
@@ -1334,7 +1335,7 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
   // Review zcode 17.10.2026: Chunk endet vor dem Slot-Wort (abgeschnitten) = Fehler (BANK DAMAGED) statt still leerer Slot. Historie: u = 0; file_var(0, u); ok = 1;
   file_avail(0) > 0 ? ( file_var(0, u); ) : ( ok = 0; );
   u > 0 && ok ? (
-    ok = file_mem(0, tt_pb_ebuf, TTPB_NW) == TTPB_NW;   // Review 11.10.2026: Rueckgabe = gelesene Worte; abgeschnittene Datei = Fehler. Historie: file_mem(0, tt_pb_ebuf, TTPB_NW);
+    ok = file_mem(0, tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, TTPB_NW) == TTPB_NW;   // The return value is the number of words read; a truncated file counts as an error. 09.12.2026: the name goes straight into the slot (on error tt_pb_serialize empties the slot); tt_pb_ebuf stays the edit buffer of an open SAVE/RENAME field (loading used to overwrite the typed name).
     memset(tt_pb_buf, 0, tt_pb_wps);
     i = 0;
     while (ok && i < sw) (
@@ -1345,7 +1346,6 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
     );
     ok ? (
       memcpy(tt_pb_data + j*tt_pb_wps, tt_pb_buf, tt_pb_wps);
-      memcpy(tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, tt_pb_ebuf, TTPB_NW);
       tt_pb_used[j] = 1;
     );
   ) : (
@@ -2757,7 +2757,7 @@ function uikit_ground2() local(bw, gh, gw) (
     gfx_gradrect(0, 0, gw, bw, 0, 0, 0, 0.34, 0, 0, 0, 0, 0, 0, 0, -0.34/bw);            // oben
     gfx_gradrect(0, gh - bw, gw, bw, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.34/bw);       // unten
     gfx_gradrect(0, 0, bw, gh, 0, 0, 0, 0.34, 0, 0, 0, -0.34/bw, 0, 0, 0, 0);            // links
-    gfx_gradrect(gw - bw, 0, bw, gh, 0, 0, 0, 0, 0, 0, 0, 0, 0.34/bw, 0, 0, 0, 0);       // rechts
+    gfx_gradrect(gw - bw, 0, bw, gh, 0, 0, 0, 0, 0, 0, 0, 0.34/bw, 0, 0, 0, 0);       // right (09.12.2026: 16 instead of 17 arguments, 0.34/bw on dadx; before, it sat on drdy and the vignette was invisible)
     gfx_dest = -1;
   );
   // Leere Fensterraender bleiben Schema-Grund; keine Farbverschiebung durch Fenstergroesse.
@@ -3882,7 +3882,7 @@ strcat(#ttwm_f, ";H999999999994A;;;;;;;;;;;;;;;;;;;1A3;;;8K;;;;A6;;;6A7;;;;:;;;;
 // __WORDMARK_END__
 APP_NAME = "TT-RUMBLER";
 // P25 (Punkt 6): EINE Versionsstelle im Code (#tt_ver, Kit) - Kopf und Fusszeile zeichnen #tt_ver.
-strcpy(#tt_ver, "v1.1.3");
+strcpy(#tt_ver, "v1.1.4");
 
 // ----------------------------------------------------------------------
 // SPEICHERKARTE v1 (PLAN.md Rev 2, S.3 - frozen ab M1, Regel 5)

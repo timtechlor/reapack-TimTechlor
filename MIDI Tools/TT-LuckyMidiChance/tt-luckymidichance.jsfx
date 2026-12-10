@@ -1,7 +1,7 @@
 desc:TT-LuckyMidiChance (probability + generative MIDI processor) [Tim Techlor]
 // @description TT-LuckyMidiChance - Probability and generative MIDI processor
 // @author TimTechlor
-// @version 1.6.3
+// @version 1.6.4
 // @license MIT
 // @tags midi probability generative chance euclidean ratchet strum humanize
 // @link Manual https://timtechlor.de/docs/tt-luckymidichance-manual.html
@@ -28,6 +28,7 @@ desc:TT-LuckyMidiChance (probability + generative MIDI processor) [Tim Techlor]
 //   randomness is reproducible. Operated entirely from the drawn front
 //   panel — parameters stay automatable.
 // @changelog
+//   1.6.4 - Shared UI-kit corrections: loading the user preset bank no longer overwrites a preset name that is being typed, and the dark shading at the right edge of the front is drawn as intended again. No sound, parameter or saved-data changes.
 //   1.6.3 - Shared UI-kit corrections, no sound or parameter changes: the image buffer number is inside the documented range, value bars and drawn curves are guarded against division by zero, a double-click that ends a drag resets the drag state, curve data and the stored preset-bank header are checked more strictly when a state is loaded, and the theme command word is compared exactly. Saved data is unchanged.
 //   1.6.2 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
 //   1.6.1 - FIX: value labels next to a caption keep their gap at every UI size. The caption width was scaled twice.
@@ -1198,7 +1199,7 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
   // Review zcode 17.10.2026: Chunk endet vor dem Slot-Wort (abgeschnitten) = Fehler (BANK DAMAGED) statt still leerer Slot. Historie: u = 0; file_var(0, u); ok = 1;
   file_avail(0) > 0 ? ( file_var(0, u); ) : ( ok = 0; );
   u > 0 && ok ? (
-    ok = file_mem(0, tt_pb_ebuf, TTPB_NW) == TTPB_NW;   // Review 11.10.2026: Rueckgabe = gelesene Worte; abgeschnittene Datei = Fehler. Historie: file_mem(0, tt_pb_ebuf, TTPB_NW);
+    ok = file_mem(0, tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, TTPB_NW) == TTPB_NW;   // The return value is the number of words read; a truncated file counts as an error. 09.12.2026: the name goes straight into the slot (on error tt_pb_serialize empties the slot); tt_pb_ebuf stays the edit buffer of an open SAVE/RENAME field (loading used to overwrite the typed name).
     memset(tt_pb_buf, 0, tt_pb_wps);
     i = 0;
     while (ok && i < sw) (
@@ -1209,7 +1210,6 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
     );
     ok ? (
       memcpy(tt_pb_data + j*tt_pb_wps, tt_pb_buf, tt_pb_wps);
-      memcpy(tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, tt_pb_ebuf, TTPB_NW);
       tt_pb_used[j] = 1;
     );
   ) : (
@@ -2623,7 +2623,7 @@ function uikit_ground2() local(bw, gh, gw) (
     gfx_gradrect(0, 0, gw, bw, 0, 0, 0, 0.34, 0, 0, 0, 0, 0, 0, 0, -0.34/bw);            // oben
     gfx_gradrect(0, gh - bw, gw, bw, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.34/bw);       // unten
     gfx_gradrect(0, 0, bw, gh, 0, 0, 0, 0.34, 0, 0, 0, -0.34/bw, 0, 0, 0, 0);            // links
-    gfx_gradrect(gw - bw, 0, bw, gh, 0, 0, 0, 0, 0, 0, 0, 0, 0.34/bw, 0, 0, 0, 0);       // rechts
+    gfx_gradrect(gw - bw, 0, bw, gh, 0, 0, 0, 0, 0, 0, 0, 0.34/bw, 0, 0, 0, 0);       // right (09.12.2026: 16 instead of 17 arguments, 0.34/bw on dadx; before, it sat on drdy and the vignette was invisible)
     gfx_dest = -1;
   );
   // Leere Fensterraender bleiben Schema-Grund; keine Farbverschiebung durch Fenstergroesse.
@@ -3758,7 +3758,7 @@ strcat(#ttwm_f, ";;6D;;;;C4;;;;:1@8;;;3@3;;;9S8::::::::::::::::3@[K4Z;K[A8Z8Q;[5
 strcat(#ttwm_f, "Z;N4Z;N;Z4@4Z;A;g;2D[I4h8B4Z;K[A;Z<K;Z<A[H3>]4B8h5B8k;f4C5=d;3F7>d91C;Z4H1=Z>1F4Z;N4Z;N;Z4@4Z;A;e;5F[J3;d=5C4Z;K[@5[4K3[6@[I4]4C5=d;3C8k;444444444444441E244444444441J344444444431E34441I244442F14443N14443N34441@14443A34444444444431H4444L134444444442E14443K4444@34443M34443@4444J344441E244444444431E244444444444444444443");
 // __WORDMARK_END__
 tth_sync(slider40);   // P14: Farbschema aus dem versteckten Slider (nach Theme-Modul und Kit, vor dem ersten Zeichnen)
-strcpy(#tt_ver, "v1.6.3");   // P25 (harmonisation item 6): the ONE version place in the code; the front draws #tt_ver
+strcpy(#tt_ver, "v1.6.4");   // P25 (harmonisation item 6): the ONE version place in the code; the front draws #tt_ver
 
 // ---------- Speicherkarte (flache JSFX-Arrays) ----------
 QCAP   = 512;      // Queue-Slots

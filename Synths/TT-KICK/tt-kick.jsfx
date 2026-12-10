@@ -1,7 +1,7 @@
-desc:TT-KICK Kick Machine v1.1.4
+desc:TT-KICK Kick Machine v1.1.5
 // @description TT-KICK Kick Machine
 // @author TimTechlor
-// @version 1.1.4
+// @version 1.1.5
 // @license MIT
 // @tags instrument drums kick techno synthesis sample hybrid
 // @link Manual https://timtechlor.de/docs/tt-kick-manual.html
@@ -33,7 +33,7 @@ desc:TT-KICK Kick Machine v1.1.4
 //   img/tt-kick/tt-kick-presets.png
 //   img/tt-kick/tt-kick-presets-entry.png
 // @about
-//   # TT-KICK Kick Machine v1.1.4
+//   # TT-KICK Kick Machine v1.1.5
 //
 //   Kick designer for techno. One kick, three sequential segments on
 //   the time axis (TRANSIENT / BODY / TAIL), joined by equal-power
@@ -229,6 +229,7 @@ desc:TT-KICK Kick Machine v1.1.4
 //   never touch it.
 //
 // @changelog
+//   1.1.5 - FIX: invalid numbers (NaN, Inf) in loaded kit data are set to 0; a very short sample keeps a valid end point. Shared UI-kit corrections: loading the user preset bank no longer overwrites a preset name that is being typed, and the dark shading at the right edge of the front is drawn as intended again. No parameter or saved-data changes.
 //   1.1.4 - Code review fixes (04.12.2026).
 //     - FIX: CAPTURE ignores a value that is not finite from the host input (NaN / Inf no longer ends up in the recorded sample).
 //     - FIX: the EXPERT knobs F0 and F1 of the SYNTH lanes cover the range the lane presets use (F0 up to 6000 Hz, F1 up to 3000 Hz); before, a preset value above the knob range jumped down on the first touch.
@@ -1396,7 +1397,7 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
   // Review zcode 17.10.2026: Chunk endet vor dem Slot-Wort (abgeschnitten) = Fehler (BANK DAMAGED) statt still leerer Slot. Historie: u = 0; file_var(0, u); ok = 1;
   file_avail(0) > 0 ? ( file_var(0, u); ) : ( ok = 0; );
   u > 0 && ok ? (
-    ok = file_mem(0, tt_pb_ebuf, TTPB_NW) == TTPB_NW;   // Review 11.10.2026: Rueckgabe = gelesene Worte; abgeschnittene Datei = Fehler. Historie: file_mem(0, tt_pb_ebuf, TTPB_NW);
+    ok = file_mem(0, tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, TTPB_NW) == TTPB_NW;   // The return value is the number of words read; a truncated file counts as an error. 09.12.2026: the name goes straight into the slot (on error tt_pb_serialize empties the slot); tt_pb_ebuf stays the edit buffer of an open SAVE/RENAME field (loading used to overwrite the typed name).
     memset(tt_pb_buf, 0, tt_pb_wps);
     i = 0;
     while (ok && i < sw) (
@@ -1407,7 +1408,6 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
     );
     ok ? (
       memcpy(tt_pb_data + j*tt_pb_wps, tt_pb_buf, tt_pb_wps);
-      memcpy(tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, tt_pb_ebuf, TTPB_NW);
       tt_pb_used[j] = 1;
     );
   ) : (
@@ -2827,7 +2827,7 @@ function uikit_ground2() local(bw, gh, gw) (
     gfx_gradrect(0, 0, gw, bw, 0, 0, 0, 0.34, 0, 0, 0, 0, 0, 0, 0, -0.34/bw);            // oben
     gfx_gradrect(0, gh - bw, gw, bw, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.34/bw);       // unten
     gfx_gradrect(0, 0, bw, gh, 0, 0, 0, 0.34, 0, 0, 0, -0.34/bw, 0, 0, 0, 0);            // links
-    gfx_gradrect(gw - bw, 0, bw, gh, 0, 0, 0, 0, 0, 0, 0, 0, 0.34/bw, 0, 0, 0, 0);       // rechts
+    gfx_gradrect(gw - bw, 0, bw, gh, 0, 0, 0, 0, 0, 0, 0, 0.34/bw, 0, 0, 0, 0);       // right (09.12.2026: 16 instead of 17 arguments, 0.34/bw on dadx; before, it sat on drdy and the vignette was invisible)
     gfx_dest = -1;
   );
   // Leere Fensterraender bleiben Schema-Grund; keine Farbverschiebung durch Fenstergroesse.
@@ -3981,7 +3981,7 @@ function kkInvStrip(x, y, sm) local(ivTw, ivTh, ivX) (
 APP_NAME = "TT-KICK";
 // P25 (Harmonisierung Punkt 6): EINE Versionsstelle im Code - #tt_ver (UI-Kit-Vertrag, tt_version_check.py).
 // Kopfzeile, SYS-Seite (BUILD) und Fusszeile zeichnen #tt_ver; APP_VER entfaellt.
-strcpy(#tt_ver, "v1.1.4");
+strcpy(#tt_ver, "v1.1.5");
 
 // ----------------------------------------------------------------------
 // SPEICHERKARTE v1 - FIXED ab v0.2, Regel 5 (PLAN.md, Abschnitt 4.1):
@@ -5866,6 +5866,9 @@ function validateState() local(s, b, i, v) (
   s = 0;
   loop(3,
     b = M_SEG + s*64;
+    // 09.12.2026: NaN/Inf in the parameter words SG_MODE..SG_LP (0..22) -> 0, the clamps below pull them into
+    // range (min/max do not heal NaN; F0/F1 = 0 -> type default). Finite values stay untouched, SG_LPS (23) is not touched.
+    i = 0; loop(23, (b[i] > -1000000000000 && b[i] < 1000000000000) ? 0 : ( b[i] = 0; ); i += 1; );
     b[SG_MODE]  = b[SG_MODE] > 0.5 ? 1 : 0;
     b[SG_GAIN]  = min(200, max(0, b[SG_GAIN]));
     b[SG_PITCH] = min(24, max(-24, floor(b[SG_PITCH] + 0.5)));
@@ -7841,7 +7844,7 @@ function kkFitCap(s) local(sm, gm, L, lo) (
     gm = M_GEN + 32 + s*16;
     L = gm[SM_LEN];
     lo = min(max(0, floor(sm[SG_START]*0.001*max(0, L - 2) + 0.5)), max(0, L - 2));
-    max(10, min(1000 - sm[SG_START], floor(1000*(L - lo)/max(1, L))));
+    max(min(10, max(1, 1000 - sm[SG_START])), min(1000 - sm[SG_START], floor(1000*(L - lo)/max(1, L))));
   );
 );
 
@@ -9277,7 +9280,7 @@ smplPos += 1;
 /* ============================================================
    @gfx — Geraetefront nach dem Tim-Techlor-Designkit
    Core Black als Grund, Acid Green als einzige Akzentfarbe,
-   Core White for pointers. Drawn on the 900 x 700 grid (UI_W/UI_H),
+   Core White fuer Zeiger. Gezeichnet wird im 900 x 700-Raster (UI_W/UI_H),
    SC skaliert auf die Fenstergroesse.
 
    Vergabene Drag-IDs (dragId), Registry PLAN.md § 4.2:

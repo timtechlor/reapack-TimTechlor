@@ -1,7 +1,7 @@
 desc:TT-KNOBMOVER (MIDI CC ride for the TT-303) [Tim Techlor]
 // @description TT-KNOBMOVER - MIDI CC ride for the TT-303 Acid Machine
 // @author TimTechlor
-// @version 1.1.4
+// @version 1.1.5
 // @license MIT
 // @tags midi cc automation acid 303 filter sweep arrangement
 // @provides
@@ -35,6 +35,7 @@ desc:TT-KNOBMOVER (MIDI CC ride for the TT-303) [Tim Techlor]
 //   band): untouched sections follow the class table, edited sections and live overrides use the full 0-100 range.
 //   Each lane has its own LFO. Notes pass through unchanged. Operated entirely from the drawn front panel.
 // @changelog
+//   1.1.5 - FIX: values from damaged project or preset data (class, voices, rate, intensity, smoothing, move amounts) are kept in their ranges; the curve display also redraws when INTENSITY changes. Shared UI-kit corrections: loading the user preset bank no longer overwrites a preset name that is being typed, and the dark shading at the right edge of the front is drawn as intended again. No parameter or saved-data changes.
 //   1.1.4 - FIX: damaged project data (NaN values) can no longer freeze the plug-in or corrupt the LFO and custom point fields. Moving a point between two very close neighbours no longer lets it jump past them. While the PREVIEW list is open, PANIC, CLASS, LEN, START and the R key no longer react behind it, and the section preview cannot index past its last section. Saved project data now carries its own length, so a project state this version cannot read no longer loses the preset bank behind it. No sound or parameter changes. Projects saved with 1.1.4 should not be opened with older versions.
 //   1.1.3 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
 //   1.1.2 - FIX: inserting, splitting or shortening a section clears the pending section selection, so the old section is not edited by the next click. Tooltips for BUILD-UP and DELETE match where the bars go.
@@ -1244,7 +1245,7 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
   // Review zcode 17.10.2026: Chunk endet vor dem Slot-Wort (abgeschnitten) = Fehler (BANK DAMAGED) statt still leerer Slot. Historie: u = 0; file_var(0, u); ok = 1;
   file_avail(0) > 0 ? ( file_var(0, u); ) : ( ok = 0; );
   u > 0 && ok ? (
-    ok = file_mem(0, tt_pb_ebuf, TTPB_NW) == TTPB_NW;   // Review 11.10.2026: Rueckgabe = gelesene Worte; abgeschnittene Datei = Fehler. Historie: file_mem(0, tt_pb_ebuf, TTPB_NW);
+    ok = file_mem(0, tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, TTPB_NW) == TTPB_NW;   // The return value is the number of words read; a truncated file counts as an error. 09.12.2026: the name goes straight into the slot (on error tt_pb_serialize empties the slot); tt_pb_ebuf stays the edit buffer of an open SAVE/RENAME field (loading used to overwrite the typed name).
     memset(tt_pb_buf, 0, tt_pb_wps);
     i = 0;
     while (ok && i < sw) (
@@ -1255,7 +1256,6 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
     );
     ok ? (
       memcpy(tt_pb_data + j*tt_pb_wps, tt_pb_buf, tt_pb_wps);
-      memcpy(tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, tt_pb_ebuf, TTPB_NW);
       tt_pb_used[j] = 1;
     );
   ) : (
@@ -2667,7 +2667,7 @@ function uikit_ground2() local(bw, gh, gw) (
     gfx_gradrect(0, 0, gw, bw, 0, 0, 0, 0.34, 0, 0, 0, 0, 0, 0, 0, -0.34/bw);            // oben
     gfx_gradrect(0, gh - bw, gw, bw, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.34/bw);       // unten
     gfx_gradrect(0, 0, bw, gh, 0, 0, 0, 0.34, 0, 0, 0, -0.34/bw, 0, 0, 0, 0);            // links
-    gfx_gradrect(gw - bw, 0, bw, gh, 0, 0, 0, 0, 0, 0, 0, 0, 0.34/bw, 0, 0, 0, 0);       // rechts
+    gfx_gradrect(gw - bw, 0, bw, gh, 0, 0, 0, 0, 0, 0, 0, 0.34/bw, 0, 0, 0, 0);       // right (09.12.2026: 16 instead of 17 arguments, 0.34/bw on dadx; before, it sat on drdy and the vignette was invisible)
     gfx_dest = -1;
   );
   // Leere Fensterraender bleiben Schema-Grund; keine Farbverschiebung durch Fenstergroesse.
@@ -5405,7 +5405,7 @@ function km_facAll() (
 // Grenzen laden, nicht bearbeitete Segmente neu aus der Klassentabelle (bearbeitete bleiben, werden geklemmt). Nicht bearbeitete Abschnitte
 // behalten ihre Preset-Variante (KF_VAR): sie wird fuer die neue Klasse neu angewendet (Schwingungsform, Punkte relativ zur Klassenspanne).
 function km_applyClass(c) local(i, sg, ln, ty, vr) (
-  km_cls = max(0, min(3, floor(c)));
+  km_cls = km_nn(c, 0, 3, 0);   // 09.12.2026: NaN-safe (min/max let NaN through). Before: km_cls = max(0, min(3, floor(c)));
   km_limInit();
   i = 0;
   loop(km_nseg,
@@ -5442,22 +5442,25 @@ function km_readSliders() local(nc, k) (
   km_follow = slider2 > 0.5;
   km_repeat = slider3 > 0.5;
   km_start = max(1, floor(slider4));
-  nc = min(16, max(1, floor(slider5)));
+  // 09.12.2026: channel, rate, intensity, smooth and MOVE go through km_nn/km_nf - NaN/Inf from a chunk -> slider default,
+  // finite values as before. Before: nc = min(16, max(1, floor(slider5))); km_rate = min(3, max(0, floor(slider6)));
+  // km_intens = max(0, slider9)*0.01; km_smooth = max(0, min(100, slider10)); M_MOVE[k] = max(0, min(200, slider(13 + k)))*0.01;
+  nc = km_nn(slider5, 1, 16, 1);
   // Codex-Review 09.10.2026 (1): Kanalwechsel -> Sendecache ungueltig, sonst bekaeme der neue Kanal unveraenderte Werte nie
   nc != km_ch ? ( k = 0;  loop(KM_NL, M_OUT[k] = 0 - 1;  k += 1; ); );
   km_ch = nc;
-  km_rate = min(3, max(0, floor(slider6)));
+  km_rate = km_nn(slider6, 0, 3, 1);
   km_pass = slider7 > 0.5;
   km_cc7 = slider8 > 0.5;
-  km_intens = max(0, slider9)*0.01;
-  km_smooth = max(0, min(100, slider10));
+  km_intens = km_nf(slider9, 0, 200, 100)*0.01;
+  km_smooth = km_nf(slider10, 0, 100, 0);
   // Codex-Review 0.8.0 (1): Klassenwechsel nur noch anfordern. Ausgefuehrt wird er von genau einem Schreiber: der Front, solange sie laeuft,
   // sonst vom Block (km_clsPoll). Historie: floor(slider1) != km_cls ? km_applyClass(floor(slider1));
   floor(slider1) != km_cls ? ( km_clsWant = floor(slider1);  km_clsReq = 1; ) : ( km_clsReq = 0; );
   km_view = max(0, min(4, floor(slider12)));     // 0.8.0: Ansicht (Reiter), reine Anzeige
   // 0.8.0 Runde 2: MOVE je Lane (Slider 13..17 -> Faktor 0..2; Lane 5 Volume schwingt nicht -> fest 1),
   // SCREAM (Slider 18 -> 0..1) und NOTE TRIGGER (Slider 19..21; Basis hoechstens 112, damit Basis + 15 <= 127)
-  k = 0;  loop(5, M_MOVE[k] = max(0, min(200, slider(13 + k)))*0.01;  k += 1; );
+  k = 0;  loop(5, M_MOVE[k] = km_nf(slider(13 + k), 0, 200, 100)*0.01;  k += 1; );
   M_MOVE[5] = 1;
   km_scream = max(0, min(100, slider18))*0.01;
   km_ntOn = slider19 > 0.5;
@@ -5592,7 +5595,7 @@ function km_emit(off, tb, dts) local(p, i, sg, k, tgt, al, v127, act, st) (
   loop(KM_NL,
     tgt = M_TMP[k];
     M_OVR[k] >= 0 ? ( tgt = min(100, max(0, M_OVR[k])); );
-    M_NOW[k] = min(100, max(0, M_NOW[k] + (tgt - M_NOW[k])*al));   // Historie: Codex-Review (3): auch nach einem Klassenwechsel in den Grenzen
+    M_NOW[k] = km_nf(M_NOW[k] + (tgt - M_NOW[k])*al, 0, 100, 0);   // 09.12.2026: NaN no longer sticks in the smoothing cell. Before: min(100, max(0, ...)); stays in range after a class change too
     // R015: nach der Glaettung die Klasse einhalten; bearbeitete Abschnitte und aktive Live-Overrides behalten 0..100.
     (sg[KF_ED] <= 0.5 && M_OVR[k] < 0) ? ( M_NOW[k] = min(M_LIMA[k*2 + 1], max(M_LIMA[k*2], M_NOW[k])); );
     // 0.8.0: Grenzen aus dem Audio-Abzug (M_LIMA), Historie: M_LIM
@@ -5792,8 +5795,10 @@ function km_pbApply() local(n, k, ex, old, mid) (
     km_nseg = n;  km_sel = 0;
     k = 0;  loop(KM_NL, M_OVR[k] = 0 - 1;  k += 1; );
     km_validate();
-    tt_slset(1, km_cls);  tt_slset(3, tt_pb_buf[2]);  tt_slset(4, tt_pb_buf[3]);  tt_slset(6, tt_pb_buf[4]);
-    tt_slset(8, tt_pb_buf[5]);  tt_slset(9, tt_pb_buf[6]);  tt_slset(10, tt_pb_buf[7]);
+    // 09.12.2026: main sliders clamped to their ranges like the extension (NaN/Inf -> default), valid values unchanged.
+    // Before: tt_slset(3, tt_pb_buf[2]);  tt_slset(4, tt_pb_buf[3]);  tt_slset(6, tt_pb_buf[4]);  tt_slset(8, tt_pb_buf[5]);  tt_slset(9, tt_pb_buf[6]);  tt_slset(10, tt_pb_buf[7]);
+    tt_slset(1, km_cls);  tt_slset(3, km_nf(tt_pb_buf[2], 0, 1, 0));  tt_slset(4, km_nf(tt_pb_buf[3], 1, 999, 1));  tt_slset(6, km_nf(tt_pb_buf[4], 0, 3, 1));
+    tt_slset(8, km_nf(tt_pb_buf[5], 0, 1, 0));  tt_slset(9, km_nf(tt_pb_buf[6], 0, 200, 100));  tt_slset(10, km_nf(tt_pb_buf[7], 0, 100, 0));
     // 0.8.0 Runde 2: Erweiterung nur anwenden, wenn der Marker steht (alte Slots ohne sie laden die Vorgaben MOVE 100 % / SCREAM 0)
     tt_pb_buf[9] > 1.5 ? (
       tt_slset(13, max(0, min(200, tt_pb_buf[ex])));  tt_slset(14, max(0, min(200, tt_pb_buf[ex + 1])));
@@ -7024,7 +7029,7 @@ function kv_mapBar(y) local(nv, mid, rc) (
 
 // ==================== Erst-Init, Preset-Bank, Version ====================
 // @init laeuft bei jedem Transportstart erneut: Bedien- und Nutzerzustand nur beim ersten Lauf (km_ini1).
-strcpy(#tt_ver, "v1.1.4");
+strcpy(#tt_ver, "v1.1.5");
 uk_fsmax = 2;
 tt_pb_init(KM_NFAC, 32, KM_BANK, KM_PSW);
 km_facAll();      // Werks-Presets (generiert in 25_templates): Daten in M_FAC und Namen fuer die Preset-Leiste
@@ -7265,8 +7270,8 @@ kv_pvOn = kv_pv > 0 && km_view <= 1;
 kv_pvOn ? ( kv_usePv();  kv_tot = kv_pvTot; ) : ( kv_useMain();  kv_tot = kv_mTot; );
 kv_view();
 // Kurvenkarte nur neu rechnen, wenn sich Modell, Ausschnitt oder Vorschau geaendert haben
-(km_view <= 1 && (kg_bseq != kv_pk1 || kv_b0 != kv_pk2 || kv_vis != kv_pk3 || kv_pvOn*1000 + kv_pv != kv_pk4 || km_barBeats != kv_pk5 || km_tempo != kv_pk6)) ? (
-  kv_pk1 = kg_bseq;  kv_pk2 = kv_b0;  kv_pk3 = kv_vis;  kv_pk4 = kv_pvOn*1000 + kv_pv;  kv_pk5 = km_barBeats;  kv_pk6 = km_tempo;
+(km_view <= 1 && (kg_bseq != kv_pk1 || kv_b0 != kv_pk2 || kv_vis != kv_pk3 || kv_pvOn*1000 + kv_pv != kv_pk4 || km_barBeats != kv_pk5 || km_tempo != kv_pk6 || km_intens != kv_pk7)) ? (
+  kv_pk1 = kg_bseq;  kv_pk2 = kv_b0;  kv_pk3 = kv_vis;  kv_pk4 = kv_pvOn*1000 + kv_pv;  kv_pk5 = km_barBeats;  kv_pk6 = km_tempo;  kv_pk7 = km_intens;
   kv_plotFill(kv_b0, kv_vis);
 );
 
