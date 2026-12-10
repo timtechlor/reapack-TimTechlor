@@ -1,0 +1,22 @@
+# TT-DRUMCLUTCH kit settings - read by the action "TT-DRUMCLUTCH Load Kit" when it loads this folder.
+# One line per pad: pad (1-16), GAIN A in % (0-200), choke group (0 = off, 1-32).
+# The samples stay unchanged; the mix balance comes from the pad gains. Pads not listed get GAIN A 100 % and no choke group.
+# Any kit folder may carry such a file; without it Load Kit sets GAIN A of all pads to 100 % and the choke groups off.
+#
+# pad  gain_a  choke   sound
+  1    100     0       KICK
+  2     50     0       SNARE
+  3     25     1       HAT_CLOSED     (closed hat cuts the open hat)
+  4     25     1       HAT_OPEN
+  5     70     0       CLAP
+  6     50     0       RIM
+  7     50     0       RIDE
+  8     50     0       CRASH
+  9     50     0       TOM_LO
+ 10     50     0       TOM_MID
+ 11     50     0       TOM_HI
+ 12    100     0       KICK_LONG
+ 13     50     0       SNARE_BRIGHT
+ 14     70     0       CLAP_2
+ 15     25     1       HAT_COMBO
+ 16     50     0       RIM_SOFT

@@ -1,0 +1,1911 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TT-DRUMCLUTCH Sampler v1.0.0 — Manual</title>
+<meta name="description" content="User manual for TT-DRUMCLUTCH Sampler — a 16-pad JSFX drum sampler for REAPER with two phase-aligned layers per pad, drag &amp; drop loading and four switchable views, in the Tim Techlor design language.">
+<meta name="tt-doc-name" content="TT-DRUMCLUTCH Sampler">
+<meta name="tt-doc-version" content="1.0.0">
+<meta name="tt-doc-date" content="2026-12-10">
+<link rel="canonical" href="https://timtechlor.de/docs/tt-drumclutch-manual.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="author" content="Tim Techlor">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" sizes="32x32" href="https://timtechlor.de/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="https://timtechlor.de/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="https://timtechlor.de/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tim Techlor">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="TT-DRUMCLUTCH Sampler v1.0.0 — Manual">
+<meta property="og:description" content="User manual for TT-DRUMCLUTCH Sampler — a 16-pad JSFX drum sampler for REAPER with two phase-aligned layers per pad, drag &amp; drop loading and four switchable views, in the Tim Techlor design language.">
+<meta property="og:url" content="https://timtechlor.de/docs/tt-drumclutch-manual.html">
+<meta property="og:image" content="https://timtechlor.de/docs/img/og-tt-drumclutch.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TT-DRUMCLUTCH Sampler — User Manual">
+<meta property="article:modified_time" content="2026-12-10">
+<meta property="article:author" content="Tim Techlor">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TT-DRUMCLUTCH Sampler v1.0.0 — Manual">
+<meta name="twitter:description" content="User manual for TT-DRUMCLUTCH Sampler — a 16-pad JSFX drum sampler for REAPER with two phase-aligned layers per pad, drag &amp; drop loading and four switchable views, in the Tim Techlor design language.">
+<meta name="twitter:image" content="https://timtechlor.de/docs/img/og-tt-drumclutch.png">
+<meta name="twitter:image:alt" content="TT-DRUMCLUTCH Sampler — User Manual">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "@id": "https://timtechlor.de/docs/tt-drumclutch-manual.html#article",
+   "headline": "TT-DRUMCLUTCH Sampler — User Manual",
+   "name": "TT-DRUMCLUTCH Sampler v1.0.0 — Manual",
+   "description": "User manual for TT-DRUMCLUTCH Sampler — a 16-pad JSFX drum sampler for REAPER with two phase-aligned layers per pad, drag &amp; drop loading and four switchable views, in the Tim Techlor design language.",
+   "url": "https://timtechlor.de/docs/tt-drumclutch-manual.html",
+   "mainEntityOfPage": "https://timtechlor.de/docs/tt-drumclutch-manual.html",
+   "datePublished": "2026-12-10",
+   "dateModified": "2026-12-10",
+   "inLanguage": "en",
+   "image": "https://timtechlor.de/docs/img/og-tt-drumclutch.png",
+   "author": { "@id": "https://timtechlor.de/#artist" },
+   "publisher": { "@id": "https://timtechlor.de/#artist" },
+   "keywords": "TT-DRUMCLUTCH, drum sampler, JSFX, REAPER, sample player, 16 pads, layering, phase alignment, drag and drop, TimTechlor",
+   "isPartOf": { "@id": "https://timtechlor.de/docs/#collection" },
+   "about": { "@id": "https://timtechlor.de/docs/tt-drumclutch-manual.html#software" },
+   "version": "1.0.0"
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://timtechlor.de/docs/tt-drumclutch-manual.html#software",
+   "name": "TT-DRUMCLUTCH Sampler",
+   "applicationCategory": "MultimediaApplication",
+   "operatingSystem": "Windows, macOS, Linux (REAPER 6 or newer)",
+   "softwareVersion": "1.0.0",
+   "description": "A 16-pad drum sampler for REAPER: two phase-aligned layers per pad, drag and drop loading, a wave editor with ALIGN and four views. Pure MIDI triggering — no internal sequencer. One file, one stereo output.",
+   "author": { "@id": "https://timtechlor.de/#artist" },
+   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Tim Techlor", "item": "https://timtechlor.de/" },
+    { "@type": "ListItem", "position": 2, "name": "Docs", "item": "https://timtechlor.de/docs/" },
+    { "@type": "ListItem", "position": 3, "name": "TT-DRUMCLUTCH Sampler", "item": "https://timtechlor.de/docs/tt-drumclutch-manual.html" }
+   ]
+  },
+  {
+   "@type": "MusicGroup",
+   "@id": "https://timtechlor.de/#artist",
+   "name": "Tim Techlor",
+   "url": "https://timtechlor.de/"
+  }
+ ]
+}
+</script>
+<style>
+@font-face { font-family: "Zilap Orion"; src: url("../fonts/ZilapOrionPersonalUseFuturistic-DzA3.woff2") format("woff2"), url("../fonts/ZilapOrionPersonalUseFuturistic-DzA3.woff") format("woff"); font-display: swap; }
+@font-face { font-family: "TT Pixel"; src: url("data:font/woff2;base64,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") format("woff2"); font-display: swap; }
+@font-face { font-family: "TT Pixel Mono"; src: url("data:font/woff2;base64,d09GMgABAAAAABOgAAoAAAAA69QAABNQAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAiBQKg6JcgtY5ATYCJAOFIguFIgAEIAWEXgeaMhtYwhXjmFXAxgFA87d8FAIbhyAEcy2KyswdgqqeE6SNYZoeHwDVbROZ0y3hEHMruxxDSY3JVkwoFDDX3diKi2OUZ5bXM9RlqHwGfWIiOl8h9Ousmk7cYSmWKQT1pfMfYesWitApVMbIZVD4/8eu78++DakGjCYSo1kTmRHMb6H6ddf/DikoarrsgMK4L5fWbDrNKLrRTRiMQCgH9MAx/92MsywqDEajRJhJRP6Ef+Bc/63Fyyc24YgG0xM/K9ZGihexN22o75DfHQgVsy5cKRWytc7sTEEKemI5sAddD2ANA3iAjT+hefkSBahEpd3iHx6eawLxiXUtX+Utqm3iI/rw/++0vLZX45W/S02rNASH1qctTUqpBswMBdAw7DlhDLhg49WXtTwh8U78AVsraMECnW9gOx/gP/kgoAsAPeb5woxOUSHgF/cmv1/Gr423vcoH1lB/6TtLSd9J/F+hs3TNhCLWgLtmDhOtGLGwhzhiFpbA/397X8XjtSalQawC3CBWbqoE3QA0NCC52u/Mkf68ec92OgoPoAGcjIS+wwIACBE6md76p8bjKhHK0NSQTE7it+n3jxG23iBLCEOQ5RSyDBdZhofFFBYWFiks5v0t8j7dnWJTj5lyNyqk9gIE8Y9hFlEga5IqnerNyWdzjBTQXf9+KST9sdWLZvx7kZwBhXX1f0fyV/UXWeUXw1juUpAMvmlePhEW/H79XfcfdRTUbr310536UgttdNJFL/0gDD9BwkSJkyRNljxFylSp08ShN56QmJRcScvJzSdgMLEIiYhJSsvKKyqrqmtqc+HGQ65Ua/VGs9Xu9Ph4+Th5p+o0nd5Of2dIpZq903nG9O51obnU3G4esllbtU07ydrWd7/6f4aQKa608iqrrr79jHJqqavjOq0LdJ1u1wN6WE/p2fCV8I3wnSgYZsNV4bVRLir8/5IcXavrgrv1tVba6aKbPu9h1uPz2ndvzik7dcepiDWq55qLzW12pmD1XjHIH2ancK7kpDjgZf6agTATrvzf5fgjfPm8eT153LmdOR057Nlt2axZLVnMmU2ZjBkNGfRJe3Q7tFs0G9RrVCuUSxQp5MllySTEEWGA7+E62BamoWuqIksid7Z5X3tfeJ7X9dreB9773lveAm9y9/vuru7O7srukm7g/3+dvzvvd57oPNYzuGdgu3e7V7t8LByzx9Qxfgzs/7m/uz+4d7l37re5N++X7+fvp9wT7uH94L7H3elucye6wz//4vO7Ph/1+UjBXSF7ryX5Xxj+ibcvincfOvMN5s86cMLMQEdHTknJgJdTkFEyUWnpaA/UGI5QpFXQ6S00Zh1pI96S17TYTnWgp+PxKe4WbVSPT5UYDkdOS48dblV6t+N5z/XT3G6rNYaHd/d9nqrjQK8t48M0Z8FI3HveKTUlB3JqZjJyHN3HaYdfa0+flZdXcf8B5rA1MK8wYnLW8NEu1x8Zxn1uHlYwz0mXOG0paXi5edp/gf9uci/F25ZGZhm9uw69i7gLKqnfGVO6OCw6MwV875XaMx1J8yT3/LxAPDxKJd9bmSdsUrSg3vH2dWCWjkqqLy3IpF4n2KMKHd3UOFDdUJ5Y4XRqzLj9xZmHPOP1m+c1I/e30x7vqcxgzU1x04Ueo7k+/lVLAHD43F3lMsMCpCc/3IQEldjTcjMm9WybeYQQosHBZKbWaCmqLtOQjSP9yM4AQ0W9NfnHEJRYw0lxDlUeMy0Fisp5Ub0utubcF1WBZgIfRKFwTK4GDEK82nXVCPEjibg0Ia00zkWSWyu2VY2KmFWoMfI0LDZCnVRA5gqqXN+4CLlCJ8NIUYdgTIgqQJe0kIPJGlD9LVJLDzkNWtKduEBbQaXs3cKaDnzbEiLWJAoVAT2D3puSV0tgrZdWmpsgExAu0rG4TdSwcj1kSbE1gbtFTQ11a9OknNXKg2UuVX8o9F4rXS9VoEW8Ho1QSG/Vyv0GzRXLUR1Q+l+vFii13N90hR4Km9WRhfr7LHVhpVNxVRCOmjU6ZRhbe63omnC67ZqStcZnluy5lEhseDrtmeSubk5uksm9AzxQX6GltHp0CrDNZstCztB1tGka0Zby1yi92mK1BkJt9XFY9bWETRphSqSqWaOPFs1di3bVwlEhLVT7qqp+sCfcHXmg8EhKXrUyG8i+cGyTeGJjtwsM7XqZvcFQcUVOSRi2/jHISVRO91tepcwhad00U6tcWzn+mjaNZXNtMpmpqq004Fal0ShtlOzlunNe1cYGZukwXqtxVw2Fjaj0XqyObkAFSOeogpPDZFM+2M3fWczphqL6Mu02UXsli1S3u4vZQYNRup+cH53MlPrt1Eeb21T962z+voKH3HhwdDFvnGbsX2MDZ2br2JLjm6rW6rk7nHCX6frgN+xOM7U0dnsm61a3uw8qlm3+aLO4w5yxdk0awobcOUgdrlsXDTk/YEDMY2WW0bPXF7Rocw2OYHJBNszNsdvZD/ZKyt5xEPoH1UzwQ/3igoqOQbn2Ops9cMJs+BF9SfGju6epB5zT+qIn3ifD+9gMf6hfgnQyNsccI6pa86nPLtvcJ/RXgZbToK03N5TiUveRW5WwcMK0t2pGO+SH9xfKcv2sRyNLNKN5ql+m4tbtuVDHuSZix7TheyeYlXTO2ermBd3osYhry7Op3maKN03G7rpPTOSxGf7wv/j5/FmPSDPLzKqbYBvgnF76QSPGLTii66auZh9MBB7hFueXW1udzzdyZiGqgaPX+q3N5hBrgvyqNauMDdbrLJ7rjhpxMgzESjWiQkjji7Bz9VMJKwVnMQNhlOV0Zswx5cKNroOCwu5WrrduOt8L6EpxccaBNQufAXVdbNS47PBC22xSXMS1rOSqSJOgPdQOLKEFwRdkS8f7FkFuua6qyu2ihDW6Z86B65d90rmooEyqXGtThBtmCVSFXaiDyCXoaFWSiXOzJpCLgwXOj5sWLuIedn62mqybum6i0LBwfOtEDEWBLvJDdXrpPzy06ufjl6rE4PxfiQHLwgI+KNWWGXQRfMpWkwV8pNalr1Vpe9gV635RqldntomcGaOtCmUOQ/Xt1yNcxiqde4Y20tmjvNbCOj9HnD7b/LtfMzBDNQaf3Ppt9hqXQZD/CN4LOy/6d6f1A71hYEv3U4tucXhWAoj74tkhWWnQ+aBZL5ut3tdQYb5bc8qldb1q+oO8ZcFlrqj3JY2pcyFbkumWka7E/RpzP0Noe6BJ/zHoFzLEwTgj4zwDpUgmXmptsP2Foh+hK6iiC12+cvsz1D2ptGd4NUVz/9hUUio7aJ3DN7m5Q28v7cB70KXza1QIDKhNgZN9MvdZqWtbgafmQXGYvtKfPs3ELsgI0ZrEXWzNkCq32aPZGJPlY3Kji7hTuD1dHh2bZY0AeAkndeO7r/y6HcAPukZFtzrooA+jSO+E3Vo47K/JQ0TXyXSd2Q+H037s0xZHHHARBJFPAWtiEBAd9AMZPXl0WUQeikNqCUikWgaFSFqOVQe0OqcaWWCcLoDFhOgrNS5ZxcQOmoFWeciOdq/36jqhCfHn3mEJCtc78AZMJKD3B25kekVIEMxggj0Brcd9uK9MqUzysQsoETUcRb2tD5RM/W7rJx0gZ/DBloadmAc8P1u5xsrRDToS2LHRmKM2j8Jtui3b/nZ4Sd5/vZDBTH4xAQdr/RKsFBnThJNZArK7kvhHcronF+RzcuEoHKuEgZSfPFqQZKSGLZbsUMx8gyI3BMN1ueOVvytuLIcoHuJSZ2WcGo5JUkIxjXtCPFXzaEyWw/0h8UjM3xRFInuPnm63rlHH6kCBtq4KmuioXMh69zhfX/4HPUhqOmp9XELmx2N5YARUgEhDEPBrFsq8yhPKBph6IHQpfnI9josilIlCwdzN4TER0Jn3uUeoxmF1D8/8UbhgEjyRR2HoMpTklIZrpiGEwbhKpQNnxpuCkgNvTZU1Cjb1Er/w/FnEFy1ccsnS9ZkRYNcyatfN4aOvDoKNp6B8Amvbp0a4nhsLjtBbcJSFtZ0OyzogC2SDNCl8Blqm3cjT38WDmYzaH8YruD+5uuTlkmtyLr2sxzbt0rPY+yIb5soH5QLOydA9t0RWYMLzHGj6PV2pn8mzggkC7RW5v/oNgv3y9dkVmwf64XtnkxWhKY+e4imV9hro7yaVLsP6LtDsUn7J/MB7e/0ywB8qmTS/pPNwcFTmRp3r7DVRjhvWEin01yw8vnw+Uyk8F58pyb24P8z5nSiLvq0srK9aNLODxyCZS9KpOGzsmu67j6nn75JX3UW7rCAkE3hVG6qskHUtuEHyNMrNgr27DW1fSv69pSpw2MiHzb3mV3LUFV8QSQShFGPgbQAy1HExn5+fekb14AURfsyH6RsuWZzr4t8JNYLtUAXLJYURzbqCe/aZYk20SI0s5hU7RlTfnDDI98Fmfc3KzaLYhdX8O33YY2GHFq0r0uqH623u1SwMZi8HfuYtAdgAIxKmMfIIeicVC7PyUjvIKpC7zM8j5J5ldxmtZ4j4TflPte7y0KxHu1/ywLLqwOHrr4q5gH3z3zJVhksTY7zk2qEYML8ViKRf0sijngHsd5BwIEkDbBi6FDpQBMIENHv9EUzr5xK28uNTR0wlfXDxVwuz8vNVOMUR169OddtzRiN11cVkl8gGQX5OGWSeNti9/Zf4xlLXDx8WtvJwq67NewyXN++ROGF3XRrhys2Z1s3PtT+dCZysicz/VsRUROxoCjxgrovac9e1PM8RBPrAdvfV7uElc4D7gTlt/yLDz7mBoTuiamDs3Mv7DrQsmgVyi9NXoBe1yHoSBrMKF/0GBDEvMdCzZ4W1e/9XB33cKwT24xWAmf1gNy6fRJ4YVteNO0IXsn0c1HjOswqFVVgM65fVvQPbBaEuqDgRhMB8J16WeOqubGVYCXNT+K1WSrwRPyDqe0FPcyzcVTrAG5tjaZsaYFHAcoJvDQGhVQxkVDXPxwPpzMh2FSpdIIwCIXgLGYwvYAXoaAJCt6LdvrgD/GfKbPnm/dGKWxzYPw/eBK0dBjJhollRy3jtZuoem4jyhfPBCAKrBQovp9aZrQoZ0yG5bqEJuixEOKOR3EM6k7UhqgqeE5k6vtIH8ugsJAXTYU/Fsc2NtuMvzbENDUeL8nN+KPRTD+ecX8bfV2Jyc1Ppxox3cM7PBn0/MOD2AAOb+OFFbvb/MBgJrbbj2qw2uEHsyMvDQxG4NLS94Z09KYDnoG0aE9+ZNFBLloVJ4aoE3o2IxQB2uqZJdhJ9nsJK/+ZCMy/AuPqkeVB8XHAFUEZlczCCPhD0i6HbFjf9rie81iYEOC0lhasMG4aDqE3lEBfvC/WPVU3N5NDtrnJvR2O8pkQkIR0+9e2zONX/6uH7XpK+i7FvToP/E/Ojdn0ymOA7+36jzYm02U+04+7+aKHtR2JKeupDnWX3Kam7BQaZzFFCgw6QKaSh5FNTY8ivguangbi9fnlQOe3JSvgjkqZlRBGq6ksyJfUP+TSaDfk1mCMFVGX9nqD6M/5/fE2+sv42lv81WheysiHuu9yfX/y/VtMf8NuNkwublD8zfgV44j0QhsoY8E1GFYenzxNCdPgJ8tcJFeGxLxiN4U5IxBOpCOKcwHejrGyIo41sr9A1aXEId3GhsJvj6g+Q38XfWz2jy2Plkx/2mXOP0gnE7RDjrpiXvmYEwnatkXiIsG/fj6+bNqbfJAHLr3Se6/TrxzY+b/j/MT4MH34CBAkRJkKUGHESJEmRJkOWHHkKFClRpkKVGnUaNGnh0AuLwyNCImISKRm5gpKKmo2dg5OLm4eXj1+nZzCamFkEhYRFRMXEJSSlpGVk5eQVFJWUVVTV1DU0tThxduHKjbtUJlcoVWqNVqc3GE1mi9Vmdzhdbo/Xx5OXNx/2c4CDHOIwRzjKMY5zgpOc4jRnOMs5nMt5nM8FXMhFXMwlXMplXM4VXMlVXM01XMt1XM8N3MhN3Mwt3Mpt3M4d3Mld3M093Mt93M8DPMhDPMwjPMpjPM4TPMlTPM0zPMtzPM8LvMhLvMwrvMprvM4bvMlbvM07vMt7vM8HfMhHfMwnfMpnfI5Lmx46dPGYMGXGnAVLVqzZsGXHngNHTpy5cOXGnQdPXrz58MU3P/zyx78hw8x85reABS1kYYtY1GIWt4QlLWVpy1jWcpa3ghWtZGWrWNVqVreGNa1ljvUya868yUKLLLZkUsssn8JKq35iLYiSrKiabphdP4zTvNhytd7Ydrc/2PF0vlxvof4TMQ0PZBwESuVo11gvvy6UcRC4Peecc845AAAAAAAAAIAQQgghhBBCCCEEIiIiIiIiIqKUUkoppZRSSimfVsc4CJTK0a7x8nuFMg4CpXK0a6y3nTHGGGOMMcYYY4y11lprrbXWWmvt8ZajDIRUjmusl9+vHARKR7tjpoowQKVN3q0YpZRSShljjDHGDl+OMkDluDa/UC6kNnkNYYBKm+0QERERj1yOASrHtef/mKiDcrSxeTWhLKwL40767rTr/q8ua+kRyjigTLVP+roxTZXpvBeqFAoj3v7VODNEWKYqoDI1ZG7f8qfEUcZBoMr0CGXxttB0r3E02Y6gdMeflAirGis7d3P+U939AgA=") format("woff2"); font-display: swap; }
+:root {
+  --ac: #39FF14; --p0: #071206; --p1: #0c2a08; --p2: #145010; --p3: #1f7a17; --p4: #2bb51f; --p6: #c8ffb8;
+  --black: #000; --white: #fff; --acid: #39FF14; --acid-dim: rgba(57,255,20,.55); --acid-faint: rgba(57,255,20,.12);
+  --grey: #9aa396; --panel: #080c07; --panel2: #0f180c; --line: #1c261a; --line-bright: #2c3a27;
+  --text: #e9ece7; --head: #fff;
+  --sans: "Liberation Sans", Arimo, Arial, Helvetica, sans-serif;
+  --mono: "Liberation Mono", Cousine, Consolas, "Courier New", monospace;
+  --px: "TT Pixel", var(--mono); --pxm: "TT Pixel Mono", var(--mono);
+  --cut6: polygon(0 12px,6px 12px,6px 6px,12px 6px,12px 0,calc(100% - 12px) 0,calc(100% - 12px) 6px,calc(100% - 6px) 6px,calc(100% - 6px) 12px,100% 12px,100% calc(100% - 12px),calc(100% - 6px) calc(100% - 12px),calc(100% - 6px) calc(100% - 6px),calc(100% - 12px) calc(100% - 6px),calc(100% - 12px) 100%,12px 100%,12px calc(100% - 6px),6px calc(100% - 6px),6px calc(100% - 12px),0 calc(100% - 12px));
+  --cut3: polygon(0 3px,3px 3px,3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px));
+  color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--black); color: var(--text); font: 17px/1.65 var(--sans); overflow-x: clip; }
+img { max-width: 100%; height: auto; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+a { color: var(--acid); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--p3); }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--ac); outline-offset: 3px; }
+nav.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; font: 20px/1 var(--px); color: var(--grey); }
+nav.crumbs a { color: inherit; text-decoration: none; padding: 6px 0; }
+nav.crumbs a:hover { color: var(--head); }
+nav.crumbs .sep { color: var(--p4); margin: 0 12px; }
+nav.crumbs [aria-current] { color: var(--head); }
+nav.crumbs .px-wm { line-height: 0; }
+nav.crumbs svg { display: block; max-width: none; }
+.stage { position: relative; container-type: inline-size; }
+.stage canvas { display: block; max-width: 100%; }
+.wordmark { white-space: nowrap; color: var(--acid); font: 400 64px/1.1 "Zilap Orion", var(--sans); font-size: min(96px, calc(100cqi / var(--wm-n, 12) / .98)); text-transform: uppercase; }
+.wordmark .wm-alt { font-family: var(--sans); font-weight: 700; }
+.stage.on .wordmark { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+h1 { margin: 0; font: 400 30px/1.15 var(--pxm); color: var(--head); }
+.meta { margin-top: 12px; font: 20px/1.2 var(--pxm); color: var(--acid); }
+p.lead { margin: 16px 0 0; max-width: 66ch; font-size: 18px; line-height: 1.6; color: var(--text); }
+.hero-shot { position: relative; display: block; margin: 0; padding: 0; border: 0; line-height: 0; background: #000; cursor: zoom-in; }
+.hero-shot img { display: block; width: auto; max-width: min(100%, 380px); max-height: 240px; }
+.hero-shot .zoom { font: 20px/1 var(--px); }
+canvas.px-mz { position: absolute; pointer-events: none; image-rendering: pixelated; }
+.lay { display: none; gap: 0; }
+.js .lay { display: inline-flex; }
+.lay button { margin: 0; padding: 9px 12px 7px; border: 0; border-radius: 0; font: 20px/1 var(--px); -webkit-text-stroke: .6px currentColor; background: var(--lay-bg, #060906); color: var(--lay-fg, #9aa396); cursor: pointer; }
+.lay button:hover { color: var(--lay-hov, #fff); }
+.lay button[aria-pressed=true] { background: var(--lay-on, #39FF14); color: var(--lay-onfg, #000); }
+nav.crumbs .lay { margin-left: auto; }
+main { min-width: 0; }
+main p, main li, main dd { color: var(--text); }
+.chb > p, .chb > ul, .chb > ol { max-width: 72ch; }
+.chb > :first-child { margin-top: 0; }
+.chb > :last-child { margin-bottom: 0; }
+p { margin: 0 0 16px; }
+strong, b { color: var(--head); }
+em { font-style: italic; }
+h2 { margin: 0; font-weight: 400; }
+h3 { margin: 36px 0 12px; font: 400 20px/1.3 var(--pxm); text-wrap: balance; }
+ul, ol { margin: 0 0 18px; }
+main ul { list-style: none; padding-left: 26px; }
+main ul > li { position: relative; margin: 8px 0; }
+main ul > li::before { content: ""; position: absolute; left: -22px; top: .62em; width: 8px; height: 8px; background: var(--ac); box-shadow: 4px 4px 0 var(--p3); }
+main ol { list-style: none; counter-reset: st; padding-left: 58px; }
+main ol > li { position: relative; counter-increment: st; margin: 14px 0; min-height: 34px; }
+main ol > li::before { content: counter(st); position: absolute; left: -58px; top: -2px; min-width: 38px; height: 34px; display: grid; place-items: center; font: 20px/1 var(--px); padding-top: 2px; clip-path: var(--cut3); }
+.ctl { font: 700 .86em/1.3 var(--mono); padding: 2px 6px; white-space: nowrap; clip-path: var(--cut3); }
+h3 .ctl, th .ctl { font: inherit; background: none; padding: 0; clip-path: none; color: inherit; }
+code, .path { font: .9em var(--mono); padding: 2px 6px; overflow-wrap: anywhere; }
+kbd { display: inline-block; font: 700 14px/1 var(--mono); padding: 6px 9px 7px; margin: 0 1px; vertical-align: 1px; white-space: nowrap; }
+pre { margin: 20px 0; overflow-x: auto; font: 15px/1.6 var(--mono); }
+pre code { display: block; padding: 0; background: none; font: inherit; white-space: pre-wrap; }
+.tbl { margin: 20px 0 24px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 11px 16px; }
+th { font: 20px/1.2 var(--pxm); font-weight: 400; }
+td:first-child { font-weight: 700; color: var(--head); }
+figure, figure.shot { position: relative; margin: 26px 0 30px; }
+figure img { display: block; cursor: zoom-in; }
+figcaption { margin-top: 14px; font-size: 15px; line-height: 1.5; color: var(--grey); }
+.muted, p.muted, li.muted { color: var(--grey); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 20px 0; }
+.card h3:first-child { margin-top: 0; }
+.card > :last-child { margin-bottom: 0; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 0; margin: 16px 0 24px; }
+.kv dt { font: 700 15px/1.5 var(--mono); padding: 12px 24px 10px 0; }
+.kv dd { margin: 0; padding: 9px 0; }
+.pads { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0; }
+.pad { padding: 12px; font-size: 14px; line-height: 1.4; }
+.pad b, .pad b.ctl { display: block; padding: 0; margin-bottom: 4px; font: 20px/1.15 var(--px); white-space: normal; background: none; clip-path: none; -webkit-text-stroke: .6px currentColor; }
+.ttp .ttp-n { color: #9aa396; }
+.ttp .ctl { font: inherit; font-weight: 700; padding: 0; background: none; clip-path: none; color: inherit; }
+main .kr-tab th, main .kr-tab td { padding: 9px 10px; font-size: 14px; }
+main .kr-tab th.n { font: 700 13px/1.3 var(--mono); }
+.pad span, .pad i { display: block; font-style: normal; }
+nav.crumbs, h1, .meta, h3, th, h2 .num, h2 .t, .label, .num, .zoom, .tag, .pad b, .pb-n, .pb-c, .totop, main ol > li::before, .box::before, .box::after { -webkit-text-stroke: .6px currentColor; }
+h1, h2 .t, h2 .num { -webkit-text-stroke-width: .8px; }
+.ctl, .box .ctl { -webkit-text-stroke: 0; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; }
+nav.toc a { display: flex; text-decoration: none; }
+nav.toc .num { flex: none; font: 20px/1 var(--px); }
+.meter { display: flex; gap: 2px; }
+.meter i { flex: 1; height: 8px; background: var(--line); }
+.meter i.on { background: var(--ac); }
+.pbar { position: fixed; z-index: 20; left: 0; right: 0; top: 0; display: none; align-items: center; gap: 18px; padding: 8px 16px; background: #000; transform: translateY(-110%); transition: transform .2s steps(4); }
+.scrolled .pbar { transform: none; }
+.pbar .meter { flex: 1 1 120px; max-width: 320px; margin-left: auto; }
+.pbar .lay { flex: none; }
+.pbar .lay button { padding: 7px 10px 5px; background: #1b261a; color: #c2cabd; }
+.pbar .lay button[aria-pressed=true] { background: var(--ac); color: #000; }
+.pb-t { display: flex; gap: 12px; align-items: center; text-decoration: none; overflow: hidden; color: #fff; }
+.pb-n { font: 20px/1 var(--px); background: var(--ac); color: #000; padding: 6px 7px 4px; clip-path: var(--cut3); }
+.pb-c { font: 20px/1 var(--pxm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px 0; }
+.px-wave { display: block; width: 100%; height: 96px; }
+footer { padding: 30px 0 44px; font-size: 15px; line-height: 1.6; color: var(--grey); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: center; justify-content: space-between; }
+footer b { color: var(--head); }
+.totop { font: 20px/1 var(--px); text-decoration: none; padding: 13px 16px 11px; clip-path: var(--cut3); background: var(--ac); color: #000; }
+.totop:hover { background: var(--p6); }
+dialog.shot-modal { padding: 0; border: 6px solid var(--ac); background: #000; max-width: 96vw; max-height: 92vh; overflow: auto; }
+dialog.shot-modal::backdrop { background: rgba(0,0,0,.88) url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAGBAMAAAAS4vJ7AAAAMFBMVEUAAAAUUBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABvkd1tAAAAEHRSTlMA/wAAAAAAAAAAAAAAAAAAAnrWUQAAABlJREFUeNpjEBRgYGJgYGBiYGBgZGAUgLEBBAUAPLnR0hoAAAAASUVORK5CYII="); }
+dialog.shot-modal img { display: block; max-width: calc(96vw - 12px); max-height: calc(92vh - 12px); cursor: zoom-out; }
+dialog.shot-modal .close { position: absolute; top: 0; right: 0; width: 44px; height: 44px; padding: 0; border: 0; font: 30px/44px var(--px); color: #000; background: var(--ac); cursor: pointer; }
+@media (max-width: 900px) {
+  html { scroll-padding-top: 64px; }
+  body { font-size: 16px; }
+  .wrap { padding: 0 18px; }
+  .pbar { display: flex; }
+  .cols { grid-template-columns: 1fr; }
+  .ctl { white-space: normal; }
+  table { font-size: 15px; min-width: 560px; }
+  .tbl table:not(:has(td:nth-child(3), td[colspan])) { min-width: 0; }
+}
+@media (max-width: 560px) {
+  h1 { font-size: 20px; }
+  .meta { font-size: 20px; }
+  .pads { grid-template-columns: repeat(2, 1fr); }
+  .kv { grid-template-columns: 1fr; }
+  .kv dt { padding-bottom: 0; }
+  .kv dd { padding-top: 2px; }
+  .pbar .meter { display: none; }
+  .pbar .lay { margin-left: auto; }
+  nav.crumbs .lay { margin: 10px 0 0; width: 100%; }
+  nav.crumbs .lay button { flex: 1; padding: 13px 12px 11px; }
+  main ol { padding-left: 50px; }
+  main ol > li::before { left: -50px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .pbar { transition: none; } }
+</style>
+<style id="css-b" media="screen and (min-width: 901px)">
+:root { --w: #0a0e09; --bar: #1b261a; --edge: #35452f; }
+body { background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAGBAMAAAAS4vJ7AAAAMFBMVEULEQoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADVcgyCAAAAEHRSTlP/AAAAAAAAAAAAAAAAAAAAE1gGDAAAABVJREFUeNpjYGBgZGJgYEDGjIIMDAAA1AAcK2zNkgAAAABJRU5ErkJggg==") 0 0 / 6px 6px, #030503; }
+header.top { padding: 24px 0 0; }
+header.top .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 452px; gap: 0; }
+header.top .brand { display: contents; }
+nav.crumbs { grid-column: 1 / -1; background: var(--bar); padding: 12px 18px 10px; border: 4px solid var(--edge); border-bottom: 0; }
+.stage { grid-column: 1 / -1; background: #060906; border: 4px solid var(--edge); padding: 10px 0; overflow: hidden; display: flex; justify-content: center; }
+.stage:not(.on) { padding: 30px; }
+.intro { grid-column: 1; padding: 34px 24px 36px 36px; background: var(--w); border: 4px solid var(--edge); border-top: 0; border-right: 0; }
+.shotbox { grid-column: 2; padding: 34px 34px 30px; background: var(--w); border: 4px solid var(--edge); border-top: 0; border-left: 0; display: grid; align-content: center; justify-items: end; }
+.hero-shot { border: 4px solid var(--edge); background: var(--bar); }
+.hero-shot .zoom { display: block; padding: 11px 12px 9px; color: var(--ac); background: var(--bar); border-bottom: 4px solid var(--edge); text-align: left; }
+.hero-shot { display: flex; flex-direction: column-reverse; }
+.hero-shot:hover, .hero-shot:focus-visible { border-color: var(--ac); }
+.px-edge { display: none; }
+.layout { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 28px; padding-top: 28px; padding-bottom: 60px; }
+nav.toc { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow: auto; scrollbar-width: thin; scrollbar-color: var(--edge) var(--w); background: var(--w); border: 4px solid var(--edge); }
+nav.toc .label { position: sticky; top: 0; font: 20px/1 var(--px); color: var(--ac); padding: 13px 14px 11px; background: repeating-linear-gradient(0deg, transparent 0 3px, var(--edge) 3px 6px) 170px 50% / 100% 15px no-repeat, var(--bar); border-bottom: 4px solid var(--edge); }
+nav.toc a { align-items: stretch; color: var(--text); font-size: 15px; line-height: 1.35; }
+nav.toc .num { display: grid; place-items: center; width: 52px; color: var(--p4); background: #060906; padding-top: 2px; border-right: 2px solid var(--line); }
+nav.toc a > span:last-child { padding: 9px 12px; flex: 1; }
+nav.toc li:nth-child(4n+1) a { background: #10190e; }
+nav.toc a:hover { background: var(--p1) !important; color: #fff; }
+nav.toc a[aria-current] { background: var(--ac) !important; color: #000; font-weight: 700; }
+nav.toc a[aria-current] .num { background: #000; color: var(--ac); }
+nav.toc .meter { padding: 12px; border-top: 4px solid var(--edge); background: var(--bar); }
+nav.toc .lay { display: none; }
+.js nav.toc .lay { display: flex; position: sticky; bottom: 0; border-top: 4px solid var(--edge); }
+nav.toc .lay button { flex: 1; padding: 12px 8px 10px; }
+.ch { background: var(--w); border: 4px solid var(--edge); }
+.ch + .ch { margin-top: 28px; }
+.chb { padding: 30px 36px 34px; }
+h2 { display: flex; align-items: center; background: var(--bar); border-bottom: 4px solid var(--edge); }
+h2 .num { flex: none; align-self: stretch; display: grid; place-items: center; min-width: 64px; padding-top: 3px; background: var(--ac); color: #000; font: 30px/1 var(--px); }
+h2 .t { flex: 0 1 auto; padding: 17px 20px 13px; font: 30px/1.1 var(--pxm); color: #fff; }
+h2::after { content: ""; flex: 1 1 30px; min-width: 30px; height: 21px; margin-right: 16px; background: repeating-linear-gradient(0deg, transparent 0 3px, var(--edge) 3px 6px); }
+h3 { color: var(--ac); padding-bottom: 8px; border-bottom: 2px dashed var(--edge); }
+main ol > li::before { background: #060906; color: var(--ac); border: 2px solid var(--p3); clip-path: none; }
+.ctl { background: #14240f; color: var(--ac); }
+code, .path { background: #060906; color: #8dff75; }
+kbd { background: var(--bar); color: #fff; border: 2px solid; border-color: #6c7d64 #20291d #20291d #6c7d64; }
+pre { padding: 20px 22px; background: repeating-linear-gradient(0deg, rgba(57,255,20,.05) 0 1px, transparent 1px 3px), #050805; border: 4px solid var(--edge); color: var(--ac); }
+pre code { color: inherit; }
+.tbl { border: 4px solid var(--edge); }
+th { background: var(--bar); color: var(--ac); border-bottom: 4px solid var(--edge); }
+th + th, td + td { border-left: 2px solid var(--line); }
+td { background: #060906; }
+tr:nth-child(2n) td { background: #0f180d; }
+tr:hover td { background: #17300f; }
+figure img { border: 4px solid var(--edge); }
+figcaption b, figcaption strong { color: #fff; }
+figcaption .tag { font: 20px/1 var(--pxm); color: var(--ac); margin-right: 10px; }
+.box { position: relative; margin: 24px 0; padding: 68px 24px 22px; background: #0d160b; border: 4px solid var(--p3); }
+.box[data-k]::before { content: attr(data-k); position: absolute; left: 0; right: 0; top: 0; padding: 14px 18px 10px 62px; font: 20px/1.1 var(--pxm); color: #fff; background: var(--p2); border-bottom: 4px solid var(--p3); }
+.box::after { content: "i"; position: absolute; left: 14px; top: 8px; width: 32px; height: 32px; display: grid; place-items: center; font: 20px/1 var(--px); padding-top: 2px; background: var(--ac); color: #000; }
+.box:not([data-k]) { padding-top: 22px; padding-left: 64px; }
+.box.warn { border-color: #fff; background: #111; }
+.box.warn[data-k]::before { background: #fff; color: #000; border-color: #fff; }
+.box.warn::after { content: "!"; background: #000; color: #fff; }
+.card { padding: 22px 24px; background: #0f180d; border: 4px solid; border-color: #4b5f43 #1b261a #1b261a #4b5f43; }
+.kv { border: 4px solid var(--edge); background: #060906; }
+.kv dt { color: var(--ac); padding-left: 16px; border-right: 2px solid var(--line); }
+.kv dd { padding-left: 16px; padding-right: 16px; }
+.kv dt:nth-of-type(2n), .kv dd:nth-of-type(2n) { background: #0f180d; }
+.pad { background: var(--bar); border: 4px solid; border-color: #4b5f43 #101a0e #101a0e #4b5f43; color: var(--text); }
+.pad b, .pad b.ctl { color: var(--ac); }
+.pad:hover { background: var(--p2); }
+.px-wave { border-top: 4px solid var(--edge); background: #050805; }
+footer { background: var(--bar); border-top: 4px solid var(--edge); padding: 22px 0 26px; color: #c2cabd; }
+@media (max-width: 1020px) {
+  header.top .wrap { grid-template-columns: minmax(0, 1fr); }
+  .intro { border-right: 4px solid var(--edge); border-bottom: 0; padding: 26px 24px; }
+  .shotbox { grid-column: 1; border-left: 4px solid var(--edge); padding: 0 24px 26px; justify-items: start; }
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  nav.toc { position: static; max-height: none; }
+  .chb { padding: 24px 18px 26px; }
+  h2 .t { font-size: 20px; padding: 15px 14px 11px; }
+  h2 .num { min-width: 50px; font-size: 20px; }
+  h2::after { display: none; }
+}
+</style>
+<style id="css-c" media="print, not all and (min-width: 901px)">
+:root { --lay-bg: transparent; --lay-fg: #000; --lay-hov: #000; --lay-on: #000; --lay-onfg: #39FF14; --black: #fff; --white: #0a0c09; --acid: #0b6b00; --grey: #565e52; --panel: #f2f5f0; --panel2: #e8eee5; --line: #d5dcd1; --line-bright: #aab4a4; --text: #14170f; --head: #000; color-scheme: light; }
+body { background: #fff; }
+a { color: #000; text-decoration-color: var(--ac); text-decoration-thickness: 4px; }
+a:hover { background: var(--ac); }
+:focus-visible { outline: 3px solid #000; }
+header.top { background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAAqBAMAAACOzy/RAAAAMFBMVEUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABaPxwLAAAAEHRSTlMA/wAAAAAAAAAAAAAAAAAAAnrWUQAAASFJREFUeNrtmtEOgyAMRbtlP9D//8j7C3swMyKIOFbU5ZwHo0Kx9KakEh5u8M88CQECAwIDAgMCw+95rZ5lZmb+uZnup/e+uC7xhaE1NxX7zJ9Y+WOpV6sOuWOetlpq2OKPZVbFAW3juzmqTsFKgc1fehYW357O1EQGs0QDAgMCAwJDaBWtjdp1JCrVq/Vu86OCHfMj8VH697E7YE+UyGCWaEBgQGBAYDirilZf2aY2W2uuijvPmRwteovm+mou9QkeHVPdvyRkMEs0IDAgMCAwDDjRcSl0QzfaN4o1JCZkMEs0IDAgMCAw3K6Klp1WPxc3tBU8KQXHSmQwIDACAwIDAsNNqmgF7wzHbTgPOC9dGV/X2FEng1miAYEBgQGBIYA3FfFPdL35ODwAAAAASUVORK5CYII=") repeat-x 0 0, var(--ac); color: #000; }
+header.top .wrap { padding-top: 58px; padding-bottom: 12px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 396px); gap: 0 48px; }
+header.top .brand { display: contents; }
+nav.crumbs { grid-column: 1 / -1; color: #000; }
+nav.crumbs .sep, nav.crumbs [aria-current], nav.crumbs a:hover { color: #000; }
+nav.crumbs a:hover { background: none; text-decoration: underline; }
+nav.crumbs svg rect { fill: #000; }
+.stage { grid-column: 1 / -1; margin-top: 26px; }
+.wordmark { color: #000; }
+.intro { margin-top: 4px; }
+h1 { color: #000; }
+.meta { color: #000; }
+p.lead { color: #000; }
+.shotbox { margin-top: 4px; justify-self: end; }
+.hero-shot { padding: 8px; background: #000; clip-path: var(--cut6); }
+.hero-shot .zoom { display: block; padding: 12px 8px 5px; color: var(--ac); text-align: left; }
+.hero-shot:hover .zoom, .hero-shot:focus-visible .zoom { color: #fff; }
+.px-edge { height: 54px; background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAA2BAMAAAD62+0xAAAAMFBMVEUAAAA5/xQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQBJ/hAAAAEHRSTlMA/wAAAAAAAAAAAAAAAAAAAnrWUQAAAR5JREFUeNrt2lsOgjAURVE1ToD5D/JMwQ9jghaR8ixm7S+BQh87bU5uvHYX/DM3S0AwCAbBIBgEg2AQTDAIBsE4nmtV62fhOq/fKW72W2b0I89X+pXwfG9WXo538XPMU4Y6OK+R+5f36fQnmOJpin4HJ1iuTPflcvBrsYMd0SAYBINgbMK99oUs7jKTA/BavWfu0yyY4LzuurljiB3siAbBIBgEo+EUvTyarhWqc9yqpSZIZ8uuYwc7okEwCAbBOFWK3jrQfqTr8QJvg8E7sxpkck3bDgbBBINgEIyzp+hGcmlrJevamvy6g48d7IgGwSAYBKONFL1WIs0ZAvCe/4i2g0EwCCYYBEMtujZOt5mWz1j6toMd0SAYBINg7MIDXFxEE1e7NQgAAAAASUVORK5CYII=") repeat-x 0 0; }
+.wrap { max-width: 1128px; }
+.layout { padding-top: 26px; padding-bottom: 70px; }
+nav.toc .label { display: inline-block; font: 30px/1 var(--px); color: #000; margin-bottom: 16px; }
+nav.toc ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+nav.toc a { height: 100%; align-items: stretch; color: #000; background: var(--panel2); font-size: 16px; line-height: 1.3; clip-path: var(--cut3); }
+nav.toc .num { display: grid; place-items: center; width: 54px; padding-top: 2px; background: #000; color: var(--ac); }
+nav.toc a > span:last-child { align-self: center; padding: 13px 14px; }
+nav.toc a:hover { background: var(--ac); }
+nav.toc .meter, .js nav.toc .lay { display: none; }
+nav.crumbs .lay { border: 3px solid #000; }
+nav.crumbs .lay button:not([aria-pressed=true]):hover { background: rgba(0,0,0,.16); }
+td b[style*="color"] { display: inline-block; padding: 2px 7px; background: #000; }
+.ttp { --acid: #39FF14; --line-bright: #2c3a27; --head: #fff; --text: #e9ece7; color-scheme: dark; }
+.kr-calc { --acid-dim: #0b6b00; }
+.kr-calc svg text { fill: #b9c2b4 !important; }
+.pbar { display: flex; padding: 8px 24px; }
+html { scroll-padding-top: 76px; }
+main { margin-top: 72px; }
+.ch + .ch { margin-top: 84px; }
+h2 { display: flex; align-items: stretch; margin-bottom: 30px; background: #000; clip-path: var(--cut6); }
+h2 .num { flex: none; display: grid; place-items: center; min-width: 92px; padding: 18px 14px 13px; background: var(--ac); color: #000; font: 40px/1 var(--px); }
+h2 .t { align-self: center; padding: 19px 24px 14px; font: 30px/1.15 var(--px); color: #fff; text-wrap: balance; }
+.chb { padding-left: 92px; }
+.chb > .tbl, .chb > figure, .chb > pre { margin-left: -92px; }
+h3 { color: #000; }
+h3::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 12px; background: var(--ac); box-shadow: 4px 4px 0 #000; }
+main ul > li::before { background: #000; box-shadow: 4px 4px 0 var(--ac); }
+main ol > li::before { background: #000; color: var(--ac); }
+.ctl { background: #000; color: #fff; }
+code, .path { background: #dcf9d5; color: #000; }
+kbd { background: #fff; color: #000; border: 2px solid #000; box-shadow: 0 4px 0 #000; margin-bottom: 4px; }
+pre { padding: 22px 26px; background: #000; color: var(--ac); clip-path: var(--cut6); }
+pre code { color: inherit; background: none; }
+.tbl { border: 4px solid #000; }
+th { background: #000; color: var(--ac); }
+th .ctl { color: var(--ac); }
+td { background: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 6px) 0 100% / 100% 2px no-repeat; }
+tr:last-child td { background-image: none; }
+tr:nth-child(2n) td { background-color: #f2f5f0; }
+tr:hover td { background-color: #dcf9d5; }
+figure { padding: 0 12px 0 0; }
+figure img { border: 6px solid #000; box-shadow: none; }
+figure { background: none; }
+figcaption b, figcaption strong { color: #000; }
+figcaption .tag { display: inline-block; font: 20px/1 var(--px); background: #000; color: var(--ac); padding: 6px 7px 4px; margin-right: 10px; }
+.box { position: relative; margin: 26px 0; padding: 22px 26px 22px 92px; background: linear-gradient(#000 0 0) 0 0 / 68px 100% no-repeat, #c9fbbd; clip-path: var(--cut6); min-height: 84px; }
+.box::after { content: "i"; position: absolute; left: 14px; top: 20px; width: 40px; height: 40px; display: grid; place-items: center; font: 30px/1 var(--px); padding-top: 3px; background: var(--ac); color: #000; clip-path: var(--cut3); }
+.box[data-k]::before { content: attr(data-k); display: block; font: 20px/1.2 var(--px); color: #000; margin-bottom: 8px; }
+.box.warn { color: #fff; background: repeating-linear-gradient(135deg, var(--ac) 0 12px, #000 12px 24px) 0 0 / 68px 100% no-repeat, #000; }
+.box.warn { --text: #fff; --head: #fff; }
+.box.warn b, .box.warn p, .box.warn li { color: #fff; }
+.box.warn a { color: var(--ac); }
+.box.warn::after { content: "!"; background: #fff; }
+.box.warn[data-k]::before { color: var(--ac); }
+.card { padding: 24px 26px; background: var(--panel); border: 4px solid #000; }
+.kv { border-top: 4px solid #000; border-bottom: 4px solid #000; }
+.kv dt { color: #000; }
+.kv dt:not(:last-of-type), .kv dd:not(:last-of-type) { border-bottom: 2px solid var(--line); }
+.pad { background: #000; color: #fff; clip-path: var(--cut3); }
+.pad b, .pad b.ctl { color: var(--ac); }
+.pad:hover { background: var(--ac); color: #000; }
+.pad:hover b, .pad:hover b.ctl { color: #000; }
+footer { background: #000; color: #c6cdc2; }
+footer b { color: #fff; }
+.totop:hover { background: #fff; }
+.meter i { background: #2a2f28; }
+@media (max-width: 1000px) {
+  header.top .wrap { grid-template-columns: minmax(0, 1fr); }
+  .shotbox { justify-self: start; margin-top: 26px; }
+}
+@media (max-width: 900px) {
+  .chb { padding-left: 0; }
+  .chb > .tbl, .chb > figure, .chb > pre { margin-left: 0; }
+  h2 .num { min-width: 64px; font-size: 30px; }
+  h2 .t { font-size: 20px; padding: 16px 16px 12px; }
+  .pbar { padding: 8px 16px; }
+  .box { padding-left: 76px; background-size: 56px 100%, auto; }
+  .box::after { left: 8px; }
+}
+</style>
+<style media="print">
+@page { margin: 14mm 12mm 16mm; }
+html { scroll-padding-top: 0; }
+body { font-size: 10.5pt; line-height: 1.5; background: #fff; }
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.wrap { max-width: none; padding: 0; }
+.pbar, .px-edge, .px-wave, .totop, .zoom, .lay, dialog, .stage canvas, .px-mz, .ttp-now, .ttp-chips, .ttp-filter, .ttp canvas, .kr-btns { display: none !important; }
+header.top { background: #fff; border-bottom: 6px solid #000; }
+header.top .wrap { display: block; padding: 0 0 18px; }
+.stage { margin-top: 14px; }
+.stage.on .wordmark, .wordmark { position: static; width: auto; height: auto; overflow: visible; clip-path: none; color: #000; font-size: 44pt; }
+h1 { font-size: 20px; margin-top: 10px; }
+.shotbox { margin-top: 16px; }
+.hero-shot { padding: 0; background: none; clip-path: none; border: 3px solid #000; }
+.layout { padding: 18px 0 0; }
+nav.toc { break-after: page; }
+nav.toc ol { grid-template-columns: 1fr 1fr; gap: 5px; }
+nav.toc a { font-size: 10pt; }
+nav.toc a > span:last-child { padding: 5px 10px; }
+main { margin-top: 0; }
+.ch + .ch { margin-top: 26px; }
+h2 { margin-bottom: 16px; clip-path: none; break-after: avoid; break-inside: avoid; }
+h2 .num { min-width: 52px; padding: 8px 10px 5px; font-size: 20px; }
+h2 .t { padding: 9px 14px 6px; font-size: 20px; }
+h3 { break-after: avoid; margin-top: 20px; }
+.chb { padding-left: 0; }
+.chb > .tbl, .chb > figure, .chb > pre { margin-left: 0; }
+figure, .box, .card, .kv, pre, tr, li { break-inside: avoid; }
+figure img { max-height: 105mm; width: auto; max-width: 100%; }
+p { orphans: 3; widows: 3; }
+.tbl { overflow: visible; border-width: 2px; }
+table, .tbl table { min-width: 0 !important; font-size: 9.5pt; }
+thead { display: table-header-group; }
+th { font-size: 10pt; font-family: var(--mono); font-weight: 700; }
+th, td { padding: 5px 9px; }
+.cols { grid-template-columns: 1fr 1fr; }
+footer { margin-top: 24px; padding: 10px 0 0; background: none; color: #333; border-top: 3px solid #000; }
+footer b { color: #000; }
+.chb > p, .chb > ul, .chb > ol { max-width: none; }
+tr:first-child { break-after: avoid; }
+.ttp, .ttp * { color: #000 !important; background: none !important; box-shadow: none !important; }
+pre, .ctl, .pad, .box.warn { color: #000 !important; background: #fff !important; border: 2px solid #000; clip-path: none; }
+.ctl { border-width: 1px; padding: 0 4px; }
+.pad b, .pad b.ctl, .box.warn b, .box.warn p, .box.warn li, .box.warn[data-k]::before { color: #000 !important; border: 0; }
+h3 .ctl, th .ctl, .ttp .ctl { border: 0; color: inherit !important; background: none !important; }
+</style>
+<script>
+(function () {
+  'use strict';
+  var r = document.documentElement, b = document.getElementById('css-b'), c = document.getElementById('css-c');
+  var mq = matchMedia('(min-width: 901px)'), KEY = 'tt-manual-layout', pick = null;
+  try { pick = localStorage.getItem(KEY); } catch (e) {}
+  if (pick !== 'b' && pick !== 'c') pick = null;
+  function set() {
+    var v = pick || (mq.matches ? 'b' : 'c');
+    if (r.getAttribute('data-v') === v) return;
+    r.setAttribute('data-v', v);
+    b.media = v === 'b' ? 'screen' : 'not all';
+    c.media = v === 'b' ? 'print' : 'all';
+    if (window.ttOnLayout) window.ttOnLayout(v);
+  }
+  window.ttLayout = function (v) { pick = v; try { localStorage.setItem(KEY, v); } catch (e) {} set(); };
+  if (mq.addEventListener) mq.addEventListener('change', set); else mq.addListener(set);
+  r.classList.add('js'); set();
+})();
+</script>
+</head>
+<body id="top">
+<div class="pbar"><a class="pb-t" href="#toc" tabindex="-1" aria-hidden="true"><b class="pb-n">00</b><span class="pb-c">Contents</span></a><span class="meter" aria-hidden="true"></span><span class="lay" role="group" aria-label="Page layout"><button type="button" data-l="b" aria-pressed="false" title="Dark layout for reading on a computer" tabindex="-1">Screen</button><button type="button" data-l="c" aria-pressed="false" title="Light layout for phones and for printing" tabindex="-1">Paper</button></span></div>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="https://timtechlor.de/" class="px-wm" aria-label="Tim Techlor"><svg xmlns="http://www.w3.org/2000/svg" width="168" height="14" viewBox="0 0 84 7" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="1" y="0" width="7" height="1" fill="#ffffff"/><rect x="9" y="0" width="2" height="1" fill="#ffffff"/><rect x="12" y="0" width="2" height="1" fill="#ffffff"/><rect x="19" y="0" width="2" height="1" fill="#ffffff"/><rect x="24" y="0" width="7" height="1" fill="#ffffff"/><rect x="32" y="0" width="8" height="1" fill="#ffffff"/><rect x="42" y="0" width="6" height="1" fill="#ffffff"/><rect x="50" y="0" width="2" height="1" fill="#ffffff"/><rect x="56" y="0" width="2" height="1" fill="#ffffff"/><rect x="59" y="0" width="2" height="1" fill="#ffffff"/><rect x="66" y="0" width="1" height="1" fill="#a9b0a4"/><rect x="67" y="0" width="6" height="1" fill="#ffffff"/><rect x="74" y="0" width="1" height="1" fill="#a9b0a4"/><rect x="75" y="0" width="6" height="1" fill="#ffffff"/><rect x="81" y="0" width="1" height="1" fill="#a9b0a4"/><rect x="2" y="1" width="6" height="1" fill="#ffffff"/><rect x="9" y="1" width="2" height="1" fill="#ffffff"/><rect x="12" y="1" width="3" height="1" fill="#ffffff"/><rect x="18" y="1" width="3" height="1" fill="#ffffff"/><rect x="25" y="1" width="6" height="1" fill="#ffffff"/><rect x="32" y="1" width="1" height="1" fill="#a9b0a4"/><rect x="33" y="1" width="7" height="1" fill="#ffffff"/><rect x="41" y="1" width="8" height="1" fill="#ffffff"/><rect x="50" y="1" width="2" height="1" fill="#ffffff"/><rect x="56" y="1" width="2" height="1" fill="#ffffff"/><rect x="59" y="1" width="2" height="1" fill="#ffffff"/><rect x="66" y="1" width="7" height="1" fill="#ffffff"/><rect x="73" y="1" width="1" height="1" fill="#a9b0a4"/><rect x="75" y="1" width="7" height="1" fill="#ffffff"/><rect x="82" y="1" width="1" height="1" fill="#a9b0a4"/><rect x="4" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="9" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="12" y="2" width="3" height="1" fill="#d9ddd6"/><rect x="17" y="2" width="4" height="1" fill="#d9ddd6"/><rect x="27" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="41" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="50" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="52" y="2" width="4" height="1" fill="#a9b0a4"/><rect x="56" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="59" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="65" y="2" width="1" height="1" fill="#a9b0a4"/><rect x="66" y="2" width="1" height="1" fill="#d9ddd6"/><rect x="72" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="81" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="4" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="9" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="12" y="3" width="1" height="1" fill="#d9ddd6"/><rect x="13" y="3" width="1" height="1" fill="#a9b0a4"/><rect x="14" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="16" y="3" width="1" height="1" fill="#a9b0a4"/><rect x="17" y="3" width="4" height="1" fill="#d9ddd6"/><rect x="27" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="33" y="3" width="6" height="1" fill="#d9ddd6"/><rect x="39" y="3" width="1" height="1" fill="#a9b0a4"/><rect x="41" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="50" y="3" width="8" height="1" fill="#d9ddd6"/><rect x="59" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="65" y="3" width="1" height="1" fill="#a9b0a4"/><rect x="66" y="3" width="1" height="1" fill="#d9ddd6"/><rect x="72" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="75" y="3" width="5" height="1" fill="#a9b0a4"/><rect x="80" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="82" y="3" width="1" height="1" fill="#a9b0a4"/><rect x="4" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="9" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="12" y="4" width="1" height="1" fill="#d9ddd6"/><rect x="13" y="4" width="1" height="1" fill="#a9b0a4"/><rect x="15" y="4" width="3" height="1" fill="#d9ddd6"/><rect x="19" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="27" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="33" y="4" width="6" height="1" fill="#a9b0a4"/><rect x="41" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="50" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="56" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="59" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="65" y="4" width="1" height="1" fill="#a9b0a4"/><rect x="66" y="4" width="1" height="1" fill="#d9ddd6"/><rect x="72" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="74" y="4" width="1" height="1" fill="#a9b0a4"/><rect x="75" y="4" width="7" height="1" fill="#d9ddd6"/><rect x="4" y="5" width="2" height="1" fill="#d9ddd6"/><rect x="9" y="5" width="2" height="1" fill="#d9ddd6"/><rect x="12" y="5" width="1" height="1" fill="#d9ddd6"/><rect x="13" y="5" width="1" height="1" fill="#a9b0a4"/><rect x="15" y="5" width="2" height="1" fill="#d9ddd6"/><rect x="19" y="5" width="2" height="1" fill="#d9ddd6"/><rect x="27" y="5" width="2" height="1" fill="#d9ddd6"/><rect x="32" y="5" width="1" height="1" fill="#a9b0a4"/><rect x="33" y="5" width="7" height="1" fill="#d9ddd6"/><rect x="41" y="5" width="8" height="1" fill="#d9ddd6"/><rect x="50" y="5" width="2" height="1" fill="#d9ddd6"/><rect x="56" y="5" width="2" height="1" fill="#d9ddd6"/><rect x="59" y="5" width="5" height="1" fill="#d9ddd6"/><rect x="64" y="5" width="1" height="1" fill="#a9b0a4"/><rect x="66" y="5" width="7" height="1" fill="#d9ddd6"/><rect x="73" y="5" width="2" height="1" fill="#a9b0a4"/><rect x="75" y="5" width="1" height="1" fill="#d9ddd6"/><rect x="79" y="5" width="1" height="1" fill="#a9b0a4"/><rect x="80" y="5" width="1" height="1" fill="#d9ddd6"/><rect x="81" y="5" width="1" height="1" fill="#a9b0a4"/><rect x="4" y="6" width="2" height="1" fill="#d9ddd6"/><rect x="9" y="6" width="2" height="1" fill="#d9ddd6"/><rect x="12" y="6" width="1" height="1" fill="#d9ddd6"/><rect x="13" y="6" width="1" height="1" fill="#a9b0a4"/><rect x="19" y="6" width="2" height="1" fill="#d9ddd6"/><rect x="27" y="6" width="2" height="1" fill="#d9ddd6"/><rect x="32" y="6" width="8" height="1" fill="#d9ddd6"/><rect x="42" y="6" width="6" height="1" fill="#d9ddd6"/><rect x="50" y="6" width="2" height="1" fill="#d9ddd6"/><rect x="56" y="6" width="2" height="1" fill="#d9ddd6"/><rect x="59" y="6" width="6" height="1" fill="#d9ddd6"/><rect x="66" y="6" width="1" height="1" fill="#a9b0a4"/><rect x="67" y="6" width="6" height="1" fill="#d9ddd6"/><rect x="74" y="6" width="1" height="1" fill="#a9b0a4"/><rect x="75" y="6" width="1" height="1" fill="#d9ddd6"/><rect x="80" y="6" width="2" height="1" fill="#d9ddd6"/></svg></a><span class="sep">//</span><a href="https://timtechlor.de/docs/">Docs</a><span class="sep">//</span><span aria-current="page">TT-DRUMCLUTCH Sampler</span><span class="lay" role="group" aria-label="Page layout"><button type="button" data-l="b" aria-pressed="false" title="Dark layout for reading on a computer">Screen</button><button type="button" data-l="c" aria-pressed="false" title="Light layout for phones and for printing">Paper</button></span></nav>
+      <div class="stage"><div class="wordmark" style="--wm-n:13" role="img" aria-label="TT-DRUMCLUTCH Sampler">TT-DRUMCLUTCH</div></div>
+      <div class="intro">
+        <h1>TT-DRUMCLUTCH Sampler — User Manual</h1>
+        <div class="meta">JSFX instrument for REAPER // Version 1.0.0 // TimTechlor</div>
+        <p class="lead">A 16-pad drum sampler for <em>REAPER</em> with two phase-aligned layers per pad, drag &amp; drop loading and four switchable views, in the Tim&nbsp;Techlor design language. Pure MIDI triggering — no internal sequencer. One file, one stereo output, no dependencies.</p>
+      </div>
+    </div>
+    <div class="shotbox"><button type="button" class="hero-shot" data-full="img/tt-ui-options/drumclutch-front.png" aria-label="Enlarge screenshot of the TT-DRUMCLUTCH Sampler user interface" title="Click to enlarge"><img src="img/tt-ui-options/drumclutch-front.png" width="1277" height="934" alt="TT-DRUMCLUTCH Sampler user interface: the current front" fetchpriority="high" decoding="async"><span class="zoom">CLICK TO ENLARGE</span></button></div>
+  </div>
+</header>
+<div class="px-edge" aria-hidden="true"></div>
+<div class="wrap layout">
+  <nav class="toc" id="toc" aria-label="Contents">
+    <div class="label">CONTENTS //</div>
+    <ol>
+<li><a href="#intro"><span class="num">01</span><span>Introduction</span></a></li>
+<li><a href="#install"><span class="num">02</span><span>Installation</span></a></li>
+<li><a href="#quick"><span class="num">03</span><span>Quick Start</span></a></li>
+<li><a href="#ui"><span class="num">04</span><span>UI Conventions</span></a></li>
+<li><a href="#front"><span class="num">05</span><span>The Front Panel and its Views</span></a></li>
+<li><a href="#kit"><span class="num">06</span><span>Loading Samples and Kits</span></a></li>
+<li><a href="#amp"><span class="num">07</span><span>AMP Tab</span></a></li>
+<li><a href="#filter"><span class="num">08</span><span>FILTER Tab</span></a></li>
+<li><a href="#pitch"><span class="num">09</span><span>PITCH Tab</span></a></li>
+<li><a href="#fx"><span class="num">10</span><span>FX Tab</span></a></li>
+<li><a href="#loop"><span class="num">11</span><span>LOOP Tab</span></a></li>
+<li><a href="#mod"><span class="num">12</span><span>MOD Tab</span></a></li>
+<li><a href="#midiarp"><span class="num">13</span><span>MIDI/ARP Tab</span></a></li>
+<li><a href="#system"><span class="num">14</span><span>SYSTEM Tab</span></a></li>
+<li><a href="#scratch"><span class="num">15</span><span>Scratcher</span></a></li>
+<li><a href="#midiref"><span class="num">16</span><span>MIDI Reference</span></a></li>
+<li><a href="#presets"><span class="num">17</span><span>Presets</span></a></li>
+<li><a href="#banks"><span class="num">18</span><span>Banks &amp; Undo</span></a></li>
+<li><a href="#automation"><span class="num">19</span><span>Automation &amp; MIDI Learn</span></a></li>
+<li><a href="#limits"><span class="num">20</span><span>Limitations</span></a></li>
+<li><a href="#trouble"><span class="num">21</span><span>Troubleshooting</span></a></li>
+<li><a href="#specs"><span class="num">22</span><span>Specifications</span></a></li>
+<li><a href="#options"><span class="num">23</span><span>Options / Color</span></a></li>
+<li><a href="#changelog"><span class="num">24</span><span>Changelog</span></a></li>
+<li><a href="#ui-size-settings"><span class="num">25</span><span>UI Size & Saved Options</span></a></li>
+    </ol>
+    <span class="meter" aria-hidden="true"></span>
+    <span class="lay" role="group" aria-label="Page layout"><button type="button" data-l="b" aria-pressed="false" title="Dark layout for reading on a computer">Screen</button><button type="button" data-l="c" aria-pressed="false" title="Light layout for phones and for printing">Paper</button></span>
+  </nav>
+  <main>
+    <section class="ch">
+<h2 id="intro"><span class="num">01</span><span class="t">Introduction</span></h2>
+<div class="chb">
+
+  <p><b class="ctl">TT-DRUMCLUTCH</b> is a 16-pad drum and loop sampler implemented as a REAPER
+  <b class="ctl">JSFX</b> instrument. Each pad plays two sample slots (A and B) with a crossfade,
+  and offers per-pad sound shaping — transpose, filter, envelopes, loops — plus a
+  per-pad arpeggiator, a scratcher, a modulation matrix with two LFOs, and a shared
+  master FX chain with a four-band EQ and four insert effects.</p>
+  <p>Pads are triggered by MIDI notes (and can be auditioned with a click on the pad): from the piano roll, a keyboard, or pad
+  controllers. Two trigger modes can be mixed freely — a <b>Drum Kit mode</b> listening
+  on channel&nbsp;1 with a General-MIDI note map, and a <b>Multitrack mode</b> where each
+  pad owns its own MIDI channel and plays tonally with keytrack.</p>
+  <div class="cols">
+    <div class="card">
+      <h3>Highlights</h3>
+      <ul>
+        <li>Four views of one engine — WAVE, GRID, CARDS, CLASSIC — chosen with a switch in the header</li>
+        <li>16 pads × 2 sample slots, crossfaded, reverse, start / random offset, sample delay, phase invert</li>
+        <li>Drag &amp; drop, sample browser, previous / next sample per slot, and a high-resolution A + B wave editor with ALIGN</li>
+        <li>64-voice engine, per-pad voice limiting and choke (killnote and choke groups)</li>
+        <li>Amp / filter / pitch envelopes, loop editor with ping-pong and crossfade</li>
+        <li>8-row modulation matrix, 2 LFOs, mod envelope, velocity curves</li>
+        <li>Per-pad arpeggiator with shuffle and tempo sync; scratcher</li>
+        <li>Master 4-band EQ + 13 insert effect types, incl. tempo-syncable DELAY and PING-PONG</li>
+        <li>8 parameter banks, per-pad undo, full MIDI Learn via REAPER automation</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Requirements</h3>
+      <ul>
+        <li>REAPER 7.x (developed and tested on 7.79) — any platform that runs JSFX</li>
+        <li>No third-party libraries, no binaries — everything is one <code>.jsfx</code> text file</li>
+        <li>Your own audio files (WAV, AIFF, FLAC, OGG, MP3) — dropped onto the pads or arranged in kit folders (see §06)</li>
+        <li>Optional Lua helper scripts: sample browser, service for the &lt; &gt; buttons, kit loading and bank saving (§02) — drag &amp; drop and everything else work without them</li>
+      </ul>
+    </div>
+  </div>
+  <div class="box" data-k="design note">
+    TT-DRUMCLUTCH is the drum sibling of the TT-303 Acid Machine and uses the same widgets and
+    gestures: if you know the TT-303, every control behaves the same way. The CLASSIC view keeps the
+    black kit panel with acid green (#39FF14) on ink, monospaced type and circuit traces; WAVE, GRID
+    and CARDS draw the same controls flatter and follow the same colour schemes (§23).
+  </div>
+
+    </div>
+</section>
+<section class="ch">
+<h2 id="install"><span class="num">02</span><span class="t">Installation</span></h2>
+<div class="chb">
+
+  <h3>Files</h3>
+  <div class="tbl"><table>
+    <tr><th>File</th><th>Location</th><th>Purpose</th></tr>
+    <tr><td><code>tt-drumclutch.jsfx</code></td><td><span class="path">…/REAPER/Effects/TimTechlor/TT-DRUMCLUTCH/</span></td>
+        <td>The instrument. REAPER scans the Effects folder — the FX appears as
+        <code>JS: TimTechlor/TT-DRUMCLUTCH/tt-drumclutch</code>.</td></tr>
+    <tr><td><code>TT-DRUMCLUTCH Sample Browser.lua</code></td><td>next to <code>tt-drumclutch.jsfx</code></td>
+        <td>Sample browser — browse the whole disk, audition, load into a pad (§06). Audition needs the js_ReaScriptAPI extension.</td></tr>
+    <tr><td><code>TT-DRUMCLUTCH Service.lua</code></td><td>next to <code>tt-drumclutch.jsfx</code></td>
+        <td>Windowless helper for the &lt; &gt; buttons (previous / next sample in the folder). Not needed while the Sample Browser window is running (§06).</td></tr>
+    <tr><td><code>TT-DRUMCLUTCH Load Kit.lua</code></td><td>next to <code>tt-drumclutch.jsfx</code></td>
+        <td>Kit loader — spreads the audio files of a folder across the pads, the first 16 on sample A, the next 16 on sample B (§06).</td></tr>
+    <tr><td><code>TT-DRUMCLUTCH Save Bank.lua</code></td><td>next to <code>tt-drumclutch.jsfx</code></td>
+        <td>Bank saver — writes the complete state to a bank file (§18).</td></tr>
+    <tr><td><code>TT-DRUMCLUTCH Import Kit.lua</code></td><td>next to <code>tt-drumclutch.jsfx</code></td>
+        <td>Kit importer — converts a .kt3, .sfz or .adg drum kit into the kit file, with pad parameters (§06).</td></tr>
+  </table></div>
+  <p>With <b>ReaPack</b> everything lands in one folder below <span class="path">…/REAPER/Effects/</span> (the plug-in, the five scripts and
+  <code>kits/TR909</code>), and the five scripts are registered as actions right away: <b>Actions → Show action list</b>, search for
+  <code>TT-DRUMCLUTCH</code>. The scripts write the kit file next to the plug-in, where it reads it.</p>
+  <h3>Steps</h3>
+  <ol>
+    <li>Copy <code>tt-drumclutch.jsfx</code> into the Effects folder as shown above (create the folder if needed).</li>
+    <li>In REAPER, open <b>View → FX Browser</b>, find <code>JS: TimTechlor/TT-DRUMCLUTCH/tt-drumclutch</code>
+        and drop it on a track. If it does not appear, run <b>FX Browser → Rescan</b>.</li>
+    <li><em>Optional:</em> copy the Lua scripts (and the <code>kits</code> folder) into the same folder as <code>tt-drumclutch.jsfx</code>. In REAPER:
+        <b>Actions → Show action list → New action → Load ReaScript…</b> and pick each file once. They then run as normal actions
+        (ReaPack does this step for you). Samples can be loaded without them by drag &amp; drop (§06).</li>
+    <li><em>Optional:</em> install the <b>js_ReaScriptAPI</b> extension (ReaPack, ReaTeam Extensions). The Sample Browser needs it only to
+        <b>play</b> files (audition); browsing and loading work without it, the status line then says
+        <code>PREVIEW NEEDS js_ReaScriptAPI</code>. Nothing else in TT-DRUMCLUTCH needs an extension.</li>
+  </ol>
+  <div class="box" data-k="editing the fx">
+    The JSFX source is plain text. If you open it in the JSFX editor (click the
+    <kbd>Edit</kbd> button in the FX window) and save, REAPER hot-reloads the plugin
+    instantly — the UI is the compiled result of what you see.
+  </div>
+
+    </div>
+</section>
+<section class="ch">
+<h2 id="quick"><span class="num">03</span><span class="t">Quick Start</span></h2>
+<div class="chb">
+
+  <ol>
+    <li>Insert TT-DRUMCLUTCH on an empty track. Set the track's MIDI input to your controller
+        or to <b>All channels</b>.</li>
+    <li>Get samples in: <b>drag audio files from the Explorer onto a pad</b>, open the <b>Sample Browser</b>
+        script to browse your disk, or run the <b>Load Kit</b> action and pick any audio file from a folder that
+        holds your drum samples — the folder's contents are sorted and spread across the 16 pads automatically (§06). A ready-made
+        TR-909 kit is in the <code>kits/TR909</code> folder next to the plug-in.</li>
+    <li>Play. Kit mode listens on <b>MIDI channel 1</b> with the GM map
+        (C2&nbsp;=&nbsp;36 kick, D2&nbsp;=&nbsp;38 snare, F#2&nbsp;=&nbsp;42 closed hat …).
+        The kit note of each pad is printed under its waveform.</li>
+    <li>Click a pad to select it and hear it — the pad editor and the cards now edit that pad. Turn
+        <b class="ctl">TRANSPOSE</b>, draw the amp envelope in the <b class="ctl">AMP</b> tab, or add a delay in
+        the <b class="ctl">FX</b> tab.</li>
+    <li>When your kit sounds right, run the <b>Save Bank</b> action and store it in
+        slot 1–8 so any project can recall it (§18).</li>
+  </ol>
+
+  <p id="quick-actions">ReaPack installs these five scripts as actions. Open <b>Actions → Show action list</b> and search for
+  <code>TT-DRUMCLUTCH</code>: <a href="#kit">Load Kit</a>, <a href="#kit">Import Kit</a>, <a href="#kit">Sample Browser</a>,
+  <a href="#kit">Service</a>, and <a href="#banks">Save Bank</a>.
+  With a manual installation, register the five Lua files once using <b>New action → Load ReaScript</b>.
+  Audition in the Sample Browser needs the js_ReaScriptAPI extension (see §02); all other actions run without extensions.</p>
+  <p>In GRID and CARDS, the mini waveforms follow TRANSPOSE and FINE on a shared A/B time axis,
+  with at least 50 ms and the original sample lengths visible. They are waveform previews before filter,
+  envelope, loops and modulation; the main waveform caption shows the pitch and played duration.</p>
+
+    </div>
+</section>
+<section class="ch">
+<h2 id="ui"><span class="num">04</span><span class="t">UI Conventions</span></h2>
+<div class="chb">
+
+  <p>Every control follows the TT-303 behaviour — once learned, nothing new:</p>
+  <div class="tbl"><table>
+    <tr><th>Gesture</th><th>Result</th></tr>
+    <tr><td><b>Drag</b> vertically</td><td>Adjust knobs, faders, envelope points, loop flags, numbers</td></tr>
+    <tr><td><b>Shift + drag</b></td><td>Fine adjustment (higher resolution)</td></tr>
+    <tr><td><b>Right-click</b> a knob or fader</td><td>Reset the control to its default value</td></tr>
+    <tr><td><b>Double-click</b> or <b>Ctrl-click</b></td><td>Reset the control to its default value</td></tr>
+    <tr><td><b>Mouse wheel</b></td><td>Step the control in increments</td></tr>
+    <tr><td><b>Right-click a stepped button</b></td><td>Step back (e.g. ARP mode, EQ band type)</td></tr>
+    <tr><td><b>Click a pad</b></td><td>Select the pad (the pad editor shows it) and play it once (audition)</td></tr>
+  </table></div>
+  <p class="muted">The current pad is highlighted in the pad area. All
+  editing always refers to the selected pad and its currently chosen A/B slot.</p>
+  <p><b>Tooltips.</b> Every control of the front has a tooltip: rest the mouse on it for a
+  moment and a short text explains what it does, with its unit or range (it does not appear
+  while you drag). <b>OPTIONS &gt; TOOLTIPS ON / OFF</b> switches them off for the current
+  instance; the setting is saved with the project.</p>
+  <figure class="shot"><img src="img/tt-ui-options/drumclutch-front.png" alt="Current suite front at 125% UI size, version 1.0.0"><figcaption>Current front in v1.0.0, at the default UI size of 125%.</figcaption></figure>
+
+    </div>
+</section>
+<section class="ch">
+<h2 id="front"><span class="num">05</span><span class="t">The Front Panel and its Views</span></h2>
+<div class="chb">
+
+  <p>TT-DRUMCLUTCH has <b>one</b> engine and <b>four views</b>. A view changes only how the controls are arranged and drawn — every view
+  offers exactly the same functions, tooltips and sounds. The switch <b>WAVE | GRID | CARDS | CLASSIC</b> sits in the header; the choice
+  is saved with the project, a new instance starts in <b class="ctl">WAVE</b>.</p>
+
+  <h3 id="views">The four views</h3>
+  <figure class="shot"><img src="img/tt-drumclutch/tt-drumclutch-view-wave.png" alt="WAVE view" width="960" height="700"><figcaption><b class="ctl">WAVE</b> (default) — the wave of the selected pad is the centre of the front: sample A filled, sample B as an outline, one row per slot with &lt; name &gt;, the A–B crossfade as a vertical fader at the right edge. Below: a slim pad row, four cards (PITCH · TIME, TONE, OUTPUT, INPUT) and the tabs.</figcaption></figure>
+  <figure class="shot"><img src="img/tt-drumclutch/tt-drumclutch-view-grid.png" alt="GRID view" width="960" height="700"><figcaption><b class="ctl">GRID</b> — the 16 pads as a 4 × 4 grid like a pad controller (pad 1 bottom left), each with a mini waveform; the editor of the selected pad sits beside it.</figcaption></figure>
+  <figure class="shot"><img src="img/tt-drumclutch/tt-drumclutch-view-cards.png" alt="CARDS view" width="960" height="700"><figcaption><b class="ctl">CARDS</b> — two rows of eight pad cards; below them the band of the selected pad with the waveform, sliders for the slot settings and the INPUT column.</figcaption></figure>
+  <figure class="shot"><img src="img/tt-drumclutch/tt-drumclutch-view-classic.png" alt="CLASSIC view" width="960" height="700"><figcaption><b class="ctl">CLASSIC</b> — the compact classic panel: slim pads with vertical waveforms and faders, the full panel with two knob rows, the INPUT box and the tab buttons.</figcaption></figure>
+  <p class="muted">The wave editor of WAVE, GRID and CARDS fills the space between the header and the status line; CLASSIC keeps its overlay (see §06).
+  Tooltips, drag &amp; drop and every tab work the same in all views.</p>
+
+  <h3>The header (all views)</h3>
+  <ul>
+    <li><b>Wordmark</b> and version; below it the kit status line — the number of loaded samples, or for about four seconds the result of the
+        last drop, browser load or &lt; &gt; step.</li>
+    <li><b class="ctl">ACTIVE</b> flashes when a pad is triggered, <b class="ctl">CLIP</b> lights when the output reaches the saturation zone (see the note below),
+        <b class="ctl">VOICES</b> shows active voices against the polyphony limit, then the project tempo.</li>
+    <li><b>Preset bar</b> and <b class="ctl">OPTIONS</b> (§17, §23), <b class="ctl">MASTER</b> volume (0–100&nbsp;%, default 90&nbsp;%).</li>
+    <li><b>View switch</b> — WAVE, GRID, CARDS, CLASSIC.</li>
+  </ul>
+
+  <h3>Pads</h3>
+  <p>Each of the 16 pads shows its number, its sample name (or <code>EMPTY</code> with a dashed frame: drop a file there), the kit note
+  <code>K:C2</code> or the MIDI channel <code>CH 03</code>, and the controls below. GRID and CARDS add a mini waveform (A bright, B as a ghost).</p>
+  <ul>
+    <li><b>Click</b> selects the pad — the pad editor and all cards then refer to it — and <b>plays it once</b> (audition): the whole sound of the pad, both slots, filter, envelope and the master FX, as a one-shot with the kit note of the pad (the root key in channel mode) at velocity 100. A pad without a sample stays silent. The <b class="ctl">PLAY</b> button in the title row of WAVE does the same for the selected pad.</li>
+    <li><b class="ctl">M / S</b> — mute / solo the pad. Soloing one pad mutes all others.</li>
+    <li><b>Volume bar</b> — pad volume, 0–100&nbsp;% (default 80&nbsp;%): click or drag it (a thin bar under the name in WAVE, a vertical bar on the pad in
+        GRID, a bar on the bottom edge in CARDS, the fader in CLASSIC).</li>
+    <li><b class="ctl">LED</b> — lights while voices of this pad are sounding. A small bar beside it lights while the pad's arpeggiator is running.</li>
+  </ul>
+
+  <h3>Pad editor — slot and sample</h3>
+  <p>The title row of the selected pad switches which sample slot the controls edit:</p>
+  <div class="kv">
+    <dt>A | B</dt><dd>Select slot A or slot B as the edit target (in WAVE also by clicking the slot row).</dd>
+    <dt>&lt; name &gt;</dt><dd>The sample of the slot with <b>previous / next sample</b> buttons (§06). In WAVE every slot has its own row, in GRID and CARDS the row follows the selected slot.</dd>
+    <dt>A -&gt; B</dt><dd>Copy the sample of slot A to slot B (file and name); the other settings stay as they are.</dd>
+    <dt>PHASE</dt><dd>Invert the polarity of the selected slot — useful to fight phase cancellation between A and B.</dd>
+    <dt>REV</dt><dd>Play the selected slot backwards.</dd>
+    <dt>SCR</dt><dd>Arm the scratcher for this pad (§15).</dd>
+    <dt>WAVE EDITOR</dt><dd>Open the high-resolution A + B editor (§06).</dd>
+    <dt>Waveform display</dt><dd>The four fields <b class="ctl">A+B / A / B / MIX</b> next to the folder name of slot A (WAVE) or under the waveform (GRID, CARDS): <b class="ctl">A+B</b> shows both samples (A filled, B as an outline; a slot is drawn dimmer when the crossfade turns it down), <b>A</b> or <b>B</b> shows that slot alone and selects it, <b class="ctl">MIX</b> shows the sum of A and B as the crossfade and the gains set it — before filters and envelope, like the lower lane of the WAVE editor. The caption (title row in WAVE, next to the fields in GRID and CARDS) names the pitch of both slots and the crossfade weights. <b class="ctl">TRANSPOSE</b> and <b class="ctl">FINE</b> change the length shown: a sample pitched up is shorter, pitched down longer, and the slot row names the played length. <b class="ctl">LPF</b>, <b class="ctl">HPF</b>, <b class="ctl">LOFI</b> and <b class="ctl">SPIKE</b> of the slot reshape the picture too (the caption then ends with WITH TONE; MIX shows the sample before them). Not shown: envelopes, loops, modulation and the arpeggiator. The field also carries <b>guide lines at &minus;6&nbsp;dB</b>, a <b class="ctl">PEAK</b> read-out in the top right corner (the highest level of what is shown, after gain, polarity and the TONE controls, before the envelope; above 0&nbsp;dB the sound can clip), the <b class="ctl">START</b> and <b class="ctl">END</b> handles of both slots (<b>S</b> and <b>E</b> flags at the top for A, at the bottom for B; drag them to trim the sample, right- or double-click resets; the part that does not sound is darkened), and a <b>time cursor</b>: a thin line with the time in milliseconds from the note start under the mouse (not while the scratcher is on).</dd>
+    <dt>Crossfade</dt><dd>Mix slot A and B. 0&nbsp;%= A only, 50&nbsp;%= both (default), 100&nbsp;%= B only. The XFADE target of the mod matrix moves the crossfade from this position (±100&nbsp;% = the whole way A–B). A vertical fader in WAVE (top = A), a horizontal one in GRID and CARDS.</dd>
+  </div>
+  <figure class="shot"><img src="img/tt-drumclutch/tt-drumclutch-wave-mix.png" alt="Waveform in MIX display" width="960" height="255"><figcaption>The waveform set to <b class="ctl">MIX</b>: the sum of sample A and B as the crossfade and the gains set it. The caption next to the switch names the pitch of both slots and the crossfade weights.</figcaption></figure>
+
+  <h3>Slot controls — sample</h3>
+  <div class="kv">
+    <dt>TRANSPOSE</dt><dd>±24 semitones, integer.</dd>
+    <dt>FINE</dt><dd>Fine tune, ±50 cents.</dd>
+    <dt>GAIN</dt><dd>Slot gain 0–200&nbsp;% (default 100&nbsp;%).</dd>
+    <dt>START</dt><dd>Start point of playback, 0–100&nbsp;% of the sample.</dd>
+    <dt>RND OFF</dt><dd>Random start offset, 0–100&nbsp;%: each hit starts at a random point between START and the end of the sample, scaled by this amount.</dd>
+    <dt>DELAY</dt><dd>Sample delay of the selected slot, 0–50&nbsp;ms. Slot A and B start at their own delay, so the control offsets one layer against the other (phase alignment, flams); the amp envelope starts with the earlier sounding slot. The WAVE editor sets it in single samples, the control then shows fractions such as <code>2.20 ms</code>.</dd>
+  </div>
+
+  <h3>Slot controls — colour</h3>
+  <div class="kv">
+    <dt>LPF / HPF</dt><dd>Simple per-slot low- / high-pass colour filters, 0–100&nbsp;% each.</dd>
+    <dt>LOFI</dt><dd>Bit/rate degradation amount, 0–100&nbsp;%, per slot (A and B each have their own amount); audible from about 10&nbsp;%.</dd>
+    <dt>SPIKE</dt><dd>Transient emphasis of the selected slot, 0–100&nbsp;%: a short boost of the attack that fades out in about 15&nbsp;ms after the slot starts (and again at every retrigger).</dd>
+  </div>
+
+  <h3>Pad controls — output</h3>
+  <div class="kv">
+    <dt>VOLUME</dt><dd>Pad volume 0–100&nbsp;% (the same as the volume bar of the pad).</dd>
+    <dt>PAN L/R</dt><dd>Stereo position of the pad, −100 (L) … +100 (R).</dd>
+    <dt>RETRIG</dt><dd>Retrigger rate: restarts the sample automatically while the note is held, about 1.3 to 24 times per second (OFF at 0). Keytrack and fade are set with RT KTRK and RT FADE in the AMP tab.</dd>
+  </div>
+
+  <h3>INPUT</h3>
+  <div class="kv">
+    <dt>SOURCE KIT | CH</dt><dd>Kit mode: the pad answers to its <b class="ctl">KIT NOTE</b> on MIDI channel&nbsp;1. Multitrack mode (CH): the pad owns one MIDI channel 1–16 and plays
+        tonally; the incoming pitch is tracked relative to <b class="ctl">ROOT KEY</b>.</dd>
+    <dt>KIT NOTE / MIDI CHANNEL</dt><dd>Stepper: − and + (the mouse wheel too). A key in the MIDI/ARP tab sets the kit note as well.</dd>
+    <dt>KILLNOTE</dt><dd>Choke group of one: a new note-on with this note number stops the pad (classic closed-hat-kills-open-hat). Below 0 = OFF. WAVE names the pad whose kit note is the killnote.</dd>
+    <dt>CHOKE GROUP</dt><dd>OFF or 1–32 (stepper: − and +, the mouse wheel too; in CLASSIC next to KIT NOTE). Hitting a pad cuts the voices of every <em>other</em> pad
+        with the same group number (2&nbsp;ms fade) — put the open and the closed hi-hat in one group and either one stops the other. It works for every hit (MIDI, audition click, arpeggiator step), is saved
+        with the project, in banks and in presets, and complements the killnote.</dd>
+    <dt>VOICES MAX</dt><dd>Per-pad voice limit, 1–16 (default 8). When a new hit exceeds it, the oldest voice of the pad that is still sounding is cut; voices that are already fading out do not count.</dd>
+    <dt>ONE SHOT | SUSTAIN</dt><dd>One shot plays the sample to its end regardless of note-off
+        (short MIDI notes do not cut it); sustain releases with the amp envelope when the note ends.
+        RETRIG restarts only while the note is held; the arpeggiator GATE still ends each arp step.</dd>
+    <dt>INIT ENV</dt><dd>Reset the amp envelope of the pad to its defaults (1 ms / 800 ms / 0 / 50 ms) and switch ONE SHOT on.</dd>
+    <dt>ROOT KEY</dt><dd>Base note for multitrack keytrack and the arpeggiator, 0–127 (default 36).</dd>
+    <dt>PB RANGE</dt><dd>Pitch-bend range in semitones, 0–24 (default 2). Bend is slewed (~11&nbsp;ms)
+        for a smooth, analogue-style glide and applies to all playing voices of the pad.</dd>
+  </div>
+
+  <h3>Tabs and status line</h3>
+  <p>Eight tabs (AMP, FILTER, PITCH, FX, LOOP, MOD, MIDI/ARP, SYSTEM) hold the editors described in §07–§14; they look the same in every view. The status line at the
+  bottom shows the last MIDI note event, pitch bend and controller, one hit square per pad and the output oscilloscope.</p>
+  <p class="muted">The <b class="ctl">CLIP</b> LED lights when the output stage exceeds 0.95 and decays after the overload. The output stage is linear up to 0.7 and then bends softly
+  towards 1.0.</p>
+
+    </div>
+</section>
+<section class="ch">
+<h2 id="kit"><span class="num">06</span><span class="t">Loading Samples and Kits</span></h2>
+<div class="chb">
+
+  <p>There are three ways to get samples into the pads. <b>Drag &amp; drop needs no script at all.</b> JSFX itself can neither open a file
+  dialog nor read a folder, so browsing the disk, stepping through a folder and loading a whole kit are done by small optional Lua scripts.
+  All ways store the file <em>paths</em> with the project (see the note at the end of this chapter); the audio itself stays on disk.</p>
+
+  <h3>Drag &amp; drop</h3>
+  <p>Drag one or more audio files from the Windows Explorer (or the macOS Finder) onto the plug-in window.</p>
+  <ul>
+    <li><b>Onto a pad</b> — loads <b>sample A</b> of that pad. Several files fill the following pads, one file
+        per pad, up to pad 16.</li>
+    <li><b>Onto the big waveform</b> (in WAVE also onto the A or B row, in GRID and CARDS the waveform of the pad editor) — loads the
+        <b>selected slot</b> (A or B) of the selected pad; in WAVE the A row always means slot A and the B row slot B. This is the way to
+        fill sample B.</li>
+    <li>The kit status line in the header names the result for about four seconds, for example
+        <code>P06 A: kick_909.wav</code> or <code>NOT LOADED - PATH TOO LONG (MAX 1023)</code>.</li>
+    <li>WAV, AIFF, FLAC, OGG and MP3 load. A path may have up to 1023 bytes (UTF-8). Whether REAPER can open such a long path is up to Windows: paths of up to 259 characters always work, longer ones need <em>LongPathsEnabled</em> (default on current Windows&nbsp;11 installations). A file that cannot be opened shows <b>FAILED: UNREADABLE</b> in the slot status; a genuinely empty slot stays empty.</li>
+  </ul>
+
+  <h3>Sample Browser</h3>
+  <p>JSFX cannot read folders, so browsing is a small Lua window next to the plug-in. Run the action
+  <b>“TT-DRUMCLUTCH Sample Browser”</b> once; the window stays open and can be docked. Playing a file (AUTO-PLAY, PLAY, Space) needs the
+  <b>js_ReaScriptAPI</b> extension (ReaPack, ReaTeam Extensions); without it the browser still browses and loads, and the status line says
+  <code>PREVIEW NEEDS js_ReaScriptAPI</code>.</p>
+  <figure class="shot"><img src="img/tt-drumclutch/tt-drumclutch-browser.png" alt="TT-DRUMCLUTCH Sample Browser window" width="640" height="481"><figcaption><b>Sample Browser</b> — drives, places and favourites on the left, the file list in the middle, the target (instance, pad, slot A/B) on top.</figcaption></figure>
+  <ul>
+    <li><b>Left:</b> drives, places (Home, Desktop, Documents, Music, Downloads, project folder) and your
+        favourites — <b class="ctl">FAV+</b> stores the current folder, <b>FAV−</b> removes it.</li>
+    <li><b>List:</b> a click on a folder opens it, a click on a file selects it and — with <b class="ctl">AUTO-PLAY</b> on — plays
+        it. Double-click or <b class="ctl">LOAD</b> sends it to the target pad. The mouse wheel scrolls.</li>
+    <li><b>Target:</b> <b class="ctl">INSTANCE</b> picks the TT-DRUMCLUTCH (the last focused FX window, else the first on a selected
+        track); <b class="ctl">PAD</b> follows the pad you select in the plug-in and can be changed with &lt; &gt;;
+        <b class="ctl">A / B</b> chooses the sample slot; <b class="ctl">NEXT</b> moves on to the next pad after every load, so a folder of
+        one-shots can be walked through pad by pad.</li>
+    <li><b>Keys:</b> Up / Down / Page / Home / End move the selection, Enter loads, Space plays or stops,
+        Backspace goes one folder up, Left / Right change the pad, Tab switches A / B.</li>
+    <li>The plug-in must be running (REAPER must be processing the track) to take the file; the status line of the
+        browser confirms with <code>LOADED: name -&gt; PAD 06 A</code>.</li>
+    <li>The browser gives the chosen instance an id in its hidden parameter <b>Kit Target</b> if it has none yet — the
+        same parameter the Load Kit script uses.</li>
+  </ul>
+
+  <h3>Previous / next sample (&lt; &gt;)</h3>
+  <p>The two small buttons <b>&lt;</b> and <b>&gt;</b> of a slot (left and right of its file name) step through the audio files of the
+  folder that holds the sample in the <b>selected slot</b> — A and B separately, so a folder of kicks can be tried on A while B keeps its
+  layer. Each click loads the neighbouring file (natural order: <code>kick2</code> before <code>kick10</code>; after the last file it
+  starts again at the first) and plays the pad once, so the pack can be auditioned without touching a key.</p>
+  <ul>
+    <li>JSFX cannot read folders. The buttons therefore need one Lua script to be running: the <b>Sample Browser</b> window, or
+        <b>“TT-DRUMCLUTCH Service”</b> if you do not want a window. Start it once (Actions → Load ReaScript → Run); it keeps running in
+        the background. Without it the kit status line says <code>START LUA SCRIPT …</code>.</li>
+    <li>The slot must already hold a sample (the neighbours are looked up from its path).</li>
+    <li>Wave A+B is not affected; the new sample simply replaces the old one in the same slot.</li>
+  </ul>
+
+
+  <h3>Ready-made kit: TR-909</h3>
+  <p>The folder <code>kits/TR909</code> holds 16 samples of the free Roland TR-909 sample set by Rob Roy / Rob Roy Recordings (1995), unchanged,
+  with the file names numbered by pad: 01 kick, 02 snare, 03 closed hat, 04 open hat, 05 clap, 06 rim, 07 ride, 08 crash, 09–11 toms (low, mid, high),
+  12 long kick, 13 bright snare, 14 second clap, 15 closed/open hat, 16 soft rim. ReaPack installs it next to the plug-in
+  (folder <span class="path">kits/TR909</span> beside <code>tt-drumclutch.jsfx</code>; the Load Kit dialog opens there). Run <b>Load Kit</b>, pick any file of that folder, and the pads
+  play on the GM kit notes. Credit and terms are in <code>TR909SET.TXT</code> in the same folder (free to copy, not for sale): keep that file with the kit.</p>
+  <p>The kit also carries a balanced mix: <code>kit-settings.txt</code> in the same folder sets the <b class="ctl">GAIN A</b> of every pad (kicks 100&nbsp;%,
+  claps 70&nbsp;%, hats 25&nbsp;%, everything else 50&nbsp;%) and puts the three hats into choke group 1, so the closed hat cuts the open one.
+  The samples themselves stay untouched.</p>
+
+  <h3>Load Kit (a whole folder)</h3>
+  <p>The Lua action <b>“TT-DRUMCLUTCH Load Kit”</b> fills all pads from one folder through a <b>kit file</b>:</p>
+  <ol>
+    <li>Run the action. A file dialog opens — pick <em>any</em> audio file inside your kit folder (WAV, AIFF, FLAC, OGG or MP3).</li>
+    <li>The script lists the folder, sorts it alphabetically, and writes
+        <code>tt-drumclutch-kit.bin</code>: entries 1–16 become <b>Sample A of pads 1–16</b>,
+        entries 17–32 become <b>Sample B of pads 1–16</b>. A kit load replaces <em>all</em> 32 samples; a slot without a file in the folder is emptied (to keep
+        a B layer, drop it onto the pad again afterwards). A readable <code>tt-drumclutch-kit.txt</code>
+        documents the mapping.</li>
+    <li>The plugin checks the kit file about twice per second; when the file has changed it
+        reloads every slot whose path changed — a new kit takes effect without restarting.</li>
+    <li><b>Target</b>: the kit goes to the TT-DRUMCLUTCH whose FX window was focused
+        last; otherwise to the only TT-DRUMCLUTCH on the selected track(s), or the only one in the
+        project. If none of these is unique, every open instance takes the kit. The
+        script names the target in its message. Technically it sets the hidden parameter 65
+        “Kit Target” of the chosen instance and writes the same number into the kit file.</li>
+    <li><b>Level and choke</b>: every Load Kit also sets <b class="ctl">GAIN A</b> and the <b>choke group</b> of all 16 pads. If the folder holds a
+        <code>kit-settings.txt</code>, the values come from it — one line per pad: <code>pad gain_a choke</code> (pad 1–16, GAIN A 0–200&nbsp;%,
+        choke group 0–32, <code>#</code> starts a comment). Pads not listed in the file, and all pads of a folder without the file, get
+        GAIN A 100&nbsp;% and no choke group — so the mix and hi-hat choke of the TR-909 kit do not carry over to the next kit.
+        All other pad settings (kit notes, envelopes, filters, GAIN B …) stay as they are.</li>
+  </ol>
+  <div class="box" data-k="tips">
+    Name your files with numeric prefixes (<code>01_kick.wav</code>,
+    <code>02_snare.wav</code> …) to control the sort order. Subfolders are ignored.
+    To swap a single sample, simply drop it onto the pad — a dropped sample only moves the sample, never parameters,
+    so your settings stay untouched. The Load Kit action changes only GAIN A and the choke group besides the samples (see above);
+    kit importers write a kit file v2 (see below) that carries all pad parameters.
+  </div>
+  <div class="box warn" data-k="kits per instance">
+    Every instance saves its <b>sample paths</b> with the project (also in FX chains,
+    track templates and native REAPER presets) — a project reopens with its own kit, even if
+    another kit was loaded since. Two instances can play different kits. The audio itself is never
+    stored: keep kit folders in a stable location; if an audio file moves, its slot loads empty.
+    The preset bar (USER slots) stores parameters only, not samples.
+  </div>
+
+  <h3 id="kitfilev2">Kit file v2 (pad parameters)</h3>
+  <p>The kit file <code>tt-drumclutch-kit.bin</code> may carry an optional <b>parameter block</b> behind the 32 sample paths: a list of pad values (kit note, killnote,
+  choke group, one shot, envelope, gain, filter and so on) and a flag that first sets all 16 pads to their factory values. Programs and scripts that convert foreign kit formats use it to
+  hand a kit over <em>exactly</em> as it was built: the plug-in adopts the paths and the values together, once per new kit file. The Load Kit action writes a short block with GAIN A and choke group of all 16 pads (no reset); files without a block (older kit files) load the paths only, and a damaged block is ignored as a whole (the paths still load, your pad settings stay).</p>
+
+  <h3 id="importkit">Import Kit (other kit formats)</h3>
+  <p>The Lua action <b>“TT-DRUMCLUTCH Import Kit”</b> converts a drum kit from another sampler format — a <code>.kt3</code> kit, an
+  <code>.sfz</code> file or an <code>.adg</code> drum rack preset — into the kit file: the samples go to sample A of the pads, and the kit values
+  (tune, gain, pan, envelope, one-shot, reverse, start, filter …) go into the parameter block described above. The target instance is chosen like
+  in Load Kit. After the import a report lists what was read and what could not be converted; a single pad that cannot be read is skipped and named
+  in the report. A kit file whose path lengths are damaged is not applied at all.</p>
+
+  <h3 id="wave">WAVE editor (A + B)</h3>
+
+  <p>Two layered samples only sum cleanly when they start in phase. The <b class="ctl">WAVE EDITOR</b> button of the pad editor opens a large
+  editor that shows both slots on one time line in high resolution, so a phase offset is visible — and can be corrected.</p>
+  <figure class="shot"><img src="img/tt-drumclutch/tt-drumclutch-wave.png" alt="WAVE editor" width="960" height="592"><figcaption><b>WAVE editor</b> — upper lane: A (accent colour) and B (second colour), here with B 97 samples late; lower lane: the mix as heard with XFADE in the centre, where the offset weakens the sum (CORR +0.31). B vs A OFFSET, CORR, ALIGN, polarity, crossfade and gain are at the bottom; the buttons at the top change the pad, the view and the zoom.</figcaption></figure>
+  <h4>The display</h4>
+  <ul>
+    <li><b>Upper lane:</b> sample A and sample B at their GAIN and polarity, <em>independent of the crossfade</em>, so both are always
+        visible. <b>Lower lane:</b> the mix as heard — A and B weighted by the XFADE setting (put XFADE in the centre to see both at full level).
+        A phase error shows up there as a weaker sum.</li>
+    <li>Time is milliseconds from the note-on. Start offsets, REV, DELAY, GAIN and PHASE of both slots are reproduced; TRANSPOSE (the view is at
+        the original pitch), filters, envelopes and loops are not.</li>
+    <li><b>Mouse wheel</b> zooms around the pointer, <b>drag</b> scrolls, the bar below the lanes scrolls too. <b class="ctl">FIT</b> shows the whole
+        timeline, <b class="ctl">ONSET</b> the first 25 ms (the attack, where offsets are easiest to see), <b>V−/V+</b> zoom vertically. Zoomed in far
+        enough, single samples are drawn as points.</li>
+    <li><b class="ctl">A / B / MIX</b> switch the traces; the cursor read-out names time and the three values under the pointer.</li>
+  </ul>
+  <h4>Correcting the offset</h4>
+  <ul>
+    <li><b>B vs A OFFSET</b> moves B against A in steps of 1, 10 or 100 samples (positive = B later). The value is stored in the two DELAY
+        fields (the smaller delay stays), in fractions of a millisecond — the DELAY knob in the main panel shows them as <code>2.20 ms</code>.
+        The limit is 50 ms. <b class="ctl">ZERO</b> sets both slots to start together.</li>
+    <li><b class="ctl">CORR</b> is the correlation of A and B over the first 100 ms as they play now: +1 in phase, 0 unrelated, −1 opposite (cancelling).</li>
+    <li><b class="ctl">ALIGN</b> searches the offset (±40 ms) with the highest correlation of the two raw samples over the first 120 ms and sets it. If the two
+        samples are in opposite phase it also flips the polarity of B. A line under the buttons reports what was done, for example
+        <code>ALIGN: B earlier by 97 smp (2.20 ms), polarity kept, corr 1.00</code>. It is one undo step in REAPER (Ctrl+Z).</li>
+    <li><b class="ctl">PHASE A / PHASE B</b>, <b class="ctl">XFADE</b> and <b class="ctl">GAIN A / B</b> are in the editor too.</li>
+    <li>In WAVE, GRID and CARDS the editor fills the space between the header and the status line and has <b>&lt; PAD 01 &gt;</b> buttons: the pad can be
+        changed without closing the editor, so a whole kit can be aligned pad by pad. CLASSIC keeps the overlay below the pad strip; there the pad
+        strip stays clickable.</li>
+  </ul>
+  <div class="box" data-k="limits">
+    ALIGN works on the raw samples with their start offsets; it does not consider TRANSPOSE, filters or envelopes. Samples with very different
+    content (a kick and a clap) have no meaningful phase relation — read CORR before trusting the result.
+  </div>
+
+    </div>
+</section>
+<section class="ch">
+<h2 id="amp"><span class="num">07</span><span class="t">AMP Tab</span></h2>
+<div class="chb">
+
+  <p>The amp envelope is drawn as breakpoints over the sample waveform of the selected slot.
+  Drag the points to shape attack, decay, sustain and release stages, or use the knobs on the right: <b class="ctl">ATTACK</b> 0.2&ndash;20&nbsp;ms,
+  <b class="ctl">DECAY</b> 5&nbsp;ms&ndash;2&nbsp;s, <b class="ctl">SUSTAIN</b> 0&ndash;100&nbsp;% and <b class="ctl">RELEASE</b> 5&nbsp;ms&ndash;1&nbsp;s (the times on a logarithmic scale, so short drum
+  envelopes get most of the knob travel; a right-click sets the INIT ENV value). Beside them <b class="ctl">MODE</b> switches between ONE-SHOT and SUSTAIN. The horizontal
+  axis is controlled by <b class="ctl">TIMESCALE</b> (knob T.SC, 25–200&nbsp;%) — above 100&nbsp;% all envelope times get shorter (the envelope runs faster
+  than drawn), below 100&nbsp;% longer. Timescale applies to all envelopes of the pad: amp, filter, pitch and mod envelope.</p>
+  <ul>
+    <li><b>One-shot pads</b> ignore note-off and run the envelope to the end of the sample.</li>
+    <li><b>Sustain pads</b> hold at the sustain level until note-off, then release.</li>
+    <li><b class="ctl">RETRIG</b> sets the automatic restart rate while a note is held; RT KTRK makes the rate follow the played note and RT FADE softens each restart.</li>
+    <li><b class="ctl">END A / END B</b> (knobs in the tab, also the <b>E</b> handle in the big waveform): the end of sample A or B as a share of its length, 1&ndash;100&nbsp;% (100&nbsp;% = the whole
+        sample, the factory value). The slot stops there with a 2&nbsp;ms fade, so a kit cell that was trimmed in another sampler plays exactly as built. The end is counted in <em>playing direction</em>
+        like START (with REV from the sample end); the random start offset (RND OFF) runs from START to END; an END at or below START silences the slot; and END is ignored while the loop of that slot is on.
+        The waveform of the tab shows the end of the selected slot as a line.</li>
+    <li><b class="ctl">INIT ENV</b> (in the tab and in the INPUT box) restores the drum defaults of the amp envelope of the pad (1&nbsp;ms, 800&nbsp;ms, 0, 50&nbsp;ms) and switches ONE SHOT on.</li>
+  </ul>
+  <p class="muted">The overview screenshot in §04 shows the AMP editor with its envelope
+  points over the pad's waveform.</p>
+
+    </div>
+</section>
+<section class="ch">
+<h2 id="filter"><span class="num">08</span><span class="t">FILTER Tab</span></h2>
+<div class="chb">
+
+  <p>Each pad has one state-variable filter with envelope and drive, applied after the
+  A/B mix of the sample slots.</p>
+  <div class="cols">
+    <div>
+      <h3>Types</h3>
+      <div class="tbl"><table>
+        <tr><th>Family</th><th>Slopes</th></tr>
+        <tr><td>LP — low pass</td><td>6 / 12 / 24 dB/oct</td></tr>
+        <tr><td>HP — high pass</td><td>6 / 12 / 24 dB/oct</td></tr>
+        <tr><td>BP — band pass</td><td>12 / 24 dB/oct</td></tr>
+        <tr><td>NO — notch</td><td>12 / 24 dB/oct</td></tr>
+      </table></div>
+    </div>
+    <div>
+      <h3>Controls</h3>
+      <div class="kv">
+        <dt>CUTOFF</dt><dd>Cutoff frequency, logarithmic.</dd>
+        <dt>RESO</dt><dd>Resonance emphasis. On the 12 / 24&nbsp;dB types it sets the damping k&nbsp;=&nbsp;2&nbsp;−&nbsp;1.9&nbsp;×&nbsp;RESO. At the shown cutoff a 12&nbsp;dB low-pass or high-pass sits at −6&nbsp;dB with RESO 0&nbsp;% (critically damped), at −3&nbsp;dB with RESO about 31&nbsp;% (flat, Butterworth response: the shown cutoff is exactly the −3&nbsp;dB point), at −0.4&nbsp;dB with RESO 50&nbsp;% and at about +20&nbsp;dB with RESO 100&nbsp;%. The 24&nbsp;dB types show twice these values in dB (two identical stages). The 6&nbsp;dB types ignore RESO.</dd>
+        <dt>ENV AMT</dt><dd>How far the filter envelope moves the cutoff upwards: 0 to 4 octaves at 100&nbsp;%.</dd>
+        <dt>Filter ADSR</dt><dd>Draggable envelope graphic next to the knobs.</dd>
+        <dt>DRIVE</dt><dd>Amount of tanh saturation, 0–100&nbsp;%. <b class="ctl">CLEAN</b> saturates <em>before</em> the filter (the filter
+            then smooths the added harmonics); <b class="ctl">DIRTY</b> saturates <em>after</em> the filter, including its resonance peak, for acid bite.</dd>
+        <dt>LP 6 / HP 6</dt><dd>One-pole low-pass / high-pass (6&nbsp;dB/oct) with −3&nbsp;dB at the shown cutoff.</dd>
+        <dt>12 / 24&nbsp;dB types</dt><dd>State-variable filter in the standard trapezoidal form: flat passband at every cutoff, 6&nbsp;dB down at the shown cutoff; a 24&nbsp;dB type is two identical 12&nbsp;dB stages in series. Resonance reaches about +20&nbsp;dB per stage at 100&nbsp;%.</dd>
+        <dt>Cutoff 100&nbsp;%</dt><dd>With the cutoff knob at 100&nbsp;% the LP and notch types are bypassed: the signal passes unchanged (a real 20&nbsp;kHz filter would still round off the top octave and let the resonance ring near the Nyquist frequency). A modulation of CUTOFF downwards (mod matrix: LFO, mod envelope, velocity …) cancels the bypass: the filter fades in over the first half octave below the top and then acts fully. Without such modulation 100&nbsp;% passes the signal unchanged.</dd>
+      </div>
+    </div>
+  </div>
+  <figure class="shot"><img src="img/tt-drumclutch/tt-drumclutch-filter.png" alt="TT-DRUMCLUTCH screenshot tab 1">
+    <figcaption><b>FILTER tab</b> — filter envelope (left), TYPE/CUTOFF/RESO/ENV knobs and
+    the CLEAN/DIRTY drive stage (right). Factory state: LP 12 dB/oct.</figcaption></figure>
+
+    </div>
+</section>
+<section class="ch">
+<h2 id="pitch"><span class="num">09</span><span class="t">PITCH Tab</span></h2>
+<div class="chb">
+
+  <div class="kv">
+    <dt>Pitch envelope</dt><dd>Breakpoint envelope over a waveform display, per pad. It starts
+        at every note-on and returns to base pitch.</dd>
+    <dt>RANGE</dt><dd>Envelope depth, 0–24 semitones.</dd>
+    <dt>STEPS</dt><dd>Quantises the envelope into discrete semitone stairs (0–100&nbsp;%; 0 = continuous glide).</dd>
+    <dt>FLIP ENV</dt><dd>Switch below the portamento buttons: inverts the envelope, so the pitch offset is at full RANGE at rest
+        and at zero at the envelope peak.</dd>
+    <dt>PORTA TIME</dt><dd>Portamento/glide time, 0–500&nbsp;ms.</dd>
+    <dt>PORTA MODE</dt><dd><b class="ctl">OFF</b> — no glide. <b class="ctl">POLY</b> — every new voice glides from
+        the previous pitch. <b class="ctl">LEGATO</b> — a new note while the pad already sounds slides
+        the running voice instead of starting a new one.</dd>
+  </div>
+  <figure class="shot"><img src="img/tt-drumclutch/tt-drumclutch-pitch.png" alt="TT-DRUMCLUTCH screenshot tab 2">
+    <figcaption><b>PITCH tab</b> — pitch envelope with RANGE/STEPS, portamento time and the
+    OFF/POLY/LEGATO modes.</figcaption></figure>
+
+    </div>
+</section>
+<section class="ch">
+<h2 id="fx"><span class="num">10</span><span class="t">FX Tab</span></h2>
+<div class="chb">
+
+  <p>The FX tab is the shared master chain, identical for all pads:
+  <b>4-band EQ → insert 1 → insert 2 → insert 3 → insert 4</b>. Each insert slot can host
+  one of thirteen effect types with four parameters and a mix control; <b class="ctl">OFF</b> bypasses the
+  slot.</p>
+  <p>The FX tab opens a <b>full page</b> in every view, replacing the pads and cards in the middle of the front (the chain is global, so no
+  pad is needed here): the 4-band EQ with a large response curve and the four band types on top, the four inserts below with big knobs, one name and one
+  value per knob. Unused knobs of an effect are left out, and an insert set to OFF shows only its type field. The effect is chosen with the <b>&lt;</b> and <b>&gt;</b> buttons or from the drop-down list that opens when you click the type field. The strip under the tab bar carries the
+  <b class="ctl">FX-CHAIN ON/OFF</b> switch and the signal flow EQ → INSERT 1–4 → MASTER; an active stage is lit. Pick another tab to get the pads back.</p>
+
+  <h3>Four-band EQ</h3>
+  <ul>
+    <li>Bands: <b class="ctl">PEAK</b>, <b class="ctl">LO-SHELF</b>, <b class="ctl">HI-SHELF</b>, <b class="ctl">LO-CUT</b>, <b class="ctl">HI-CUT</b> —
+        click a band's type to step forward, right-click to step back.</li>
+    <li>Frequency 30 Hz – 20 kHz (logarithmic), gain ±15 dB, Q 0.3 – 8.</li>
+    <li>The response curve is drawn live and updates while you drag.</li>
+    <li><b>Edit in the curve</b>: each band has a numbered point. Drag it left/right for the frequency and up/down for the gain
+        (LO-CUT and HI-CUT have no gain: their point stays on the 0&nbsp;dB line), turn the mouse wheel over it for Q, double- or right-click for 0&nbsp;dB.
+        The point under the mouse shows its frequency and gain.</li>
+  </ul>
+
+  <h3>Insert effects — parameter reference</h3>
+  <div class="tbl"><table>
+    <tr><th>Type</th><th>P1</th><th>P2</th><th>P3</th><th>P4</th></tr>
+    <tr><td><b class="ctl">DELAY</b></td><td>TIME — 0–1000 ms, or a note raster with tempo sync (see below)</td>
+        <td>FEEDBACK 0–100 %</td><td>SPREAD — widens L vs R delay time</td>
+        <td>DAMP — feedback low-pass 100 Hz…18 kHz</td></tr>
+    <tr><td><b class="ctl">CHORUS</b></td><td>RATE 0.1–8 Hz</td><td>DEPTH</td><td>BASE 5–30 ms</td>
+        <td>SPREAD — L/R modulation phase</td></tr>
+    <tr><td><b class="ctl">FLANGER</b></td><td>RATE 0.05–4 Hz</td><td>DEPTH</td><td>FEEDB 0–95 %, HF-damped (~2.5 kHz)</td>
+        <td>BASE 0–10 ms</td></tr>
+    <tr><td><b class="ctl">PHASER</b></td><td>RATE</td><td>DEPTH</td><td>FEEDB</td><td>SPREAD</td></tr>
+    <tr><td><b class="ctl">DISTORT</b></td><td>DRIVE</td><td>TONE 500 Hz–18 kHz</td><td class="c">—</td><td class="c">—</td></tr>
+    <tr><td><b class="ctl">CRUSH</b></td><td>BITS 2–17</td><td>SRR — sample-rate reduction</td><td class="c">—</td><td class="c">—</td></tr>
+    <tr><td><b class="ctl">COMP</b></td><td>THRESH −48…0 dB</td><td>RATIO up to 20:1</td><td>ATTACK 0–10 ms</td>
+        <td>RELEASE 0–1000 ms</td></tr>
+    <tr><td><b class="ctl">LIMIT</b></td><td>THRESH</td><td class="c">—</td><td class="c">—</td><td>RELEASE</td></tr>
+    <tr><td><b class="ctl">ROOM</b></td><td>SIZE</td><td>DAMP</td><td>WIDTH</td><td>PRE — predelay 0–250 ms</td></tr>
+    <tr><td><b class="ctl">TRASH</b></td><td>DECAY</td><td>CRUSH</td><td>DRIVE</td><td>PRE — predelay</td></tr>
+    <tr><td><b class="ctl">GATE</b></td><td>DECAY</td><td>HOLD</td><td>THRESH</td><td>PRE — predelay</td></tr>
+    <tr><td><b class="ctl">STEREO</b></td><td>WIDTH 0–200 %</td><td class="c">—</td><td>PAN — balance, centre at the middle position</td><td class="c">—</td></tr>
+    <tr><td><b class="ctl">PING-PONG</b></td><td>TIME — 0–1000 ms, or a note raster with tempo sync (as DELAY)</td>
+        <td>FEEDB 0–95 %</td><td>LOCUT — feedback low cut 20 Hz…1 kHz</td>
+        <td>HICUT — feedback high cut 1…20 kHz</td></tr>
+  </table></div>
+  <p class="muted">Every slot has its own <b class="ctl">MIX</b> knob (dry/wet). CHORUS uses two
+  modulation voices per channel — noticeably fuller than a single-voice chorus.
+  ROOM is a dense algorithmic room, TRASH a degraded “zero verb”, GATE a gated reverb —
+  all three accept a predelay on P4 to keep transients in front of the wash. Every
+  delay line of the three reverbs has its own buffer, so the tail decays cleanly.</p>
+  <p class="muted"><b class="ctl">PING-PONG</b> sends the echoes alternately to the left and the right: the first echo comes from the left, the
+  next from the right, and both echoes of a pair are equally loud (a mono sum of the input feeds the left side). LOCUT and HICUT shape
+  every repeat — raise LOCUT to keep the kick out of the tail, lower HICUT for darker, dub-style repeats. Its MIX adds the echoes to the
+  full dry signal (DELAY blends dry and wet instead). A TIME change crossfades to the new time within 30&nbsp;ms, so the repeats change
+  their spacing without a pitch sweep. Selecting PING-PONG starts the slot with 375&nbsp;ms (a dotted eighth at 120&nbsp;BPM; with SYNC an eighth note), 47&nbsp;% feedback, 78&nbsp;Hz, 5.2&nbsp;kHz and 45&nbsp;% mix.</p>
+
+  <h3>Tempo sync for the delay</h3>
+  <p>With <b class="ctl">SYNC</b> (SYSTEM tab) set to <b class="ctl">DELAY</b> or <b class="ctl">DELAY+ARP</b>, the TIME
+  parameter of DELAY and PING-PONG selects a note value instead of milliseconds:</p>
+  <div class="tbl"><table>
+    <tr><th>TIME position</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr>
+    <tr><td><b>Note value</b></td><td>1/16</td><td>1/8T</td><td>1/8</td><td>1/4T</td><td>1/4</td><td>1/2</td><td>3/4</td><td>1/1</td></tr>
+  </table></div>
+  <p class="muted">The value row of the slot shows the note name while sync is active. The
+  delay buffer holds 2.2&nbsp;s per channel at every sample rate — longer values (1/1 below about 110 BPM, wide spread) are clipped to the
+  buffer length. The reverb predelay reaches its full 250&nbsp;ms at every rate. Value changes are stepped, not ramped; retrigger a hit if
+  you change the raster mid-groove.</p>
+  <figure class="shot"><img src="img/tt-drumclutch/tt-drumclutch-fx.png" alt="TT-DRUMCLUTCH screenshot tab 3">
+    <figcaption><b>FX tab</b> — the full FX page: 4-band EQ with live response curve, the four
+    inserts (here: all OFF, factory PEAK bands) and the signal flow under the tab bar.</figcaption></figure>
+
+    </div>
+</section>
+<section class="ch">
+<h2 id="loop"><span class="num">11</span><span class="t">LOOP Tab</span></h2>
+<div class="chb">
+
+  <p>The loop editor works on the selected slot (A or B — choose it in the full panel).</p>
+  <div class="kv">
+    <dt>Flags</dt><dd>Drag the start and end flags directly in the waveform. The loop runs
+        between them while <b class="ctl">LOOP</b> is on.</dd>
+    <dt>NRM</dt><dd>Normal loop: end jumps back to start.</dd>
+    <dt>PING</dt><dd>Ping-pong: alternates forward and backward passes.</dd>
+    <dt>XFD</dt><dd>Crossfaded loop: the tail of the loop is blended into the start to hide the seam.</dd>
+    <dt>ZERO</dt><dd>Snaps the flags to the nearest zero crossings — loops without DC thumps.</dd>
+    <dt>XFADE ms</dt><dd>Length of the loop crossfade in milliseconds (0–100).</dd>
+  </div>
+  <div class="box" data-k="note">
+    Loop points follow the sample: they are stored as permille of the loaded sample, so a
+    re-scan of a slightly edited file keeps its loop roughly in place.
+  </div>
+  <figure class="shot"><img src="img/tt-drumclutch/tt-drumclutch-loop.png" alt="TT-DRUMCLUTCH screenshot tab 4">
+    <figcaption><b>LOOP tab</b> — slot loop editor with NRM/PING/XFD types, ZERO snap and
+    the XFADE length; start/end flags sit on the waveform.</figcaption></figure>
+
+    </div>
+</section>
+<section class="ch">
+<h2 id="mod"><span class="num">12</span><span class="t">MOD Tab</span></h2>
+<div class="chb">
+
+  <h3>Modulation matrix — 8 rows</h3>
+  <p>Each row routes one source to one destination with a bipolar amount (−100…+100).
+  Click the source field, then the destination field, then drag the amount. Several rows
+  can target the same destination and sum up.</p>
+  <div class="cols">
+    <div>
+      <h3>Sources</h3>
+      <div class="tbl"><table>
+        <tr><th>Name</th><th>Signal</th></tr>
+        <tr><td>VEL</td><td>Note-on velocity (0…127 normalised)</td></tr>
+        <tr><td>KEY</td><td>Keytrack — note pitch relative to ROOT</td></tr>
+        <tr><td>G1 / G2 / G3</td><td>GUI modifier knobs (this tab); saved with the project and presets, not available as automation sliders</td></tr>
+        <tr><td>M-X / M-Y</td><td>Mouse position over the plugin window</td></tr>
+        <tr><td>LFO1 / LFO2</td><td>The pad's two LFOs</td></tr>
+        <tr><td>MENV</td><td>The pad's mod envelope (ADSR below the matrix)</td></tr>
+        <tr><td>RND</td><td>New random value per note-on</td></tr>
+      </table></div>
+    </div>
+    <div>
+      <h3>Destinations</h3>
+      <div class="tbl"><table>
+        <tr><th>Name</th><th>Target</th></tr>
+        <tr><td>VOL</td><td>Pad volume</td></tr>
+        <tr><td>PAN</td><td>Stereo position</td></tr>
+        <tr><td>PITCH</td><td>Pitch (±1 semitone at ±100)</td></tr>
+        <tr><td>CUTOFF / RESO</td><td>Filter frequency (±2 octaves at ±100) / resonance</td></tr>
+        <tr><td>LFO1 RT / LFO2 RT</td><td>LFO 1 / LFO 2 rate</td></tr>
+        <tr><td>XFADE</td><td>Moves the A/B crossfade from the fader position; ±100 = the whole way</td></tr>
+      </table></div>
+    </div>
+  </div>
+
+  <h3>LFOs &amp; mod envelope</h3>
+  <div class="kv">
+    <dt>LFO 1 / LFO 2</dt><dd>Shapes SIN, TRI, SAW−, SAW+, SQR, S&amp;H. Rate 0–100 maps to
+        0…30 Hz (quadratic). <b class="ctl">RETRIG</b> restarts the LFO phase on each note-on; otherwise
+        it runs free (and free phases start randomised so voices don't pile up).</dd>
+    <dt>MENV</dt><dd>Attack 0–2 s, decay 0–2 s, sustain 0–100 %, release 0–2 s. Its output is
+        a matrix source (MENV).</dd>
+    <dt>VELOCITY</dt><dd>Depth 0–200 % scales how hard velocity drives the pad; the curve
+        (LIN, EXP2, EXP4, LOG, S-CURVE) shapes the response — the small sketch beside it shows the curve.</dd>
+    <dt>PAN A / PAN B</dt><dd>Independent pan of each sample slot (in addition to the pad pan).</dd>
+  </div>
+  <figure class="shot"><img src="img/tt-drumclutch/tt-drumclutch-mod.png" alt="TT-DRUMCLUTCH screenshot tab 5">
+    <figcaption><b>MOD tab</b> — 8-row modulation matrix, two LFOs with shape/rate/retrig,
+    mod-envelope ADSR, velocity depth &amp; curve, slot pans and the G1–G3 modifier knobs.</figcaption></figure>
+
+    </div>
+</section>
+<section class="ch">
+<h2 id="midiarp"><span class="num">13</span><span class="t">MIDI/ARP Tab</span></h2>
+<div class="chb">
+
+  <h3>Drumkit matrix</h3>
+  <p>A three-octave keyboard (37 keys, C2 to C5) shows the current kit mapping. Click any key to assign
+  it to the selected pad (drum mode only — multitrack pads use channels instead). The
+  mapping is per pad and stored with the project.</p>
+
+  <h3>Arpeggiator — one per pad</h3>
+  <p>Hold a note and the pad's arp takes over, firing sample-accurately in the audio thread
+  (no plugin-latency wobble):</p>
+  <div class="kv">
+    <dt>MODE</dt><dd><b>OFF, UP, DOWN, UP-DN</b> (up-down), <b class="ctl">RND</b> (random octave),
+        <b class="ctl">ROLL</b> (retrigger wall on the base note — hat rolls). Right-click steps back.</dd>
+    <dt>RATE</dt><dd>20 ms … 2 s (exponential). With ARP tempo sync: 1/4, 1/4T, 1/8, 1/8T,
+        1/16, 1/32 — the value display shows the note name.</dd>
+    <dt>OCTAVES</dt><dd>1–4 octaves above the held note.</dd>
+    <dt>GATE</dt><dd>Step length 5–100 % of the rate — shorter values leave audible gaps.</dd>
+    <dt>SHUFFLE</dt><dd>0–50 %. Off-beat steps swing late while the grid itself stays put —
+        50 % turns straight sixteenths into a full swing feel. Drag the number directly.</dd>
+  </div>
+  <p class="muted">The slim pads show a small arp marker while a pad's arpeggiator runs.
+  A note-off stops that pad's arp; the current step still plays out.</p>
+  <figure class="shot"><img src="img/tt-drumclutch/tt-drumclutch-midiarp.png" alt="TT-DRUMCLUTCH screenshot tab 6">
+    <figcaption><b>MIDI/ARP tab</b> — drumkit matrix (acid keys are assigned) and the
+    arpeggiator with mode, shuffle, rate and gate.</figcaption></figure>
+
+    </div>
+</section>
+<section class="ch">
+<h2 id="system"><span class="num">14</span><span class="t">SYSTEM Tab</span></h2>
+<div class="chb">
+
+  <div class="kv">
+    <dt>Readouts</dt><dd>Samplerate, active voices vs polyphony limit and output configuration. (The project tempo used by tempo sync is shown in the header next to the voice count.)</dd>
+    <dt>LINEAR / AA (HERMITE)</dt><dd>Interpolation for resampled playback. <b class="ctl">AA</b>
+        (4-point Hermite) sounds cleaner when transposing up, at somewhat higher CPU.
+        Default is linear.</dd>
+    <dt>IN TRANSPOSE</dt><dd>±24 st applied to incoming notes <em>before</em> the pad map. In
+        kit mode this remaps the whole kit at once.</dd>
+    <dt>POLYPHONY</dt><dd>Global voice limit, 4–64.</dd>
+    <dt>SYNC</dt><dd>Tempo sync selector: <b class="ctl">OFF → DELAY → ARP → DLY+ARP</b>, each click
+        advances. Affects the FX delay raster and/or all arp rates (§10, §13). Stored with
+        the project; MIDI-learnable as automation slider 63.</dd>
+    <dt>SNAP / UNDO</dt><dd>Store / restore the selected pad's parameters (§18).</dd>
+    <dt>B1–B8</dt><dd>Load bank files 1–8 (§18).</dd>
+  </div>
+  <figure class="shot"><img src="img/tt-drumclutch/tt-drumclutch-system.png" alt="TT-DRUMCLUTCH screenshot tab 7">
+    <figcaption><b>SYSTEM tab</b> — readouts, interpolation, SNAP/UNDO, incoming transpose,
+    polyphony, tempo-sync selector and the eight bank slots.</figcaption></figure>
+
+    </div>
+</section>
+<section class="ch">
+<h2 id="scratch"><span class="num">15</span><span class="t">Scratcher</span></h2>
+<div class="chb">
+
+  <ol>
+    <li>Arm the pad with <b class="ctl">SCR</b> in the full panel.</li>
+    <li>Hold a note on that pad.</li>
+    <li>Grab the waveform in the full panel and drag — the playhead of both slots follows
+        your hand, like a vinyl scratch, for as long as the note is held.</li>
+  </ol>
+  <p>The same position is exposed as <b>automation slider 53</b>, so you can scratch from a
+  MIDI controller, an LFO in REAPER's modulation system, or draw scratch moves in the
+  arrange view. A playhead line on the waveform shows the live position.</p>
+
+    </div>
+</section>
+<section class="ch">
+<h2 id="midiref"><span class="num">16</span><span class="t">MIDI Reference</span></h2>
+<div class="chb">
+
+  <h3>Drum kit mode (channel 1)</h3>
+  <p>Pad input 0 = kit mode: the pad responds to its GM note on channel 1. Factory mapping:</p>
+  <div class="pads">
+    <div class="pad"><b class="ctl">P01 KICK</b><span>36 · C2</span></div>
+    <div class="pad"><b class="ctl">P02 SNARE</b><span>38 · D2</span></div>
+    <div class="pad"><b class="ctl">P03 CL HH</b><span>42 · F#2</span></div>
+    <div class="pad"><b class="ctl">P04 OP HH</b><span>46 · A#2</span></div>
+    <div class="pad"><b class="ctl">P05 CLAP</b><span>39 · D#2</span></div>
+    <div class="pad"><b class="ctl">P06 RIM</b><span>37 · C#2</span></div>
+    <div class="pad"><b class="ctl">P07 RIDE</b><span>51 · D#3</span></div>
+    <div class="pad"><b class="ctl">P08 CRASH</b><span>49 · C#3</span></div>
+    <div class="pad"><b class="ctl">P09 TOM LO</b><span>41 · F2</span></div>
+    <div class="pad"><b class="ctl">P10 TOM MD</b><span>45 · A2</span></div>
+    <div class="pad"><b class="ctl">P11 TOM HI</b><span>48 · C3</span></div>
+    <div class="pad"><b class="ctl">P12 SHAKER</b><span>70 · A#4</span></div>
+    <div class="pad"><b class="ctl">P13 COWBELL</b><span>56 · G#3</span></div>
+    <div class="pad"><b class="ctl">P14 TAMB</b><span>54 · F#3</span></div>
+    <div class="pad"><b class="ctl">P15 PERC</b><span>63 · D#4</span></div>
+    <div class="pad"><b class="ctl">P16 SNAP</b><span>40 · E2</span></div>
+  </div>
+  <h3>Multitrack mode</h3>
+  <p>Pad input 1–16 assigns the pad exclusively to that MIDI channel. The pad becomes
+  <b>tonal</b>: incoming notes are tracked relative to <b class="ctl">ROOT</b> and transposed with
+  TRANSPOSE/FINE — play chromatic lines through one pad's sample. Different pads can share
+  a channel (layering) or split the channels.</p>
+  <h3>Other MIDI behaviour</h3>
+  <ul>
+    <li><b>Incoming transpose</b> (SYSTEM, ±24 st) is applied first; in kit mode it remaps
+        the entire kit.</li>
+    <li><b>Pitch bend</b> applies to all sounding voices of a pad within the pad's PB range
+        (0–24 st, default 2), smoothed over ~11 ms.</li>
+    <li><b>Killnote</b> implements per-pad chokes; the classic use is closed hat (42) killing
+        open hat (46): the open-hat pad's killnote is set to 42 in the factory state.</li>
+    <li><b>Choke group</b> (OFF or 1–32): pads with the same group number cut each other, no matter which notes play them; the killnote stays available next to it.</li>
+    <li><b>Monitor</b>: the status line at the bottom logs note events, shows the last
+        pitch-bend / CC values and a velocity bar for each of the 16 pads.</li>
+    <li>TT-DRUMCLUTCH consumes note events; CC and pitch bend are passed through to the MIDI output.</li>
+  </ul>
+
+    </div>
+</section>
+<section class="ch">
+<h2 id="presets"><span class="num">17</span><span class="t">Presets</span></h2>
+<div class="chb">
+
+  <p>The header carries a <b>preset bar</b> left of the OPTIONS button:
+  <code>[&lt;] [ name v ] [&gt;] [SAVE] [...]</code>. It saves and loads the complete sound state of the plug-in into
+  32 <b class="ctl">USER</b> slots. There are no factory presets (the list has only the USER section).</p>
+  <figure class="shot"><img src="img/tt-drumclutch/tt-drumclutch-presets.png" alt="Header with the preset bar"><figcaption>The preset bar in the header, left of OPTIONS.</figcaption></figure>
+  <h3>Operation</h3>
+  <ul>
+    <li><b>&lt; / &gt;</b> load the previous / next filled slot (wraps around).</li>
+    <li>The <b>name field</b> opens a scrollable list of the 32 slots (mouse wheel or scroll bar); a click on a filled entry loads it,
+        a click outside closes the list without doing anything else.</li>
+    <li><b class="ctl">SAVE</b> writes into the selected slot, or into the first free slot if none is selected. Then type a name
+        (max. 24 characters; Enter = ok, Backspace, CANCEL or a click outside = abort). A blank is typed with
+        <b>Shift+Space</b> (plain Space is taken by REAPER's transport). Esc may close the whole FX window, depending on your REAPER
+        settings - use CANCEL instead.</li>
+    <li><b>[...]</b>: RENAME, COPY (into the next free slot), DELETE (second click confirms) and INIT. INIT sets all pads and the FX chain
+        to their defaults; sample files stay loaded.</li>
+    <li>A <b>*</b> behind the name means: the sound differs from the loaded preset.</li>
+  </ul>
+  <div class="cols">
+    <figure class="shot"><img src="img/tt-drumclutch/tt-drumclutch-slotlist.png" alt="Preset list"><figcaption>The slot list.</figcaption></figure>
+    <figure class="shot"><img src="img/tt-drumclutch/tt-drumclutch-save.png" alt="Name entry"><figcaption>Name entry after SAVE.</figcaption></figure>
+  </div>
+  <h3>What a preset contains</h3>
+  <ul>
+    <li>All 16 pads with all their parameters (volume, pan, transpose, envelopes, filter, effects per slot, loop settings,
+        mod matrix, LFOs, mod envelope, velocity, arpeggiator, mute/solo, kit note and MIDI channel of every pad).</li>
+    <li>The master EQ and the four insert slots, polyphony, the GUI modifiers G1-G3, interpolation (AA) and tempo sync.</li>
+    <li><b>Not</b> part of a preset: the sample files and paths (drop files onto the pads or use the Lua scripts), the colour scheme (OPTIONS), the
+        selected pad, the incoming transpose and the UNDO snapshot.</li>
+  </ul>
+  <h3>Where the bank is stored</h3>
+  <p>JSFX cannot write files, so the 32 slots live in the <b>plug-in state</b> (about 20-30 kB per filled slot in the project file):
+  they are saved with the project, the FX chain and track templates, and they travel with every copy of the plug-in.
+  For a <b>bank that lives across projects</b>, use REAPER's own preset button (<b>+</b> in the FX window, &ldquo;Save preset...&rdquo;):
+  <b>a native REAPER preset file of this plug-in carries the whole bank</b>. Load that file in another project or on another computer
+  and all slots are there. The B1-B8 file banks in the SYSTEM tab work alongside.</p>
+
+    </div>
+</section>
+<section class="ch">
+<h2 id="banks"><span class="num">18</span><span class="t">Banks &amp; Undo</span></h2>
+<div class="chb">
+
+  <p>A <b>bank</b> is the complete state of the plugin — all 16 pads with every parameter,
+  the mod matrix, envelopes, the master EQ and FX chain, polyphony and system settings.
+  Samples always come from the current kit, so a bank is a sound-setup snapshot, not an
+  audio archive.</p>
+  <div class="cols">
+    <div class="card">
+      <h3>Save (Lua action)</h3>
+      <ol>
+        <li>Set up your kit and parameters.</li>
+        <li>Run <b>“TT-DRUMCLUTCH Save Bank”</b>.</li>
+        <li>Enter a slot number 1–8. The action saves
+            <code>tt-drumclutch-bankN.bin</code> next to the plugin.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>Load (SYSTEM tab)</h3>
+      <ol>
+        <li>Click <b class="ctl">B1…B8</b>.</li>
+        <li>The bank replaces parameters and FX; the status line confirms
+            “BANK LOADED” or “BANK EMPTY OR WRONG VERSION”
+            (empty/incompatible).</li>
+      </ol>
+    </div>
+  </div>
+  <h3>Undo</h3>
+  <ul>
+    <li><b class="ctl">SNAP</b> stores the selected pad's parameters; <b class="ctl">UNDO</b> restores them. One level per pad.</li>
+    <li>Switching pads takes an automatic snapshot — a quick UNDO always brings back what you
+        just left.</li>
+  </ul>
+
+    </div>
+</section>
+<section class="ch">
+<h2 id="automation"><span class="num">19</span><span class="t">Automation &amp; MIDI Learn</span></h2>
+<div class="chb">
+
+  <p>TT-DRUMCLUTCH exposes its main controls as hidden REAPER parameters. In the FX window's
+  parameter list (or via <b>Param → MIDI learn</b> / envelopes in the arrange view) they
+  behave like any plugin parameter:</p>
+  <div class="tbl"><table>
+    <tr><th>Sliders</th><th>Function</th></tr>
+    <tr><td>1</td><td>Master volume</td></tr>
+    <tr><td>2</td><td>Selected pad (1–16)</td></tr>
+    <tr><td>3–14</td><td>Selected pad: volume, pan, transpose A, fine A, transpose B, fine B,
+        crossfade, mute, solo, input mode, kit note, killnote (the choke group is not a hidden slider; it is saved with the project, banks and presets)</td></tr>
+    <tr><td>15–38</td><td>Mod matrix rows 1–8: source / target / amount (3 per row)</td></tr>
+    <tr><td>39–44</td><td>LFO 1 shape / rate / phase-retrig, LFO 2 shape / rate / phase-retrig</td></tr>
+    <tr><td>45–48</td><td>Mod envelope attack / decay / sustain / release</td></tr>
+    <tr><td>49–50</td><td>Velocity depth / velocity curve</td></tr>
+    <tr><td>51–52</td><td>Pan sample A / pan sample B</td></tr>
+    <tr><td>53</td><td>Scratcher position</td></tr>
+    <tr><td>54–55</td><td>Interpolation (linear/AA), incoming transpose</td></tr>
+    <tr><td>56–59</td><td>Arp mode / rate / octaves / gate (selected pad)</td></tr>
+    <tr><td>60–63</td><td>Root note, pitch-bend range, arp shuffle, tempo-sync mode</td></tr>
+  </table></div>
+  <p class="muted">Sliders 3–52 and 56–62 mirror the selected pad — automate a specific pad by first
+  selecting it (slider 2 or a UI click), or use REAPER's “take all snapshots” workflow.
+  The FX tab, G1–G3 and the choke group are not automation sliders; they are saved with the project and presets but cannot be automated.</p>
+
+    </div>
+</section>
+<section class="ch">
+<h2 id="limits"><span class="num">20</span><span class="t">Limitations</span></h2>
+<div class="chb">
+
+  <p>TT-DRUMCLUTCH is a JSFX plug-in, so a few things work differently from a compiled sampler. These points are deliberate:</p>
+  <div class="tbl"><table>
+    <tr><th>Topic</th><th>What to expect</th></tr>
+    <tr><td>Outputs</td><td>One stereo output (JSFX limitation). Workaround: several instances on routed tracks.</td></tr>
+    <tr><td>Voices</td><td>64 global voices, 1–16 per pad — far beyond drum needs.</td></tr>
+    <tr><td>Reverb</td><td>Algorithmic ROOM / TRASH / GATE — no convolution at a real-time-friendly cost in JSFX.</td></tr>
+    <tr><td>Plug-in hosting</td><td>Not possible in JSFX.</td></tr>
+    <tr><td>Samples in the project</td><td>Samples are referenced by path; every instance stores its paths (up to 1023 bytes each) with the project,
+        the audio stays in the files (keeps projects small). Keep kit folders in a stable place.</td></tr>
+    <tr><td>Sample length</td><td>Up to 20 s per slot; the total sample memory depends on the sample rate (§22).</td></tr>
+    <tr><td>File dialogs and folders</td><td>JSFX can open no file dialog and read no folder. Drag &amp; drop loads files without any script; the
+        optional Lua scripts add browsing, the &lt; &gt; buttons and kit loading.</td></tr>
+    <tr><td>Saving banks</td><td>Banks load from the SYSTEM tab; saving goes through the bundled Lua action (JSFX file access is read-only).
+        The 32 USER presets of the preset bar are saved with the project and need no script.</td></tr>
+  </table></div>
+
+    </div>
+</section>
+<section class="ch">
+<h2 id="trouble"><span class="num">21</span><span class="t">Troubleshooting</span></h2>
+<div class="chb">
+
+  <h3>No sound?</h3>
+  <ul>
+    <li>No samples loaded — pads show <code>EMPTY</code>. Drop audio files onto the pads or load a kit (§06).</li>
+    <li>Kit mode listens on <b>channel 1</b> only; set the track input or the pads to
+        multitrack channels.</li>
+    <li>Mute/solo state: a lone active SOLO silences every other pad.</li>
+    <li>Check pad volume (default 80 %) and master volume (default 90 %), and the CLIP LED in the header (it lights when the output level reaches the saturation zone, above 0.95).</li>
+  </ul>
+  <h3>Loading samples</h3>
+  <ul>
+    <li><b>A dropped file does nothing</b> — drop it onto the plug-in window itself (onto a pad or the big waveform), not onto the track or
+        the arrange view. The kit status line in the header names the result for about four seconds.</li>
+    <li><b><code>NOT LOADED - PATH TOO LONG (MAX 1023)</code></b> — the path of the file has more than 1023 bytes; move the file to a shorter path.</li>
+    <li><b><code>START LUA SCRIPT …</code></b> when you press &lt; or &gt; — the buttons need the Sample Browser window or the
+        Service script to be running (§06).</li>
+    <li><b>A slot loads empty after reopening a project</b> — the file was moved or deleted; the project only stores the path. The slot status shows <b>FAILED: UNREADABLE</b>. Restore the file or load its new location.</li>
+  </ul>
+  <h3>FX window shows an error text instead of the UI</h3>
+  <p>The JSFX failed to compile (e.g. after a manual edit). The first line names the
+  problem; fix or restore <code>tt-drumclutch.jsfx</code> — REAPER recompiles on save.</p>
+  <h3>Sync / banks oddities</h3>
+  <ul>
+    <li><b>Delay ignores sync</b> — set SYSTEM → SYNC to DELAY or DLY+ARP; the delay TIME
+        row must then show note values, not ms.</li>
+    <li><b>Arp plays ms again</b> — same switch; ARP must be active in SYNC.</li>
+    <li><b>“BANK EMPTY OR WRONG VERSION”</b> — the bank file doesn't exist or was written
+        by an incompatible version. Re-save it with the current Lua script.</li>
+    <li><b>FX settings did not come from <code>tt-drumclutch-fx.bin</code></b> — that file is a
+        test channel only: the plug-in reads it only while a TimTechlor test script has enabled
+        testing. Use the preset bar for FX setups.</li>
+  </ul>
+  <h3>Sound &amp; CPU</h3>
+  <ul>
+    <li><b>Clicks when transposing up</b> — switch SYSTEM → AA (HERMITE) interpolation (it applies to all pads).</li>
+    <li><b>Samples longer than 20 s</b> are truncated per slot (loop material is unaffected
+        in principle — but plan loops below 20 s).</li>
+    <li><b class="ctl">CPU</b>: the arpeggiator scheduler sleeps when no arp is active; AA interpolation
+        and the ROOM insert are the most expensive blocks per voice.</li>
+  </ul>
+
+    </div>
+</section>
+<section class="ch">
+<h2 id="specs"><span class="num">22</span><span class="t">Specifications</span></h2>
+<div class="chb">
+
+  <div class="tbl"><table>
+    <tr><th colspan="2">Engine</th></tr>
+    <tr><td>Pads</td><td>16, each with sample slots A + B and crossfade</td></tr>
+    <tr><td>Voices</td><td>64 global (4–64 configurable), 1–16 per pad; per-pad limit cuts the oldest still-sounding voice (fading voices do not count), a full pool takes the quietest releasing voice; voices are freed as soon as they are silent</td></tr>
+    <tr><td>Sample loading</td><td>WAV, AIFF, FLAC, OGG and MP3 (REAPER's file reader), resampled to project rate, mono-summed, 20 s cap per slot, peak caches for the displays</td></tr>
+    <tr><td>Interpolation</td><td>Linear (default) or 4-point Hermite (“AA”)</td></tr>
+    <tr><td>Latency</td><td>None; arpeggiator runs sample-accurately in the audio thread</td></tr>
+    <tr><td>I/O</td><td>No audio input, stereo out, instrument (notes consumed, CC + bend passed)</td></tr>
+    <tr><th colspan="2">State</th></tr>
+    <tr><td>Project storage</td><td>Full parameter blob (all 16 pads × 128 fields, system, FX) via JSFX serialize, state format v6; plus the sample paths of the 32 slots (up to 1023 bytes each) and the view</td></tr>
+    <tr><td>External files</td><td><code>tt-drumclutch-kit.bin</code> (loading channel of the Load Kit script and of kit importers, optionally with pad parameters; paths are then stored per instance in the project), <code>tt-drumclutch-bank1…8.bin</code>; <code>tt-drumclutch-fx.bin</code> (45 floats) is a test channel, read only while testing is enabled</td></tr>
+    <tr><td>Parameters</td><td>67 sliders: 63 automation sliders + hidden UI colour slider 64 + hidden kit target 65 for the Lua loader + hidden view slider 66 + hidden waveform display slider 67</td></tr>
+    <tr><th colspan="2">Misc</th></tr>
+    <tr><td>Samplerates</td><td>44.1 – 192 kHz; delay buffer 2.2 s and predelay 250 ms at every rate; sample memory in total about 130 s mono at 48 kHz and about 18 s at 192 kHz (the effect buffers grow with the rate)</td></tr>
+    <tr><td>Platform</td><td>REAPER 7.x JSFX (all platforms)</td></tr>
+    <tr><td>License</td><td>MIT — © TimTechlor</td></tr>
+  </table></div>
+
+    </div>
+</section>
+<section class="ch">
+<h2 id="options"><span class="num">23</span><span class="t">Options / Color</span></h2>
+<div class="chb">
+
+  <p>The <b class="ctl">OPTIONS</b> button in the header (right of the preset bar) opens a small box.
+  Its first entry, <b class="ctl">COLOR</b>, offers ten colour schemes for the whole front panel:
+  ACID (factory), CYAN, ORANGE, MAGENTA, YELLOW, RED, BLUE, VIOLET, MINT and ICE. Click a
+  swatch to switch; a click anywhere outside the box closes it again.</p>
+  <figure class="shot"><img src="img/tt-ui-options/drumclutch-options.png" alt="TT-DRUMCLUTCH with the OPTIONS box open (ACID scheme)"></figure>
+  <ul>
+    <li>The choice applies <b>per plug-in instance</b>; the factory colour is ACID (the classic acid-green look).</li>
+    <li>It is stored in a hidden parameter (slider 64), so it survives project save/load and
+        FX-chain copies. It is not part of banks or undo and is not touched by loading a bank.</li>
+    <li>Colours with a fixed meaning (the white pad-fader handles, the piano keys) stay as they are.</li>
+  </ul>
+  <p><b>Style: font size and custom colours.</b> Below the swatches the box carries the style
+  controls: <b class="ctl">FONT SIZE</b> scales the two font slots in steps of about 8&nbsp;% (range -4&ndash;+8)
+  &mdash; <b>FONT&nbsp;1</b> is the large title font, <b>FONT&nbsp;2</b> is all other text. The colour
+  picker assigns a custom colour to <b>FONT&nbsp;1</b>, <b>FONT&nbsp;2</b> or the background <b class="ctl">BG</b>:
+  pick the target, then drag in the hue strip and the saturation/value field &mdash; every change
+  applies live while you drag. <b class="ctl">RESET</b> restores the scheme value of the selected target,
+  <b class="ctl">RESET ALL</b> restores everything. If a custom text colour drops below a contrast of 3:1
+  against the background, the box shows a small warning. All style settings apply per instance,
+  are stored with the project and REAPER presets &mdash; they are not part of the preset bar's
+  user bank.</p>
+  <p><b>Tooltips.</b> The OPTIONS box also carries the <b class="ctl">TOOLTIPS ON / OFF</b> switch (right
+  in its title row). With ON (the default) every control shows a short tooltip after you rest
+  the mouse on it; with OFF no tooltip is drawn. The switch applies per plug-in instance and is
+  stored with the project and REAPER presets.</p>
+
+    </div>
+</section>
+<section class="ch">
+<h2 id="changelog"><span class="num">24</span><span class="t">Changelog</span></h2>
+<div class="chb"><h3>1.0.0 — First public release</h3><ul><li><b>New:</b> a ready-made TR-909 kit ships in <code>kits/TR909</code> (16 samples of the free set by Rob Roy Recordings).</li><li><b>New:</b> insert effect PING-PONG: echoes alternate left and right, LOCUT and HICUT in the feedback path, tempo sync as DELAY.</li><li><b>New:</b> Load Kit reads an optional <code>kit-settings.txt</code> (GAIN A and choke group per pad); the TR-909 kit uses it for its mix balance and the hi-hat choke. Every Load Kit sets GAIN A and choke group of all 16 pads (from the file, else 100&nbsp;% and off), so these values do not carry over to the next kit.</li><li><b>Fixed:</b> GAIN A / B and the XFADE weights acted twice (50&nbsp;% sounded like 25&nbsp;%); a pad that plays a single sample at 100&nbsp;% sounds exactly as before.</li><li>First public release of TT-DRUMCLUTCH. Version numbering restarts at 1.0.0; the entries below are the development history (versions up to 2.6.4).</li><li><b>Fixed:</b> more than 256 MIDI events in one block keep their order (a note-off could overtake its note-on and leave a voice hanging).</li><li><b>Fixed:</b> with ARP and LEGATO, a note that glides into the running voice gets its gate again.</li><li><b>Fixed:</b> a truncated or damaged path block in the project state leaves the loaded sample paths untouched.</li><li><b>Fixed:</b> Save Bank stops with a message when several instances exist but only one saved state is found.</li><li><b>Fixed:</b> the ARP RATE display with tempo sync names the triplet rasters correctly (1/4T and 1/8T).</li></ul><h3>2.6.4 — Review fixes</h3><ul><li><b>Fixed:</b> LEGATO with VOICES MAX 1 (or a full voice limit) glides again; before, the voice limit ended the playing voice first and the new note started a fresh envelope.</li><li><b>Fixed:</b> after loading a project or an undo step, moving any automated control no longer writes stale values of other mirrored parameters into the selected pad.</li><li><b>Fixed:</b> the arpeggiator stops stepping when ARP is switched OFF while a note is held; the first step is gated like the others; with shuffle the gate ends before the next step, so a sustain pad no longer hangs.</li><li><b>Fixed:</b> invalid numbers (NaN/Inf) from a damaged sample, project, bank or kit file no longer reach the output or get stuck in the master FX; damaged headers and values are rejected.</li><li><b>Fixed:</b> a kit file with a damaged path length is rejected as a whole, as announced in 2.6.3 (before, the length was only shortened).</li><li><b>New:</b> FLIP ENV switch in the PITCH tab (the function existed, the control was missing). The FILTER and PITCH attack handles stop at 0.2 ms like the AMP handle.</li><li><b>Fixed:</b> Load Kit, Import Kit and the Sample Browser also find a renamed TT-DRUMCLUTCH instance, and read a folder at the root of a drive correctly. Import Kit skips a single drum-rack pad with an invalid note instead of stopping.</li></ul><h3>2.6.3 — Review fixes</h3><ul><li>FIX: a kit length past the end of the file, or a length that is not finite, is rejected.</li><li>Bank FX words that are not finite are rejected.</li><li>The attack handle at the left edge is 0.2 ms.</li></ul><h3>2.6.2 — Review fixes</h3><ul><li><b>Fixed:</b> SUSTAIN pads hold the sustain level until note-off, as described above. This applies to the amp, filter, pitch and mod envelope; before, the decay kept running to silence. Pads in ONE-SHOT mode sound as before.</li><li><b>Fixed:</b> PING loops turn around at both loop points. Playback used to leave the loop after the first turn.</li><li><b>Fixed:</b> LEGATO on a tonal pad glides to the new note instead of back to the old one.</li><li><b>Fixed:</b> ZERO stops at the first zero crossing and no longer searches past the end of the sample.</li><li><b>Fixed:</b> a truncated or rejected bank file no longer changes the FX settings.</li><li><b>Fixed:</b> the arp gate only releases the voice it started; the scratcher no longer picks up the END fade of another voice.</li><li><b>Fixed:</b> Save Bank also finds an instance that was renamed in the FX chain.</li></ul><h3>2.6.0 — Start and end handles, tidier envelope tabs</h3><ul><li><b>New:</b> START and END of each slot are handles in the big waveform: <b>S</b> and <b>E</b> flags (slot A at the top, slot B at the bottom; in CLASSIC the selected slot). Drag them to trim the sample; a right- or double-click resets START to 0&nbsp;% and END to 100&nbsp;%. What does not sound is darkened.</li><li><b>Changed:</b> AMP tab: one row of nine bigger knobs (ATTACK, DECAY, SUSTAIN, RELEASE, T.SC, RT KTRK, RT FADE, END A, END B) and bigger ONE-SHOT / SUSTAIN / INIT ENV buttons below. FILTER and PITCH have the same envelope field size as AMP.</li><li><b>Changed:</b> the factory FX chain has all four inserts OFF (insert 1 used to be a DELAY at 50&nbsp;%, which put an echo on every pad). Saved projects and presets keep their chain; pick DELAY in the FX tab to get it back.</li></ul><h3>2.5.0 — Flat controls, envelope knobs, EQ in the curve</h3><ul><li><b>New:</b> AMP tab: ATTACK, DECAY, SUSTAIN and RELEASE are knobs now (times on a logarithmic scale: attack 0.2&ndash;20&nbsp;ms, decay 5&nbsp;ms&ndash;2&nbsp;s, release 5&nbsp;ms&ndash;1&nbsp;s), next to MODE (ONE-SHOT / SUSTAIN), T.SC, RTRG KTRK, RTRG FADE, END A, END B and INIT ENV. The points in the envelope field still work.</li><li><b>New:</b> FX page: every EQ band has a numbered point in the response curve. Drag it left/right for the frequency and up/down for the gain, turn the mouse wheel over it for Q; a double- or right-click sets the gain back to 0&nbsp;dB.</li><li><b>Changed:</b> flat buttons, switches and knobs in all four views (also CLASSIC), from the shared TimTechlor UI kit 8.</li><li><b>Changed:</b> CLASSIC: the MASTER knob sits higher with its value beside it (it used to touch the header line); the INPUT box has its labels above the fields in two columns (KIT NOTE / CHOKE, KILLNOTE / VOICES, ONE SHOT / INIT ENV, ROOT KEY / PB RANGE).</li><li>No change to the sound, presets or saved projects.</li></ul><h3>2.4.0 — New look</h3><ul><li><b>Changed:</b> the cards of the WAVE, GRID and CARDS views have the look of the newer TimTechlor plug-ins: rounded corners, a shadow and a colour bar in front of the title (slot B in the B colour). The waveform sits in a recessed field with a frame. Layout, controls and sound are unchanged.</li><li><b>New:</b> the waveform shows guide lines at &minus;6&nbsp;dB, a PEAK read-out, the END marks of both slots and a time cursor under the mouse.</li></ul><h3>2.3.0 — Sample end</h3><ul><li><b>New:</b> <b class="ctl">END A / END B</b> in the AMP tab (1&ndash;100&nbsp;%, default 100&nbsp;% = whole sample): the slot stops at that share of the sample with a 2&nbsp;ms fade. Counted in playing direction like START; the random start runs from START to END; END at or below START silences the slot; ignored while the loop is on. The AMP waveform shows the end as a line. Kit file v2 can set it. At 100&nbsp;% the sound is bit-identical to 2.2.0; older projects, banks and presets load with 100&nbsp;%.</li></ul><h3>2.2.0 — Choke groups, kit file v2</h3><ul><li><b>New:</b> <b class="ctl">CHOKE GROUP</b> per pad in the INPUT box of all four views (OFF or 1–32): hitting a pad cuts the voices of every other pad with the same group number (2&nbsp;ms fade), for example open and closed hi-hat in one group. Saved with the project, in banks and in presets; the killnote works as before.</li><li><b>New:</b> <b>kit file v2</b>: besides the 32 sample paths a kit file can carry pad parameters (kit note, killnote, choke group, one shot, envelope, gain, filter …) that the plug-in applies together with the paths. Kit files without the block, including the Load Kit action, load exactly as before. This is the basis for importing kits from other formats.</li></ul><h3>2.0.2 — Sample loading and pad previews</h3><ul><li>Missing or inaccessible files show FAILED: UNREADABLE; empty slots remain empty.</li><li>GRID and CARDS mini waveforms follow TRANSPOSE and FINE on a common A/B time axis.</li><li>Quick Start links all five bundled ReaPack actions and explains manual registration.</li><li>Save Bank saves a project copy rather than requesting a track template; the current project filename stays unchanged.</li></ul><h3>2.1.0 — Audition, FX page, TR-909 kit</h3><ul><li><b>New:</b> a click on a pad selects it and plays it once; WAVE has a PLAY button in the title row.</li><li><b>New:</b> the FX tab is a full page in every view: large EQ curve, four inserts with big knobs, a name and value per knob, signal flow under the tab bar.</li><li><b>New:</b> <code>kits/TR909</code>, a ready-made 16-pad TR-909 kit (unchanged samples of the free Rob Roy set, credit included).</li><li>No change to the sound.</li></ul><h3>2.1.1 — Waveform shows the tone, FX type list</h3><ul><li><b>Fix:</b> the waveform shows the sample after the TONE controls (LPF, HPF, LOFI, SPIKE of the chosen slot); the caption says WITH TONE.</li><li><b>Changed:</b> the display switch A+B / A / B / MIX sits in the slot row (WAVE) or under the waveform (GRID, CARDS) instead of floating inside the waveform.</li><li><b>Changed:</b> FX tab: insert effects are picked with previous/next buttons and a drop-down list; bigger boxes and type in the signal flow.</li><li>No change to the sound.</li></ul><h3>2.0.1 — Internal update</h3><ul><li><b>Internal:</b> the shared UI kit is at version 7 (new shared building blocks). No change to the sound or the presets.</li><li><b>Fix:</b> in WAVE, GRID and CARDS a mouse-wheel remainder of one control no longer carries over to the next one.</li><li><b>Fix:</b> a click on the left edge of a pad&#39;s M button no longer also selects the pad.</li><li><b>Fix:</b> a click on a black key of the MIDI/ARP keyboard no longer also assigns the white key below it.</li><li><b>Fix:</b> the loop start flag can no longer go below zero with a very short loop.</li><li><b>Fix:</b> the Save Bank script finds the TT-DRUMCLUTCH state even when another JSFX on the track is saved first.</li><li>More tooltips: pad number and name in the title rows, the PAD field of the WAVE EDITOR, the whole sample name in CLASSIC.</li></ul><h3>2.0.0 — Window fit, waveform display</h3><ul><li><b>New:</b> OPTIONS &gt; <b class="ctl">AUTO FIT ON / OFF</b> (default on): dragging the edge of the FX window rescales the front to the new window size again; the UI SIZE buttons and the percentage field still set a fixed size until the window changes. UI SIZE now accepts 25 to 400&nbsp;%. Saved per instance.</li><li><b>New:</b> the main waveform follows <b class="ctl">TRANSPOSE</b> and <b class="ctl">FINE</b>: a pitched sample is shown shorter or longer, and the slot row names the played length.</li><li><b>New:</b> display switch in the corner of the waveform (WAVE, GRID, CARDS): <b class="ctl">A+B</b>, <b>A</b>, <b>B</b> and <b class="ctl">MIX</b> (the sum of both slots as the crossfade and the gains set it). A caption names the pitch of both slots and the crossfade weights, so a fade is never invisible.</li><li><b>Changed:</b> the A/B crossfade starts in the <b>centre</b> (50&nbsp;%, both slots sound) for new instances, reset pads and INIT; it was 0&nbsp;% (A only). Saved projects keep their values.</li><li><b>Changed:</b> the shared modules (preset bar, theme, kit) are at the current suite state; the OPTIONS style block is saved in a new version, older projects still load.</li></ul><h3>1.7.0 — Views, long paths, new name</h3><ul><li><b>Renamed:</b> the plug-in is now called <b class="ctl">TT-DRUMCLUTCH</b>. Folder, file and script names changed with it (<code>TT-DRUMCLUTCH/tt-drumclutch.jsfx</code>, <code>TT-DRUMCLUTCH Load Kit.lua</code> …); the sound, the parameters and the project format did not. Older entries below use the current names.</li><li><b>New:</b> four views of the same instrument — <b class="ctl">WAVE</b> (default), <b class="ctl">GRID</b>, <b class="ctl">CARDS</b> and <b class="ctl">CLASSIC</b> (the former panel) — chosen with a switch in the header and saved with the project. They differ only in the arrangement and the look; the controls, the tooltips and the sound are the same.</li><li><b>New:</b> the WAVE editor of the new views fills the space between header and status line and has pad buttons, so a kit can be aligned pad by pad.</li><li><b>Changed:</b> sample paths may be up to <b>1023 bytes</b> (the limit was 127). The kit file <code>tt-drumclutch-kit.bin</code> has a new format; a file written by an older Load Kit script is ignored until the updated script writes it again — use the Lua scripts of this version.</li><li>Sample memory: about 2&nbsp;s less total sample time at 48&nbsp;kHz (paths and the wave cache of the new views).</li></ul><h3>1.6.0 — Drag &amp; drop and sample browser</h3><ul><li><b>New:</b> drag audio files from the Explorer onto a pad (sample A; several files fill the following pads) or onto the big waveform (selected slot A/B). WAV, AIFF, FLAC, OGG and MP3 load; paths up to 127 characters are saved with the project.</li><li><b>New:</b> Lua script <code>TT-DRUMCLUTCH Sample Browser</code> — drives, places, favourites and a file list for the whole disk, audition, load into the chosen pad and slot, NEXT walks through the pads.</li><li>The kit status line shows the result of the last drop for about four seconds.</li><li><b>New:</b> <code>&lt;</code> / <code>&gt;</code> buttons load the previous / next sample of the folder in the selected slot (A and B separately) and play the pad; they need the Sample Browser or the new <code>TT-DRUMCLUTCH Service</code> script to be running.</li><li><b>New:</b> WAVE editor — samples A and B in high resolution on one time line with zoom down to single samples, offset in samples, correlation read-out and ALIGN (phase-neutral overlay, polarity flip if needed).</li><li><b>Fix:</b> the DELAY knob no longer rounds the stored delay to whole milliseconds every frame.</li></ul><h3>1.5.0 — 12/24 dB filters corrected (P26 follow-up 2)</h3><ul><li><b>Sound fix filter types 12 / 24 dB (LP, HP, BP, notch):</b> the state-variable filter now uses the standard trapezoidal form. Before, LP 12 sat only 1–2 dB down at the shown cutoff instead of 6 dB (below 4 kHz), a cutoff above about 15 kHz dulled the whole band, and with RESO 100 % and a cutoff from about 1 kHz the filter ran away. Now the passband is flat, the level at the shown cutoff is 1/k (k = 2 − 1.9 × RESO: RESO 0 % −6 dB, about 31 % −3 dB, 50 % −0.4 dB, 100 % +20 dB; 24 dB types twice that in dB) and a 24 dB type is two identical stages. <b>Existing pads with these types sound different</b> (low-pass pads below about 4 kHz darker, above brighter; HP 12 above about 5 kHz cuts the low end deeper; stronger resonance) — check CUTOFF and RESO by ear.</li><li><b>Sound fix HP 24 and NO 24:</b> the second stage was wrong (HP 24 was a high-pass followed by a low-pass, i.e. a band-pass; NO 24 a notch followed by a high-pass). Both are now two identical stages.</li><li>Unchanged: RESO mapping, drive, LP 6 / HP 6, the 100 % cutoff bypass with its blend zone, key tracking. There are no factory presets, and the 16 factory pads (LP 12 at 100 % cutoff) sound as before.</li></ul><h3>1.4.0 — Kits per instance, sound fixes (P26)</h3><ul><li><b>Format:</b> every instance saves its kit paths with the project; projects keep their own kits. Projects from 1.3.5 and older still load and take the current kit file. The Lua loader sends a kit to one instance (focused FX window, else the only one on the selected track or in the project).</li><li><b>Sound fix sample DELAY:</b> slot A and B start at their own delay (before, both waited for the longer one). Pads with equal delays or only one slot sound as before.</li><li><b>Sound fix SPIKE:</b> the transient boost fades in about 15 ms per slot (before, it never faded).</li><li><b>Sound fix output stage:</b> the soft knee above 0.7 no longer lifts peaks between 0.7 and 0.95 (up to 1.3 dB before); the CLIP LED lights later.</li><li><b>Sound fix mod matrix:</b> CUTOFF moves ±2 octaves at ±100 (before 0.02 octaves); XFADE moves the crossfade the whole way (before, any XFADE modulation muted slot A).</li><li><b>Sound fix LP 6:</b> the 6 dB low-pass now filters (it was bypassed).</li><li><b>Sound fix HP 6:</b> the 6 dB high-pass uses the exact coefficient like LP 6: its corner moves one octave up to the shown cutoff (existing HP 6 pads cut more of the low end; above about 14 kHz it no longer mutes).</li><li><b>Sound fix cutoff 100 %:</b> the filter bypass at 100 % cutoff now ends when a modulation (mod matrix CUTOFF) pulls the cutoff down; before, such modulation did nothing at 100 %. Pads without it sound as before.</li><li>Per-pad voice limit cuts the oldest still-sounding voice; fading voices no longer count.</li><li>Delay and predelay buffers sized for every sample rate (2.2 s / 250 ms up to 192 kHz).</li><li><b>Fix A -&gt; B:</b> the button copied the wrong slot (it overwrote slot A of another pad and left slot B empty); kit paths no longer keep characters of a longer previous path.</li><li>Front: AMP tab MODE readout moved away from the T.SC knob; text overlaps removed (MOD header, M-ENV, MOUSE readout, ROOT KEY, FX insert labels, long sample names, SCR readout); labels stay apart up to about FONT 2 +2.</li></ul><h3>1.3.5 — UI size and saved options</h3><ul><li>Default UI size 125%; OPTIONS adds 100%, 125%, 150%, 200%, 300% and a custom percentage field.</li><li>All OPTIONS settings persist per instance across reopening and project reloads.</li><li>Stable background colours across zoom levels; tooltips appear above overlays.</li><li>Updated front and OPTIONS screenshots.</li></ul>
+
+  <h3>1.3.4 — Review fixes (P25)</h3>
+  <p class="muted">Version numbers now use the vX.Y.Z form of the TimTechlor line: the release
+  written “1.33” is 1.3.3 (older entries keep their historic numbers, e.g. 1.32 = 1.3.2).</p>
+  <ul>
+    <li><b>Sound/behaviour fix — ONE SHOT:</b> one-shot pads now really ignore note-off, as this
+        manual always said. Before, every note-off sent one-shot voices into the release, so MIDI
+        notes shorter than the sample cut it after 50&nbsp;ms. Projects with short notes on one-shot
+        pads now ring out fully. RETRIG stops at note-off; the arp GATE still ends each step.</li>
+    <li><b>Sound fix — STEREO insert:</b> PAN is centred at the middle of its knob. Before, the
+        middle position (factory value) attenuated the left channel by 6&nbsp;dB and left was not
+        reachable; projects with a STEREO insert now sound centred instead of right-heavy.</li>
+    <li><b>Sound fix — LOFI slot B:</b> slot B uses its own LOFI amount (before, slot A's amount
+        applied to both slots and the knob of slot B did nothing).</li>
+    <li><b>Sound fix — ROOM / TRASH / GATE:</b> the ten delay lines of each reverb channel shared one
+        buffer, and the reverb ran away into saturation within seconds. Every line now has its own
+        buffer section (sized up to 192&nbsp;kHz); reverb times, feedback, damping and level are
+        unchanged, the tail simply decays again.</li>
+    <li>FIX: the 4-band EQ no longer corrupts the state of insert slot 3 (PHASER/ROOM/TRASH/GATE
+        there could produce noise); COMP and LIMIT start at unity gain instead of fading in.</li>
+    <li>FIX: LOOP tab with slot B edits slot B (before it changed slot A's loop); LOOP, NRM/PING/XFD
+        and XFADE take effect immediately and a saved loop plays right after loading; a loop up to
+        the very end of the sample (end flag at 1000) now loops.</li>
+    <li>FIX: after a samplerate change all slots reload; changing IN TRANSPOSE while a note is held
+        no longer leaves the note hanging; a kit-mode pad only reacts to note-offs on channel 1;
+        arpeggiator UP / UP-DN start on the played octave.</li>
+    <li>FIX: dragging the 4th knob of insert 4 no longer moves the A/B crossfade, and the fader of
+        pad 11 no longer moves the scratch position; mouse wheel steps FILTER TYPE, PITCH RANGE and
+        all other stepped knobs one value per notch; right-click defaults of PORTA TIME and the EQ
+        knobs match the factory values; text overlaps in the PITCH, MOD, MIDI/ARP and SYSTEM tabs.</li>
+    <li>Kit file: the plug-in only adopts it when it has changed (it no longer re-reads all paths every
+        half second); the kit is global for all instances (documented). Sample memory is reused per
+        slot and a full memory is reported (FAILED: MEMORY); a file rate REAPER did not convert is
+        reported (RATE NOT CONVERTED). Voices are freed as soon as they are silent (less CPU).</li>
+    <li>A transport start no longer cuts ringing voices or resets the tab, slot selection and the
+        SNAP/UNDO memory; REAPER undo also covers pad, FX and preset changes made in the front.</li>
+    <li>The Lua scripts find the plug-in folder themselves (no fixed user path); B1–B8 load on any
+        installation. CRUSH shows the real bit depth (2–17 bit).</li>
+  </ul>
+  <h3>1.3.3 (written 1.33) — Tooltips (P23)</h3>
+  <ul>
+    <li>OPTIONS box: TOOLTIPS ON / OFF (per instance, saved with the project); tooltips on every
+        control of the front &mdash; knobs, buttons, pads, envelope points, keyboard and readouts;
+        DSP unchanged.</li>
+    <li>FIX: the parameter names shown for LIMIT (RELEASE) and STEREO (PAN) now sit on the knobs
+        that really control them (labels only); MOD tab label &ldquo;TIEFE&rdquo; is now DEPTH; AMP tab: the
+        MODE value (ONE-SHOT / SUSTAIN) no longer runs into the RELEASE readout; INPUT box: the
+        ROOT note and PB-RANGE values are centred between their buttons.</li>
+  </ul>
+  <h3>1.32 — OPTIONS box fixes (P22)</h3>
+  <ul>
+    <li>OPTIONS box: fully clamped inside the window including its shadow; the footer no longer
+        overlaps the colour picker; the user preset bank stays loadable when the state was saved
+        with fewer slots; DSP unchanged.</li>
+  </ul>
+  <h3>1.31 — Style options (P20)</h3>
+  <ul>
+    <li>OPTIONS box: FONT SIZE (FONT 1/2, -4&ndash;+8, ~8&nbsp;% per step) and a custom HSV colour
+        picker for FONT 1 / FONT 2 / BG with RESET / RESET ALL, live preview, low-contrast warning;
+        per instance, stored with the project; dim text contrast raised in all schemes; DSP unchanged.</li>
+  </ul>
+<h3>1.30 — Preset bar</h3>
+  <ul>
+    <li>NEW: preset bar in the header (left of OPTIONS): 32 USER slots, SAVE with name entry, RENAME/COPY/DELETE/INIT, changed marker. The
+        bank is stored in the plug-in state, so a native REAPER preset file carries it. See chapter 17.</li>
+    <li>FIX: pad and FX state were reset to defaults on every project load (the file magic was compared without float32 tolerance).
+        The state blob is now format version 6; blobs of version 5 still load.</li>
+    <li>The header items ACTIVE / CLIP / VOICES moved left to make room; the decorative traces are gone. No change to the sound.</li>
+  </ul>
+  <h3>1.20 — UI kit</h3>
+  <ul>
+    <li>The front now uses the shared Tim Techlor UI kit (v2): polished knobs, rounded toggle
+        buttons with LED, kit panels with shadow and bevel, gradient ground, screws, kit-style
+        faders and sliders. Layout, window size, all functions, parameters and mappings are
+        unchanged; no change to the sound, the project format or the memory map.</li>
+  </ul>
+  <h3>1.10 — OPTIONS box with COLOR (10 schemes)</h3>
+  <ul>
+    <li>NEW: OPTIONS box in the header with COLOR — ten colour schemes, stored per instance
+        in hidden slider 64. Factory scheme is ACID (pixel-identical to the previous look).</li>
+  </ul>
+  <h3>1.03 — English UI</h3>
+  <ul>
+    <li>All on-screen text, the built-in manual (@about) and the Lua helper scripts are
+        English now. Helper scripts renamed: “Load Kit” / “Save Bank”
+        (re-add them once in REAPER's action list).</li>
+  </ul>
+  <h3>1.02 — Feinschliff package</h3>
+  <ul>
+    <li>NEW: Tempo sync (SYSTEM, slider 63) — delay time and/or arp rate follow the project
+        tempo. Delay rasters 1/16…1/1, arp rasters 1/4…1/32, including triplets.</li>
+    <li>NEW: Slim pads draw Sample B as a dark ghost contour behind Sample A.</li>
+    <li>TONE: Chorus now runs two modulation voices per channel (quarter-phase offset) —
+        fuller, less comb colouration. Flanger feedback got HF damping (~2.5 kHz).</li>
+  </ul>
+  <h3>1.01 — Improvement package</h3>
+  <ul>
+    <li>NEW: Per-pad arpeggiator shuffle 0–50 % (off-beats swing late).</li>
+    <li>NEW: Pitch bend with per-pad range 0–24 st, smoothed ~11 ms, works in both trigger modes.</li>
+    <li>NEW: Root note control for multitrack keytrack.</li>
+    <li>NEW: MIDI monitor in the status line (PB/CC readout + 16 velocity bars).</li>
+    <li>NEW: Predelay 0–250 ms for ROOM / TRASH / GATE.</li>
+    <li>NEW: Clip LED in the header, scratch playhead line, arp markers on slim pads.</li>
+    <li>FIX: Debug counters no longer written into project state blobs.</li>
+  </ul>
+  <h3>1.00 — Release</h3>
+  <ul>
+    <li>Built-in manual (@about), CPU polish (arp scheduler sleeps when idle), release build.</li>
+  </ul>
+  <h3>0.6.0 — MIDI/ARP/System</h3>
+  <ul>
+    <li>Per-pad arpeggiator (UP/DOWN/UP-DN/RND/ROLL), scratcher, system page (AA
+        interpolation, incoming transpose, polyphony), preset banks B1–B8, per-pad undo.</li>
+    <li>ROOM output staging fixed (was near full scale).</li>
+  </ul>
+  <h3>0.5.0 — FX page</h3>
+  <ul>
+    <li>Master chain: 4-band EQ (RBJ biquads, live response curve) + 4 insert slots with 12
+        effect types.</li>
+  </ul>
+  <h3>0.4.0 — Modulation</h3>
+  <ul>
+    <li>8-row modulation matrix, 2 LFOs, mod envelope, GUI modifiers, velocity panel,
+        per-slot panorama.</li>
+  </ul>
+  <h3>0.3.x — Filter / Pitch / Loop · 0.2.0 — Pad sound · 0.1.x — Core</h3>
+  <ul>
+    <li>Filter page (LP/HP/BP/Notch, 6/12/24 dB, drive), pitch envelope with portamento,
+        loop editor (normal/ping-pong/crossfade, zero-cross snap), pad sound shaping
+        (slot B, reverse, offsets, sample delay, phase), core sampler with voice pool,
+        kit note map, multitrack mode, killnote and the TT design front end.</li>
+  </ul>
+
+</div>
+</section>
+<section class="ch">
+<h2 id="ui-size-settings"><span class="num">25</span><span class="t">UI Size &amp; Saved Options</span></h2>
+<div class="chb">
+<p>Updated in <b>v1.0.0</b>. New instances open at <b>125%</b> UI size for clearer text.
+The controls and text are redrawn at the selected size; the colour scheme and background retain their appearance.</p>
+<figure class="shot"><img src="img/tt-ui-options/drumclutch-front.png" alt="Current front at the new default UI size" loading="lazy"><figcaption>Current front at the default UI size of 125%.</figcaption></figure>
+<p>Open <b class="ctl">OPTIONS</b> and choose <b>UI SIZE: 100% / 125% / 150% / 200% / 300%</b>,
+or click the percentage field and enter a whole number from <b>25 to 400</b>.
+<b>Enter</b> or a click outside the field applies it; <b>Escape</b> cancels the edit.
+Values outside the range are limited to the nearest supported value.</p>
+<figure class="shot"><img src="img/tt-ui-options/drumclutch-options.png" alt="OPTIONS with UI size buttons and the custom percentage field" loading="lazy"><figcaption>The shared OPTIONS box, including the UI size controls.</figcaption></figure>
+<p><b class="ctl">AUTO FIT.</b> When you drag the edge of the FX window, the front rescales to the new window size (the largest whole percentage that shows the whole front, 25 to 400&nbsp;%) and the scrollbars disappear. The UI SIZE buttons and the percentage field still set a fixed size, which stays until you change the window again. <b class="ctl">AUTO FIT ON / OFF</b> in the UI SIZE row of OPTIONS switches the rescaling off for this instance; the setting is saved with the project. Switching it on fits the front to the current window at once.</p>
+<p>If the enlarged front exceeds the host window, use the horizontal and vertical scrollbars to reach every control.
+The mouse wheel over a scrollbar moves that view. OPTIONS stays visible at the upper right.
+You can also enlarge the REAPER FX window to show more of the front.</p>
+<p><b>All OPTIONS settings are saved per instance:</b> UI size, colour scheme, title and text font sizes,
+custom title/text/background colours, colour-picker target, and TOOLTIPS ON / OFF.
+Closing and reopening the FX window keeps them; saving and reopening the project restores them.
+They also travel with FX chains and native REAPER FX presets. Save the project to keep changes between sessions.</p>
+<p>The sound presets in the plugin's own preset bar retain the instance's appearance settings.
+Older projects and style blocks remain readable; projects that predate UI SIZE use the new 125% default.</p>
+
+</div>
+</section>
+
+  </main>
+</div>
+<canvas class="px-wave" aria-hidden="true"></canvas>
+<footer>
+  <div class="wrap"><div><b>TT-DRUMCLUTCH Sampler v1.0.0</b> — JSFX instrument for REAPER · Tim Techlor design series<br> Manual revision 1.0.0 · Free JSFX, installable via the TimTechlor ReaPack repository · License: MIT</div><a class="totop" href="#top">Back to top</a></div>
+</footer>
+<dialog class="shot-modal" aria-label="Screenshot">
+  <button type="button" class="close" aria-label="Close" title="Close (Esc)">&times;</button>
+  <img src="data:," alt="">
+</dialog>
+<script>
+(function () {
+  'use strict';
+  var D = document, H = D.documentElement, V = H.getAttribute('data-v') || 'b', gen = 0;
+  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var DPR = Math.min(2, window.devicePixelRatio || 1);
+  var P = ['#071206', '#0c2a08', '#145010', '#1f7a17', '#2bb51f', '#39FF14', '#c8ffb8'];
+  var BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  function by(x, y) { return BY[(y & 3) * 4 + (x & 3)] / 16; }
+  function fit(cv, w, h) {
+    cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR); cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    var x = cv.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); return x;
+  }
+  function loop(el, step, ms) {
+    if (RM || !window.IntersectionObserver) return;
+    var raf = 0, last = 0;
+    function f(t) { raf = requestAnimationFrame(f); if (t - last < ms) return; last = t; step(t); }
+    new IntersectionObserver(function (e) {
+      var on = e[e.length - 1].isIntersecting;
+      if (on && !raf) raf = requestAnimationFrame(f);
+      if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
+    }).observe(el);
+  }
+  function rng(s) { return function () { s = s * 16807 % 2147483647; return s / 2147483647; }; }
+  var wm = D.querySelector('.wordmark'), stage = D.querySelector('.stage'), ready = 0;
+  function mask(rows) {
+    var k = 8, size = 400, c = D.createElement('canvas'), o = c.getContext('2d');
+    function runs() {
+      return [].map.call(wm.childNodes, function (n) {
+        return { t: n.textContent, f: n.nodeType === 1 ? '700 ' + size * .74 + 'px Arial, sans-serif' : size + 'px "Zilap Orion"' };
+      });
+    }
+    var R = runs(), w = 0, up = 0, dn = 0;
+    R.forEach(function (r) {
+      o.font = r.f; var m = o.measureText(r.t); r.w = m.width; w += m.width;
+      up = Math.max(up, m.actualBoundingBoxAscent); dn = Math.max(dn, m.actualBoundingBoxDescent);
+    });
+    var sc = rows * k / (up + dn), cols = Math.ceil(w * sc / k) + 1;
+    c.width = cols * k; c.height = rows * k; o = c.getContext('2d', { willReadFrequently: true });
+    o.scale(sc, sc); o.fillStyle = '#fff'; var x = 0;
+    R.forEach(function (r) { o.font = r.f; o.fillText(r.t, x, up); x += r.w; });
+    var d = o.getImageData(0, 0, c.width, c.height).data, M = [];
+    for (var y = 0; y < rows; y++) for (var q = 0; q < cols; q++) {
+      var n = 0;
+      for (var j = 1; j < k; j += 2) for (var i = 1; i < k; i += 2) if (d[((y * k + j) * c.width + q * k + i) * 4 + 3] > 120) n++;
+      M.push(n > 7 ? 1 : 0);
+    }
+    return { m: M, cols: cols, rows: rows };
+  }
+  function wordmark() {
+    var id = ++gen, W = stage.clientWidth, rows = W < 520 ? 11 : 16, M = mask(rows), s, extra, cv, x, HT, off = 0, colsAll;
+    if (V === 'b') {
+      s = Math.max(1.5, Math.min(7, Math.floor((W - 24) / (M.cols + 4) * 2) / 2));
+      colsAll = Math.floor(W / s); off = Math.max(1, Math.floor((colsAll - M.cols) / 2)); extra = 12;
+    } else {
+      s = Math.max(1.5, Math.min(7, Math.floor(W / M.cols * 2) / 2));
+      colsAll = M.cols; extra = 1;
+    }
+    var g = s > 3 ? 1 : 0, top = V === 'b' ? 4 : 0, N = rows + top + extra;
+    HT = N * s;
+    cv = stage.querySelector('canvas') || stage.appendChild(D.createElement('canvas'));
+    cv.setAttribute('aria-hidden', 'true'); x = fit(cv, colsAll * s, HT); stage.classList.add('on');
+    function at(c, r) { return c >= 0 && c < M.cols && r >= 0 && r < rows && M.m[r * M.cols + c]; }
+    function cell(c, r, col) { x.fillStyle = col; x.fillRect(c * s, r * s, s - g, s - g); }
+    var rnd = rng(303), dr = [];
+    function letters(k) {
+      for (var r = 0; r < rows; r++) for (var c = 0; c < M.cols; c++) if (at(c, r) && by(c, r) <= k) {
+        var col;
+        if (V === 'c') col = '#000';
+        else {
+          var f = r / rows, lv = 6 - f * 1.9 + (by(c, r) - .5) * 1.1;
+          col = P[Math.max(4, Math.min(6, Math.round(lv)))];
+          if (V === 'b') col = f < .16 ? P[6] : P[5];
+        }
+        cell(c + off, r + top, col);
+      }
+    }
+    function drips(t) {
+      dr.forEach(function (d) {
+        var n = Math.floor(Math.max(0, Math.min(1, (t - d.at) / (1 - d.at))) * d.n);
+        for (var i = 0; i < n; i++) cell(d.c, d.y + i, V === 'c' ? '#000' : i === n - 1 ? P[6] : P[Math.max(3, 5 - Math.floor(i / d.n * 3))]);
+      });
+    }
+    var tick = 0;
+    function matrix() {
+      for (var r = 0; r < N; r++) for (var c = 0; c < colsAll; c++) cell(c, r, '#0d140c');
+      for (c = 0; c < colsAll; c += 1) {
+        var bar = Math.floor(c / 3); if (c % 3 === 2) continue;
+        var a = (Math.sin(bar * .35 + tick * .11) * .4 + Math.sin(bar * .83 - tick * .17) * .35 + Math.sin(bar * 2.1 + tick * .23) * .25 + 1) / 2;
+        var h = Math.round(a * 8);
+        for (var q = 0; q < h; q++) cell(c, N - 1 - q, q === h - 1 ? P[5] : P[2 + (q > 4 ? 1 : 0)]);
+      }
+    }
+    if (V === 'b') {
+      matrix(); letters(1); stage._redraw = function () { tick++; matrix(); letters(1); };
+      return;
+    }
+    if (RM || stage._done) { letters(1); drips(1); return; }
+    stage._done = 1; var t0 = performance.now();
+    (function step(now) {
+        if (id !== gen) return;
+      var t = (now - t0) / 1000; x.clearRect(0, 0, colsAll * s, HT);
+      letters(Math.min(1, Math.floor(t / .07) / 8)); drips(Math.max(0, Math.min(1, (t - .5) / 1.4)));
+      if (t < 2) requestAnimationFrame(step);
+    })(t0);
+  }
+  if (wm && D.fonts) D.fonts.load('40px "Zilap Orion"', 'TT').then(function () {
+    wordmark(); ready = 1; loop(stage, function () { if (V === 'b' && stage._redraw) stage._redraw(); }, 80);
+    var tm, lw = innerWidth; addEventListener('resize', function () { if (innerWidth === lw) return; lw = innerWidth; clearTimeout(tm); tm = setTimeout(wordmark, 120); });
+  }, function () {});
+  function sharpen(img) {
+    var w = img.offsetWidth, h = img.offsetHeight; if (!w || !h || !img.naturalWidth) return;
+    var S = [28, 18, 11, 7, 4, 2], k = 0, cv = D.createElement('canvas'), t = D.createElement('canvas');
+    cv.className = 'px-mz'; cv.setAttribute('aria-hidden', 'true'); cv.style.left = img.offsetLeft + 'px'; cv.style.top = img.offsetTop + 'px';
+    img.insertAdjacentElement('afterend', cv); var x = fit(cv, w, h);
+    function draw() {
+      t.width = Math.max(1, Math.round(w / S[k])); t.height = Math.max(1, Math.round(h / S[k]));
+      t.getContext('2d').drawImage(img, 0, 0, t.width, t.height);
+      x.imageSmoothingEnabled = false; x.drawImage(t, 0, 0, w, h);
+    }
+    draw(); var iv = setInterval(function () { if (++k >= S.length || img.offsetWidth !== w || img.offsetHeight !== h) { clearInterval(iv); cv.remove(); return; } draw(); }, 90);
+  }
+  var dlg = D.querySelector('dialog.shot-modal');
+  function zoom(src, alt) {
+    if (!dlg || !dlg.showModal) { location.href = src; return; }
+    var i = dlg.querySelector('img'); i.src = src; i.alt = alt || ''; dlg.showModal();
+  }
+  if (dlg) dlg.addEventListener('click', function () { dlg.close(); });
+  var hero = D.querySelector('.hero-shot');
+  if (hero) hero.addEventListener('click', function () { zoom(hero.getAttribute('data-full'), hero.querySelector('img').alt); });
+  var io = !RM && window.IntersectionObserver && new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return; io.unobserve(e.target); var i = e.target;
+      if (i.complete) sharpen(i); else i.addEventListener('load', function () { sharpen(i); }, { once: true });
+    });
+  }, { threshold: .15 });
+  [].forEach.call(D.querySelectorAll('.hero-shot img, main figure img'), function (i) {
+    if (io) io.observe(i);
+    if (!i.closest('.hero-shot')) {
+      i.tabIndex = 0; i.setAttribute('role', 'button');
+      i.addEventListener('click', function () { zoom(i.currentSrc || i.src, i.alt); });
+      i.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zoom(i.currentSrc || i.src, i.alt); } });
+    }
+  });
+  var hs = [].slice.call(D.querySelectorAll('main h2[id]')), links = {}, meters = D.querySelectorAll('.meter'), cur = -2, lit = -1;
+  [].forEach.call(D.querySelectorAll('nav.toc a'), function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  [].forEach.call(meters, function (m) { for (var i = 0; i < 24; i++) m.appendChild(D.createElement('i')); });
+  function spy() {
+    var k = -1, max = D.documentElement.scrollHeight - innerHeight;
+    hs.forEach(function (h, i) { if (h.getBoundingClientRect().top < 140) k = i; });
+    if (max > 0 && scrollY > max - 4) k = hs.length - 1;
+    if (k !== cur) {
+      cur = k;
+      hs.forEach(function (h, i) { var a = links[h.id]; if (a) { if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); } });
+      var n = D.querySelector('.pb-n'), c = D.querySelector('.pb-c');
+      n.textContent = k < 0 ? '00' : ('0' + (k + 1)).slice(-2);
+      c.textContent = k < 0 ? 'Contents' : (hs[k].querySelector('.t') || hs[k]).textContent;
+      var a = k >= 0 && links[hs[k].id], nav = D.querySelector('nav.toc');
+      if (a && nav.scrollHeight > nav.clientHeight + 4) nav.scrollTop = a.offsetTop - nav.clientHeight / 2;
+    }
+    var f = max > 0 ? Math.round(scrollY / max * 24) : 0;
+    if (f !== lit) { lit = f; [].forEach.call(meters, function (m) { [].forEach.call(m.children, function (i, q) { i.className = q < f ? 'on' : ''; }); }); }
+    D.body.classList.toggle('scrolled', scrollY > 420);
+  }
+  var q = 0; addEventListener('scroll', function () { if (!q) q = requestAnimationFrame(function () { q = 0; spy(); }); }, { passive: true });
+  addEventListener('resize', spy); spy();
+  var wv = D.querySelector('.px-wave'), wdraw;
+  if (wv) {
+    var wx, ww, wt = 0, WH = 96;
+    wdraw = function () {
+      var pal = V === 'c' ? ['#fff', '#e9efe7', '#39FF14', '#39FF14', '#1f7a17', '#000', '#000'] : P, offc = V === 'c' ? '#f1f4ef' : '#0c120b';
+      var cols = Math.ceil(ww / 6); wx.clearRect(0, 0, ww, WH);
+      for (var c = 0; c < cols; c++) {
+        var a = c / cols * 6.283, n = Math.abs(Math.sin(a * 3 + wt * .05) * .5 + Math.sin(a * 7 - wt * .08 + 1.3) * .35 + Math.sin(a * 13 + wt * .13) * .25) / 1.1 * 8;
+        for (var r = 0; r < 16; r++) {
+          var d = Math.abs(r - 7.5);
+          wx.fillStyle = d > n ? offc : n - d < 1 ? pal[6] : pal[Math.max(2, Math.min(5, Math.round(2 + d / Math.max(1, n) * 3 + by(c, r) - .5)))];
+          wx.fillRect(c * 6, r * 6, 5, 5);
+        }
+      }
+    };
+    var wsize = function () { wv.style.width = ''; ww = wv.parentNode.clientWidth; wx = fit(wv, ww, WH); wv.style.width = '100%'; wdraw(); };
+    wsize(); addEventListener('resize', wsize); loop(wv, function () { wt++; wdraw(); }, 66);
+  }
+  var btns = [].slice.call(D.querySelectorAll('.lay button'));
+  function marks() { btns.forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-l') === V ? 'true' : 'false'); }); }
+  function redraw() {
+    V = H.getAttribute('data-v'); marks(); stage._done = 1; if (ready) wordmark(); if (wdraw) wsize(); cur = -2; lit = -1; spy();
+  }
+  btns.forEach(function (x) {
+    x.addEventListener('click', function () {
+      var v = x.getAttribute('data-l'); if (v === V) return;
+      var el = null;
+      if (scrollY > 200) [].some.call(D.querySelectorAll('main h2, main h3, main p, main li, main figure, main tr, main pre, main .box'), function (n) {
+        var r = n.getBoundingClientRect(); if (r.height && r.bottom > 90) { el = n; return true; }
+      });
+      var y = el && el.getBoundingClientRect().top, sb = H.style.scrollBehavior;
+      window.ttLayout(v);
+      if (el) { H.style.scrollBehavior = 'auto'; scrollBy(0, el.getBoundingClientRect().top - y); H.style.scrollBehavior = sb; }
+    });
+  });
+  window.ttOnLayout = redraw; marks();
+})();
+</script>
+</body>
+</html>
