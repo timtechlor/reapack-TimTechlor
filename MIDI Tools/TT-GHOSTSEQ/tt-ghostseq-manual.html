@@ -6,7 +6,7 @@
 <title>TT-GHOSTSEQ Manual – Polymetric MIDI Step Sequencer for REAPER</title>
 <meta name="description" content="Reference manual for TT-GHOSTSEQ, a free 16-track polymetric MIDI step sequencer JSFX for REAPER: six per-step layers (VEL, PITCH, GATE, SHIFT, PROB, REPS), independent track lengths 1..64, 16 patterns, 16 scenes with mute masks, sample-accurate timing, swing, non-destructive variance, factory groove library and 20-step undo.">
 <meta name="tt-doc-name" content="TT-GHOSTSEQ">
-<meta name="tt-doc-version" content="1.0.0">
+<meta name="tt-doc-version" content="1.0.1">
 <meta name="tt-doc-date" content="2026-12-10">
 <link rel="canonical" href="https://timtechlor.de/docs/tt-ghostseq-manual.html">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
@@ -54,7 +54,7 @@
    "keywords": "step sequencer, polymetric sequencer, drum sequencer JSFX, drum pattern sequencer, REAPER MIDI plugin, euclidean rhythm, swing, probability",
    "isPartOf": { "@id": "https://timtechlor.de/docs/#collection" },
    "about": { "@id": "https://timtechlor.de/docs/tt-ghostseq-manual.html#software" },
-   "version": "1.0.0"
+   "version": "1.0.1"
   },
   {
    "@type": "SoftwareApplication",
@@ -62,7 +62,7 @@
    "name": "TT-GHOSTSEQ",
    "applicationCategory": "MultimediaApplication",
    "operatingSystem": "Windows, macOS, Linux (REAPER 6 or newer)",
-   "softwareVersion": "1.0.0",
+   "softwareVersion": "1.0.1",
    "description": "16-track polymetric MIDI step sequencer JSFX for REAPER with per-step VEL/PITCH/GATE/SHIFT/REPS/PROB edit layers, per-track independent loop lengths, 16 patterns and 16 scenes, sample-accurate midisend() output, factory groove bank and 20-step undo.",
    "author": { "@id": "https://timtechlor.de/#artist" },
    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
@@ -497,7 +497,7 @@ h3 .ctl, th .ctl, .ttp .ctl { border: 0; color: inherit !important; background: 
       <div class="stage"><div class="wordmark" style="--wm-n:11" role="img" aria-label="TT-GHOSTSEQ">TT-GHOSTSEQ</div></div>
       <div class="intro">
         <h1>TT-GHOSTSEQ — User Manual</h1>
-        <div class="meta">JSFX MIDI plug-in for REAPER // Version 1.0.0 // TimTechlor</div>
+        <div class="meta">JSFX MIDI plug-in for REAPER // Version 1.0.1 // TimTechlor</div>
         <p class="lead">A 16-track polymetric step sequencer for REAPER, built strictly as a MIDI generator without a built-in sampler. Drive your drum samplers and synthesizers with independent per-track loop lengths (polymeter), six per-step edit layers (VEL, SHIFT, PROB, REPS, GATE, PITCH), sample-accurate timing, 16 patterns, 16 mute scenes, a factory groove library, and a 20-step undo.</p>
       </div>
     </div>
@@ -570,7 +570,7 @@ monitoring and global groove parameters.</p>
 <section class="ch">
 <h2 id="install"><span class="num">02</span><span class="t">Install &amp; signal flow</span></h2>
 <div class="chb">
-<figure class="shot"><img src="img/tt-ghostseq/midi-io.png" alt="TT-GHOSTSEQ MIDI output controls: CH and ROOT knobs (channel 1, root C2)" width="204" height="105"><figcaption><span class="tag">MIDI OUT</span><b>Sample-accurate notes.</b> The sequencer emits its notes with midisend() directly on the track bus - sample-accurate onsets, per-note Note-Offs and CC123 panics on pattern switches. CH picks the output channel (1..16), ROOT the pitch of track 1 (each track = ROOT + track; ROOT 36 = TT-DRUMCLUTCH pad 1). ROOT is clamped to 112 so the 16 pads can never exceed note 127.</figcaption></figure>
+<figure class="shot"><img src="img/tt-ghostseq/midi-io.png" alt="TT-GHOSTSEQ MIDI output controls: CH and ROOT knobs (channel 1, root C2)" width="204" height="105"><figcaption><span class="tag">MIDI OUT</span><b>Sample-accurate notes.</b> The sequencer emits its notes with midisend() directly on the track bus - sample-accurate onsets, per-note Note-Offs and CC123 panics on pattern switches. CH selects the output channel. MAP selects GM drum notes or legacy LINEAR notes; ROOT applies only in LINEAR.</figcaption></figure>
 <p>TT-GHOSTSEQ installs through the TimTechlor ReaPack repository. As a native JSFX
 plug-in, it consists of a single self-contained script with no external DLLs,
 sample archives, or license managers. Once synchronized in ReaPack, it is immediately
@@ -599,35 +599,34 @@ receives these notes and triggers its voices accordingly:</p>
                   ▼
          [Stereo Audio Output]</code></pre>
 
-<p>By default, tracks <code>T01</code> to <code>T16</code> trigger consecutive MIDI
-notes starting at the base pitch defined by the <b class="ctl">ROOT</b> control. With the
-default setting of <b>ROOT = 36</b> (note C2), track T01 sends note 36 and T16 note 51, which are Pad 1 to 16
-of TT-DRUMCLUTCH. The factory presets use this pad map (it is not the General MIDI drum map):</p>
-
+<p>New instances and <b class="ctl">INIT</b> use <b class="ctl">MAP: GM</b>. The table uses
+General MIDI drum note numbers in the sequencer's track order. Older project states and user
+presets keep their original consecutive notes in <b class="ctl">MAP: LINEAR</b>. Press the MAP button
+in PATTERN / GLOBAL to switch. A factory groove preserves the selected mapping. Projects saved with 1.0.1 should not be reopened in 1.0.0, which cannot read the new state format.</p>
 <div class="tbl"><table>
-  <tr><th>Track</th><th>Default Note</th><th>Role in the factory presets</th><th>TT-DRUMCLUTCH Mapping</th></tr>
-  <tr><td><code>T01</code></td><td>36 (C2)</td><td>Kick</td><td>Pad 01</td></tr>
-  <tr><td><code>T02</code></td><td>37 (C#2)</td><td>Snare</td><td>Pad 02</td></tr>
-  <tr><td><code>T03</code></td><td>38 (D2)</td><td>Clap / rim</td><td>Pad 03</td></tr>
-  <tr><td><code>T04</code></td><td>39 (D#2)</td><td>Closed hat</td><td>Pad 04</td></tr>
-  <tr><td><code>T05</code></td><td>40 (E2)</td><td>Open hat</td><td>Pad 05</td></tr>
-  <tr><td><code>T06</code></td><td>41 (F2)</td><td>Tom</td><td>Pad 06</td></tr>
-  <tr><td><code>T07</code></td><td>42 (F#2)</td><td>Tom</td><td>Pad 07</td></tr>
-  <tr><td><code>T08</code></td><td>43 (G2)</td><td>Ride / cymbal</td><td>Pad 08</td></tr>
-  <tr><td><code>T09</code></td><td>44 (G#2)</td><td>Shaker</td><td>Pad 09</td></tr>
-  <tr><td><code>T10</code></td><td>45 (A2)</td><td>Percussion</td><td>Pad 10</td></tr>
-  <tr><td><code>T11</code></td><td>46 (A#2)</td><td>Stab / rumble / FX</td><td>Pad 11</td></tr>
-  <tr><td><code>T12</code></td><td>47 (B2)</td><td>free</td><td>Pad 12</td></tr>
-  <tr><td><code>T13</code></td><td>48 (C3)</td><td>free</td><td>Pad 13</td></tr>
-  <tr><td><code>T14</code></td><td>49 (C#3)</td><td>free</td><td>Pad 14</td></tr>
-  <tr><td><code>T15</code></td><td>50 (D3)</td><td>free</td><td>Pad 15</td></tr>
-  <tr><td><code>T16</code></td><td>51 (D#3)</td><td>free</td><td>Pad 16</td></tr>
+  <tr><th>Track</th><th>GM note</th><th>LINEAR (ROOT 36)</th><th>GM sound</th></tr>
+  <tr><td>T01</td><td>36</td><td>36</td><td>Kick</td></tr>
+  <tr><td>T02</td><td>38</td><td>37</td><td>Acoustic snare</td></tr>
+  <tr><td>T03</td><td>39</td><td>38</td><td>Hand clap</td></tr>
+  <tr><td>T04</td><td>42</td><td>39</td><td>Closed hi-hat</td></tr>
+  <tr><td>T05</td><td>46</td><td>40</td><td>Open hi-hat</td></tr>
+  <tr><td>T06</td><td>41</td><td>41</td><td>Low floor tom</td></tr>
+  <tr><td>T07</td><td>45</td><td>42</td><td>Low-mid tom</td></tr>
+  <tr><td>T08</td><td>51</td><td>43</td><td>Ride cymbal 1</td></tr>
+  <tr><td>T09</td><td>70</td><td>44</td><td>Maracas (shaker lane)</td></tr>
+  <tr><td>T10</td><td>63</td><td>45</td><td>Open hi conga (percussion lane)</td></tr>
+  <tr><td>T11</td><td>56</td><td>46</td><td>Cowbell (FX lane in factory patterns)</td></tr>
+  <tr><td>T12</td><td>37</td><td>47</td><td>Side stick</td></tr>
+  <tr><td>T13</td><td>40</td><td>48</td><td>Electric snare</td></tr>
+  <tr><td>T14</td><td>48</td><td>49</td><td>Hi-mid tom</td></tr>
+  <tr><td>T15</td><td>49</td><td>50</td><td>Crash cymbal 1</td></tr>
+  <tr><td>T16</td><td>54</td><td>51</td><td>Tambourine</td></tr>
 </table></div>
 
-<p>You can adjust the <b class="ctl">ROOT</b> knob (range 0..112) in the PATTERN / GLOBAL panel
+<p>In LINEAR mode, you can adjust the <b class="ctl">ROOT</b> knob (range 0..112) in the PATTERN / GLOBAL panel
 to transpose all 16 tracks simultaneously. It is clamped at 112 so that track 16
 (112 + 15 = 127) never exceeds the maximum valid MIDI note number. The output
-channel is determined by the <b class="ctl">CH</b> knob (channels 1..16, default channel 1).</p>
+channel is determined by the <b class="ctl">CH</b> knob (1 through 16). Use channel 1 for TT-DRUMCLUTCH KIT mode (the default), or channel 10 for a General MIDI drum instrument.</p>
 
 <div class="box" data-k="MIDI Pass-Through">Incoming MIDI messages arriving at
 TT-GHOSTSEQ's input (CC automation, pitch bend, mod wheel, or manually played
@@ -649,7 +648,7 @@ sequenced drum groove on the same track.</div>
       and the per-track playheads start sweeping across the grid.</li>
   <li>Look at track <b class="ctl">T01</b> (Kick): step cells 1, 5, 9, and 13 are already lit, the INIT state
       plays a classic four-on-the-floor kick. Click an empty cell to add a step, click a lit cell to clear it.</li>
-  <li>Open the preset dropdown in the header and choose <b class="ctl">4FLOOR TIGHT</b>.
+  <li>In PATTERN / GLOBAL, check <b class="ctl">MAP: GM</b> and <b class="ctl">CH 1</b> for the stock TT-DRUMCLUTCH kit. Then choose <b class="ctl">4FLOOR TIGHT</b> from the preset dropdown.
       The entire 16-track pattern populates instantly with hats, snare, percussion,
       and dynamic velocity accents.</li>
   <li>Switch the active <b class="ctl">LAYER</b> in the upper toolbar to <b class="ctl">PROB</b>. Click and
@@ -663,7 +662,7 @@ its own. If you see the playhead moving and the <b class="ctl">MIDI MONITOR</b> 
 notes but hear nothing, check that an instrument is loaded <em>after</em>
 TT-GHOSTSEQ in the FX chain, that the instrument is set to receive on the same
 channel as TT-GHOSTSEQ (knob <b class="ctl">CH</b>, default 1), and that the instrument's pads
-or voices match the pitches assigned to the tracks (knob <b class="ctl">ROOT</b>, default 36).</div>
+or voices match the pitches shown for each lane. Check MAP and CH first; ROOT only applies in LINEAR.</div>
 
 </div>
 </section>
@@ -786,7 +785,7 @@ on the left gives you direct, instantaneous control over each track:</p>
 <ul>
   <li><b>Track Label &amp; Note Name:</b> Displays the track number (<code>01</code>..<code>16</code>)
       and its resolved MIDI note name (e.g. <code>C2</code>, <code>D#2</code>) based
-      on the global <b class="ctl">ROOT</b> setting. Clicking the label selects the track.</li>
+      on <b class="ctl">MAP</b> and, in LINEAR mode, <b class="ctl">ROOT</b>. Clicking the label selects the track.</li>
   <li><b>Mute Button (<code>M</code>):</b> Toggles track muting. When clicked,
       an immediate note-off is issued for any voice currently sounding on that track,
       and subsequent triggers are suppressed.</li>
@@ -936,7 +935,7 @@ action instead of a hard cut.</p>
 <section class="ch">
 <h2 id="timing"><span class="num">08</span><span class="t">Grid, swing &amp; variation</span></h2>
 <div class="chb">
-<figure class="shot"><img src="img/tt-ghostseq/timing-panel.png" alt="TT-GHOSTSEQ PATTERN / GLOBAL panel: GRID combo (1/16), PLEN, SWING, VAR VEL, VAR SFT knobs plus CH and ROOT for the MIDI output" width="717" height="133"><figcaption><span class="tag">TIMING & MIDI</span><b>Grid, swing, variation, output.</b> GRID sets the step resolution (1/4..1/32 plus triplets, per pattern). PLEN quantizes armed pattern/scene changes to the playing pattern's length (minimum four quarter-note beats). SWING delays odd ticks. VAR VEL / VAR SFT add seeded, non-destructive velocity and microtiming spread. CH and ROOT address the sample-accurate MIDI output (ROOT 36 = TT-DRUMCLUTCH pad 1).</figcaption></figure>
+<figure class="shot"><img src="img/tt-ghostseq/timing-panel.png" alt="TT-GHOSTSEQ PATTERN / GLOBAL panel: GRID combo (1/16), PLEN, SWING, VAR VEL, VAR SFT knobs plus CH and ROOT for the MIDI output" width="717" height="133"><figcaption><span class="tag">TIMING & MIDI</span><b>Grid, swing, variation, output.</b> GRID sets the step resolution (1/4..1/32 plus triplets, per pattern). PLEN quantizes armed pattern/scene changes to the playing pattern's length (minimum four quarter-note beats). SWING delays odd ticks. VAR VEL / VAR SFT add seeded, non-destructive velocity and microtiming spread. CH selects the output channel, MAP selects GM or LINEAR, and ROOT sets the first note in LINEAR mode.</figcaption></figure>
 <p><b>Knobs and faders:</b> drag to change a value, hold <b>Shift</b> for fine steps, or use the mouse wheel.
 <b>Double-click</b> or <b>Ctrl+click</b> resets a control to its default (PLEN 16, SWING 0, VAR VEL 0, VAR SFT 0, CH 1,
 ROOT 36, LEN 16, PHASE 0, STR 100).</p>
@@ -1025,7 +1024,7 @@ patterns on beat 3 causes the new pattern to join playback at beat 3. A restart-
 version 4), providing <b>30 factory presets</b> (Slot 0 = INIT, Slots 1..29 =
 Signature Grooves) and <b>32 user memory slots</b>. Each preset captures the
 <b>complete musical state</b> of the sequencer: all 16 patterns (84,480 memory words),
-all 16 scenes, and all pattern/global parameters (CH, ROOT, SWING, GRID, VAR).</p>
+all 16 scenes, and all pattern/global parameters (CH, MAP, ROOT, SWING, GRID, VAR).</p>
 
 <p><b>Load Confirmation Modal:</b> To protect your work during
 intense beat-making sessions, loading a preset when changes have been made (indicated
@@ -1095,7 +1094,7 @@ polymetric phasing, ratchets, and probabilistic ghosting. The table lists the MA
   <tr><td>28</td><td><code>TOP LOOP</code></td><td>Tops only, no kick: hats, ride, shaker, percussion and a clap on beat 4 - to layer over your own kick.</td></tr>
   <tr><td>29</td><td><code>RUMBLE TOOL</code></td><td>Just the kick and a rumble trigger on T11 at every offbeat - a starting point for kick-and-bass work.</td></tr>
 </table></div>
-<p>Presets 16 to 29 are written for techno and its neighbours. They follow the pad map above (T01 kick, T02 snare, T03 clap or rim, T04 closed hat, T05 open hat, T06/T07 toms, T08 ride or cymbal, T09 shaker, T10 percussion, T11 stab, rumble or FX), keep the 1/16 grid and leave CH, ROOT and the transport as they are. Their build-up patterns follow the order above.</p>
+<p>Presets 16 to 29 are written for techno and its neighbours. They follow the pad map above (T01 kick, T02 snare, T03 clap or rim, T04 closed hat, T05 open hat, T06/T07 toms, T08 ride or cymbal, T09 shaker, T10 percussion, T11 stab, rumble or FX), keep the 1/16 grid and leave CH, MAP, ROOT and the transport as they are. Their build-up patterns follow the order above.</p>
 
 <p><b>User Presets:</b> Click <b class="ctl">SAVE</b> to store the live pattern bank into any
 of the 32 user slots. Use the preset menu to rename, copy or delete a user slot; SAVE opens the name entry. User presets are stored
@@ -1452,7 +1451,7 @@ snapshot.</p>
   <li>Pattern-level timing changes (GRID, SWING, PLEN).</li>
 </ul>
 
-<p><b>Excluded from Undo:</b> Global routing parameters (MIDI CH, ROOT), live
+<p><b>Excluded from Undo:</b> Global routing parameters (MIDI CH, MAP, ROOT), live
 variance controls (VAR VEL, VAR SFT), and preset loading are not stored in the
 pattern undo ring. Loading a preset replaces the entire 16-pattern bank and
 initializes the undo ring.</p>
@@ -1494,7 +1493,7 @@ samplers and envelope generators re-trigger every single hit cleanly without cho
 switch or a preset load closes the old sequencer notes. Muting one track closes
 only that track. A scene change within the same pattern cuts newly muted tracks
 and leaves unchanged tracks ringing; it does not send a global CC123.
-Changing CH or ROOT also closes the previous route before new notes are generated.
+Changing CH, MAP or ROOT also closes the previous route before new notes are generated.
 Note-Offs keep the channel used by their original Note-On.</p>
 <p>Incoming MIDI passes through unchanged. If a keyboard and GHOSTSEQ play the
 same note on the same channel, either source's Note-Off can release that note in
@@ -1529,7 +1528,7 @@ grid are masked, preventing accidental cell edits.</p>
 <h2 id="limits"><span class="num">15</span><span class="t">Known limitations &amp; notes</span></h2>
 <div class="chb">
 <p><b>FREE mode and tempo changes:</b> if the project tempo changes while the sequencer runs in FREE mode, the next
-pattern, scene, GRID, CH or ROOT change re-aligns the step position once (the bar can be cut short). HOST mode follows
+pattern, scene, GRID, CH, MAP or ROOT change re-aligns the step position once (the bar can be cut short). HOST mode follows
 tempo changes on the host grid.</p>
 <p><b>Very short loops:</b> a pattern or scene change waiting for the next PLEN boundary is taken over at a loop jump of
 more than a quarter beat. With a REAPER loop of a sixteenth note or shorter it keeps waiting; stop and start again.</p>
@@ -1570,7 +1569,7 @@ only while <code>FILES</code> is open:</p>
   <tr><td>6</td><td><code>-TRACK LEN</code></td><td>1..64</td><td>Loop length of the currently selected track.</td></tr>
   <tr><td>7</td><td><code>-TRACK MUTE</code></td><td>0..1 {OFF, ON}</td><td>Mute state of the currently selected track.</td></tr>
   <tr><td>8</td><td><code>-MIDI CH</code></td><td>1..16</td><td>MIDI output channel.</td></tr>
-  <tr><td>9</td><td><code>-ROOT NOTE</code></td><td>0..112</td><td>Base pitch of Track 1 (default 36 / C2, Pad 1).</td></tr>
+  <tr><td>9</td><td><code>-ROOT NOTE</code></td><td>0..112</td><td>Base pitch of track 1 in LINEAR mode (default 36).</td></tr>
   <tr><td>10</td><td><code>-VAR VEL</code></td><td>0..127</td><td>Global velocity variance amount.</td></tr>
   <tr><td>11</td><td><code>-VAR SHIFT</code></td><td>0..500</td><td>Global timing variance amount (&permil; of a step).</td></tr>
   <tr><td>12</td><td><code>-SWING</code></td><td>0..1000</td><td>Pattern swing amount (0..1000 &permil;).</td></tr>
@@ -1665,7 +1664,7 @@ Older projects and style blocks remain readable; projects that predate UI SIZE u
 </div>
 <canvas class="px-wave" aria-hidden="true"></canvas>
 <footer>
-  <div class="wrap"><div><b>TT-GHOSTSEQ v1.0.0</b> — JSFX MIDI plug-in for REAPER · Tim Techlor design series<br> Manual revision 1.0.0 · Free JSFX, installable via the TimTechlor ReaPack repository · License: MIT</div><a class="totop" href="#top">Back to top</a></div>
+  <div class="wrap"><div><b>TT-GHOSTSEQ v1.0.1</b> — JSFX MIDI plug-in for REAPER · Tim Techlor design series<br> Manual revision 1.0.1 · Free JSFX, installable via the TimTechlor ReaPack repository · License: MIT</div><a class="totop" href="#top">Back to top</a></div>
 </footer>
 <dialog class="shot-modal" aria-label="Screenshot">
   <button type="button" class="close" aria-label="Close" title="Close (Esc)">&times;</button>

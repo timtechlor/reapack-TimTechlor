@@ -1,7 +1,10 @@
-desc:TT-GHOSTSEQ Step Sequencer v1.0.0 [Tim Techlor]
+desc:TT-GHOSTSEQ Step Sequencer v1.0.1 [Tim Techlor]
 // @description TT-GHOSTSEQ - 16-track polymetric step sequencer with sample-accurate MIDI output
 // @author TimTechlor
-// @version 1.0.0
+// @version 1.0.1
+// @changelog
+//   GM drum-note mapping by default for new instances; existing projects and presets retain Linear.
+//   Add a GM/LINEAR switch; keep CH 1 for DRUMCLUTCH kits, set CH 10 for GM devices.
 // @license MIT
 // @tags midi sequencer polymetric drum patterns scenes ratchet swing
 // @link Manual https://timtechlor.de/docs/tt-ghostseq-manual.html
@@ -33,8 +36,8 @@ desc:TT-GHOSTSEQ Step Sequencer v1.0.0 [Tim Techlor]
 //   steps x 16 patterns + 16 scenes. Per step: VEL / PITCH / GATE / SHIFT /
 //   REPEATS / PROB. Per track: independent LENGTH (polymeter), PHASE, REPEAT GAP and MUTE. Per pattern:
 //   PLEN / GRID / SWING. Global: VAR_VEL / VAR_SHIFT (non-destructive
-//   seeded variance), MIDI channel, root note (default ch 1 / note 36 = Pad 1
-//   of TT-DRUMCLUTCH). Output is sample-accurate midisend() on the track bus.
+//   seeded variance), MIDI channel, GM/LINEAR map and linear root note.
+//   The stock TT-DRUMCLUTCH kit receives on channel 1. Output is sample-accurate midisend() on the track bus.
 //   Front: step grid with 16 track rows x 64 steps,
 //   per-row playheads, layer painting, marquee select, undo ring, monitor.
 //   Preset bar: 30 factory presets (INIT + 29 grooves, 14 of them techno) + 32 user slots.
@@ -222,6 +225,7 @@ slider20:9<0,9,1>-UI COLOR
 // v0.7.0 MIDI-GROOVE-IMPORT: Dateiauswahl (Ordner Data/TimTechlor/Grooves) OHNE '-' (native Auswahl), im @init per slider_show ausgeblendet
 // (sichtbare Slider legen beim Oeffnen des FX-Fensters einen Undo-Punkt an, P25); der Knopf FILES (SHIFT-Layer) blendet sie ein.
 slider21:/TimTechlor/Grooves::GROOVE FILE (.mid)
+slider22:1<0,1,1{LINEAR,GM}>-NOTE MAP
 
 // ============================================================================
 // Historie: options:want_all_kb entfernt (16.10.2026, Nutzervorgabe): die Leertaste startet/stoppt im FX-Fenster IMMER den Transport.
@@ -3942,6 +3946,7 @@ SV_PENDP = 11;      //   scharfer Pattern-Wechsel (-1 = aus) — Laufzeit, nicht
 SV_PENDPT= 12;      //   Ziel-Beat dafuer
 SV_PENDS = 13;      //   scharfer Scene-Wechsel (-1 = aus)
 SV_PENDST= 14;      //   Ziel-Beat dafuer
+SV_GM    = 15;      //   0 = Legacy ROOT + track; 1 = fixed GM drum-note map
 SV_N     = 11;      //   serialisierter Kopf = Worte [0..SV_N) — Pends (11..14) sind Laufzeit
 SV_SLS0  = 48;      //   Slider-Spiegel (16 W) fuer Flankenerkennung
 GH_END   = 211296;  // erste freie Adresse der Engine; Rest Reserve
@@ -3962,7 +3967,7 @@ GSPB_PSW = 84800;   // Worte je Anwender-Preset: [0] Layoutversion 1, [1..11] Zu
                     // [32..84511] Pattern-Bank GH_PAT (84480), [84512..84799] Scene-Bank (288)
 
 GS_STRIDE = 5280;   // Bytes/Worte je Pattern (siehe Speicherkarte)
-strcpy(#tt_ver, "v1.0.0"); // Historie: GS_VER = 500;       // v0.5.0 als Ganzzahl — EINE Quelle fuer Front-Anzeige (@version pflegt der Kopf)
+strcpy(#tt_ver, "v1.0.1"); // Historie: GS_VER = 500;       // v0.5.0 als Ganzzahl — EINE Quelle fuer Front-Anzeige (@version pflegt der Kopf)
 GS_TSTR   = 328;    // Worte je Track (8 Kopf + 64 x 5)
 QSZ = 8;  QCAP = 2048;
 GS_M = 2147483647;  // Lehmer-Modul 2^31-1 (hashn-Muster nach Kick)
@@ -3971,7 +3976,17 @@ GS_NONE = 0 - 1000000000000000;  // v0.2.1 (F3): "kein Sub-On geplant" (TR_LAST)
 
 // ==================== Basis-Helfer (strikt Callee vor Caller, Falle 13) ======
 function gs_ir(x) ( floor(x + 0.5); );                       // round half up
-function gs_cl(x, a, b) ( min(b, max(a, x)); );              // clamp, 2-fach min/max
+function gs_cl(x, a, b) ( min(b, max(a, x)); );
+function gs_noteForTrack(t) (
+  GH_STV[SV_GM] ? (
+    // Roles T01..T16: kick, snare, clap, closed/open hats, low/mid tom,
+    // ride, shaker, percussion, FX and five auxiliary drum notes.
+    t == 0 ? 36 : t == 1 ? 38 : t == 2 ? 39 : t == 3 ? 42
+    : t == 4 ? 46 : t == 5 ? 41 : t == 6 ? 45 : t == 7 ? 51
+    : t == 8 ? 70 : t == 9 ? 63 : t == 10 ? 56 : t == 11 ? 37
+    : t == 12 ? 40 : t == 13 ? 48 : t == 14 ? 49 : 54;
+  ) : gs_cl(floor(GH_STV[SV_ROOT]), 0, 112) + t;
+);              // clamp, 2-fach min/max
 // v0.7.0 STEP-PITCH: das ST_REPS-Wort traegt Reps (untere 4 Bit-Stellen, Wert mod 16) und Pitch (floor(w/16), Halbtoene). Altwerte 1..8 -> Pitch 0.
 function gs_stRps(w) ( w = floor(w); w - 16*floor(w/16); );                       // 0..15, Aufrufer klemmt 1..8
 function gs_stPit(w) ( gs_cl(floor(floor(w)/16), 0 - 24, 24); );                   // -24..+24 Halbtoene
@@ -4391,7 +4406,7 @@ function gs_fireTick(trk) local(tr, tp, tk, sb, ln, ph, dph, mu, stp, tick, tG, 
       // v0.4.1 (FIX-5, M5-11): ROOT vor dem Pad-Offset klemmen — Blob-/gmem-
       // Werte jenseits des Slider-Max (112) duerfen die 16er-Pad-Map nicht
       // ueber Note 127 schieben (Overlap/Duplikate). Gespeichert bleibt er.
-      nt = gs_cl(gs_cl(floor(GH_STV[SV_ROOT]), 0, 112) + trk, 0, 127);
+      nt = gs_noteForTrack(trk);
       // v0.7.0 STEP-PITCH: Spurnote + Halbtonversatz des Steps (0..127 geklemmt); On, alle Ratchet-Subs, Off und AT_NOTE tragen DIESELBE Note
       // (Retrig/Mute/Panic schliessen ueber AT_NOTE bzw. die im Queue-Eintrag gemerkte Note). Pitch 0 = nt unveraendert (alt).
       nt = gs_cl(nt + gs_stPit(sb[ST_REPS]), 0, 127);
@@ -4569,11 +4584,12 @@ function gs_pushToSliders() local(tk, m) (
   tk = GH_PAT + gs_cl(floor(GH_STV[SV_PAT]), 0, 15)*GS_STRIDE;
   slider12 = tk[PK_SWING];     slider13 = tk[PK_GRID];
   slider14 = GH_STV[SV_SEED];  slider15 = GH_STV[SV_TMODE];
-  sliderchange(32766);   // Bits 1..14 = Slider 2..15
+  slider22 = GH_STV[SV_GM];
+  sliderchange(32766 | (1 << 21));   // Sliders 2..15, 22
   m = GH_STV + SV_SLS0;
   m[0]=slider2; m[1]=slider3; m[2]=slider4; m[3]=slider5; m[4]=slider6; m[5]=slider7;
   m[6]=slider8; m[7]=slider9; m[8]=slider10; m[9]=slider11; m[10]=slider12; m[11]=slider13;
-  m[12]=slider14; m[13]=slider15;
+  m[12]=slider14; m[13]=slider15; m[14]=slider22;
 );
 
 // TRACK SEL-Wechsel laedt LEN/MUTE des neuen Tracks in die Slider (Rueckweg).
@@ -4758,6 +4774,10 @@ function gs_readSliders() local(mr, v, pb, tk) (
     gs_panicS(absPos); mr[7] = v; GH_STV[SV_ROOT] = gs_cl(v, 0, 112);
     gs_initTracks(absPos); gs_resetLast(absPos);
   );
+  v = slider22 >= 0.5; v != mr[14] ? (
+    gs_panicS(absPos); mr[14] = v; GH_STV[SV_GM] = v;
+    gs_initTracks(absPos); gs_resetLast(absPos);
+  );
   v = floor(slider10 + 0.5); v != mr[8]  ? ( mr[8] = v; GH_STV[SV_VARV] = gs_cl(v, 0, 127); );
   v = floor(slider11 + 0.5); v != mr[9]  ? ( mr[9] = v; GH_STV[SV_VARS] = gs_cl(v, 0, 500); );
   v = floor(slider12 + 0.5); v != mr[10] ? (
@@ -4856,6 +4876,7 @@ function gs_defaults() local(p, t, s, pb, tk, sb) (
   );
   // Zustand = Slider-Vorgaben
   GH_STV[SV_PLAY] = 1; GH_STV[SV_PAT] = 0; GH_STV[SV_SCENE] = 0; GH_STV[SV_TSEL] = 0;
+  GH_STV[SV_GM] = 1;
   GH_STV[SV_CH] = 0; GH_STV[SV_ROOT] = 36; GH_STV[SV_VARV] = 0; GH_STV[SV_VARS] = 0;
   GH_STV[SV_TMODE] = 0; GH_STV[SV_SEED] = 12345; GH_STV[SV_MUTEM] = 0;
   GH_STV[SV_PENDP] = -1; GH_STV[SV_PENDPT] = 0; GH_STV[SV_PENDS] = -1; GH_STV[SV_PENDST] = 0;
@@ -4870,6 +4891,7 @@ function gspbCapture() (
   memset(tt_pb_buf, 0, GSPB_PSW);
   tt_pb_buf[0] = 1;
   memcpy(tt_pb_buf + 1, GH_STV, SV_N);
+  tt_pb_buf[12] = GH_STV[SV_GM];  // reserved, zero in v1.0.0 user presets
   memcpy(tt_pb_buf + 32, GH_PAT, 84480);
   memcpy(tt_pb_buf + 84512, GH_SCENE, 288);
 );
@@ -4900,6 +4922,7 @@ function gspbApply() local() (
     // unter die Load-Position).
     gs_applyPrologue(absPos);
     memcpy(GH_STV, tt_pb_buf + 1, SV_N);
+    GH_STV[SV_GM] = tt_pb_buf[12] == 1;
     memcpy(GH_PAT, tt_pb_buf + 32, 84480);
     memcpy(GH_SCENE, tt_pb_buf + 84512, 288);
     gs_fin(GH_STV, SV_N); gs_fin(GH_PAT, 84480); gs_fin(GH_SCENE, 288);   // 15.11.2026 (Review Astra F1)
@@ -4918,7 +4941,7 @@ function gspbApply() local() (
 // Jedes Preset = ganzer musikalischer Zustand: zehn Patterns mit festem Aufbau (Scene n = Pattern n):
 // 1 KICK, 2 KICK+HATS, 3 KICK+CLAP, 4 CORE, 5 MAIN (Startpattern), 6 STRIP, 7 ROLLS, 8 BREAK, 9 DROP, 10 FILL;
 // Quelle und Regeln: gs_buildup.py. SV = Defaults + Startpattern/-scene.
-// Pad-Map (Note = ROOT 36 + Track): T00 Kick, T01 Snare, T02 Clap/Rim, T03 CHat,
+// Track roles (mapped by gs_noteForTrack): T00 Kick, T01 Snare, T02 Clap/Rim, T03 CHat,
 // T04 OHat, T05 LTom, T06 MTom, T07 Ride/Cym, T08 Shaker/Tick, T09 Perc, T10 Stab/FX.
 GS_NFAC = 30;
 function gfac_hex(c) ( c <= 57 ? c - 48 : c - 87; );   // '0'..'9','a'..'f' -> 0..15 (Generator schreibt lower-hex)
@@ -9946,7 +9969,7 @@ function gslp_apply(i, t) local(tk, ln, s, sb) (
 // gspbFacDef (generierter __GSFAC__-Block oben, Quelle gs_factory_gen.py).
 // Slot > 0 beginnt auf Defaults (INIT: Scenes=Identitaet, Kopf=Defaults,
 // Pattern-Bank leer) und ueberschreibt nur die eigenen Felder.
-function gspbFactory(i) local(k0, k1, k2, k3, k4) (
+function gspbFactory(i) local(k0, k1, k2, k3, k4, k5) (
   i >= 0 && i < GS_NFAC ? (
     // v0.4.1 (FIX-4, M5-05): Werks-Grooves (Slot 1..29, GS_NFAC-1) erhalten Routing/
     // Historie: Werks-Grooves (Slot 1..15) erhalten Routing/
@@ -9954,7 +9977,7 @@ function gspbFactory(i) local(k0, k1, k2, k3, k4) (
     // Slot 0 = INIT bleibt ein Voll-Reset.
     i > 0 ? (
       k0 = GH_STV[SV_CH];   k1 = GH_STV[SV_ROOT]; k2 = GH_STV[SV_TMODE];
-      k3 = GH_STV[SV_PLAY]; k4 = GH_STV[SV_TSEL];
+      k3 = GH_STV[SV_PLAY]; k4 = GH_STV[SV_TSEL]; k5 = GH_STV[SV_GM];
     ) : 0;
     // v0.4.1 (FIX-1): Prolog zuerst — Panic + Drain senden das All-Off noch
     // in diesem Block; kein qN-Reset mehr (verwarf Panic UND Thru).
@@ -9964,7 +9987,7 @@ function gspbFactory(i) local(k0, k1, k2, k3, k4) (
     i > 0 ? (
       gspbFacDef(i, 1);                           // Groove-Schicht
       GH_STV[SV_CH] = k0; GH_STV[SV_ROOT] = k1; GH_STV[SV_TMODE] = k2;
-      GH_STV[SV_PLAY] = k3; GH_STV[SV_TSEL] = k4; // FIX-4: Routing/Transport zurueck
+      GH_STV[SV_PLAY] = k3; GH_STV[SV_TSEL] = k4; GH_STV[SV_GM] = k5; // FIX-4: Routing/Transport zurueck
       gs_pushToSliders();                         // Slider-Spiegel
     ) : 0;
     memset(GH_ACT, 0, 16*8);
@@ -9988,6 +10011,7 @@ function gspbSumPS() local(i, s) (
 );
 function gspbSumSV(s) local(i) (
   i = 0;
+  s += GH_STV[SV_GM]*17;
   loop(SV_N,
     // 10.12.2026 (Review R3, Devin GS-D01): SV_MUTEM ist abgeleiteter Zustand der aktiven Scene (nur gs_applyScene schreibt ihn),
     // Scene-Navigation setzte sonst den Preset-Stern. Historie: ohne SV_MUTEM
@@ -10329,7 +10353,7 @@ function gsu_row(vi) local(t, y, tk, mu, mo, tsl, ln, pho, phn, s, i, sb, cx0, v
   gfx_setfont(4);
   mu ? colDim(0.8) : ( tsl ? colAcid(1) : colInk(0.95); );
   xstr(GTX + 6, y + 3, #gs_t);
-  gsu_note(floor(GH_STV[SV_ROOT]) + t);
+  gsu_note(gs_noteForTrack(t));
   gfx_setfont(5); colDim(0.85); xstr(GTX + 6, y + 15, #gs_ns);
   // Review 14.10.2026 (Kit 7, zcode G1): ueber tt_slset wie der Mute-Weg (Maske 2^(n-1), kein Undo-Punkt beim Klick auf die schon gewaehlte Spur).
   // Historie: uiClick && inBox(GTX, y, 38, GRH - 1) ? ( slider5 = t; slider_automate(slider5); ) : 0;
@@ -10582,7 +10606,7 @@ function gsu_max() local(t, tk, ln, mo, mu, tsl, nv, pho, phn, i, s, cx0, sb, vl
   // ---- Kopf ----
   y0 = 107;
   gfx_setfont(4); mu ? colDim(0.8) : colAcid(1);
-  gsu_note(floor(GH_STV[SV_ROOT]) + t);
+  gsu_note(gs_noteForTrack(t));
   sprintf(#gs_t, "T%02d %s", t + 1, #gs_ns); xstr(GTX + 4, y0 + 3, #gs_t);
   gfx_setfont(5);
   btn(68, y0, 20, 18, 0, "<") ? gsu_rot(t, 0 - 1) : 0;
@@ -11016,7 +11040,7 @@ expBeat = beat_position + b_blkBeats;
 testId > 0 ? ( gmem[testId*65536 + 30030] = absPos; );
 
 // ==================== Projekt-/Preset-Zustand ===============================
-// Blob 'GHST' v1 (P17-Konvention: Layoutversion am Kopf). Inhalt: Pattern-Bank
+// GHST layout: v3 adds the note map; v1/v2 retain LINEAR. Inhalt: Pattern-Bank
 // (16 Patterns x 5280 W), Scene-Bank, Zustandskopf SV (Worte 0..15). Alt-/Fremd-
 // Blobs (falsche Magie/Version) laden nichts — die Defaults stehen bleiben.
 @serialize
@@ -11025,14 +11049,15 @@ serRd = (file_avail(0) >= 0);   // Richtung zuerst lesen (Kick-Shaper-Konvention
 // v1 verdoppelte im Default-Zustand (643 KB statt 331 KB je Instanz), weil
 // benachbarte Step-Worte (VEL/GATE/SHIFT/...) nie gleich sind. Lesen: v1
 // (RLE) und v2 (roh) — alte Projekte laden weiter.
-serVer = 2;
+serVer = 3;
 file_var(0, serVer);
+serMap = GH_STV[SV_GM];
 serOk = 1;
 serRd ? (
-  // v0.10.3 (GS-M02): nur die Leser 1 und 2 existieren; #gsmg vorher leeren (0-Byte-Chunk liess altes "GHST" stehen).
+  // v0.10.3 (GS-M02): nur bekannte Versionen lesen; #gsmg vorher leeren (0-Byte-Chunk liess altes "GHST" stehen).
   // Historie: serVer >= 1 && serVer <= 99 ? (
   strcpy(#gsmg, "");
-  serVer >= 1 && serVer <= 2 ? (
+  serVer >= 1 && serVer <= 3 ? (
     file_string(0, #gsmg);
     serOk = (strcmp(#gsmg, "GHST") == 0);
   ) : ( serOk = 0; );
@@ -11044,24 +11069,29 @@ serRd == 0 ? (
   gs_serRaw(GH_PAT, 84480);
   gs_serRaw(GH_SCENE, 288);
   gs_serRaw(GH_STV, SV_N);
+  file_var(0, serMap);
 ) : 0;
 serRd && serOk && serVer == 1 ? (
   // v0.10.3 (GS-M02): abgeschnittener v1-Chunk -> Werks-INIT wie im v2-Zweig (vorher Teilzustand mit serLoaded = 1).
   // Historie: drei gs_serRLE-Aufrufe ohne Pruefung, danach immer serLoaded = 1.
   (gs_serRLE(GH_PAT, 84480) && gs_serRLE(GH_SCENE, 288) && gs_serRLE(GH_STV, SV_N)) ? (
     gs_fin(GH_PAT, 84480); gs_fin(GH_SCENE, 288); gs_fin(GH_STV, SV_N);   // 15.11.2026 (Review Astra F1)
+    GH_STV[SV_GM] = 0;
     serLoaded = 1; gs_sumDirty = 1;
   ) : (
     gs_pbFac = 0;
   );
 ) : 0;
-serRd && serOk && serVer == 2 ? (
+serRd && serOk && (serVer == 2 || serVer == 3) ? (
   // Review zcode 17.10.2026 (P-1): Lesezweig prueft die Wortzahl (file_mem liefert die gelesene Anzahl,
   // gleiches Stromformat wie file_var). Historie: gs_serRaw(GH_PAT, 84480); gs_serRaw(GH_SCENE, 288); gs_serRaw(GH_STV, SV_N);
   // Abgeschnittener Chunk -> Werkszustand (gs_defaults) statt Teilzustand, serLoaded bleibt 0.
   (file_mem(0, GH_PAT, 84480) == 84480 &&
    file_mem(0, GH_SCENE, 288) == 288 &&
-   file_mem(0, GH_STV, SV_N) == SV_N) ? (
+   file_mem(0, GH_STV, SV_N) == SV_N &&
+   (serVer == 2 || file_avail(0) > 0)) ? (
+    serVer == 3 ? file_var(0, serMap);
+    GH_STV[SV_GM] = serVer == 3 && serMap == 1;
     gs_fin(GH_PAT, 84480); gs_fin(GH_SCENE, 288); gs_fin(GH_STV, SV_N);   // 15.11.2026 (Review Astra F1)
     serLoaded = 1; gs_sumDirty = 1;
   ) : (
@@ -11170,10 +11200,10 @@ colDim(1); xstr(20, 44, "POLYMETRIC MIDI SEQUENCER  -  16 TRK X 64 STEPS");
 // Status rechts: RUN-LED + PAT/SCENE/CH/ROOT
 led(486, 21, 4, gsui_run);
 gfx_setfont(5); colDim(1); xstr(496, 16, "RUN");
-gsu_note(floor(GH_STV[SV_ROOT]));
-sprintf(#gs_s, "PAT %02d   SCENE %02d   CH %d   ROOT %s", floor(GH_STV[SV_PAT]) + 1, floor(GH_STV[SV_SCENE]) + 1, floor(GH_STV[SV_CH]) + 1, #gs_ns);
+GH_STV[SV_GM] ? strcpy(#gs_ns, "GM") : gsu_note(floor(GH_STV[SV_ROOT]));
+sprintf(#gs_s, "PAT %02d   SCENE %02d   CH %d   MAP %s", floor(GH_STV[SV_PAT]) + 1, floor(GH_STV[SV_SCENE]) + 1, floor(GH_STV[SV_CH]) + 1, #gs_ns);
 gfx_setfont(4); colInk(0.92); xstr(534, 16, #gs_s);
-tipAt(478, 8, 410, 30, "STATUS - RUN = sequencer gate + clock; PAT/SCENE = active; CH/ROOT = MIDI out");
+tipAt(478, 8, 410, 30, "STATUS - RUN = sequencer gate + clock; PAT/SCENE = active; CH/MAP = MIDI out");
 
 // Zeile 2: UNDO + TIPS + PRESET-Beschriftung (Leiste/OPTIONS ganz unten)
 undCnt > 0 ? sprintf(#gs_s2, "UNDO (%d)", undCnt) : strcpy(#gs_s2, "UNDO");
@@ -11454,7 +11484,9 @@ gs_nv = knob2st(626, 818, 640, 14, slider9, 0, 112, 36, 1);
 gs_nv = floor(gs_nv + 0.5);
 gs_nv != slider9 ? ( tt_slset(9, gs_nv); ) : 0;
 gsu_klab(818, 640, 14, "ROOT"); gsu_note(floor(slider9)); gsu_kval(818, 640, 14, #gs_ns);
-tipAt(788, 606, 60, 70, "ROOT - note of track 1 (each track = root + track; 36 = Drum-Clutch pad 1)");
+tipAt(788, 606, 60, 70, "ROOT - first note in LINEAR mode (ignored in GM)");
+btn(777, 661, 82, 17, slider22 >= 0.5, slider22 >= 0.5 ? "MAP: GM" : "MAP: LINEAR") ? tt_slset(22, slider22 < 0.5) : 0;
+tipAt(777, 661, 82, 17, "MIDI note map: GM drums or legacy consecutive notes. Set CH 1 for DrumClutch KIT, CH 10 for GM devices.");
 
 // ==================== Tooltip + Frame-Ende ====================================
 // Historie: direkter Tooltip-Zeichner ohne Verweilzeit; jetzt Standardweg des Kits.
@@ -11475,7 +11507,7 @@ gsui_lp > 0 ? (
   gfx_set(0.040, 0.046, 0.040, 1); xrect(gp_x, gp_y, gp_w, gp_h);
   colBorder(); gsu_frame(gp_x, gp_y, gp_w, gp_h);
   colAcid(0.85); xrect(gp_x, gp_y, 3, gp_h);
-  gsu_note(floor(GH_STV[SV_ROOT]) + gsui_lpT);
+  gsu_note(gs_noteForTrack(gsui_lpT));
   sprintf(#gs_s, "LANE PATTERN  >  T%02d  %s", gsui_lpT + 1, #gs_ns);
   gfx_setfont(4); colInk(0.95); xstr(gp_x + 12, gp_y + 6, #gs_s);
   gp_c = 0;
