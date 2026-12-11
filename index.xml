@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<index version="1" name="TimTechlor ReaScripts" commit="24b5432dc0a959d038c26955c9d961faa9715501">
+<index version="1" name="TimTechlor ReaScripts" commit="dc5dfab083aa541fb1596f2f84ae1423c559d89a">
   <category name="Drum Tools/TT-DRUMCLUTCH">
     <reapack name="tt-drumclutch.jsfx" type="effect" desc="TT-DRUMCLUTCH Sampler v1.0.0">
       <metadata>
@@ -246,14 +246,14 @@
     </reapack>
   </category>
   <category name="MIDI Tools/TT-GHOSTSEQ">
-    <reapack name="tt-ghostseq.jsfx" type="effect" desc="TT-GHOSTSEQ Step Sequencer v1.0.0 [Tim Techlor]">
+    <reapack name="tt-ghostseq.jsfx" type="effect" desc="TT-GHOSTSEQ Step Sequencer v1.0.1 [Tim Techlor]">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
 \widowctrl\hyphauto
 
 {\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 TT-GHOSTSEQ\par}
-{\pard \ql \f0 \sa180 \li0 \fi0 Polymetric drum step sequencer: 16 tracks x 64 steps x 16 patterns + 16 scenes. Per step: VEL / PITCH / GATE / SHIFT / REPEATS / PROB. Per track: independent LENGTH (polymeter), PHASE, REPEAT GAP and MUTE. Per pattern: PLEN / GRID / SWING. Global: VAR_VEL / VAR_SHIFT (non-destructive seeded variance), MIDI channel, root note (default ch 1 / note 36 = Pad 1 of TT-DRUMCLUTCH). Output is sample-accurate midisend() on the track bus. Front: step grid with 16 track rows x 64 steps, per-row playheads, layer painting, marquee select, undo ring, monitor. Preset bar: 30 factory presets (INIT + 29 grooves, 14 of them techno) + 32 user slots. Factory build-ups: every groove preset carries ten patterns (kick, +hats, +clap, core, main, strip, rolls, break, drop, fill); Scene n plays pattern n. Lane patterns: 39 fixed standard patterns (kick, snare/clap, hats, perc) written into one track.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Polymetric drum step sequencer: 16 tracks x 64 steps x 16 patterns + 16 scenes. Per step: VEL / PITCH / GATE / SHIFT / REPEATS / PROB. Per track: independent LENGTH (polymeter), PHASE, REPEAT GAP and MUTE. Per pattern: PLEN / GRID / SWING. Global: VAR_VEL / VAR_SHIFT (non-destructive seeded variance), MIDI channel, GM/LINEAR map and linear root note. The stock TT-DRUMCLUTCH kit receives on channel 1. Output is sample-accurate midisend() on the track bus. Front: step grid with 16 track rows x 64 steps, per-row playheads, layer painting, marquee select, undo ring, monitor. Preset bar: 30 factory presets (INIT + 29 grooves, 14 of them techno) + 32 user slots. Factory build-ups: every groove preset carries ten patterns (kick, +hats, +clap, core, main, strip, rolls, break, drop, fill); Scene n plays pattern n. Lane patterns: 39 fixed standard patterns (kick, snare/clap, hats, perc) written into one track.\par}
 }
 ]]></description>
         <link rel="website" href="https://timtechlor.de/docs/tt-ghostseq-manual.html">Manual</link>
@@ -290,6 +290,39 @@
         <source file="img/tt-ghostseq/scenes.png">https://github.com/timtechlor/reapack-TimTechlor/raw/16a277bf30b9b51683c6d2ba1a126e4fbfc708da/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/scenes.png</source>
         <source file="img/tt-ghostseq/timing-panel.png">https://github.com/timtechlor/reapack-TimTechlor/raw/16a277bf30b9b51683c6d2ba1a126e4fbfc708da/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/timing-panel.png</source>
         <source file="img/tt-ghostseq/undo.png">https://github.com/timtechlor/reapack-TimTechlor/raw/16a277bf30b9b51683c6d2ba1a126e4fbfc708da/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/undo.png</source>
+      </version>
+      <version name="1.0.1" author="TimTechlor" time="2026-12-11T11:31:57Z">
+        <changelog><![CDATA[1.0.0 - First public release (10.12.2026).
+  - FIX: an undo on another pattern keeps a pattern change that is armed for the next boundary.
+  - FIX: a later pattern or scene selection replaces an armed one of the other kind (the last selection wins).
+  - FIX: a pattern or scene change armed for the next boundary now also fires when the transport loops or jumps back.
+  - FIX: GRID and SWING changes from the front reach the engine in one step.
+  - FIX: starting or jumping to a position that falls between two samples (e.g. 128 BPM at 44.1 kHz) no longer skips the step on the one.
+  - FIX: after a tempo change, a pattern or scene change lands on the host grid again (before, up to half a step off).
+  - FIX: GROOVE FILE loads MIDI files again (every file was rejected as "no MIDI file").
+  - CHANGE: wider track column: larger M / MX / < > buttons, LEN and PH faders with labels and their values.]]></changelog>
+        <source>https://github.com/timtechlor/reapack-TimTechlor/raw/dc5dfab083aa541fb1596f2f84ae1423c559d89a/MIDI%20Tools/TT-GHOSTSEQ/tt-ghostseq.jsfx</source>
+        <source type="data" file="TimTechlor/Grooves/Human 16th (ppq 96).mid">https://github.com/timtechlor/reapack-TimTechlor/raw/dc5dfab083aa541fb1596f2f84ae1423c559d89a/MIDI%20Tools/TT-GHOSTSEQ/grooves/Human%2016th%20(ppq%2096).mid</source>
+        <source type="data" file="TimTechlor/Grooves/Shuffle 16th 58pct.mid">https://github.com/timtechlor/reapack-TimTechlor/raw/dc5dfab083aa541fb1596f2f84ae1423c559d89a/MIDI%20Tools/TT-GHOSTSEQ/grooves/Shuffle%2016th%2058pct.mid</source>
+        <source type="data" file="TimTechlor/Grooves/Straight 16th.mid">https://github.com/timtechlor/reapack-TimTechlor/raw/dc5dfab083aa541fb1596f2f84ae1423c559d89a/MIDI%20Tools/TT-GHOSTSEQ/grooves/Straight%2016th.mid</source>
+        <source type="data" file="TimTechlor/Grooves/Swing Hats 2 bars.mid">https://github.com/timtechlor/reapack-TimTechlor/raw/dc5dfab083aa541fb1596f2f84ae1423c559d89a/MIDI%20Tools/TT-GHOSTSEQ/grooves/Swing%20Hats%202%20bars.mid</source>
+        <source type="data" file="TimTechlor/Grooves/Triplet 8th.mid">https://github.com/timtechlor/reapack-TimTechlor/raw/dc5dfab083aa541fb1596f2f84ae1423c559d89a/MIDI%20Tools/TT-GHOSTSEQ/grooves/Triplet%208th.mid</source>
+        <source file="img/tt-ui-options/ghostseq-front.png">https://github.com/timtechlor/reapack-TimTechlor/raw/dc5dfab083aa541fb1596f2f84ae1423c559d89a/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ui-options/ghostseq-front.png</source>
+        <source file="img/tt-ui-options/ghostseq-options.png">https://github.com/timtechlor/reapack-TimTechlor/raw/dc5dfab083aa541fb1596f2f84ae1423c559d89a/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ui-options/ghostseq-options.png</source>
+        <source file="tt-ghostseq-manual.html">https://github.com/timtechlor/reapack-TimTechlor/raw/dc5dfab083aa541fb1596f2f84ae1423c559d89a/MIDI%20Tools/TT-GHOSTSEQ/tt-ghostseq-manual.html</source>
+        <source file="img/og-tt-ghostseq.png">https://github.com/timtechlor/reapack-TimTechlor/raw/dc5dfab083aa541fb1596f2f84ae1423c559d89a/MIDI%20Tools/TT-GHOSTSEQ/img/og-tt-ghostseq.png</source>
+        <source file="img/tt-ghostseq/lane-patterns.png">https://github.com/timtechlor/reapack-TimTechlor/raw/dc5dfab083aa541fb1596f2f84ae1423c559d89a/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/lane-patterns.png</source>
+        <source file="img/tt-ghostseq/lane-maximized.png">https://github.com/timtechlor/reapack-TimTechlor/raw/dc5dfab083aa541fb1596f2f84ae1423c559d89a/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/lane-maximized.png</source>
+        <source file="img/tt-ghostseq/grid-overview.png">https://github.com/timtechlor/reapack-TimTechlor/raw/dc5dfab083aa541fb1596f2f84ae1423c559d89a/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/grid-overview.png</source>
+        <source file="img/tt-ghostseq/cell-hover.png">https://github.com/timtechlor/reapack-TimTechlor/raw/dc5dfab083aa541fb1596f2f84ae1423c559d89a/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/cell-hover.png</source>
+        <source file="img/tt-ghostseq/polymeter-tracks.png">https://github.com/timtechlor/reapack-TimTechlor/raw/dc5dfab083aa541fb1596f2f84ae1423c559d89a/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/polymeter-tracks.png</source>
+        <source file="img/tt-ghostseq/preset-confirm.png">https://github.com/timtechlor/reapack-TimTechlor/raw/dc5dfab083aa541fb1596f2f84ae1423c559d89a/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/preset-confirm.png</source>
+        <source file="img/tt-ghostseq/preset-bar-open.png">https://github.com/timtechlor/reapack-TimTechlor/raw/dc5dfab083aa541fb1596f2f84ae1423c559d89a/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/preset-bar-open.png</source>
+        <source file="img/tt-ghostseq/layer-toolbar.png">https://github.com/timtechlor/reapack-TimTechlor/raw/dc5dfab083aa541fb1596f2f84ae1423c559d89a/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/layer-toolbar.png</source>
+        <source file="img/tt-ghostseq/midi-io.png">https://github.com/timtechlor/reapack-TimTechlor/raw/dc5dfab083aa541fb1596f2f84ae1423c559d89a/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/midi-io.png</source>
+        <source file="img/tt-ghostseq/scenes.png">https://github.com/timtechlor/reapack-TimTechlor/raw/dc5dfab083aa541fb1596f2f84ae1423c559d89a/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/scenes.png</source>
+        <source file="img/tt-ghostseq/timing-panel.png">https://github.com/timtechlor/reapack-TimTechlor/raw/dc5dfab083aa541fb1596f2f84ae1423c559d89a/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/timing-panel.png</source>
+        <source file="img/tt-ghostseq/undo.png">https://github.com/timtechlor/reapack-TimTechlor/raw/dc5dfab083aa541fb1596f2f84ae1423c559d89a/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/undo.png</source>
       </version>
     </reapack>
   </category>
