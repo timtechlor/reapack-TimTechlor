@@ -7,7 +7,7 @@
 <meta name="description" content="Reference manual for TT-GHOSTSEQ, a free 16-track polymetric MIDI step sequencer JSFX for REAPER: six per-step layers (VEL, PITCH, GATE, SHIFT, PROB, REPS), independent track lengths 1..64, 16 patterns, 16 scenes with mute masks, sample-accurate timing, swing, non-destructive variance, factory groove library and 20-step undo.">
 <meta name="tt-doc-name" content="TT-GHOSTSEQ">
 <meta name="tt-doc-version" content="1.0.1">
-<meta name="tt-doc-date" content="2026-12-10">
+<meta name="tt-doc-date" content="2026-12-12">
 <link rel="canonical" href="https://timtechlor.de/docs/tt-ghostseq-manual.html">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="author" content="Tim Techlor">
@@ -26,7 +26,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="TT-GHOSTSEQ — User Manual">
-<meta property="article:modified_time" content="2026-12-10">
+<meta property="article:modified_time" content="2026-12-12">
 <meta property="article:author" content="Tim Techlor">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="TT-GHOSTSEQ Manual – Polymetric MIDI Step Sequencer for REAPER">
@@ -45,8 +45,8 @@
    "description": "Reference manual for TT-GHOSTSEQ, a free 16-track polymetric MIDI step sequencer JSFX for REAPER: six per-step layers (VEL, PITCH, GATE, SHIFT, PROB, REPS), independent track lengths 1..64, 16 patterns, 16 scenes with mute masks, sample-accurate timing, swing, non-destructive variance, factory groove library and 20-step undo.",
    "url": "https://timtechlor.de/docs/tt-ghostseq-manual.html",
    "mainEntityOfPage": "https://timtechlor.de/docs/tt-ghostseq-manual.html",
-   "datePublished": "2026-12-10",
-   "dateModified": "2026-12-10",
+   "datePublished": "2026-12-12",
+   "dateModified": "2026-12-12",
    "inLanguage": "en",
    "image": "https://timtechlor.de/docs/img/og-tt-ghostseq.png",
    "author": { "@id": "https://timtechlor.de/#artist" },
@@ -570,7 +570,7 @@ monitoring and global groove parameters.</p>
 <section class="ch">
 <h2 id="install"><span class="num">02</span><span class="t">Install &amp; signal flow</span></h2>
 <div class="chb">
-<figure class="shot"><img src="img/tt-ghostseq/midi-io.png" alt="TT-GHOSTSEQ MIDI output controls: CH and ROOT knobs (channel 1, root C2)" width="204" height="105"><figcaption><span class="tag">MIDI OUT</span><b>Sample-accurate notes.</b> The sequencer emits its notes with midisend() directly on the track bus - sample-accurate onsets, per-note Note-Offs and CC123 panics on pattern switches. CH selects the output channel. MAP selects GM drum notes or legacy LINEAR notes; ROOT applies only in LINEAR.</figcaption></figure>
+<figure class="shot"><img src="img/tt-ghostseq/midi-io.png" alt="TT-GHOSTSEQ MIDI output controls: CH and ROOT knobs (channel 1, root C2)" width="204" height="105"><figcaption><span class="tag">MIDI OUT</span><b>Sample-accurate notes.</b> The sequencer emits its notes with midisend() directly on the track bus - sample-accurate onsets, per-note Note-Offs and CC123 panics on pattern switches. CH picks the output channel (1..16), ROOT the pitch of track 1 (each track = ROOT + track; ROOT 36 = TT-DRUMCLUTCH pad 1). ROOT is clamped to 112 so the 16 pads can never exceed note 127.</figcaption></figure>
 <p>TT-GHOSTSEQ installs through the TimTechlor ReaPack repository. As a native JSFX
 plug-in, it consists of a single self-contained script with no external DLLs,
 sample archives, or license managers. Once synchronized in ReaPack, it is immediately
@@ -599,34 +599,35 @@ receives these notes and triggers its voices accordingly:</p>
                   ▼
          [Stereo Audio Output]</code></pre>
 
-<p>New instances and <b class="ctl">INIT</b> use <b class="ctl">MAP: GM</b>. The table uses
-General MIDI drum note numbers in the sequencer's track order. Older project states and user
-presets keep their original consecutive notes in <b class="ctl">MAP: LINEAR</b>. Press the MAP button
-in PATTERN / GLOBAL to switch. A factory groove preserves the selected mapping. Projects saved with 1.0.1 should not be reopened in 1.0.0, which cannot read the new state format.</p>
+<p>By default, tracks <code>T01</code> to <code>T16</code> trigger fixed General MIDI drum notes (<b>MAP: GM</b>, the default for new instances). The <b class="ctl">MAP</b> button in the
+PATTERN / GLOBAL panel switches to <b class="ctl">LINEAR</b>: the tracks then play consecutive notes starting at <b class="ctl">ROOT</b>
+(default 36, so T01 to T16 send notes 36 to 51, Pad 1 to 16 of TT-DRUMCLUTCH). Projects and user presets saved
+with version 1.0.0 stay on LINEAR. Loading a factory groove keeps the current map; INIT returns to GM.</p>
+
 <div class="tbl"><table>
-  <tr><th>Track</th><th>GM note</th><th>LINEAR (ROOT 36)</th><th>GM sound</th></tr>
-  <tr><td>T01</td><td>36</td><td>36</td><td>Kick</td></tr>
-  <tr><td>T02</td><td>38</td><td>37</td><td>Acoustic snare</td></tr>
-  <tr><td>T03</td><td>39</td><td>38</td><td>Hand clap</td></tr>
-  <tr><td>T04</td><td>42</td><td>39</td><td>Closed hi-hat</td></tr>
-  <tr><td>T05</td><td>46</td><td>40</td><td>Open hi-hat</td></tr>
-  <tr><td>T06</td><td>41</td><td>41</td><td>Low floor tom</td></tr>
-  <tr><td>T07</td><td>45</td><td>42</td><td>Low-mid tom</td></tr>
-  <tr><td>T08</td><td>51</td><td>43</td><td>Ride cymbal 1</td></tr>
-  <tr><td>T09</td><td>70</td><td>44</td><td>Maracas (shaker lane)</td></tr>
-  <tr><td>T10</td><td>63</td><td>45</td><td>Open hi conga (percussion lane)</td></tr>
-  <tr><td>T11</td><td>56</td><td>46</td><td>Cowbell (FX lane in factory patterns)</td></tr>
-  <tr><td>T12</td><td>37</td><td>47</td><td>Side stick</td></tr>
-  <tr><td>T13</td><td>40</td><td>48</td><td>Electric snare</td></tr>
-  <tr><td>T14</td><td>48</td><td>49</td><td>Hi-mid tom</td></tr>
-  <tr><td>T15</td><td>49</td><td>50</td><td>Crash cymbal 1</td></tr>
-  <tr><td>T16</td><td>54</td><td>51</td><td>Tambourine</td></tr>
+  <tr><th>Track</th><th>GM note (default)</th><th>LINEAR note (ROOT 36)</th><th>Role in the factory presets</th><th>TT-DRUMCLUTCH pad (LINEAR)</th></tr>
+  <tr><td><code>T01</code></td><td>36 (C2)</td><td>36 (C2)</td><td>Kick</td><td>Pad 01</td></tr>
+  <tr><td><code>T02</code></td><td>38 (D2)</td><td>37 (C#2)</td><td>Snare</td><td>Pad 02</td></tr>
+  <tr><td><code>T03</code></td><td>39 (D#2)</td><td>38 (D2)</td><td>Clap / rim</td><td>Pad 03</td></tr>
+  <tr><td><code>T04</code></td><td>42 (F#2)</td><td>39 (D#2)</td><td>Closed hat</td><td>Pad 04</td></tr>
+  <tr><td><code>T05</code></td><td>46 (A#2)</td><td>40 (E2)</td><td>Open hat</td><td>Pad 05</td></tr>
+  <tr><td><code>T06</code></td><td>41 (F2)</td><td>41 (F2)</td><td>Tom</td><td>Pad 06</td></tr>
+  <tr><td><code>T07</code></td><td>45 (A2)</td><td>42 (F#2)</td><td>Tom</td><td>Pad 07</td></tr>
+  <tr><td><code>T08</code></td><td>51 (D#3)</td><td>43 (G2)</td><td>Ride / cymbal</td><td>Pad 08</td></tr>
+  <tr><td><code>T09</code></td><td>70 (A#4)</td><td>44 (G#2)</td><td>Shaker</td><td>Pad 09</td></tr>
+  <tr><td><code>T10</code></td><td>63 (D#4)</td><td>45 (A2)</td><td>Percussion</td><td>Pad 10</td></tr>
+  <tr><td><code>T11</code></td><td>56 (G#3)</td><td>46 (A#2)</td><td>Stab / rumble / FX</td><td>Pad 11</td></tr>
+  <tr><td><code>T12</code></td><td>37 (C#2)</td><td>47 (B2)</td><td>free</td><td>Pad 12</td></tr>
+  <tr><td><code>T13</code></td><td>40 (E2)</td><td>48 (C3)</td><td>free</td><td>Pad 13</td></tr>
+  <tr><td><code>T14</code></td><td>48 (C3)</td><td>49 (C#3)</td><td>free</td><td>Pad 14</td></tr>
+  <tr><td><code>T15</code></td><td>49 (C#3)</td><td>50 (D3)</td><td>free</td><td>Pad 15</td></tr>
+  <tr><td><code>T16</code></td><td>54 (F#3)</td><td>51 (D#3)</td><td>free</td><td>Pad 16</td></tr>
 </table></div>
 
-<p>In LINEAR mode, you can adjust the <b class="ctl">ROOT</b> knob (range 0..112) in the PATTERN / GLOBAL panel
-to transpose all 16 tracks simultaneously. It is clamped at 112 so that track 16
+<p>You can adjust the <b class="ctl">ROOT</b> knob (range 0..112) in the PATTERN / GLOBAL panel
+to transpose all 16 tracks simultaneously in LINEAR mode (ROOT is ignored in GM mode). It is clamped at 112 so that track 16
 (112 + 15 = 127) never exceeds the maximum valid MIDI note number. The output
-channel is determined by the <b class="ctl">CH</b> knob (1 through 16). Use channel 1 for TT-DRUMCLUTCH KIT mode (the default), or channel 10 for a General MIDI drum instrument.</p>
+channel is determined by the <b class="ctl">CH</b> knob (channels 1..16, default channel 1).</p>
 
 <div class="box" data-k="MIDI Pass-Through">Incoming MIDI messages arriving at
 TT-GHOSTSEQ's input (CC automation, pitch bend, mod wheel, or manually played
@@ -648,7 +649,7 @@ sequenced drum groove on the same track.</div>
       and the per-track playheads start sweeping across the grid.</li>
   <li>Look at track <b class="ctl">T01</b> (Kick): step cells 1, 5, 9, and 13 are already lit, the INIT state
       plays a classic four-on-the-floor kick. Click an empty cell to add a step, click a lit cell to clear it.</li>
-  <li>In PATTERN / GLOBAL, check <b class="ctl">MAP: GM</b> and <b class="ctl">CH 1</b> for the stock TT-DRUMCLUTCH kit. Then choose <b class="ctl">4FLOOR TIGHT</b> from the preset dropdown.
+  <li>Open the preset dropdown in the header and choose <b class="ctl">4FLOOR TIGHT</b>.
       The entire 16-track pattern populates instantly with hats, snare, percussion,
       and dynamic velocity accents.</li>
   <li>Switch the active <b class="ctl">LAYER</b> in the upper toolbar to <b class="ctl">PROB</b>. Click and
@@ -662,7 +663,7 @@ its own. If you see the playhead moving and the <b class="ctl">MIDI MONITOR</b> 
 notes but hear nothing, check that an instrument is loaded <em>after</em>
 TT-GHOSTSEQ in the FX chain, that the instrument is set to receive on the same
 channel as TT-GHOSTSEQ (knob <b class="ctl">CH</b>, default 1), and that the instrument's pads
-or voices match the pitches shown for each lane. Check MAP and CH first; ROOT only applies in LINEAR.</div>
+or voices match the pitches assigned to the tracks (note map <b class="ctl">GM</b> or <b class="ctl">LINEAR</b>, knob <b class="ctl">ROOT</b>, default 36 in LINEAR mode).</div>
 
 </div>
 </section>
@@ -785,7 +786,7 @@ on the left gives you direct, instantaneous control over each track:</p>
 <ul>
   <li><b>Track Label &amp; Note Name:</b> Displays the track number (<code>01</code>..<code>16</code>)
       and its resolved MIDI note name (e.g. <code>C2</code>, <code>D#2</code>) based
-      on <b class="ctl">MAP</b> and, in LINEAR mode, <b class="ctl">ROOT</b>. Clicking the label selects the track.</li>
+      on the global <b class="ctl">ROOT</b> setting. Clicking the label selects the track.</li>
   <li><b>Mute Button (<code>M</code>):</b> Toggles track muting. When clicked,
       an immediate note-off is issued for any voice currently sounding on that track,
       and subsequent triggers are suppressed.</li>
@@ -935,7 +936,7 @@ action instead of a hard cut.</p>
 <section class="ch">
 <h2 id="timing"><span class="num">08</span><span class="t">Grid, swing &amp; variation</span></h2>
 <div class="chb">
-<figure class="shot"><img src="img/tt-ghostseq/timing-panel.png" alt="TT-GHOSTSEQ PATTERN / GLOBAL panel: GRID combo (1/16), PLEN, SWING, VAR VEL, VAR SFT knobs plus CH and ROOT for the MIDI output" width="717" height="133"><figcaption><span class="tag">TIMING & MIDI</span><b>Grid, swing, variation, output.</b> GRID sets the step resolution (1/4..1/32 plus triplets, per pattern). PLEN quantizes armed pattern/scene changes to the playing pattern's length (minimum four quarter-note beats). SWING delays odd ticks. VAR VEL / VAR SFT add seeded, non-destructive velocity and microtiming spread. CH selects the output channel, MAP selects GM or LINEAR, and ROOT sets the first note in LINEAR mode.</figcaption></figure>
+<figure class="shot"><img src="img/tt-ghostseq/timing-panel.png" alt="TT-GHOSTSEQ PATTERN / GLOBAL panel: GRID combo (1/16), PLEN, SWING, VAR VEL, VAR SFT knobs plus CH and ROOT for the MIDI output" width="717" height="133"><figcaption><span class="tag">TIMING & MIDI</span><b>Grid, swing, variation, output.</b> GRID sets the step resolution (1/4..1/32 plus triplets, per pattern). PLEN quantizes armed pattern/scene changes to the playing pattern's length (minimum four quarter-note beats). SWING delays odd ticks. VAR VEL / VAR SFT add seeded, non-destructive velocity and microtiming spread. CH and ROOT address the sample-accurate MIDI output (ROOT 36 = TT-DRUMCLUTCH pad 1).</figcaption></figure>
 <p><b>Knobs and faders:</b> drag to change a value, hold <b>Shift</b> for fine steps, or use the mouse wheel.
 <b>Double-click</b> or <b>Ctrl+click</b> resets a control to its default (PLEN 16, SWING 0, VAR VEL 0, VAR SFT 0, CH 1,
 ROOT 36, LEN 16, PHASE 0, STR 100).</p>
@@ -1024,7 +1025,7 @@ patterns on beat 3 causes the new pattern to join playback at beat 3. A restart-
 version 4), providing <b>30 factory presets</b> (Slot 0 = INIT, Slots 1..29 =
 Signature Grooves) and <b>32 user memory slots</b>. Each preset captures the
 <b>complete musical state</b> of the sequencer: all 16 patterns (84,480 memory words),
-all 16 scenes, and all pattern/global parameters (CH, MAP, ROOT, SWING, GRID, VAR).</p>
+all 16 scenes, and all pattern/global parameters (CH, ROOT, SWING, GRID, VAR).</p>
 
 <p><b>Load Confirmation Modal:</b> To protect your work during
 intense beat-making sessions, loading a preset when changes have been made (indicated
@@ -1094,7 +1095,7 @@ polymetric phasing, ratchets, and probabilistic ghosting. The table lists the MA
   <tr><td>28</td><td><code>TOP LOOP</code></td><td>Tops only, no kick: hats, ride, shaker, percussion and a clap on beat 4 - to layer over your own kick.</td></tr>
   <tr><td>29</td><td><code>RUMBLE TOOL</code></td><td>Just the kick and a rumble trigger on T11 at every offbeat - a starting point for kick-and-bass work.</td></tr>
 </table></div>
-<p>Presets 16 to 29 are written for techno and its neighbours. They follow the pad map above (T01 kick, T02 snare, T03 clap or rim, T04 closed hat, T05 open hat, T06/T07 toms, T08 ride or cymbal, T09 shaker, T10 percussion, T11 stab, rumble or FX), keep the 1/16 grid and leave CH, MAP, ROOT and the transport as they are. Their build-up patterns follow the order above.</p>
+<p>Presets 16 to 29 are written for techno and its neighbours. They follow the pad map above (T01 kick, T02 snare, T03 clap or rim, T04 closed hat, T05 open hat, T06/T07 toms, T08 ride or cymbal, T09 shaker, T10 percussion, T11 stab, rumble or FX), keep the 1/16 grid and leave CH, ROOT, the note map and the transport as they are. Their build-up patterns follow the order above.</p>
 
 <p><b>User Presets:</b> Click <b class="ctl">SAVE</b> to store the live pattern bank into any
 of the 32 user slots. Use the preset menu to rename, copy or delete a user slot; SAVE opens the name entry. User presets are stored
@@ -1451,7 +1452,7 @@ snapshot.</p>
   <li>Pattern-level timing changes (GRID, SWING, PLEN).</li>
 </ul>
 
-<p><b>Excluded from Undo:</b> Global routing parameters (MIDI CH, MAP, ROOT), live
+<p><b>Excluded from Undo:</b> Global routing parameters (MIDI CH, ROOT), live
 variance controls (VAR VEL, VAR SFT), and preset loading are not stored in the
 pattern undo ring. Loading a preset replaces the entire 16-pattern bank and
 initializes the undo ring.</p>
@@ -1493,7 +1494,7 @@ samplers and envelope generators re-trigger every single hit cleanly without cho
 switch or a preset load closes the old sequencer notes. Muting one track closes
 only that track. A scene change within the same pattern cuts newly muted tracks
 and leaves unchanged tracks ringing; it does not send a global CC123.
-Changing CH, MAP or ROOT also closes the previous route before new notes are generated.
+Changing CH or ROOT also closes the previous route before new notes are generated.
 Note-Offs keep the channel used by their original Note-On.</p>
 <p>Incoming MIDI passes through unchanged. If a keyboard and GHOSTSEQ play the
 same note on the same channel, either source's Note-Off can release that note in
@@ -1528,7 +1529,7 @@ grid are masked, preventing accidental cell edits.</p>
 <h2 id="limits"><span class="num">15</span><span class="t">Known limitations &amp; notes</span></h2>
 <div class="chb">
 <p><b>FREE mode and tempo changes:</b> if the project tempo changes while the sequencer runs in FREE mode, the next
-pattern, scene, GRID, CH, MAP or ROOT change re-aligns the step position once (the bar can be cut short). HOST mode follows
+pattern, scene, GRID, CH or ROOT change re-aligns the step position once (the bar can be cut short). HOST mode follows
 tempo changes on the host grid.</p>
 <p><b>Very short loops:</b> a pattern or scene change waiting for the next PLEN boundary is taken over at a loop jump of
 more than a quarter beat. With a REAPER loop of a sixteenth note or shorter it keeps waiting; stop and start again.</p>
@@ -1569,7 +1570,7 @@ only while <code>FILES</code> is open:</p>
   <tr><td>6</td><td><code>-TRACK LEN</code></td><td>1..64</td><td>Loop length of the currently selected track.</td></tr>
   <tr><td>7</td><td><code>-TRACK MUTE</code></td><td>0..1 {OFF, ON}</td><td>Mute state of the currently selected track.</td></tr>
   <tr><td>8</td><td><code>-MIDI CH</code></td><td>1..16</td><td>MIDI output channel.</td></tr>
-  <tr><td>9</td><td><code>-ROOT NOTE</code></td><td>0..112</td><td>Base pitch of track 1 in LINEAR mode (default 36).</td></tr>
+  <tr><td>9</td><td><code>-ROOT NOTE</code></td><td>0..112</td><td>Base pitch of Track 1 in LINEAR mode (default 36 / C2, Pad 1).</td></tr>
   <tr><td>10</td><td><code>-VAR VEL</code></td><td>0..127</td><td>Global velocity variance amount.</td></tr>
   <tr><td>11</td><td><code>-VAR SHIFT</code></td><td>0..500</td><td>Global timing variance amount (&permil; of a step).</td></tr>
   <tr><td>12</td><td><code>-SWING</code></td><td>0..1000</td><td>Pattern swing amount (0..1000 &permil;).</td></tr>
@@ -1579,6 +1580,7 @@ only while <code>FILES</code> is open:</p>
   <tr><td>16..19</td><td><code>-Q CMD / ARG / R1 / R2</code></td><td>varies</td><td>Read-only diagnostic interface, active only with explicit test authorization; these controls are not needed for musical use.</td></tr>
   <tr><td>20</td><td><code>-UI COLOR</code></td><td>0..9</td><td>Theme color scheme index.</td></tr>
   <tr><td>21</td><td><code>GROOVE FILE (.mid)</code></td><td>file</td><td>MIDI file for the groove import (folder <code>Data/TimTechlor/Grooves</code>); visible only while <code>FILES</code> is open.</td></tr>
+  <tr><td>22</td><td><code>-NOTE MAP</code></td><td>0..1 {LINEAR, GM}</td><td>MIDI note map: General MIDI drum notes or ROOT + track.</td></tr>
 </table></div>
 
 </div>
@@ -1586,6 +1588,7 @@ only while <code>FILES</code> is open:</p>
 <section class="ch">
 <h2 id="history"><span class="num">17</span><span class="t">Version history</span></h2>
 <div class="chb"><h3>1.0.0 — First public release</h3><ul><li>FIX: an undo on another pattern keeps a pattern change that is armed for the next boundary.</li><li>FIX: a pattern or scene change armed for the next boundary now also fires when the transport loops or jumps back.</li><li>FIX: a later pattern or scene selection replaces an armed one of the other kind (the last selection wins, as described in Scenes).</li><li>FIX: GRID and SWING changes from the front reach the engine as one step (no block with the new grid on the old anchors).</li><li>DOC: pad map, VEL default 127, knob gestures, limits and texts checked against the code.</li><li>FIX: starting or jumping to a position that falls between two samples (e.g. 128 BPM at 44.1 kHz) no longer skips the step on the one.</li><li>FIX: after a tempo change, a pattern or scene change lands on the host grid again (before, up to half a step off).</li><li>FIX: GROOVE FILE loads MIDI files again (every file was rejected as &quot;no MIDI file&quot;).</li><li>CHANGE: wider track column: larger M / MX / &lt; &gt; buttons, LEN and PH faders with labels and their values.</li></ul><h3>0.10.3 — Review fixes</h3><ul><li>FIX: GRID and SWING changes are always kept in the undo history (a fast mouse-wheel turn could lose the step).</li><li>FIX: a truncated project state from an older version loads INIT instead of a partial state.</li><li>FIX: UNDO no longer resets a pattern or scene change that is armed for the next bar.</li><li>FIX: muting a track right after clicking another track label no longer loses the mute.</li><li>FIX: during pre-roll, PROB and the variance no longer repeat the throws of the first steps mirrored.</li><li>DOC: the gesture hint reads RMB reset; manual updated (six layers, inspector line, undo list, parameter list, track numbers of the factory presets).</li></ul><h3>0.10.2 — Review fixes</h3><ul><li>FIX: a value that is not finite is reported as a read error.</li><li>Dragging a cell row stops when undo has moved the pattern.</li></ul><h3>0.10.1 — Review fixes</h3><ul><li><b>Fix:</b> a transport start at a negative position (pre-roll) no longer plays the pattern rotated against the grid.</li><li><b>Fix:</b> switching TRANSPORT from FREE to HOST while the host is playing re-anchors the sequencer to the host grid.</li><li><b>Fix:</b> a damaged project state can no longer hang the loader, leave notes hanging or feed invalid values into the note timing; a truncated state loads INIT.</li><li><b>Fix:</b> loading a factory preset clears the internal undo history.</li></ul><h3>0.10.0 — Maximize lane and lane shift</h3><ul><li><b>New:</b> MX on a lane maximizes it and hides the others; the lane shows every layer (VEL, PITCH, PROB, SHIFT, GATE, REPS) and an ON row for painting, BACK returns to the overview.</li><li><b>New:</b> &lt; and &gt; rotate a lane by one step to the left or right (wrapping inside its length, one undo step), also inside the maximized lane.</li><li><b>Change:</b> the track column buttons are smaller and the LEN/PHASE faders narrower to make room.</li></ul><h3>0.9.0 — Factory presets as build-ups</h3><ul><li><b>New:</b> each of the 29 factory grooves now holds ten patterns in a fixed build-up order - KICK, KICK+HATS, KICK+CLAP, CORE, MAIN, STRIP, ROLLS, BREAK, DROP, FILL - and Scene n plays pattern n, so a whole arrangement is a walk through the scenes.</li><li><b>Change:</b> a factory preset starts on pattern 5 / scene 5 (MAIN), the full groove you knew; earlier variations (breakdown, fill, build, thinned groove) moved into their matching slot. TOP LOOP and RUMBLE TOOL have their own step lists.</li><li><b>Fix:</b> a pattern or scene change that waits for the end of the bar no longer loses the first step of the new pattern (usually the kick on beat one). At tempos where one beat is not a whole number of samples, for example 128 BPM at 44.1 kHz, the switch time used to land half a sample behind the bar tick.</li><li><b>New:</b> 29 sound examples, one per factory groove, in section 11.</li></ul><h3>0.8.0 — Lane patterns and techno presets</h3><ul><li><b>New:</b> LANE PAT (toolbar) and right-click on a track number open a list of 39 fixed standard patterns (kick, snare / clap, hats, percussion) and write the chosen one into a track: length, phase and all steps are replaced, one undo step.</li><li><b>New:</b> 14 factory presets for techno (slots 16 to 29: PEAK TIME, HARD TECHNO, INDUSTRIAL, DETROIT, BERLIN DUB, ACID DRIVER, ROLLING MINIMAL, TRIBAL TECHNO, SCHRANZ, WAREHOUSE, RAVE 90S, ELECTRO TECH, TOP LOOP, RUMBLE TOOL); several carry a second pattern for Scene 2.</li></ul><h3>0.7.1 — Sustain release on panic</h3><ul><li><b>Fix:</b> every hard panic (transport stop, jumps and loop wraps, channel / root note / GRID change, preset or factory load, host undo) now also sends CC64 = 0 before all-notes-off, so a held sustain pedal cannot keep notes ringing. Pattern and scene changes leave a pedal held by you untouched.</li></ul><h3>0.7.0 — Track phase, repeat gap, step pitch, groove import</h3><ul><li><b>New:</b> per-track PHASE fader (rotates a track against the others).</li><li><b>New:</b> REPS GAP — fixed spacing for ratchet repeats (1/8 to 1/64).</li><li><b>New:</b> PITCH layer, -24..+24 semitones per step.</li><li><b>New:</b> MIDI groove import into the SHIFT layer (FILES / STR / APPLY).</li></ul><h3>0.6.4 — Pattern copy</h3><ul><li><b>New:</b> CTRL+click on a pattern button copies the active pattern into that slot (undoable; the view does not switch).</li></ul><h3>0.6.3 — Review fixes</h3><ul><li><b>Fix:</b> a ratchet hit that falls completely outside its step no longer cuts the note that is still ringing on that track.</li><li><b>Fix:</b> a full output queue can no longer swallow the all-notes-off of a stop, mute or preset load; the ACT display is cleared on preset and project load.</li><li><b>Fix:</b> the MIDI monitor shows the step that actually fired, not the following one.</li><li><b>Fix:</b> the undo point of a two-step mute survives large audio buffers.</li></ul><h3>0.6.2 — Internal update</h3><ul><li><b>Internal:</b> the shared UI kit is at version 7 (new shared building blocks). No change to timing, presets or the front.</li><li><b>Fix:</b> a click on the number of the already selected track no longer adds an undo point.</li><li><b>Fix:</b> a pending two-step mute is dropped when a project, an undo step or a preset is loaded.</li><li>The ROOT tooltip names the drum sampler by its current name (TT-DRUMCLUTCH).</li><li><b>Internal:</b> the change marker of the preset bar no longer re-sums the whole pattern bank on every screen refresh; the checksum is cached and recomputed only after a change (with a background check), so the window costs less CPU.</li></ul><h3>0.6.1 — UI size and saved options</h3><ul><li>Default UI size 125%; OPTIONS adds 100%, 125%, 150%, 200%, 300% and a custom percentage field.</li><li>All OPTIONS settings persist per instance across reopening and project reloads.</li><li>Stable background colours across zoom levels; tooltips appear above overlays.</li><li>Updated front and OPTIONS screenshots.</li></ul>
+<p><b>v1.0.1 (2026-12-11):</b> New instances use a General MIDI drum-note map. A new <b>MAP: GM / LINEAR</b> switch selects the map; projects and user presets saved with 1.0.0 stay on LINEAR. Keep CH 1 for TT-DRUMCLUTCH kits and set CH 10 for General MIDI devices.</p>
 <p><b>v0.6.0 (2026-10-02):</b> Shared Theme, Presets and UI-Kit updated to the suite standard.
 Saved OPTIONS tooltips, integer control steps, REAPER undo/redo, channel-safe Note-Offs,
 pending-change cancellation, a scalable modal that blocks underlying edits, and a
@@ -1638,7 +1641,7 @@ effective mutes and support host undo. Screenshots and parameter descriptions re
 <section class="ch">
 <h2 id="ui-size-settings"><span class="num">18</span><span class="t">UI Size &amp; Saved Options</span></h2>
 <div class="chb">
-<p>Updated in <b>v1.0.0</b>. New instances open at <b>125%</b> UI size for clearer text.
+<p>Updated in <b>v1.0.1</b>. New instances open at <b>125%</b> UI size for clearer text.
 The controls and text are redrawn at the selected size; the colour scheme and background retain their appearance.</p>
 <figure class="shot"><img src="img/tt-ui-options/ghostseq-front.png" alt="Current front at the new default UI size" loading="lazy"><figcaption>Current front at the default UI size of 125%.</figcaption></figure>
 <p>Open <b class="ctl">OPTIONS</b> and choose <b>UI SIZE: 100% / 125% / 150% / 200% / 300%</b>,
