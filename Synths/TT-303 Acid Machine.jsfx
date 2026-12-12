@@ -1,4 +1,4 @@
-desc:TimTechlor/TT-303 Acid Machine (v2.1.7)
+desc:TimTechlor/TT-303 Acid Machine (v2.1.8)
 // @provides
 //   [script main] tt303_pattern_to_midi.lua
 //   [nomain] TT-303/tt-303-jsfx-manual.html
@@ -22,8 +22,14 @@ desc:TimTechlor/TT-303 Acid Machine (v2.1.7)
 //   [nomain] TT-303/img/tt-303-jsfx/tt-303-jsfx-synth-fx.png
 //   [nomain] TT-303/img/tt-303-acid-machine/tt-303-acid-machine-host-mode-keyboard-panel-with-the-playable-keyboard.webp
 //   [nomain] TT-303/TT-303_manual.html
-// @version 2.1.7
+// @version 2.1.8
 // @changelog
+//   2.1.8 - FIX: changing the delay division or the tempo crossfades the echo for 20 ms instead of clicking. A note-off still reaches the next
+//           instrument after MIDI THRU was switched off. Switching SEQ OUT off and on during a tie no longer loses or hangs the outgoing note.
+//           A 17th held transpose key has no effect. The compressor switch fades over 5 ms. Reverb times stay the same below 44.1 kHz.
+//           A damaged user bank in loaded data no longer erases the existing user presets. The preset changed-star survives saving with
+//           the window closed. Damaged preset values load as defaults; COMP MIX marks the preset as changed. Buffers stay inside their
+//           memory at sample rates above 768 kHz.
 //   2.1.7 - Instance-specific MIDI export, coherent sequencer and scope snapshots, safer state loading, bounded reverb reset and timed recovery from dense MIDI input.
 //   2.1.6 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
 //   2.1.5 - FIX: a factory patch clears the preset slot before the factory block is copied, so the read stays inside that block. Sound unchanged.
@@ -544,7 +550,7 @@ function tth_testcmd() (
       gmem[tth_gmb + 24] = tth_tipoff;
       gmem[tth_gmb + 25] = tth_uisize; gmem[tth_gmb + 26] = tth_panx; gmem[tth_gmb + 27] = tth_pany;
       gmem[tth_gmb + 28] = tth_ctgt; gmem[tth_gmb + 29] = SC; gmem[tth_gmb + 30] = tth_cur;
-      gmem[tth_gmb + 33] = tth_autooff;      // 10.10.2026 (31/32 belegt S3 PRE)
+      gmem[tth_gmb + 33] = tth_autooff;      // 10.10.2026 (31/32 used elsewhere)
       gmem[tth_gmb + 35] = gfx_w; gmem[tth_gmb + 36] = gfx_h; gmem[tth_gmb + 37] = tth_vbar + 2*tth_hbar;   // 10.10.2026: Fenstermass und Scrollleisten (Test)
       gmem[tth_gmb] = 0;
     )
@@ -1280,12 +1286,26 @@ function tt_pb_run(a, i, n) local(z, j) (
 );
 
 // Lesen: ein Slot-Datensatz (RLE) in den Puffer, danach in Slot j uebernehmen. Liefert 1 = ok.
-function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
+// 12.12.2026 (Review M3lty, Fund 3): Slot j wird erst angefasst, wenn sein Datensatz vollstaendig gelesen ist (Name in den String
+// #tt_pb_nr, Daten in tt_pb_buf). Ein defekter Slot laesst Name, Daten und Belegung von Slot j unveraendert; vorher landete der Name
+// schon vor der Pruefung im Slot und der Fehlerzweig leerte ihn. Ein String statt eines Speicherpuffers, damit tt_pb_end und damit
+// die Speicherkarte aller Produkte gleich bleiben.
+function tt_pb_rdone(j, sw) local(u, i, i0, k, ok, c, z) (
   u = 0; ok = 1;
   // Review zcode 17.10.2026: Chunk endet vor dem Slot-Wort (abgeschnitten) = Fehler (BANK DAMAGED) statt still leerer Slot. Historie: u = 0; file_var(0, u); ok = 1;
   file_avail(0) > 0 ? ( file_var(0, u); ) : ( ok = 0; );
   u > 0 && ok ? (
-    ok = file_mem(0, tt_pb_ebuf, TTPB_NW) == TTPB_NW;   // Review 11.10.2026: Rueckgabe = gelesene Worte; abgeschnittene Datei = Fehler. Historie: file_mem(0, tt_pb_ebuf, TTPB_NW);
+    // Historie: ok = file_mem(0, tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, TTPB_NW) == TTPB_NW;   // Review 11.10.2026: Rueckgabe = gelesene Worte; abgeschnittene Datei = Fehler. 09.12.2026 (Review Ember): Name direkt in den Slot (bei Fehler leert tt_pb_serialize den Slot), tt_pb_ebuf bleibt der Editierpuffer eines offenen SAVE/RENAME-Felds (Undo ueberschrieb den getippten Namen). Historie: file_mem(0, tt_pb_ebuf, TTPB_NW) und memcpy nach tt_pb_names bei ok
+    // 12.12.2026: die 25 Namensworte einzeln lesen (fehlt eins = abgeschnitten = Fehler); Zeichen bis zur ersten Null wie tt_pb_wstr.
+    // tt_pb_ebuf bleibt weiter unberuehrt (Ember).
+    strcpy(#tt_pb_nr, ""); z = 0; i = 0;
+    while (ok && i < TTPB_NW) (
+      i += 1;                                     // i = Nummer des Worts (1..25); ?: als letzte Anweisung im while-Rumpf
+      file_avail(0) > 0 ? (
+        c = 0; file_var(0, c);
+        (z === 0 && c > 0 && i <= TTPB_NMAX) ? ( sprintf(#tt_pb_nc, "%c", c); strcat(#tt_pb_nr, #tt_pb_nc); ) : ( z = 1; );
+      ) : ( ok = 0; );
+    );
     memset(tt_pb_buf, 0, tt_pb_wps);
     i = 0;
     while (ok && i < sw) (
@@ -1296,10 +1316,10 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
     );
     ok ? (
       memcpy(tt_pb_data + j*tt_pb_wps, tt_pb_buf, tt_pb_wps);
-      memcpy(tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, tt_pb_ebuf, TTPB_NW);
+      tt_pb_setname(tt_pb_nfac + j, #tt_pb_nr);   // 12.12.2026: Name erst jetzt in den Slot
       tt_pb_used[j] = 1;
     );
-  ) : (
+  ) : ok ? (                                      // 12.12.2026: nur ein gelesenes "leer" leert den Slot. Historie: ) : (
     tt_pb_used[j] = 0;
     memset(tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, 0, TTPB_NW);
     memset(tt_pb_data + j*tt_pb_wps, 0, tt_pb_wps);
@@ -1347,13 +1367,9 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
         (ver === 1 && nu === floor(nu) && nu >= 1 && nu <= tt_pb_nusr && sw === floor(sw) && sw >= 1 && sw <= tt_pb_wps) ? (   // P22: Alt-Chunk mit weniger Anwender-Slots bleibt ladbar (Rest = leer)
           // P24: Slots, die der Chunk nicht mitbringt (nu < tt_pb_nusr), ausdruecklich leeren - sonst blieben die
           // Presets der bisherigen Instanz in den hinteren Slots stehen.
-          ok = 1; j = nu;
-          loop(max(0, tt_pb_nusr - nu),
-            tt_pb_used[j] = 0;
-            memset(tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, 0, TTPB_NW);
-            memset(tt_pb_data + j*tt_pb_wps, 0, tt_pb_wps);
-            j += 1;
-          );
+          // 12.12.2026 (Review M3lty, Fund 3): erst NACH dem vollstaendigen Lesen (unten bei ok), damit ein defekter Chunk sie nicht
+          // mitnimmt. Historie: der Leer-loop stand hier, vor dem Lesen der Slots.
+          ok = 1;
           j = 0;
           while (ok && j < nu) (
             ok = tt_pb_rdone(j, sw);
@@ -1361,16 +1377,24 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
           );
           // 1.5.1 (B4): scheitert Slot j beim Lesen, blieb vorher eine Mischung aus Chunk (0..j-1) und alter Bank stehen.
           // Jetzt wird der Rest (ab dem fehlerhaften Slot) geleert, die Auswahl entfernt und BANK DAMAGED gemeldet.
+          // 12.12.2026 (Review M3lty, Fund 3): das Leeren loeschte beim Einlesen in eine belegte Instanz (Strg+Z, Preset, Chunk)
+          // die bisherigen Anwender-Presets ab dem defekten Slot. Jetzt bleiben der defekte Slot und alle dahinter unveraendert
+          // (tt_pb_rdone fasst einen defekten Slot nicht an); die Slots davor kommen vollstaendig gelesen aus dem Chunk. Eine
+          // vollstaendige Zwischenablage der ganzen Bank haette bis zu 32 x wps Worte gekostet (GHOSTSEQ/another TT plug-in rund 2,7 Mio.) und
+          // tt_pb_end in jedem Produkt verschoben. Auswahl entfernen und BANK DAMAGED bleiben.
+          // Historie: jj = max(0, j - 1); loop(max(0, tt_pb_nusr - jj), tt_pb_used[jj] = 0; memset(Namen); memset(Daten); jj += 1; );
           !ok ? (
-            jj = max(0, j - 1);
-            loop(max(0, tt_pb_nusr - jj),
-              tt_pb_used[jj] = 0;
-              memset(tt_pb_names + (tt_pb_nfac + jj)*TTPB_NW, 0, TTPB_NW);
-              memset(tt_pb_data + jj*tt_pb_wps, 0, tt_pb_wps);
-              jj += 1;
-            );
             tt_pb_curKind = 0; tt_pb_cur = -1; tt_pb_reset = 1;
             tt_pb_msgt = 90; strcpy(#tt_pb_msg, "BANK DAMAGED");
+          );
+          ok ? (
+            j = nu;
+            loop(max(0, tt_pb_nusr - nu),
+              tt_pb_used[j] = 0;
+              memset(tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, 0, TTPB_NW);
+              memset(tt_pb_data + j*tt_pb_wps, 0, tt_pb_wps);
+              j += 1;
+            );
           );
           ok ? (
             tt_pb_curKind = (ck == 1 || ck == 2) ? floor(ck) : 0;
@@ -1623,7 +1647,7 @@ function tt_pb_post(px, py, sc)
 // Historie: strcpy(#tt_ver, "v1.5.0"); bis 05.10.2026 (fuer ReaPack auf 2.0.0 umnummeriert, 1.07 > 1.5.0 dort).
 // Historie: strcpy(#tt_ver, "v2.1.1");
 // Historie: strcpy(#tt_ver, "v2.1.3");
-strcpy(#tt_ver, "v2.1.7");
+strcpy(#tt_ver, "v2.1.8");
 
 // ---------- Memory map ----------
 // Note: M_SEQ deliberately lies in a gap that the memset skips.
@@ -1662,17 +1686,24 @@ M_DLY1   = 16384;
 M_KB     = 5980000;  // 32
 M_TH     = 5980100;  // 16    Stack gehaltener Transponier-Tasten (SEQ), Review R006 25.10.2026
 KB_N     = 16;
+// Review 12.12.2026: per channel/pitch the number of note-ons passed on by MIDI THRU without a note-off (2048 words).
+M_THRU   = 5982000;
 M_PST    = 5990000;  // 128    slider table of the preset state (32 entries x 4)
 M_PBANK  = 6000000;  // ~12 k  tt_pb_* bank (32 user slots), no overlap with anything else
 
 // Size follows the longest possible delay: a half note at 40 BPM
 // is 3.0 s. At 1.6 s the buffer already hit the limit below 75 BPM
 // and the delay lost its timing.
-dlyBufLen = ceil(3.3*srate);
+// Review 12.12.2026: above 768 kHz the buffers would reach into M_FAC/M_KB/preset bank -> cap the lengths.
+// History: dlyBufLen = ceil(3.3*srate);
+bufSr     = min(srate, 768000);
+dlyBufLen = ceil(3.3*bufSr);
 M_DLY2 = M_DLY1 + dlyBufLen + 16;
 M_RVB  = M_DLY2 + dlyBufLen + 16;
 
-rvSc     = max(1, srate/44100);              // scale Freeverb lengths
+// Review 12.12.2026: scale below 44.1 kHz too, otherwise the reverb times grow.
+// History: rvSc = max(1, srate/44100);
+rvSc     = bufSr/44100;                      // scale Freeverb lengths
 rvSpread = ceil(23*rvSc);
 rvbTotal = ceil(25174*rvSc) + 12*rvSpread + 128;
 MEMTOP   = M_RVB + rvbTotal + 16;
@@ -2224,17 +2255,22 @@ function defaultPattern() local(b, i) (
 
 // MIDI to the outside. The offset is the position within the running
 // block, so the sequence stays sample-accurate at the output too.
-function seqSendOn(n, acc)  ( midiOut ? midisend(smplPos, 0x90, n, acc ? 127 : 100); );
-function seqSendOff(n)      ( midiOut ? midisend(smplPos, 0x80, n, 0); );
+// Review 12.12.2026: seqExt = the note whose note-on was really sent (-1 none). Exactly one note-off goes out for it,
+// regardless of the current switch state; seqHeld stays the internally held note.
+// History: function seqSendOn(n, acc)  ( midiOut ? midisend(smplPos, 0x90, n, acc ? 127 : 100); );
+//           function seqSendOff(n)      ( midiOut ? midisend(smplPos, 0x80, n, 0); );
+function seqSendOn(n, acc)  ( midiOut ? ( midisend(smplPos, 0x90, n, acc ? 127 : 100); seqExt = n; ); );
+function seqSendOff(n)      ( n >= 0 ? ( midisend(smplPos, 0x80, n, 0); seqExt === n ? seqExt = -1; ); );
 
 function seqRelease() (
-  seqHeld >= 0 ? ( noteOff(seqHeld); seqSendOff(seqHeld); seqHeld = -1; );
+  seqSendOff(seqExt);
+  seqHeld >= 0 ? ( noteOff(seqHeld); seqHeld = -1; );
   gateLeft = 0;
 );
 
 // Trigger one step. A step's slide flag ties it to the FOLLOWING one —
 // which is why prevSlide decides legato or retrigger.
-function seqFire(s) local(n, a, oldHeld) (
+function seqFire(s) local(n, a, oldHeld, oldExt) (
   curStepDisp = s;
   seqAudio[bankBase + s*4 + SF_GATE] ? (
     n = min(120, max(0, seqAudio[bankBase + s*4 + SF_NOTE] + seqTrans));
@@ -2245,10 +2281,16 @@ function seqFire(s) local(n, a, oldHeld) (
       // Historie: voiceOn(n, a); seqSendOn(n, a);
       // P25 (A1): Tie in dieselbe Note -> kein zweites Note-On an SEQ OUT (vorher on 40, on 40, off 40). Ein
       // Accent auf dem Tie-Step wirkt auf die Stimme (fireAccent in voiceOn), geht an SEQ OUT aber verloren.
-      voiceOn(n, a); oldHeld != n ? seqSendOn(n, a);
-      oldHeld >= 0 && oldHeld != n ? ( noteOff(oldHeld); seqSendOff(oldHeld); );
+      // Review 12.12.2026: after SEQ OUT off/on nothing sounds outside any more -> the tie step sends a note-on again.
+      // History: voiceOn(n, a); oldHeld != n ? seqSendOn(n, a);
+      //           oldHeld >= 0 && oldHeld != n ? ( noteOff(oldHeld); seqSendOff(oldHeld); );
+      oldExt = seqExt;
+      voiceOn(n, a); oldExt != n ? seqSendOn(n, a);
+      oldHeld >= 0 && oldHeld != n ? noteOff(oldHeld);
+      oldExt != n ? seqSendOff(oldExt);
     ) : (
-      seqHeld >= 0 ? ( noteOff(seqHeld); seqSendOff(seqHeld); );
+      seqSendOff(seqExt);
+      seqHeld >= 0 ? noteOff(seqHeld);
       voiceOn(n, a); seqSendOn(n, a);
     );
     seqHeld = n;
@@ -2272,7 +2314,8 @@ function handleMidiDo(m1, m2, m3) local(st, nv) (
     seqMode ? (
       nv = 0; while (nv < thN && M_TH[nv] != m2) ( nv += 1; );
       nv == thN && thN < 16 ? ( M_TH[thN] = m2; thN += 1; midiHeld = thN; );
-      seqTrans = m2 - 36;
+      // Review 12.12.2026: with a full stack (16) a key that was not taken in changes nothing. History: seqTrans = m2 - 36;
+      nv < thN ? seqTrans = m2 - 36;
     ) : hostOn(m2, m3 >= accThresh);
   )
   : (st === 0x80 || (st === 0x90 && m3 === 0)) ? (
@@ -2283,7 +2326,7 @@ function handleMidiDo(m1, m2, m3) local(st, nv) (
         while (nv < thN) ( M_TH[nv] = M_TH[nv + 1]; nv += 1; );   // kompaktieren, Druckreihenfolge bleibt
         midiHeld = thN;
         seqTrans = thN == 0 ? 0 : M_TH[thN - 1] - 36;             // zuletzt gedrueckte Taste gilt weiter
-      );
+      ) : ( seqTrans = thN == 0 ? 0 : M_TH[thN - 1] - 36; );      // 17th key (not in the stack): transposition back to the last held key
     ) : noteOff(m2);
   )
   : st === 0xB0 ? (
@@ -3053,7 +3096,8 @@ i303_quiet = amp < 0.00002 && stkN == 0 && envStage == 0 && !sliding
 i = 0; loop(512, abs(M_SCOPE[i]) >= 0.00001 ? i303_quiet = 0; i += 1; );
 i303_hard = i303_first || i303_sr != srate || i303_quiet;
 // Eine gehaltene SEQ-OUT-Note, deren Zustand gleich verworfen wird, bekommt ihr Note-Off im naechsten @block.
-(!i303_first && i303_hard && seqHeld >= 0) ? ( seqOffPend = seqHeld + 1; );
+// History: (!i303_first && i303_hard && seqHeld >= 0) ? ( seqOffPend = seqHeld + 1; );
+(!i303_first && i303_hard && seqExt >= 0) ? ( seqOffPend = seqExt + 1; seqExt = -1; );
 i303_ini1 = 1; i303_sr = srate;
 
 // Two memsets: the pattern gap stays untouched.
@@ -3081,6 +3125,7 @@ i = 0; loop(4, M_PAR[68+i] = p; p += M_PAR[76+i]; i += 1; );
 updateParams();
 // Review A1: Glaettungszustand beim (Neu-)Start gleich dem Ziel, kein Einschwingen aus 0.
 baseFLnS = baseFLnT; kResS = kRes; poleScaleS = poleScale; envOctS = envOct; volGS = volG;
+compGS = compOn ? compMix : 0;   // Review 12.12.2026: effective compressor share, smoothed (see @sample)
 
 // Start pattern only the very first time — after that either the
 // self-built banks or the ones loaded from the project stand here.
@@ -3104,6 +3149,7 @@ i303_hard ? (
   rhpL = 0; rhpXL = 0; rlpL = 0; rhpR = 0; rhpXR = 0; rlpR = 0;
   scopePos = 0; accentLed = 0; bpmNow = 120;
   dlySamps = min(dlyBufLen - 4, 0.75*(60/120)*srate);
+  dlyCur = dlySamps; dlyOld = dlySamps; dlyXf = 1;   // Review 12.12.2026: active delay tap, no crossfade
   // Control flow (Sequencer-Lauf; @block startet ihn neu, sobald seqWant != seqRunning)
   seqHeld = -1; prevSlide = 0; gateLeft = 0; lastStep = -1; seqPos = 0;
   curStepDisp = 0; seqRunning = 0;
@@ -3135,7 +3181,7 @@ i303_first ? (
   monoSel = 0; sansSel = 0; fontChk = 0; patchSel = 0; copyArm = 0;
   fBigP = -1; fMedP = -1; fSmlP = -1; fCapP = -1;
   clickId = -1; clickWait = 0; undoArm = 0; undoBank = 0;
-  kn303_wacc = 0; seqOffPend = 0;
+  kn303_wacc = 0; seqOffPend = 0; seqExt = -1;
 );
 
 // TT-Theme: Farbschema aus dem versteckten Slider (UI Color, nicht Teil von Patches/Zufall/Undo)
@@ -3180,7 +3226,9 @@ function pbApply() local(i, a, v) (           // tt_pb_buf -> state
   i = 0;
   loop(PB_N,
     a = M_PST + i*4;
-    v = min(a[2], max(a[1], tt_pb_buf[1 + i]));   // guard against damaged bank data
+    v = tt_pb_buf[1 + i];                          // NaN/Inf -> default a[3]; min/max do not heal NaN
+    !(v > -1000000000000 && v < 1000000000000) ? v = a[3];
+    v = min(a[2], max(a[1], v));                   // guard against damaged bank data
     sl303set(a[0], v);
     i += 1;
   );
@@ -3237,6 +3285,8 @@ seqReading ? (
   );
 ) : (
   file_mem(0, M_SEQ, 4*SEQ_BANK);
+  // Review 12.12.2026: tt_pb_mod is otherwise kept only by @gfx; with the front closed the star (CC change) would be lost.
+  (tt_pb_chkok && !tt_pb_reset) ? tt_pb_track(pbSum()) : ( (tt_pb_stk && !tt_pb_reset) ? tt_pb_mod = 1; );
   tt_pb_serialize();
 );
 // P25: seit tt_undo() spielt REAPER bei jedem Strg+Z den Zustand ueber diesen Lesezweig in die LAUFENDE Instanz
@@ -3281,7 +3331,8 @@ evN = 0; evRd = 0; smplPos = 0; evOverflow = -1;
 (tt_testok() && gmem[I303_DG + 10] > 0) ? ( k303 = gmem[I303_DG + 10]; gmem[I303_DG + 10] = 0; i303Inject(k303); );
 
 // P25 (A4): Note-Off fuer eine SEQ-OUT-Note, deren Zustand ein @init-Neuaufbau verworfen hat.
-seqOffPend > 0 ? ( midiOut ? midisend(0, 0x80, seqOffPend - 1, 0); seqOffPend = 0; );
+// History: seqOffPend > 0 ? ( midiOut ? midisend(0, 0x80, seqOffPend - 1, 0); seqOffPend = 0; );
+seqOffPend > 0 ? ( midisend(0, 0x80, seqOffPend - 1, 0); seqOffPend = 0; );
 
 // P25 (A9): Flag VOR dem Einlesen loeschen - setzt @gfx (anderer Thread) waehrend readSliders() erneut, geht die
 // Aenderung nicht mehr verloren. tt_sldirty (tt_slset im Theme-Modul) wird hier mit abgefragt und geloescht.
@@ -3293,8 +3344,10 @@ seqOffPend > 0 ? ( midiOut ? midisend(0, 0x80, seqOffPend - 1, 0); seqOffPend = 
 // am Folgeinstrument verloren (haengende Note, bei SLD-Ketten/Gate 100 % viele Steps lang).
 // midiOutPrev merkt den 1->0-Wechsel und sendet das Off einmal; seqHeld bleibt stehen
 // (interne Stimme und Slide-Kette laufen normal weiter, das Off ist draussen schon weg).
-midiOutPrev && !midiOut && seqHeld >= 0 ? ( midisend(0, 0x80, seqHeld, 0); );
-midiOutPrev = midiOut;
+// Review 12.12.2026: via seqExt instead of an edge flag.
+// History: midiOutPrev && !midiOut && seqHeld >= 0 ? ( midisend(0, 0x80, seqHeld, 0); );
+//           midiOutPrev = midiOut;
+!midiOut ? seqSendOff(seqExt);
 
 // Test interface for the preset bank (hidden sliders 37..40, never touched in normal use):
 // CMD 11 count/current, 12 slot checksum (IDX = slot), 13 state checksum + '*', 14 save into slot IDX,
@@ -3331,6 +3384,10 @@ bpmNow    = tempo > 10 ? tempo : 120;
 stepSamps = max(16, srate*15/bpmNow);        // one 16th in samples
 stepInc   = 1/stepSamps;
 dlySamps  = min(dlyBufLen - 4, (60/bpmNow)*dlyDiv*srate);
+// Review 12.12.2026: crossfade length when the delay tap changes, 20 ms (measured). Without a valid tap
+// (variables cleared) jump to dlySamps without a crossfade.
+dlyXfInc  = 1/(0.02*srate);
+!(dlyCur > 0) ? ( dlyCur = dlySamps; dlyOld = dlySamps; dlyXf = 1; );
 
 // catch a mode change cleanly
 seqMode != modePrev ? (
@@ -3414,8 +3471,17 @@ while (midirecv(offs, m1, m2, m3)) (
   ) : evOverflow < 0 ? evOverflow = offs;
   // Instrument: notes are consumed. CC/pitchbend/clock keep going.
   stThru = m1 & 0xF0;
-  midiThru ? midisend(offs, m1, m2, m3)
-           : ( stThru !== 0x80 && stThru !== 0x90 ? midisend(offs, m1, m2, m3) );
+  // Review 12.12.2026: a passed-on note-on also gets its note-off when THRU has been switched off meanwhile (hanging note).
+  // History: midiThru ? midisend(offs, m1, m2, m3)
+  //                    : ( stThru !== 0x80 && stThru !== 0x90 ? midisend(offs, m1, m2, m3) );
+  (stThru === 0x90 || stThru === 0x80) ? (
+    thA = M_THRU + (m1 & 15)*128 + m2;
+    (stThru === 0x90 && m3 > 0) ? (
+      midiThru ? ( midisend(offs, m1, m2, m3); thA[0] += 1; );
+    ) : (
+      (midiThru || thA[0] > 0) ? ( midisend(offs, m1, m2, m3); thA[0] > 0 ? thA[0] -= 1; );
+    );
+  ) : midisend(offs, m1, m2, m3);
 );
 
 // Legacy bridge v1 for previously installed scripts. Lease one writer in the active project.
@@ -3644,11 +3710,25 @@ dlyMix > 0.005 ? (
   dlyIn = dy;
   eqYLoOn ? ( hpY = eqYLoA*(hpY + dlyIn - hpPrev); hpPrev = dlyIn; dlyIn = hpY; ) : ( hpY = dlyIn; hpPrev = dlyIn; );
   eqYHiOn ? ( dlyLpY += eqYHiG*(dlyIn - dlyLpY); dlyIn = dlyLpY; ) : ( dlyLpY = dlyIn; );
-  rp = dlyPos - floor(dlySamps); rp < 0 ? rp += dlyBufLen;
+  // Review 12.12.2026: division or tempo change dlySamps in a jump; the tap jumped with it (1/8 -> 1/4 at
+  // 120 BPM and 48 kHz by 12000 samples) and clicked in the echo. Now every change crossfades 20 ms (raised cosine, sum 1) from
+  // the old to the new tap, before low-pass and feedback. A further change during the crossfade waits until it has finished.
+  // History: rp = dlyPos - floor(dlySamps); fr = dlySamps - floor(dlySamps); (tap taken directly from dlySamps)
+  dlyXf >= 1 && dlySamps !== dlyCur ? ( dlyOld = dlyCur; dlyCur = dlySamps; dlyXf = 0; );
+  rp = dlyPos - floor(dlyCur); rp < 0 ? rp += dlyBufLen;
   i2 = rp - 1; i2 < 0 ? i2 += dlyBufLen;
-  fr = dlySamps - floor(dlySamps);
+  fr = dlyCur - floor(dlyCur);
   dl = M_DLY1[rp]*(1 - fr) + M_DLY1[i2]*fr;
   dr = M_DLY2[rp]*(1 - fr) + M_DLY2[i2]*fr;
+  dlyXf < 1 ? (
+    rp = dlyPos - floor(dlyOld); rp < 0 ? rp += dlyBufLen;
+    i2 = rp - 1; i2 < 0 ? i2 += dlyBufLen;
+    fr = dlyOld - floor(dlyOld);
+    dlyXg = 0.5 - 0.5*cos($pi*dlyXf);
+    dl = dl*dlyXg + (M_DLY1[rp]*(1 - fr) + M_DLY1[i2]*fr)*(1 - dlyXg);
+    dr = dr*dlyXg + (M_DLY2[rp]*(1 - fr) + M_DLY2[i2]*fr)*(1 - dlyXg);
+    dlyXf += dlyXfInc;
+  );
   lpL = flushTiny(lpL + lpG24*(dl - lpL));
   lpR = flushTiny(lpR + lpG24*(dr - lpR));
   M_DLY1[dlyPos] = flushTiny(dlyIn + dlyFb2*lpR);
@@ -3667,6 +3747,7 @@ dlyMix > 0.005 ? (
   // old content is preserved in the buffer that comes back when switched in.
   M_DLY1[dlyPos] = 0; M_DLY2[dlyPos] = 0;
   dlyPos += 1; dlyPos >= dlyBufLen ? dlyPos = 0;
+  dlyCur = dlySamps; dlyXf = 1;   // Review 12.12.2026: no echo output in bypass; when switched in, the current tap applies at once as before
 );
 
 // --- Reverb (fully bypassed at mix < 0.5 %)
@@ -3731,7 +3812,11 @@ cg = 10^(gr/20)*1.78;
 // compOn = 0 -> dry unprocessed (compression AND the ~+5 dB make-up 1.78
 // out, so ~5 dB quieter, compensate with VOLUME). compMix blends linearly
 // between dy (0 %) and dy*cg (100 %). envDb/cg always run along -> click-free.
-dry = compOn ? dy*(1 + compMix*(cg - 1)) : dy;
+// Review 12.12.2026: on/off and MIX via smC (5 ms) instead of hard (jump of up to 5 dB make-up).
+// History: dry = compOn ? dy*(1 + compMix*(cg - 1)) : dy;
+compT = compOn ? compMix : 0;
+abs(compT - compGS) > 0.000001 ? ( compGS += (compT - compGS)*smC; ) : ( compGS = compT; );
+dry = dy*(1 + compGS*(cg - 1));
 sumL = dry + wetDL + rlpL*rvbMix;
 sumR = dry + wetDR + rlpR*rvbMix;
 // Review A1: geglaettete Lautstaerke (Historie: sumL*volG / sumR*volG)
@@ -4121,7 +4206,7 @@ nv != slider19 ? ( sl303set(19, qz303(nv, 0.5)); patchSel = -1; );
 nv = knob(13, 694, 298, 20, slider20, 20, 100, 1);
 nv != slider20 ? ( sl303set(20, nv); patchSel = -1; );
 nv = knob(18, 824, 298, 20, slider35, 0, 100, 1);
-nv != slider35 ? ( sl303set(35, nv); );
+nv != slider35 ? ( sl303set(35, nv); patchSel = -1; );
 
 gfx_setfont(3); colInk(1);
 xctr(141, 322, 60, 12, "DRIVE");
