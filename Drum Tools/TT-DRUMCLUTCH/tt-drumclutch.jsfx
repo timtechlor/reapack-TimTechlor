@@ -1,7 +1,7 @@
-desc:TT-DRUMCLUTCH Sampler v1.0.0
+desc:TT-DRUMCLUTCH Sampler v1.1.0
 // @description TT-DRUMCLUTCH Sampler
 // @author TimTechlor
-// @version 1.0.0
+// @version 1.1.0
 // @license MIT
 // @tags sampler instrument drums 16 pads layers techno
 // @provides
@@ -12,6 +12,8 @@ desc:TT-DRUMCLUTCH Sampler v1.0.0
 //   [script main] TT-DRUMCLUTCH Service.lua
 //   [script main] TT-DRUMCLUTCH Save Bank.lua
 //   [script main] TT-DRUMCLUTCH Import Kit.lua
+//   [script main] TT-DRUMCLUTCH Note Names.lua
+//   [script main] TT-DRUMCLUTCH Setup Multi-Out.lua
 //   tt-drumclutch-manual.html
 //   kits/TR909/01_KICK_BT3A0D3.wav
 //   kits/TR909/02_SNARE_ST3T3S7.wav
@@ -50,7 +52,7 @@ desc:TT-DRUMCLUTCH Sampler v1.0.0
 //   img/tt-drumclutch/tt-drumclutch-view-classic.png
 //   img/tt-drumclutch/tt-drumclutch-wave-mix.png
 // @about
-//   # TT-DRUMCLUTCH Sampler v1.0.0
+//   # TT-DRUMCLUTCH Sampler v1.1.0
 //
 //   16-pad drum sampler for Reaper with two phase-aligned layers (A/B)
 //   per pad, in the Tim-Techlor design (sibling of the TT-303 Acid
@@ -209,12 +211,25 @@ desc:TT-DRUMCLUTCH Sampler v1.0.0
 //   Learn as usual via Reaper (Param -> MIDI learn / modulator).
 //
 //   == LIMITS ==
-//   1 stereo output (JSFX: use several instances for more outputs),
+//   stereo main output plus one stereo pair per pad (34 channels),
 //   64 voices global (1-16 per pad), no convolution reverbs, bank
 //   saving via Lua (JSFX file access is read-only), undo is one level
 //   per pad.
 //
 // @changelog
+//   1.1.0
+//     - NEW: multiple outputs. Besides the main output (1/2) there is one stereo pair per pad (3/4 to 33/34), chosen with OUT on each pad; ALL: OWN OUT and ALL: MAIN in the SYSTEM tab. Saved with the project; pairs that no pad uses are left untouched.
+//     - NEW: script "TT-DRUMCLUTCH Setup Multi-Out" sets the track to 34 channels and adds one track per used pair, named after the pad.
+//     - NEW: CHROMATIC and GM buttons in the MIDI/ARP tab put the pads on the notes 36-51 or back on the General MIDI map (default); root keys and kill notes follow.
+//     - NEW: script "TT-DRUMCLUTCH Note Names" shows the sample names as note names in the piano roll.
+//     - CHANGE: the keys of the piano display have outlines.
+//     - FIX: a note-off after a change of transpose or pad mode releases the note it started, and a note-off during the attack releases too.
+//     - FIX: with LEGATO, a new hit no longer glides into a voice that is already releasing or into an audition.
+//     - FIX: arpeggiator shuffle and gate timing, also on the first step.
+//     - FIX: loops with crossfade, and loops shorter than one playback step.
+//     - FIX: pitch-bend smoothing and flanger tone no longer depend on the sample rate; PB RANGE 0 is shown as 0.
+//     - FIX: a sample load that is retried after a restart of the plug-in no longer writes into the memory of another sample.
+//     - FIX: a damaged preset bank in the project no longer renames or empties a slot that could not be read.
 //   1.0.0
 //     - First public release. Version numbering restarts at 1.0.0 (development versions ran up to 2.6.4).
 //     - NEW: insert effect PING-PONG (13th type): echoes alternate left and right, low cut and high cut in the feedback path, a time change crossfades instead of pitch-bending, tempo sync like DELAY. DELAY itself is unchanged.
@@ -230,6 +245,38 @@ desc:TT-DRUMCLUTCH Sampler v1.0.0
 in_pin:none
 out_pin:TT-DRUMCLUTCH L
 out_pin:TT-DRUMCLUTCH R
+out_pin:PAD OUT 1 L
+out_pin:PAD OUT 1 R
+out_pin:PAD OUT 2 L
+out_pin:PAD OUT 2 R
+out_pin:PAD OUT 3 L
+out_pin:PAD OUT 3 R
+out_pin:PAD OUT 4 L
+out_pin:PAD OUT 4 R
+out_pin:PAD OUT 5 L
+out_pin:PAD OUT 5 R
+out_pin:PAD OUT 6 L
+out_pin:PAD OUT 6 R
+out_pin:PAD OUT 7 L
+out_pin:PAD OUT 7 R
+out_pin:PAD OUT 8 L
+out_pin:PAD OUT 8 R
+out_pin:PAD OUT 9 L
+out_pin:PAD OUT 9 R
+out_pin:PAD OUT 10 L
+out_pin:PAD OUT 10 R
+out_pin:PAD OUT 11 L
+out_pin:PAD OUT 11 R
+out_pin:PAD OUT 12 L
+out_pin:PAD OUT 12 R
+out_pin:PAD OUT 13 L
+out_pin:PAD OUT 13 R
+out_pin:PAD OUT 14 L
+out_pin:PAD OUT 14 R
+out_pin:PAD OUT 15 L
+out_pin:PAD OUT 15 R
+out_pin:PAD OUT 16 L
+out_pin:PAD OUT 16 R
 
 options:gfx_hz=45 gmem=ttphx
 
@@ -1620,12 +1667,25 @@ function tt_pb_run(a, i, n) local(z, j) (
 );
 
 // Lesen: ein Slot-Datensatz (RLE) in den Puffer, danach in Slot j uebernehmen. Liefert 1 = ok.
-function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
+// Slot j is only touched once its record has been read completely (name into the string
+// #tt_pb_nr, data into tt_pb_buf). A damaged slot leaves name, data and usage of slot j unchanged; before, the name reached
+// the slot before the check and the error branch then emptied it. A string instead of a memory buffer, so that tt_pb_end and
+// with it the memory map of all products stay the same.
+function tt_pb_rdone(j, sw) local(u, i, i0, k, ok, c, z) (
   u = 0; ok = 1;
   // Review zcode 17.10.2026: Chunk endet vor dem Slot-Wort (abgeschnitten) = Fehler (BANK DAMAGED) statt still leerer Slot. Historie: u = 0; file_var(0, u); ok = 1;
   file_avail(0) > 0 ? ( file_var(0, u); ) : ( ok = 0; );
   u > 0 && ok ? (
-    ok = file_mem(0, tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, TTPB_NW) == TTPB_NW;   // Review 11.10.2026: Rueckgabe = gelesene Worte; abgeschnittene Datei = Fehler. 09.12.2026 (Review Ember): Name direkt in den Slot (bei Fehler leert tt_pb_serialize den Slot), tt_pb_ebuf bleibt der Editierpuffer eines offenen SAVE/RENAME-Felds (Undo ueberschrieb den getippten Namen). Historie: file_mem(0, tt_pb_ebuf, TTPB_NW) und memcpy nach tt_pb_names bei ok
+    // read the 25 name words one by one (one missing = truncated = error); characters up to the first zero, as tt_pb_wstr.
+    // tt_pb_ebuf stays untouched.
+    strcpy(#tt_pb_nr, ""); z = 0; i = 0;
+    while (ok && i < TTPB_NW) (
+      i += 1;                                     // i = number of the word (1..25); ?: as the last statement in the while body
+      file_avail(0) > 0 ? (
+        c = 0; file_var(0, c);
+        (z === 0 && c > 0 && i <= TTPB_NMAX) ? ( sprintf(#tt_pb_nc, "%c", c); strcat(#tt_pb_nr, #tt_pb_nc); ) : ( z = 1; );
+      ) : ( ok = 0; );
+    );
     memset(tt_pb_buf, 0, tt_pb_wps);
     i = 0;
     while (ok && i < sw) (
@@ -1636,9 +1696,10 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
     );
     ok ? (
       memcpy(tt_pb_data + j*tt_pb_wps, tt_pb_buf, tt_pb_wps);
+      tt_pb_setname(tt_pb_nfac + j, #tt_pb_nr);   // the name goes into the slot only now
       tt_pb_used[j] = 1;
     );
-  ) : (
+  ) : ok ? (                                      // only an "empty" that was actually read empties the slot.
     tt_pb_used[j] = 0;
     memset(tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, 0, TTPB_NW);
     memset(tt_pb_data + j*tt_pb_wps, 0, tt_pb_wps);
@@ -1686,13 +1747,9 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
         (ver === 1 && nu === floor(nu) && nu >= 1 && nu <= tt_pb_nusr && sw === floor(sw) && sw >= 1 && sw <= tt_pb_wps) ? (   // P22: Alt-Chunk mit weniger Anwender-Slots bleibt ladbar (Rest = leer)
           // P24: Slots, die der Chunk nicht mitbringt (nu < tt_pb_nusr), ausdruecklich leeren - sonst blieben die
           // Presets der bisherigen Instanz in den hinteren Slots stehen.
-          ok = 1; j = nu;
-          loop(max(0, tt_pb_nusr - nu),
-            tt_pb_used[j] = 0;
-            memset(tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, 0, TTPB_NW);
-            memset(tt_pb_data + j*tt_pb_wps, 0, tt_pb_wps);
-            j += 1;
-          );
+          // only AFTER the complete read (below, when ok), so that a damaged chunk does not
+          // take them with it.
+          ok = 1;
           j = 0;
           while (ok && j < nu) (
             ok = tt_pb_rdone(j, sw);
@@ -1700,16 +1757,23 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
           );
           // 1.5.1 (B4): scheitert Slot j beim Lesen, blieb vorher eine Mischung aus Chunk (0..j-1) und alter Bank stehen.
           // Jetzt wird der Rest (ab dem fehlerhaften Slot) geleert, die Auswahl entfernt und BANK DAMAGED gemeldet.
+          // emptying used to delete the existing user presets from the damaged slot onwards when reading into an occupied instance
+          // (Ctrl+Z, preset, chunk). Now the damaged slot and all behind it stay unchanged
+          // (tt_pb_rdone does not touch a damaged slot); the slots before it come from the chunk, read completely. A
+          // full temporary copy of the whole bank would have cost up to 32 x wps words and
+          // moved tt_pb_end in every product. The selection is still removed and BANK DAMAGED shown.
           !ok ? (
-            jj = max(0, j - 1);
-            loop(max(0, tt_pb_nusr - jj),
-              tt_pb_used[jj] = 0;
-              memset(tt_pb_names + (tt_pb_nfac + jj)*TTPB_NW, 0, TTPB_NW);
-              memset(tt_pb_data + jj*tt_pb_wps, 0, tt_pb_wps);
-              jj += 1;
-            );
             tt_pb_curKind = 0; tt_pb_cur = -1; tt_pb_reset = 1;
             tt_pb_msgt = 90; strcpy(#tt_pb_msg, "BANK DAMAGED");
+          );
+          ok ? (
+            j = nu;
+            loop(max(0, tt_pb_nusr - nu),
+              tt_pb_used[j] = 0;
+              memset(tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, 0, TTPB_NW);
+              memset(tt_pb_data + j*tt_pb_wps, 0, tt_pb_wps);
+              j += 1;
+            );
           );
           ok ? (
             tt_pb_curKind = (ck == 1 || ck == 2) ? floor(ck) : 0;
@@ -1956,7 +2020,7 @@ function tt_pb_post(px, py, sc)
 // P25 (Harmonisierung 7): Historie: "tth_test = 1;   // P20: gmem-Testhaken des Theme-Moduls (gmem[5190], nur bei gesetztem Flag)".
 // Der Testhaken haengt jetzt an der Suite-Freigabe tt_testok() (gmem[tth_gmb - 1] = 20261001, Namespace ttphx, tth_gmb = Vorgabe
 // 5190; DRUMCLUTCH selbst legt nichts in gmem ab - nur die Testkopie zz_pbtest.jsfx nutzt gmem[0..45]).
-strcpy(#tt_ver, "v1.0.0");          // P25: einzige Versionsstelle im Code (Front zeichnet #tt_ver)
+strcpy(#tt_ver, "v1.1.0");          // P25: einzige Versionsstelle im Code (Front zeichnet #tt_ver)
 tth_sync(slider64);                  // Farbschema aus dem versteckten Slider (Theme-Modul, Options-Box)
 // __UIKIT_BEGIN__   // generiert aus _shared/tt-uikit.jsfx-inc
 // tt-uikit.jsfx-inc — Tim Techlor UI-Kit fuer JSFX-Geraetefronten
@@ -4532,6 +4596,11 @@ M_SLW   = 548;    // 32    Lade-Hinweis je Slot: Dateirate, wenn file_riff nicht
 M_RVO   = 580;    // 10    Reverb: Versatz je Linie im Kanalpuffer (A7; 0..5 Kammern, 6..9 Allpaesse) [abgeleitet, jeder @init]
 M_RVS   = 590;    // 10    Reverb: Abschnittslaenge je Linie (A7)                                    [abgeleitet, jeder @init]
 M_VAGE  = 600;    // 64    P26 (A28): Anschlagnummer je Stimme (aelteste Stimme des Pads) [volatile, erster @init]
+// Multi-out: output pair per voice (0 = main, 1..16), taken from PF_OUT at the hit - a change only applies to the next
+// hit, ringing voices stay on their output (no click). M_OSUM collects the sums of the used pairs per sample.
+M_VBUS  = 664;    // 64    output pair per voice                   [volatile, first @init]
+M_OSUM  = 728;    // 32    L/R sums of the 16 pairs                [volatile]
+M_NOLD  = 760;    // 16    old kit notes while remapping CHROMATIC/GM (@gfx only) [volatile]
 M_PAD   = 1024;   // 16x128 Pad-Parameter                   [bleibt]
 M_NAME  = 3072;   // 32x96 Sample-Basisnamen (Anzeige)      [bleibt]
 M_PEAK  = 6144;   // 32x128 Waveform-Peaks je Slot          [bleibt]
@@ -4630,6 +4699,10 @@ CHOKE_MAX = 32;
 // v2.3.0: Sample-Ende je Slot (Prozent der Sample-Laenge, 1..100; 100 = ganz). Gezaehlt in SPIELRICHTUNG wie START (mit REV vom Sample-ENDE her). 0 gilt als 100:
 // Altprojekte, Presets und Baenke tragen an diesen Feldern 0 (endFrac). Die Wiedergabe endet mit einem 2-ms-Fade; Loop an = END wird ignoriert.
 PF_END_A = 118; PF_END_B = 119;
+// Multi-out: output of the pad, 0 = MAIN (outputs 1/2 with master EQ/inserts), 1..16 = own stereo pair (pins 3/4 .. 33/34).
+// Stored in M_PAD and therefore in the project without a format change (older states have 0 = MAIN here). Part of the project
+// wiring: presets, banks, INIT, kit reset and kit files leave the value alone (writeDefaults(1), padCopyKeepOut, kitParApply).
+PF_OUT = 120;
 
 // M5: Master-FX (M_FX, 352 Woerter). 0..44 Parameter [serialisiert],
 // 48..67 EQ-Koeffizienten-Cache [serialisiert], 80..95 frei,
@@ -4661,7 +4734,7 @@ ARP_ON = 0; ARP_CNT = 1; ARP_STEP = 2; ARP_DIR = 3;
 ARP_VOX = 4; ARP_GAT = 5; ARP_VEL = 6; ARP_NOTE = 7;
 ARP_FLIP = 8;                                  // v1.01: On-/Off-Beat-Schalter (Shuffle)
 ARP_AGE = 10;                                  // v2.6.2 (Review Codex F7): Anschlagnummer (M_VAGE) der Stimme, die das Gate verwaltet
-ARP_RAW = 9;                                   // P25 (A29): eingehende Note VOR Incoming Transpose (Note-Off-Zuordnung)
+ARP_RAW = 9;                                   // input key as in VNIN, also for further arp steps
 
 // FX-Pufferpool im Sample-RAM (feste Adressen, einmalig reserviert)
 // P26 (Review A25 a/b): Delay- und Predelay-Puffer wachsen mit der Samplerate (Laenge in Sekunden fest). Vorher fasste der
@@ -4719,7 +4792,7 @@ VPDRB = 103;                                   // PingPong-Richtung Slot B
 VPBR = 106;                                    // v1.01: Pitchbend-Range je Stimme (st)
 // P25: LoFi von Slot B (A14, vorher nutzte Slot B die Werte von A) und die eingehende Note vor Transpose (A29)
 VLOFCB = 107; VLOFQB = 108;                    // LoFi-Halteintervall / Quantisierung Slot B
-VNIN = 109;                                    // eingehende Note (roh), Note-Off vergleicht hiermit
+VNIN = 109;                                    // raw note + 128*(channel - 1); -1 only for audition
 // P26: eigene Spike-Huellkurve fuer Slot B (Review A13 mit A11: Slot B kann spaeter starten als A, sein Transient soll
 // trotzdem betont werden) und der eingefrorene Crossfade fuer das Matrix-Ziel XFADE (Review A18; -1 = Pad ohne XFADE-Ziel).
 VSPKEB = 110;                                  // Spike-Huellkurve Slot B (VSPKE gilt seit P26 nur fuer Slot A)
@@ -4769,6 +4842,8 @@ function softOut(x) local(a) (
 
 function PF(f, p) ( M_PAD[p*128 + f]; );
 function PF_SET(f, p, v) ( M_PAD[p*128 + f] = v; );
+// Multi-out: output pair of the pad, 0 = MAIN, 1..16. Foreign values (also NaN from chunk/kit) count as MAIN (>= is false with NaN).
+function padOut(p) local(v) ( v = PF(PF_OUT, p); v >= 0.5 && v < 16.5 ? floor(v + 0.5) : 0; );
 
 // Hash ueber einen Datei-Slider-String (Aenderungserkennung)
 function strHash(str) local(i, n, h) (
@@ -5244,7 +5319,7 @@ function scanStep() local(h) (
               ) : (M_TOP + topUse + scNeed <= SMPMAX) ? (
                 scBase = M_TOP + topUse;
                 topUse += scNeed;
-                scMt[SCAP] = scNeed;
+                scMt[SB] = scBase; scMt[SCAP] = scNeed;   // retry after @init: never a new capacity at an old address
               );
               scBase > 0 ? (
                 scI = 0;
@@ -5365,6 +5440,40 @@ function phxDropMsg(txt) (
 PHX_BR = 5340;
 PHX_BRP = 16384;                               // Zeichen des Auftrags-Pfads (v1.7.0)
 
+// Pad assignment query for the Lua scripts "Note Names" and "Setup Multi-Out" (namespace ttphx).
+// Request: gmem[PHX_NN + 1] = target id (slider 65), then gmem[PHX_NN] = serial number.
+// Answer: from PHX_NN + 16, 112 words per pad: [0] kit note, [1] mode (0 kit, 1..16 channel), [2] root, [3] output 0..16,
+// [4] length of the sample name (0 = no sample), [5..] bytes (slot A, else slot B); gmem[PHX_NN + 3] = input transpose;
+// last gmem[PHX_NN + 2] = serial number.
+PHX_NN = 24576;                                 // 24576 .. 26383
+function phxNamesPoll() local(ser, p, o, b, sl, L, i) (
+  ser = gmem[PHX_NN];
+  ser != phxNnSer ? (
+    phxNnSer = ser;
+    (slider65 > 0 && abs(gmem[PHX_NN + 1] - slider65) < 0.5) ? (
+      p = 0;
+      loop(16,
+        o = PHX_NN + 16 + p*112;
+        gmem[o] = floor(PF(PF_NOTE, p) + 0.5);
+        gmem[o + 1] = floor(PF(PF_MODE, p) + 0.5);
+        gmem[o + 2] = floor(PF(PF_ROOT, p) + 0.5);
+        gmem[o + 3] = padOut(p);
+        sl = M_SLI[(p*2)*10+SF] == 1 ? p*2 : M_SLI[(p*2 + 1)*10+SF] == 1 ? p*2 + 1 : -1;
+        L = 0;
+        sl >= 0 ? (
+          b = M_NAME + sl*96;
+          while (L < 95 && b[L] > 0) ( L += 1; );
+          i = 0; loop(L, gmem[o + 5 + i] = b[i]; i += 1; );
+        );
+        gmem[o + 4] = L;
+        p += 1;
+      );
+      gmem[PHX_NN + 3] = floor(M_SYS[SYS_TRANS] + 0.5);   // input transpose (Note Names: played note = pad note - value)
+      gmem[PHX_NN + 2] = ser;
+    );
+  );
+);
+
 function phxBrowserPoll() local(ser, L, i, ok, pd, sl, b) (
   ser = gmem[PHX_BR];
   ser != phxBrSer ? (
@@ -5466,7 +5575,13 @@ function allocVoice() local(i, vb, cand, ba, sc) (
 function findPadVoice(p) local(i, vb, res) (
   res = 0; i = 0;
   // VS = 3 ist die ausklingende Stimme. Die uebernehmen waere stumm (Huellkurve laeuft schon aus).
-  loop(64, vb = M_VOX + i*112; res == 0 && vb[VA] > 0 && vb[VP] == p && vb[VS] != 3 ? res = vb; i += 1; );
+  // No audition, no gate that is already closed: note-off and a new hit can arrive in the same sample.
+  loop(64,
+    vb = M_VOX + i*112;
+    res == 0 && vb[VA] > 0 && vb[VP] == p && vb[VS] != 3 && vb[VNIN] >= 0
+      && !(vb[VG] < -0.5 || (vb[VG] < 0.5 && vb[V1SH] < 0.5)) ? res = vb;
+    i += 1;
+  );
   res;
 );
 
@@ -5504,7 +5619,7 @@ function trigPad(p, note, vel) local(vb, lv, i, cnt, gv, keym, xf, ga, gb, pn, p
   // v2.6.4 (Review Hydrogen DC-H01): die Legato-Stimme wird VOR den Stimmenlimits gesucht. Vorher beendete killOldestOfPad bei VOICES = 1
   // die laufende Stimme (VS = 3), findPadVoice fand danach nichts mehr und Legato schlug neu an. Die Limits gelten nur noch, wenn wirklich
   // eine neue Stimme belegt wird (Legato belegt keine).
-  lv = floor(PF(PORTA_MODE, p) + 0.5) == 2 ? findPadVoice(p) : 0;
+  lv = (gNoteIn >= 0 && floor(PF(PORTA_MODE, p) + 0.5) == 2) ? findPadVoice(p) : 0;
   lv ? 0 : (
     cnt = 0; gv = 0; i = 0;
     loop(64,
@@ -5703,7 +5818,8 @@ function trigPad(p, note, vel) local(vb, lv, i, cnt, gv, keym, xf, ga, gb, pn, p
     vb[VPDIR] = PF(PF_REV_A, p) > 0.5 && lenA > 0 ? 1 : 0;
     vb[VPDRB] = PF(PF_REV_B, p) > 0.5 && lenB > 0 ? 1 : 0;
     vb[VP] = p; vb[VN] = note; vb[VA] = 1;
-    vb[VNIN] = gNoteIn;                          // P25 (A29): eingehende Note vor Transpose (Note-Off-Vergleich)
+    M_VBUS[gLastVox] = padOut(p);                // Multi-out: the output holds for the whole life of the voice
+    vb[VNIN] = gNoteIn;                          // input key, or -1 (audition)
     voxAge += 1; M_VAGE[gLastVox] = voxAge;      // P26 (A28): Anschlagnummer fuer "aelteste Stimme des Pads"
     accentLed = 1;
     M_LASTN[p] = note;
@@ -5727,6 +5843,10 @@ function arpPeriod(p) local(ri) (
     // 10.12.2026 (Review R3, Codex DC-02): Rate auf 0..100 klemmen (Wert aus beschaedigter Datei). Historie: 100^(PF(ARP_RATE, p)*0.01)
     max2(32, floor(20*100^(min2(100, max2(0, PF(ARP_RATE, p)))*0.01)*0.001*srate));
   );
+);
+// Same integer offset for both halves. With constant values it stays 2*prd samples, also with fractions.
+function phxSwingOffset(p, prd) (
+  min2(prd - 32, floor(prd*min2(50, max2(PF(SHUF, p), 0))*0.01));
 );
 function dlyDivSamples(p0) local(di) (
   di = floor(p0*0.0799); di < 0 ? di = 0; di > 7 ? di = 7;
@@ -5756,9 +5876,9 @@ function noteOnPad(p, note, vel) local(am, ab, prd) (
     // Historie: "ab[ARP_STEP] = am == 2 ? 0 : (floor(PF(ARP_OCT, p) + 0.5) > 1 ? 1 : 0);"
     ab[ARP_STEP] = 0;
     ab[ARP_DIR] = 0;
-    // v1.01: Shuffle 0..50 % — der Off-Beat (FLIP=0 -> naechster Step) schwaengert
-    ab[ARP_FLIP] = 0;
-    ab[ARP_CNT] = max2(32, floor(prd*(1 + PF(SHUF, p)*0.01)));
+    // The first interval is long, then the scheduler sets the short one.
+    ab[ARP_FLIP] = 1;
+    ab[ARP_CNT] = prd + phxSwingOffset(p, prd);
     ab[ARP_GAT] = 0; ab[ARP_VOX] = 0;
     // v2.6.4 (Review Hydrogen DC-M02): Schritt 0 (der Anschlag selbst) bekommt sein Gate wie jeder weitere Schritt; vorher klang er ungegatet.
     // Das Gate endet spaetestens 1 Sample vor dem naechsten Schritt (Shuffle verkuerzt den Abstand).
@@ -5766,35 +5886,34 @@ function noteOnPad(p, note, vel) local(am, ab, prd) (
     gTrigVox >= 0 ? (
       ab[ARP_VOX] = gTrigVox + 1;
       ab[ARP_AGE] = M_VAGE[gTrigVox];
-      ab[ARP_GAT] = max2(1, min2(ab[ARP_CNT] - 1, floor(prd*min2(1, max2(0.05, PF(ARP_GATE, p)*0.01)))));
+      // Step 0 is already counted down in the hit sample, later gates only from the next sample.
+      ab[ARP_GAT] = 1 + max2(1, min2(ab[ARP_CNT] - 1, floor(prd*min2(1, max2(0.05, PF(ARP_GATE, p)*0.01)))));
     );
     arpAct = 1;                                // M7: @sample-Scheduler freischalten
   );
 );
 
 // Note-Off: Gate frei geben (wirkt nur bei Sustain-Envs)
-// P25 (Review A29): verglichen wird die EINGEHENDE Note (nIn, vor Incoming Transpose) mit vb[VNIN] - vorher passte ein
+// Compare note and channel of the hit, not the current pad mode. Before, a
 // Note-Off nach einer Transpose-Aenderung bei gehaltener Note nicht mehr (Sustain-Pad hing), und das Klemmen auf 0..127
 // vermischte Randnoten. Kit-Modus nur Kanal 1 (wie der Note-On). Ein Gate in erzwungenem Release (-1, Arp) bleibt -1.
 // nDsp = transponierte Note fuer die Anzeige. Historie: releaseNote(note, ch) mit "(md == 0 || md == ch) && vb[VN] == note ? vb[VG] = 0;"
-function releaseNote(nIn, ch, nDsp) local(vi, vb, md, p) (
+function releaseNote(nIn, ch, nDsp) local(vi, vb, phxRawKey, p) (
+  phxRawKey = nIn + 128*(ch - 1);
   vi = 0;
   loop(64,
     vb = M_VOX + vi*112;
     vb[VA] > 0 ? (
-      md = floor(PF(PF_MODE, vb[VP]) + 0.5);
-      (md == 0 ? ch == 1 : md == ch) && vb[VNIN] == nIn && vb[VG] > 0 ? vb[VG] = 0;
+      vb[VNIN] == phxRawKey && vb[VG] > 0 ? vb[VG] = 0;
     );
     vi += 1;
   );
-  // M6: Arp des Pads anhalten (Modus/Kanal wie die Voices oben);
+  // M6: stop the arp through the same input key as the voices.
   // M7: arpAct = noch irgendein Arp aktiv? (rare Events, nicht pro Sample)
   p = 0; arpAct = 0;
   loop(16,
-    M_ARP[p*16+ARP_ON] > 0.5 && floor(M_ARP[p*16+ARP_RAW] + 0.5) == nIn ? (
-      md = floor(PF(PF_MODE, p) + 0.5);
-      md == 0 ? ( ch == 1 ? M_ARP[p*16+ARP_ON] = 0 : 0; )
-              : ( md == ch ? M_ARP[p*16+ARP_ON] = 0 : 0; );
+    M_ARP[p*16+ARP_ON] > 0.5 && floor(M_ARP[p*16+ARP_RAW] + 0.5) == phxRawKey ? (
+      M_ARP[p*16+ARP_ON] = 0;
     );
     M_ARP[p*16+ARP_ON] > 0.5 ? arpAct = 1 : 0;
     p += 1;
@@ -6073,8 +6192,8 @@ function fxFlanger(s) local(st, bl, br, w, ph, offL, offR, fb, fdL, fdR, i0, fr,
   fb = M_FX[ISL_P(s,2)]*0.0095;
   // v1.02: HF-Damping im Feedback (One-Pole ~2.5 kHz) — Resonanz wird
   // scharf, ohne zu kratzen; Zustand st[7]/st[8] ist slot-lokal.
-  fdL = st[7]; fdL += 0.33*(oL - fdL); st[7] = fdL;
-  fdR = st[8]; fdR += 0.33*(oR - fdR); st[8] = fdR;
+  fdL = st[7]; fdL += phxFlCoef*(oL - fdL); st[7] = fdL;
+  fdR = st[8]; fdR += phxFlCoef*(oR - fdR); st[8] = fdR;
   bl[w] = fxL + fb*fdL; br[w] = fxR + fb*fdR;
   st[0] = w + 1;
   mix = M_FX[ISL_MIX(s)]*0.01;
@@ -6430,7 +6549,7 @@ function handleMidi(m1, m2, m3) local(st, p, md, ch, nIn) (
   st == 0x90 && m3 > 0 ? (
     phxDbg ? ( M_ST[2061] += 1; );             // Debug: Note-Ons (P25: nur mit Test-Freigabe)
     ch = (m1 & 0x0F) + 1;
-    gNoteIn = nIn;
+    gNoteIn = nIn + 128*(ch - 1);   // raw note and input channel, also for ARP_RAW
     // Killnoten zuerst: diese Note schaltet Pads hart ab
     p = 0;
     loop(16, floor(PF(PF_KILL, p) + 0.5) == m2 ? killPad(p); p += 1; );
@@ -6570,6 +6689,48 @@ function pushKill(v) ( v = min2(127, max2(-1, floor(v + 0.5))); PF_SET(PF_KILL, 
 function pushVoi(v)  ( PF_SET(PF_VOI, selPad, min2(16, max2(1, floor(v + 0.5)))); tt_undo(); );
 // v2.2.0: Choke-Gruppe des gewaehlten Pads (0 = aus, 1..CHOKE_MAX); kein Slider-Spiegel, Zustand in M_PAD -> tt_undo wie VOICES MAX
 function pushChoke(v) ( PF_SET(PF_CHOKE, selPad, min2(CHOKE_MAX, max2(0, floor(v + 0.5)))); tt_undo(); );
+function pushOut(v) ( PF_SET(PF_OUT, selPad, min2(16, max2(0, floor(v + 0.5)))); tt_undo(); );
+
+// Multi-out: all pads to their own pairs (own = 1, pad n -> pair n) or all to main (own = 0)
+function setAllOut(own) local(p) ( p = 0; loop(16, PF_SET(PF_OUT, p, own ? p + 1 : 0); p += 1; ); tt_undo(); );
+
+// Kit notes of all pads: chrom = 1 -> 36..51, 0 -> General MIDI. The sound stays: in kit mode the root key moves by the same
+// difference (retrigger key tracking and the mod source KEY use note - root); killnotes that point to a pad note follow the pad.
+// If a root key would have to be below 0 or above 127 for this, nothing is changed (clamping would alter the sound for good).
+function noteLayout(chrom) local(p, q, nn, kl, hit, rt, bad) (
+  p = 0; loop(16, M_NOLD[p] = floor(PF(PF_NOTE, p) + 0.5); p += 1; );
+  bad = 0; p = 0;
+  loop(16,
+    nn = chrom ? 36 + p : gmNote(p);
+    !bad && floor(PF(PF_MODE, p) + 0.5) == 0 ? (
+      rt = floor(PF(PF_ROOT, p) + 0.5) + nn - M_NOLD[p];
+      (rt < 0 || rt > 127) ? bad = p + 1;
+    );
+    p += 1;
+  );
+  bad ? (
+    tt_pb_msgt = 90; sprintf(#tt_pb_msg, "PAD %d: ROOT OUT OF RANGE", bad);
+  ) : (
+  p = 0;
+  loop(16,
+    nn = chrom ? 36 + p : gmNote(p);
+    floor(PF(PF_MODE, p) + 0.5) == 0 ? (
+      rt = floor(PF(PF_ROOT, p) + 0.5) + nn - M_NOLD[p];
+      PF_SET(PF_ROOT, p, rt);
+    );
+    PF_SET(PF_NOTE, p, nn);
+    kl = floor(PF(PF_KILL, p) + 0.5);
+    kl >= 0 ? (
+      q = 0; hit = 0;
+      loop(16, !hit && M_NOLD[q] == kl ? ( PF_SET(PF_KILL, p, chrom ? 36 + q : gmNote(q)); hit = 1; ); q += 1; );
+    );
+    p += 1;
+  );
+  paramsDirty = 1;
+  pullSliders();
+  tt_undo();
+  );
+);
 // v1.01: Root (Multitrack-Keytrack-Basis) + Pitchbend-Range
 function pushRoot(v) ( v = min2(127, max2(0, floor(v + 0.5))); PF_SET(PF_ROOT, selPad, v); phxSl(60, v); );
 function pushPbr(v)  ( v = min2(24, max2(0, floor(v + 0.5))); PF_SET(PBR, selPad, v); phxSl(61, v); );
@@ -6707,6 +6868,15 @@ function phxDropPoll() local(n, cnt, pad0, slot, p, ok, dx, dy) (
 // vorher NUR ein absoluter Pfad im Benutzerprofil des Entwicklers - auf jeder anderen Installation luden B1-B8 nie.
 // Historie: sprintf(#bkstr, "C:/Users/<...>/REAPER/Effects/TimTechlor/TT-DRUMCLUTCH/tt-drumclutch-bank%d.bin", floor(n)); "fh ? (".
 // Historie: function bankLoad(n) local(fh, mg, vr, p, k, rn) (
+// Multi-out: 16 pads x 128 fields from src to M_PAD without the output assignment (preset and bank do not change the wiring).
+function padCopyKeepOut(src) local(p, k) (
+  p = 0;
+  loop(16,
+    k = 0; loop(128, k != PF_OUT ? M_PAD[p*128+k] = src[p*128+k]; k += 1; );
+    p += 1;
+  );
+);
+
 function bankLoad(n) local(fh, mg, vr, p, k, rn, fxok, fv) (
   sprintf(#bkstr, "tt-drumclutch-bank%d.bin", floor(n));
   fh = file_open(#bkstr);
@@ -6733,7 +6903,7 @@ function bankLoad(n) local(fh, mg, vr, p, k, rn, fxok, fv) (
       ) : (
       memcpy(M_FX, M_BKFX, 96);
       dcFxK = 0; loop(45, M_FX[dcFxK] = min2(100, max2(0, M_FX[dcFxK])); dcFxK += 1; );   // 10.12.2026 (Review R3-DC-05): Bereich klemmen
-      p = 0; loop(16, k = 0; loop(128, M_PAD[p*128+k] = M_ST[p*128+k]; k += 1; ); p += 1; );
+      padCopyKeepOut(M_ST);
       polyMax = floor(M_ST[2048] + 0.5);
       polyMax < 4 ? polyMax = 4; polyMax > 64 ? polyMax = 64;
       gmod1 = M_ST[2049]; gmod2 = M_ST[2050]; gmod3 = M_ST[2051];
@@ -7035,7 +7205,7 @@ function phxAuditGo() local(ks, p, nt, vb) (
   ks = phxAudit - 1; phxAudit = 0; p = floor(ks/2);
   M_SLI[ks*10+SF] == 1 ? (
     nt = floor(PF(PF_MODE, p) + 0.5) == 0 ? floor(PF(PF_NOTE, p) + 0.5) : floor(PF(PF_ROOT, p) + 0.5);
-    gNoteIn = nt; arpXp = 0; gLastVox = -1;
+    gNoteIn = -1; arpXp = 0; gLastVox = -1;
     trigPad(p, nt, 100);
     gLastVox >= 0 ? ( vb = M_VOX + gLastVox*112; vb[V1SH] = 1; );
   );
@@ -7049,7 +7219,7 @@ function phxPlayGo() local(p, nt, vb) (
   p >= 0 && p < 16 && (M_SLI[(p*2)*10+SF] == 1 || M_SLI[(p*2+1)*10+SF] == 1) ? (
     tt_testok() ? gmem[5339] += 1;   // Test: Zaehler der Vorhoer-Anschlaege
     nt = floor(PF(PF_MODE, p) + 0.5) == 0 ? floor(PF(PF_NOTE, p) + 0.5) : floor(PF(PF_ROOT, p) + 0.5);
-    gNoteIn = nt; arpXp = 0; gLastVox = -1;
+    gNoteIn = -1; arpXp = 0; gLastVox = -1;
     trigPad(p, nt, 100);
     gLastVox >= 0 ? ( vb = M_VOX + gLastVox*112; vb[V1SH] = 1; );
   );
@@ -7680,9 +7850,11 @@ function drawPadName(s, p, x, y) local(w, h, n) (
 /* ---------- Grundzustand ---------- */
 
 // Werks-Parameter aller Pads schreiben (Init + Serialize-Reset)
-function writeDefaults() local(p, mr2) (
+// keepOut = 1 (INIT, kit reset): the output assignment of the pads stays.
+function writeDefaults(keepOut) local(p, mr2) (
   p = 0;
   loop(16,
+    keepOut ? 0 : PF_SET(PF_OUT, p, 0);
     PF_SET(PF_VOL, p, 80); PF_SET(PF_PAN, p, 0);
     PF_SET(PF_TRNA, p, 0); PF_SET(PF_FINA, p, 0);
     PF_SET(PF_TRNB, p, 0); PF_SET(PF_FINB, p, 0);
@@ -7759,7 +7931,7 @@ function pbCapture() (
 );
 function pbApply() (
   floor(tt_pb_buf[0] + 0.5) == 1 ? (
-    memcpy(M_PAD, tt_pb_buf + 1, 2048);
+    padCopyKeepOut(tt_pb_buf + 1);
     memcpy(M_FX, tt_pb_buf + 2049, 45);
     polyMax = min2(64, max2(4, floor(tt_pb_buf[2094] + 0.5)));
     gmod1 = tt_pb_buf[2095]; gmod2 = tt_pb_buf[2096]; gmod3 = tt_pb_buf[2097];
@@ -7772,7 +7944,7 @@ function pbApply() (
   );
 );
 function pbInit() (
-  writeDefaults(); fxDefaults();
+  writeDefaults(1); fxDefaults();
   polyMax = 64; gmod1 = 0; gmod2 = 0; gmod3 = 0;
   M_ST[2049] = 0; M_ST[2050] = 0; M_ST[2051] = 0;
   M_SYS[SYS_AA] = 0; M_SYS[SYS_SYNC] = 0;
@@ -7790,11 +7962,11 @@ function kitParApply() local(i, p, f) (
   kitParPend ? (
     kitParPend = 0;
     kitParSt == 1 ? (
-      kitParRst ? writeDefaults();
+      kitParRst ? writeDefaults(1);
       i = 0;
       loop(kitParN,
         p = M_KP[i*3]; f = M_KP[i*3 + 1];
-        PF_SET(f, p, M_KP[i*3 + 2]);
+        f != PF_OUT ? PF_SET(f, p, M_KP[i*3 + 2]);   // Multi-out: a kit file does not change the outputs
         i += 1;
       );
       paramsDirty = 1;
@@ -7808,7 +7980,7 @@ function kitParApply() local(i, p, f) (
 // Pruefsumme fuer den Stern (`*`): gleicher Bereich wie Capture, jeden Frame
 function pbSum() local(i, a, b, s) (
   s = 0; i = 0;
-  loop(2048, s += M_PAD[i]*((i % 97) + 1); i += 1; );
+  loop(2048, (i % 128) != PF_OUT ? s += M_PAD[i]*((i % 97) + 1); i += 1; );   // without PF_OUT (not part of a preset)
   i = 0;
   loop(45, s += M_FX[i]*((i % 13) + 3)*1.7; i += 1; );
   s + polyMax*3.1 + gmod1*5.3 + gmod2*7.7 + gmod3*11.9 + M_SYS[SYS_AA]*17 + M_SYS[SYS_SYNC]*19;
@@ -7816,7 +7988,7 @@ function pbSum() local(i, a, b, s) (
 tt_pb_init(0, 32, PB_BASE, PB_WPS);   // keine Werks-Presets; INIT = Grundzustand (writeDefaults + fxDefaults)
 tt_pb_end > M_PATH ? ( M_PATH = tt_pb_end; M_HPK = M_PATH + 32*PATHW; M_TOP = M_HPK + 32*HPS; );   // Sicherheitsnetz (darf nicht greifen: 96793 <= 96800). v1.7.0: Historie "tt_pb_end > M_TOP ? ( M_TOP = tt_pb_end; );" (die Bank liegt jetzt unter M_PATH)
 
-padInit != 1 ? ( writeDefaults(); fxDefaults(); padInit = 1; );
+padInit != 1 ? ( writeDefaults(0); fxDefaults(); padInit = 1; );
 polyMax < 4 ? polyMax = 64;
 polyMax > 64 ? polyMax = 64;
 
@@ -7886,7 +8058,7 @@ topUse < FXPOOL ? ( topUse = FXPOOL; );
 // P25 (Review A22): Slot-Scan nur beim ersten Lauf und nach Samplerate-Wechsel (oben); Kit- und FX-Datei-Poll laufen nach
 // Audiozeit (kitT/fxPollT in Sekunden, alle 0,5 s) und werden beim ersten Lauf vorgespult. Historie: bei jedem Lauf
 // "filesDirty = 1; kitPoll = 24; kitOk = 0; kitLines = 0;" (Block-Zaehler: bei 64er-Bloecken alle 32 ms statt 0,5 s).
-phxFirst ? ( filesDirty = 1; kitT = 1; fxPollT = 1; kitOk = 0; kitLines = 0; kitSeen = 0; kitSig = -1; fxSig = -1; phxBrSer = gmem[PHX_BR]; );
+phxFirst ? ( filesDirty = 1; kitT = 1; fxPollT = 1; kitOk = 0; kitLines = 0; kitSeen = 0; kitSig = -1; fxSig = -1; phxBrSer = gmem[PHX_BR]; phxNnSer = gmem[PHX_NN]; );
 // Scan-Zustandsmaschine (25.10.2026, Harmonisierung kick-R017): scPh 0 bereit / 1 laden, scOwn 1 = @gfx / 2 = @block-
 // Fallback. gfxAge startet "tot" - vor dem ersten geoeffneten Fenster laedt der Block selbst (in Scheiben).
 // @init laeuft bei Transportstart erneut: lief gerade ein Scan, ist scFh offen - schliessen (Handle-Leck) und
@@ -8573,7 +8745,13 @@ tabSel == 5 ? (
 tabSel == 6 ? (
   // --- MIDI/ARP: Keyboard mit Kit-Noten (Klick weist zu)
   gfx_setfont(3); colAcid(1); xstr(26, 600, "DRUMKIT MATRIX");
-  colInk(1); xstr(160, 600, "CLICK A KEY = KIT NOTE OF THE SELECTED PAD (KIT MODE LISTENS ON CHANNEL 1)");
+  colInk(1); xstr(160, 600, "CLICK A KEY = KIT NOTE OF THE SELECTED PAD (KIT MODE, CH 1)");
+  // one-click assignments of all 16 pads; General MIDI stays the default
+  gfx_setfont(2);
+  xbtn(660, 596, 52, 15, 0, "GM") ? ( noteLayout(0); );
+  tt_hov(660, 596, 52, 15, "Sets the kit notes of all 16 pads back to the General MIDI drum map (the default); root keys and kill notes follow, so the pads sound the same.");
+  xbtn(716, 596, 102, 15, 0, "CHROMATIC") ? ( noteLayout(1); );
+  tt_hov(716, 596, 102, 15, "Puts pads 1-16 on the chromatic notes 36-51 (C2 to D#3); root keys and kill notes follow, so the pads sound the same.");
   kw = 36; kx0 = 26; ky0 = 614; kh = 68;
   tt_hov(26, 614, 792, 68, "Drum-kit keyboard: click a key to assign that note to the selected pad (kit mode); lit keys are already assigned to a pad.");
   ki = 0;
@@ -8587,6 +8765,7 @@ tabSel == 6 ? (
                : ( gfx_set(0.88, 0.88, 0.88, 1); );
       inBox(kx0, ky0, kw, kh) ? ( tth_tn(0.55, 1.0, 0.45, 1); );
       xrect(kx0, ky0, kw - 1, kh);
+      gfx_set(0.02, 0.02, 0.02, 1); vframe(kx0, ky0, kw - 1, kh); vframe(kx0 + 1, ky0 + 1, kw - 3, kh - 2);   // outline (also marked keys)
       gfx_set(0.10, 0.10, 0.10, 1);
       ks == 0 ? ( gfx_setfont(5); xat(kx0 + 3, ky0 + kh - 12); gfx_printf("C%d", floor(kn/12) - 1); );
       // Review 14.10.2026 (zcode F3): nicht ausloesen, wenn der Klick auf einer schwarzen Taste liegt (die zeichnet die zweite Schleife darueber)
@@ -8608,6 +8787,7 @@ tabSel == 6 ? (
       kAs >= 0 ? ( kAs == selPad ? ( colAcid(1); ) : ( tth_tn(0.30, 0.62, 0.24, 1); ); )
                : ( tth_tn(0.04, 0.05, 0.04, 1); );
       xrect(kx0 - 11, ky0, 22, kh*0.62);
+      gfx_set(0.55, 0.58, 0.55, 1); vframe(kx0 - 11, ky0, 22, kh*0.62);   // outline of the black key (bright, also sets off marked neighbours)
       uiClick && inBox(kx0 - 11, ky0, 22, kh*0.62) ? ( pushNote(kn); );
     ) : ( kx0 += kw; );
     ki += 1;
@@ -8674,13 +8854,20 @@ tabSel == 7 ? (
   gfx_setfont(4); colInk(1);
   xat(26, 616); gfx_printf("SAMPLE RATE     %d Hz", floor(srate));
   xat(26, 632); gfx_printf("VOICES ACTIVE   %02d / %02d", vOn, floor(polyMax));
-  xat(26, 648); gfx_printf("OUTPUTS         1 x STEREO (JSFX)");
+  xat(26, 648); gfx_printf("OUTPUTS         MAIN + 16 PAIRS");
   // Historie (v1.7.0): ein Vergleich mit dem Vorbild in der OUTPUTS-Zeile entfaellt mit der Umbenennung.
   // P26: gekuerzt - lief ab FONT 2 +1 in die Taste B1 (470/668). Historie: "MIDI LEARN      VIA REAPER (AUTOMATION SLIDERS 1-63)".
   xat(26, 664); gfx_printf("MIDI LEARN      VIA REAPER (SLIDERS 1-63)");
   // P25 (Review A20): gekuerzt - die Zeile (Font 4, ~72 Zeichen) lief ueber die B1-B8-Tasten (x 470..731, y 668..683) und
   // den Bank-Hinweis (470, 686). Historie: "BANKS           PARAMETER + FX, 8 SLOTS EACH - SAMPLES COME FROM THE KIT".
   xat(26, 680); gfx_printf("BANKS           B1-B8: PARAMETERS + FX");
+  // Multi-out: all pads to their own pairs, or all to main
+  gfx_setfont(5); colInk(1); xstr(332, 624, "PAD OUTPUTS");
+  gfx_setfont(2);
+  xbtn(332, 640, 122, 16, 0, "ALL: OWN OUT") ? ( setAllOut(1); );
+  tt_hov(332, 640, 122, 16, "Routes every pad to its own stereo pair (pad 1 to outputs 3/4 ... pad 16 to 33/34). The script TT-DRUMCLUTCH Setup Multi-Out creates the tracks.");
+  xbtn(332, 660, 122, 16, 0, "ALL: MAIN") ? ( setAllOut(0); );
+  tt_hov(332, 660, 122, 16, "Routes every pad back to the main outputs 1/2.");
   // Interpolation (Anti-Alias) + Undo
   gfx_setfont(2);
   xbtn(470, 612, 96, 16, M_SYS[SYS_AA] > 0.5, M_SYS[SYS_AA] > 0.5 ? "AA (HERMITE)" : "LINEAR") ? (
@@ -8900,7 +9087,7 @@ function vStatus(y) local(mi, gi, sxp, syp, sv, lvl, xx) (
     vtl(54, y + 19, #vt_s);
   ) : ( colDim(1); vtl(54, y + 19, "NO EVENTS"); );
   tt_hov(24, y + 2, 262, 28, "Last MIDI note event: note, velocity and the pad it triggered, with a running count.");
-  sprintf(#vt_s, "PB %+.2f  CC %d:%d", pbS*max2(1, PF(PBR, selPad)), ccN, ccV);
+  sprintf(#vt_s, "PB %+.2f  CC %d:%d", pbS*max2(0, PF(PBR, selPad)), ccN, ccV);
   colDim(1); vtl(298, y + 19, #vt_s);
   tt_hov(296, y + 2, 146, 28, "Last pitch-bend value in semitones (scaled by the PB range) and the last controller number:value.");
   gfx_setfont(3); colDim(1); vtl(452, y + 19, "PADS");
@@ -8928,7 +9115,7 @@ function vStatus(y) local(mi, gi, sxp, syp, sv, lvl, xx) (
     gi == 0 ? ( gfx_x = sxp; gfx_y = syp; ) : ( gfx_lineto(sxp, syp, 1); );
     gi += 1;
   );
-  tt_hov(716, y + 4, 280, 26, "Oscilloscope of the instrument output (mono sum of left and right).");
+  tt_hov(716, y + 4, 280, 26, "Oscilloscope of the main output (outputs 1/2, mono sum of left and right).");
 );
 
 // Zahlenwert A -> B kopieren usw. liegen in den Views selbst. Pad-Karte: Stand von Mute/Solo/Lautstaerke ablesen und bedienen.
@@ -9113,6 +9300,12 @@ function vInput(kind, x, y, w) local(md, kl, r) (
     r = vstep(x, y, w, 18, 0);
     r != 0 ? pushRoot(PF(PF_ROOT, selPad) + r);
     tt_hov(x, y, w, 18, "Root note of the multitrack keytrack: the note that plays the sample at its original pitch.");
+  ) : kind == 9 ? (
+    kl = padOut(selPad);
+    kl > 0 ? sprintf(#vt_v, "OUT %d", kl) : strcpy(#vt_v, "MAIN");
+    r = vstep(x, y, w, 18, kl > 0 ? 0 : 2);
+    r != 0 ? pushOut(kl + r);
+    tt_hov(x, y, w, 18, "Output of this pad: MAIN (outputs 1/2 with master EQ and inserts) or its own stereo pair OUT 1-16 (outputs 3/4 to 33/34, no master FX).");
   ) : (
     sprintf(#vt_v, "%d st", floor(PF(PBR, selPad) + 0.5));
     r = vstep(x, y, w, 18, 0);
@@ -9570,9 +9763,10 @@ function vbInput(x, y) local(md, kl, ch, q, c1, c2, c3, c4, c5, ry1, ry2) (
   c5 = x + 12 + 91*4;
   gfx_setfont(3); colDim(1);
   vtl(c1, ry1 - 8, "SOURCE"); vtl(x + 12 + 91, ry1 - 8, md == 0 ? "KIT NOTE" : "MIDI CHANNEL"); vtl(x + 12 + 182, ry1 - 8, "KILLNOTE"); vtl(x + 12 + 273, ry1 - 8, "CHOKE GROUP"); vtl(c5, ry1 - 8, "VOICES MAX");
-  vtl(c1, ry2 - 8, "TRIGGER"); vtl(c2, ry2 - 8, "ENVELOPE"); vtl(c3, ry2 - 8, "ROOT KEY"); vtl(c4, ry2 - 8, "PB RANGE");
+  vtl(c1, ry2 - 8, "TRIGGER"); vtl(x + 120, ry2 - 8, "ENVELOPE"); vtl(x + 200, ry2 - 8, "ROOT KEY"); vtl(x + 284, ry2 - 8, "PB RANGE"); vtl(x + 368, ry2 - 8, "OUTPUT");
   vInput(0, c1, ry1, 80); vInput(1, x + 12 + 91, ry1, 80); vInput(2, x + 12 + 182, ry1, 80); vInput(8, x + 12 + 273, ry1, 80); vInput(3, c5, ry1, 80);
-  vInput(4, c1, ry2, 100); vInput(5, c2, ry2, 96); vInput(6, c3, ry2, 96); vInput(7, c4, ry2, 96);
+  // Multi-out: five fields.
+  vInput(4, c1, ry2, 100); vInput(5, x + 120, ry2, 72); vInput(6, x + 200, ry2, 76); vInput(7, x + 284, ry2, 76); vInput(9, x + 368, ry2, 88);
   // Fusszeile: welches Pad diese Killnote spielt, und wie das Pad ausgeloest wird
   vcLine(1); vhline(c1, y + 120, 444);
   gfx_setfont(3); vcMute(1);
@@ -10281,6 +10475,12 @@ drawCentered(752, 526);
 panel3(826, 338, 172, 204);
 gfx_setfont(3);
 colAcid(1); xstr(834, 344, "INPUT");
+gfx_setfont(3); colInk(0.8); xstr(890, 344, "OUT");
+outS = padOut(selPad);
+outS > 0 ? sprintf(#vt_v, "%d", outS) : strcpy(#vt_v, "MAIN");
+cIn = vstep(916, 341, 74, 15, outS > 0 ? 0 : 2);
+cIn != 0 ? pushOut(outS + cIn);
+tt_hov(916, 341, 74, 15, "Output of this pad: MAIN (outputs 1/2 with master EQ and inserts) or its own stereo pair 1-16 (outputs 3/4 to 33/34, no master FX).");
 mdS = floor(PF(PF_MODE, selPad) + 0.5);
 gfx_setfont(2);
 ptog(834, 358, 78, 18, mdS == 0, "KIT") ? ( pushMode(0); );
@@ -10370,7 +10570,7 @@ evDspN >= 0 ? (
 // v1.01: MIDI-Monitor — Pitchbend/CC-Readout + Hit-Velocity je Pad
 colDim(1); xat(300, 714);
 tt_hov(298, 706, 146, 30, "Last pitch-bend value in semitones (scaled by the PB range) and the last controller number:value.");
-sprintf(#vstr, "PB %+.2f  CC %d:%d", pbS*max2(1, PF(PBR, selPad)), ccN, ccV);
+sprintf(#vstr, "PB %+.2f  CC %d:%d", pbS*max2(0, PF(PBR, selPad)), ccN, ccV);
 tth_txt(); gfx_drawstr(#vstr);
 tt_hov(446, 706, 154, 30, "Hit velocity meters: one bar per pad, pads 1 to 16 from the left.");
 mi = 0;
@@ -10383,7 +10583,7 @@ loop(16,
 
 // Scope
 colOnBg(0.042, 0.048, 0.042, 1); xrect(622, 706, 384, 30);
-tt_hov(622, 706, 384, 30, "Oscilloscope of the instrument output (mono sum of left and right).");
+tt_hov(622, 706, 384, 30, "Oscilloscope of the main output (outputs 1/2, mono sum of left and right).");
 tth_tn(0.10, 0.13, 0.08, 1); xline(624, 721, 1004, 721);
 colAcid(1);
 gi = 0;
@@ -10632,6 +10832,7 @@ function phxViewGrid() local(i, c, r, k, cx, cy) (
     // PB RANGE 518; Trennlinie Hoehe 210)
     vvline(852.5, 318, 226);
     gfx_setfont(3); vcInk(1); vtl(862, 326, "INPUT");
+    gfx_setfont(3); colDim(1); vtl(906, 326, "OUT"); vInput(9, 932, 317, 64);
     vInput(0, 862, 340, 134);
     vInputRow(1, 862, 364, 54, 80, "KIT NOTE");
     vInputRow(2, 862, 386, 54, 80, "KILLNOTE");
@@ -10747,6 +10948,7 @@ function phxViewCards() local(i, c, k, bx) (
     vInputRow(7, 820, 466, 80, 96, "PB RANGE");
     vInput(4, 820, 498, 120);
     vInput(5, 944, 498, 52);
+    vInputRow(9, 820, 524, 80, 96, "OUTPUT");
     // Tabs
     vTabsBar(24, 566, 972, 80);
     vTrans(-3, -6);
@@ -10971,6 +11173,11 @@ slInit != 1 ? (
 @block
 
 smplPos = 0;
+// Refer the one-pole time constants to 44.1 kHz; keep the previous values exactly there.
+srate > 0 && srate != 44100 ? (
+  phxBendCoef = 1 - 0.998^(44100/srate);
+  phxFlCoef = 1 - 0.67^(44100/srate);
+) : ( phxBendCoef = 0.002; phxFlCoef = 0.33; );
 
 // P25 (Review A30, Harmonisierung 7): Debug-Zaehler und der FX-Datei-Testweg nur mit Test-Freigabe (tt_testok: ein
 // Test-Skript hat gmem[5189] = 20261001 im Namespace ttphx geschrieben). Ohne Freigabe kosten sie nichts.
@@ -11006,7 +11213,7 @@ topUse < FXPOOL ? ( topUse = FXPOOL; );
 gfxBeat != gfxSeen ? ( gfxSeen = gfxBeat; gfxAge = 0; ) : ( gfxAge += 1; );
 
 // P25: needDefaults setzt jetzt paramsDirty (vorher rechnete der Cache-Block VOR den Werkswerten und blieb alt).
-needDefaults ? ( writeDefaults(); fxDefaults(); needDefaults = 0; filesDirty = 1; paramsDirty = 1; );
+needDefaults ? ( writeDefaults(0); fxDefaults(); needDefaults = 0; filesDirty = 1; paramsDirty = 1; );
 
 // Kit-Datei ueberwachen (alle ~0,5 s neu lesen; Zuweisung mit gleichem
 // Inhalt kostet nur die Hash-Erkennung und laedt nicht neu)
@@ -11015,6 +11222,10 @@ needDefaults ? ( writeDefaults(); fxDefaults(); needDefaults = 0; filesDirty = 1
 kitT += samplesblock/srate;
 kitT >= 0.5 ? ( kitT = 0; parseKit(); kitParApply(); );   // v2.2.0: kitParApply wendet einen Parameterblock der Kit-Datei v2 an (Historie: nur parseKit())
 phxBrowserPoll();   // v1.6.0: Auftrag des Lua-Browsers (vor sampleScan, damit der Slot im selben Block laedt)
+phxNamesPoll();     // pad assignment for the Lua scripts
+// Multi-out: mask of the pairs used by pads (only these are written by @sample during pauses too)
+outMask = 0; obp = 0;
+loop(16, obq = padOut(obp); obq > 0 ? outMask |= 2^(obq - 1); obp += 1; );
 // M5: FX-Preset-Datei ueberwachen (nur lesen, wenn sie existiert) - P25: nur mit Test-Freigabe, nur bei Aenderung.
 // Historie: "fxPoll += 1; fxPoll >= 24 ? ( fxPoll = 0; fxScan(); M_ST[2064] += 1; M_ST[2065] = M_FX[FXP_ON]; );"
 fxPollT += samplesblock/srate;
@@ -11130,8 +11341,7 @@ loop(16,
       ab[ARP_STEP] = stp;
       prd2 = arpPeriod(ap);
       // v1.01: Shuffle — FLIP 0 = On-Beat (weiter Abstand), 1 = Off-Beat (kuerzer)
-      ab[ARP_CNT] = max2(32, floor(prd2*(ab[ARP_FLIP] > 0.5
-        ? (1 - PF(SHUF, ap)*0.01) : (1 + PF(SHUF, ap)*0.01))));
+      ab[ARP_CNT] = prd2 + (ab[ARP_FLIP] > 0.5 ? -1 : 1)*phxSwingOffset(ap, prd2);
       ab[ARP_FLIP] = 1 - ab[ARP_FLIP];
       arpXp = stp*12;
       gNoteIn = ab[ARP_RAW];                       // P25 (A29): Step-Stimme gehoert zur eingehenden Note
@@ -11145,14 +11355,15 @@ loop(16,
         ab[ARP_GAT] = max2(1, min2(ab[ARP_CNT] - 1, floor(prd2*min2(1, max2(0.05, PF(ARP_GATE, ap)*0.01)))));
       ) : 0;
       );   // v2.6.4: ao > 0
-    ) : ( ab[ARP_CNT] -= 1; );
+    );
+    ab[ARP_CNT] -= 1;
   ) : 0;
   ap += 1;
 );
 ) : 0;
 
 // v1.01: Pitchbend von MIDI-Rate auf Audio-Rate glaetten (~11 ms)
-pbS += (pbT - pbS)*0.002;
+pbS += (pbT - pbS)*phxBendCoef;
 
 sumL = 0; sumR = 0;
 vi = 0;
@@ -11170,17 +11381,17 @@ loop(64,
       vb[VDLYB] > 0 ? ( vb[VDLYB] -= 1; );
       vb[VS] == 3 && vb[VAMP] < 0.00001 ? ( vb[VAMP] = 0; vb[VS] = 0; vb[VA] = 0; );
     ) : (
-      // --- Note-Off: Sustain-Stufen aller Envs in Release ueberfuehren
+      // --- Note-off: move attack or decay/sustain of all envelopes straight into release
       //     (Fix 0.4.0 — das Gate wurde gesetzt, aber nie ausgewertet)
       // P25 (Review A2, Verhaltens-/Klangkorrektur): ONE-SHOT-Pads ignorieren das Note-Off (wie Manual und Tooltip es
       // beschreiben) - vorher schickte jedes Note-Off auch One-Shot-Stimmen in den Release, kurze MIDI-Noten schnitten das
       // Sample nach 50 ms Release ab. Ein erzwungener Release (VG = -1: Arp-Gate) gilt fuer alle Pads.
       // Historie: "vb[VG] < 0.5 ? (" ohne Pruefung von V1SH.
       (vb[VG] < -0.5 || (vb[VG] < 0.5 && vb[V1SH] < 0.5)) ? (
-        vb[VS] == 2 ? ( vb[VS] = 3; );
-        vb[VFSTG] == 2 ? ( vb[VFSTG] = 3; );
-        vb[VPSTG] == 2 ? ( vb[VPSTG] = 3; );
-        vb[VMSTG] == 2 ? ( vb[VMSTG] = 3; );
+        (vb[VS] == 1 || vb[VS] == 2) ? ( vb[VS] = 3; );
+        (vb[VFSTG] == 1 || vb[VFSTG] == 2) ? ( vb[VFSTG] = 3; );
+        (vb[VPSTG] == 1 || vb[VPSTG] == 2) ? ( vb[VPSTG] = 3; );
+        (vb[VMSTG] == 1 || vb[VMSTG] == 2) ? ( vb[VMSTG] = 3; );
       ) : 0;
       // --- Amp-Huellkurve
       vb[VS] == 1 ? (
@@ -11382,14 +11593,13 @@ loop(64,
                 ) : (
                   ps < lst ? ( ps = min2(lle, 2*lst - ps); vb[VPDIR] = 0; ) : 0;
                 );
-                xfd > 0 ? ( ps > lle - xfd ? fga = (lle - ps)/xfd
-                                          : ps < lst + xfd ? fga = (ps - lst)/xfd : 0; );
+                xfd > 0 ? ( fga = min2(fga, min2(abs(lle - ps), abs(ps - lst))/xfd); );
               ) : (
                 erA > 0 ? (
-                  ps > lle ? ( ps -= (lle - lst); );
+                  ps > lle ? ( ps -= ceil((ps - lle)/(lle - lst))*(lle - lst); );
                   xfd > 0 && ps > lle - xfd ? ( fga = (lle - ps)/xfd; ) : 0;
                 ) : (
-                  ps < lst ? ( ps += (lle - lst); );
+                  ps < lst ? ( ps += ceil((lst - ps)/(lle - lst))*(lle - lst); );
                 );
               );
             );
@@ -11472,14 +11682,13 @@ loop(64,
                 ) : (
                   ps < lst ? ( ps = min2(lle, 2*lst - ps); vb[VPDRB] = 0; ) : 0;
                 );
-                xfd > 0 ? ( ps > lle - xfd ? fgb = (lle - ps)/xfd
-                                          : ps < lst + xfd ? fgb = (ps - lst)/xfd : 0; );
+                xfd > 0 ? ( fgb = min2(fgb, min2(abs(lle - ps), abs(ps - lst))/xfd); );
               ) : (
                 erB > 0 ? (
-                  ps > lle ? ( ps -= (lle - lst); );
+                  ps > lle ? ( ps -= ceil((ps - lle)/(lle - lst))*(lle - lst); );
                   xfd > 0 && ps > lle - xfd ? ( fgb = (lle - ps)/xfd; ) : 0;
                 ) : (
-                  ps < lst ? ( ps += (lle - lst); );
+                  ps < lst ? ( ps += ceil((lst - ps)/(lle - lst))*(lle - lst); );
                 );
               );
             );
@@ -11659,8 +11868,17 @@ loop(64,
                 gr2 *= max2(0, 1 + mPan);
               );
             ) : ( gl2 = vb[VGL]; gr2 = vb[VGR]; );
-            sumL += smx*gl2*pg*gm2;
-            sumR += smx*gr2*pg*gm2;
+            vobus = M_VBUS[vi];
+            vobus > 0 ? (
+              // Multi-out: own pair, NOT on main as well
+              obx = M_OSUM + vobus*2 - 2;
+              obx[0] += smx*gl2*pg*gm2;
+              obx[1] += smx*gr2*pg*gm2;
+              busBits |= 2^(vobus - 1);
+            ) : (
+              sumL += smx*gl2*pg*gm2;
+              sumR += smx*gr2*pg*gm2;
+            );
           );
         );
       );
@@ -11709,6 +11927,26 @@ spl1 = softOut(sumR*masterG);
 // Historie: phxDbg ? ( spl0 != spl0 || spl1 != spl1 ? M_ST[2063] += 1 : 0; );   // Debug: NaN-Output (P25: nur mit Test-Freigabe)
 phxDbg ? ( !(spl0 > -1000000000000 && spl0 < 1000000000000) || !(spl1 > -1000000000000 && spl1 < 1000000000000) ? M_ST[2063] += 1 : 0; );   // Debug: ungueltiger Output, nur mit Test-Freigabe
 clipPk = max2(clipPk*0.9996, max2(abs(spl0), abs(spl1)));  // v1.01: Clip-LED-Quelle
+
+// Multi-out: pairs 1..16 = pins 3..34. ONLY pairs that a pad uses (outMask, @block) or on which a voice is still ringing
+// (busBits) are written. All other outputs stay untouched: an existing track with a signal on 3/4 (sidechain etc.) keeps it.
+// Pad processing is already in the voice; added are only the MASTER level and the same saturation as main (softOut catches NaN/Inf),
+// no master EQ, no inserts, no scope.
+(outMask | busBits) ? (
+  obuse = outMask | busBits;
+  obx = M_OSUM; obmk = 1; obch = 2;
+  loop(16,
+    obuse & obmk ? (
+      oblk = softOut(obx[0]*masterG); abs(oblk) < 0.000000000000000000000000000001 ? oblk = 0;
+      obrk = softOut(obx[1]*masterG); abs(obrk) < 0.000000000000000000000000000001 ? obrk = 0;
+      spl(obch) = oblk; spl(obch + 1) = obrk;
+      clipPk = max2(clipPk, max2(abs(oblk), abs(obrk)));
+      obx[0] = 0; obx[1] = 0;
+    );
+    obx += 2; obmk *= 2; obch += 2;
+  );
+  busBits = 0;
+);
 
 // Oszilloskop (jedes 2. Sample reicht bei 45 Hz)
 scopeDiv ? (
