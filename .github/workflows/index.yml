@@ -41,9 +41,10 @@ jobs:
           # ein spaeterer Commit Changelog oder Dateien korrigiert hat.
           # --no-commit: Commit macht der naechste Step nur bei echter Aenderung
           # (reapack-index --commit wuerde sonst pro Lauf einen Leer-Commit setzen).
+          # Paket-Downloads laufen ueber https://timtechlor.de/rp/ (13.12.2026): dort wird gezaehlt und auf GitHub weitergeleitet.
           reapack-index \
             --name "TimTechlor ReaScripts" \
-            --url-template 'https://github.com/timtechlor/reapack-TimTechlor/raw/$commit/$path' \
+            --url-template 'https://timtechlor.de/rp/$commit/$path' \
             --rebuild --amend --no-commit
 
       - name: index.xml committen und pushen (nur bei Aenderung)
