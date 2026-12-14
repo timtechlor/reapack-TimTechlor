@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<index version="1" name="TimTechlor ReaScripts" commit="c8c9ec1e1b7d7250967aa4c299d39a4399d31e90">
+<index version="1" name="TimTechlor ReaScripts" commit="4b2fa9c9663b09b16be259e6101b2eb46661f18d">
   <category name="Drum Tools/TT-DRUMCLUTCH">
     <reapack name="tt-drumclutch.jsfx" type="effect" desc="TT-DRUMCLUTCH Sampler v1.1.0">
       <metadata>
@@ -3422,6 +3422,30 @@ v1.5.0
         <source file="img/bpm2ms2hz/tt-bpm2ms2hz-front.png" hash="1220d854ea63fdc04b7554dcf1724e271f0b34339eb5da25cf30d0f056e2af2db787">https://timtechlor.de/rp/7b2cb25c99b2c39473aebd732273184e3235a278/Tempo%20Tools/img/bpm2ms2hz/tt-bpm2ms2hz-front.png</source>
         <source file="img/bpm2ms2hz/tt-bpm2ms2hz-options.png" hash="12203bc11a82e7b52120c7c95e8b32abcee9568fa8503a72fdad7d6aea54d072840c">https://timtechlor.de/rp/7b2cb25c99b2c39473aebd732273184e3235a278/Tempo%20Tools/img/bpm2ms2hz/tt-bpm2ms2hz-options.png</source>
         <source file="img/bpm2ms2hz/tt-bpm2ms2hz-wide-bars.png" hash="1220f5ecfcee650605149044985f158092ce491a2caf023efbfffe3bab296934717a">https://timtechlor.de/rp/7b2cb25c99b2c39473aebd732273184e3235a278/Tempo%20Tools/img/bpm2ms2hz/tt-bpm2ms2hz-wide-bars.png</source>
+      </version>
+      <version name="1.6.0" author="Tim Techlor" time="2026-12-14T12:31:02Z">
+        <changelog><![CDATA[v1.6.0
+- New Tempo Terminal front: embedded pixel wordmark, high-contrast tempo display and grouped, right-aligned values.
+- Wide view shows the beat and bar lengths against the selected meter; the narrow view stacks both panels.
+- Click a value for a cell highlight and a three-second copy confirmation with units; clipboard text stays numeric.
+- OPTIONS fits the visible window, font sizing uses measured text, and keyboard capture is released to REAPER.
+v1.5.1
+- FIX: toast and flash durations now measure real time (reaper.time_precise) instead of CPU time, so they last as intended under load.
+v1.5.0
+- New name: TT-BPM2MS2HZ (formerly "BPM2MS2HZ Calculator"); file name and saved settings stay the same.
+- New look after the TT UI kit 7: panels, LED switches, tempo slider and value tables drawn like the TimTechlor plugins.
+- Every control has a tooltip; OPTIONS > TOOLTIPS ON / OFF switches them off (saved).
+- NEW: OPTIONS > AUTO FIT ON / OFF (default on): dragging the window edge rescales the UI to the new window size (25 to 400 %); the UI SIZE buttons 100 / 125 / 150 / 200 / 300 % resize the window. Saved.
+- Wide windows show the tempo panel and the table side by side.
+- Mouse wheel over the tempo slider: 1 BPM per step (Shift: 0.1 BPM).
+- Version shown in the window header.]]></changelog>
+        <source main="main" hash="1220aa7718c9bfc36ee1e0ed430d0101d233e8c6265800d0651d8d33fe865b8bed9c">https://timtechlor.de/rp/4b2fa9c9663b09b16be259e6101b2eb46661f18d/Tempo%20Tools/TT_BPM_Calculator.lua</source>
+        <source file="TT_Wordmark.png" hash="1220d961d6afd60bf4525cfb1475ec6f32c27e83761b1c83bd1b1b6a5fa4bbc85656">https://timtechlor.de/rp/4b2fa9c9663b09b16be259e6101b2eb46661f18d/Tempo%20Tools/TT_Wordmark.png</source>
+        <source file="bpm2ms2hz-manual.html" hash="1220f8906b49d1dd08e770b4dd69e606d2efb8f055ac521f389648836333c25ce831">https://timtechlor.de/rp/4b2fa9c9663b09b16be259e6101b2eb46661f18d/Tempo%20Tools/bpm2ms2hz-manual.html</source>
+        <source file="img/bpm2ms2hz/bpm2ms2hz-web-console.png" hash="12207e8cf0370fa7595677982907b4ab4c0ca91b53ca280615569a75cf08e65701f6">https://timtechlor.de/rp/4b2fa9c9663b09b16be259e6101b2eb46661f18d/Tempo%20Tools/img/bpm2ms2hz/bpm2ms2hz-web-console.png</source>
+        <source file="img/bpm2ms2hz/tt-bpm2ms2hz-front.png" hash="1220327b05c5f0e905fb8be1afb75d5ac923d6ea61669ad38b0c42c5fc2d401f8940">https://timtechlor.de/rp/4b2fa9c9663b09b16be259e6101b2eb46661f18d/Tempo%20Tools/img/bpm2ms2hz/tt-bpm2ms2hz-front.png</source>
+        <source file="img/bpm2ms2hz/tt-bpm2ms2hz-options.png" hash="122049690c95e9280f35d9f988128056445451ac5c821a0fcc0e25102e4619e70d91">https://timtechlor.de/rp/4b2fa9c9663b09b16be259e6101b2eb46661f18d/Tempo%20Tools/img/bpm2ms2hz/tt-bpm2ms2hz-options.png</source>
+        <source file="img/bpm2ms2hz/tt-bpm2ms2hz-wide-bars.png" hash="1220bfe7881d8a014bff92b2e64910126292e504305fc39b3178a36d71672a8661a0">https://timtechlor.de/rp/4b2fa9c9663b09b16be259e6101b2eb46661f18d/Tempo%20Tools/img/bpm2ms2hz/tt-bpm2ms2hz-wide-bars.png</source>
       </version>
     </reapack>
   </category>
