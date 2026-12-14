@@ -1,6 +1,6 @@
 -- @description TT-BPM2MS2HZ (note values to milliseconds and Hertz)
 -- @author Tim Techlor
--- @version 1.5.1
+-- @version 1.6.0
 -- @license MIT
 -- @provides
 --   TT_Wordmark.png
@@ -28,6 +28,11 @@
 --   Requires the ReaPack extension "ReaImGui: ReaScript binding for Dear
 --   ImGui" (cfillion, repository "ReaTeam Extensions").
 -- @changelog
+--   v1.6.0
+--   - New Tempo Terminal front: embedded pixel wordmark, high-contrast tempo display and grouped, right-aligned values.
+--   - Wide view shows the beat and bar lengths against the selected meter; the narrow view stacks both panels.
+--   - Click a value for a cell highlight and a three-second copy confirmation with units; clipboard text stays numeric.
+--   - OPTIONS fits the visible window, font sizing uses measured text, and keyboard capture is released to REAPER.
 --   v1.5.1
 --   - FIX: toast and flash durations now measure real time (reaper.time_precise) instead of CPU time, so they last as intended under load.
 --   v1.5.0
@@ -39,37 +44,37 @@
 --   - Mouse wheel over the tempo slider: 1 BPM per step (Shift: 0.1 BPM).
 --   - Version shown in the window header.
 --[[====================================================================
-  TT-BPM2MS2HZ for REAPER  ·  GUI  ·  v1.5.1
+  TT-BPM2MS2HZ for REAPER  ·  GUI  ·  v1.6.0
   =====================================================================
-  Rechnet Notenwerte aus dem Projekttempo in Millisekunden und Hertz um.
+  Converts note values from the project tempo into milliseconds and Hertz.
 
     ms  =  60000 / BPM * beats      (1 beat = 1 quarter note)
     Hz  =  1000 / ms
 
-  Aufbau (14.10.2026, v1.5.0):
-    - Daten und Rechnung (unveraendert seit 1.0.0): DIVISIONS, VARIANTS,
+  Structure (v1.6.0):
+    - Data and calculation (unchanged since 1.0.0): DIVISIONS, VARIANTS,
       BAR_COUNTS, SIGNATURES, note_rows(), bar_rows().
-    - Kit-Schicht: Kopie aus another TT plug-in/TT_ThemeAdjuster.lua 0.2.0
-      (Kit-7-Portierung), auf den ImGui-Shim (require 'imgui' '0.10')
-      umgeschrieben. Gezeichnet wird im Designraster ueber die DrawList,
-      der Massstab folgt der Fenstergroesse (AUTO FIT).
-    - Klassische Ansicht (Oberflaeche 1.0.0) als Rueckfall, falls die
-      Kit-Ansicht einen Fehler wirft (Meldung in der REAPER-Konsole).
-  Einstellungen: ExtState-Namespace 'TT_BPM_Calculator' (seit 1.0.0, nicht
-  aendern), neu: tips, autofit, zoom, layout = '3'.
-  Test-Hook: globale Tabelle TT_BPM2MS2HZ_HOOK (nur Tests/Screenshots):
-    .defaults (Einstellungen nicht laden), .nosave (nichts speichern),
-    .notitle (Fenster ohne Titelleiste), .diag (bekommt sc/mode/W/H je
-    Frame), .pending = { tab = 1|2, options = bool, winsize = {w, h},
+    - Kit layer: the TimTechlor UI kit 7 look, rewritten for the ImGui shim
+      (require 'imgui' '0.10'). Drawing happens on a design grid via the
+      DrawList; the scale follows the window size (AUTO FIT).
+    - Classic view (1.0.0 interface) as a fallback if the kit view throws
+      an error (message in the REAPER console).
+  Settings: ExtState namespace 'TT_BPM_Calculator' (since 1.0.0, do not
+  change), since 1.5.0: tips, autofit, zoom, layout = '3'.
+  Test hook: global table TT_BPM2MS2HZ_HOOK (tests/screenshots only):
+    .defaults (do not load settings), .nosave (save nothing),
+    .notitle (window without title bar), .diag (receives sc/mode/W/H per
+    frame), .pending = { tab = 1|2, options = bool, winsize = {w, h},
     winpos = {x, y} }
-    wird im naechsten Frame uebernommen und geloescht.
+    is applied in the next frame
+    and cleared.
 
   Requires: ReaPack -> "Dear ImGui bindings" (cfillion)
   https://github.com/cfillion/reaimgui
   Optional: TT_Wordmark.png next to this script (watermark)
 ====================================================================]]
 
-local VERSION = "1.5.1"
+local VERSION = "1.6.0"
 
 --------------------------------------------------------------------
 -- Load ImGui (ReaPack package "Dear ImGui bindings")
@@ -88,7 +93,7 @@ if not ok then
   return
 end
 
-local HOOK = TT_BPM2MS2HZ_HOOK   -- nil im normalen Betrieb
+local HOOK = TT_BPM2MS2HZ_HOOK   -- nil in normal use
 
 --------------------------------------------------------------------
 -- Constants & palette (Tim Techlor design guide)
@@ -136,9 +141,9 @@ local state = {
   dotted     = true,
   triplet    = true,
   watermark  = true,
-  -- seit 1.5.0
-  tab        = 1,      -- 1 = NOTE VALUES, 2 = BARS (nicht gespeichert, wie 1.0.0)
-  options    = false,  -- OPTIONS-Box offen
+  -- since 1.5.0
+  tab        = 1,      -- 1 = NOTE VALUES, 2 = BARS (not saved, as in 1.0.0)
+  options    = false,  -- OPTIONS box open
   tips       = true,
   autofit    = true,
   zoom       = 1.0,
@@ -150,13 +155,13 @@ local state = {
 local SETTINGS = 'TT_BPM_Calculator'
 
 local function save_settings()
-  if HOOK and HOOK.nosave then return end   -- Screenshot-Lauf: Einstellungen des Nutzers nicht anfassen
+  if HOOK and HOOK.nosave then return end   -- screenshot run: leave the user settings untouched
   reaper.SetExtState(SETTINGS, 'font_scale', string.format('%.2f', state.font_scale), true)
   reaper.SetExtState(SETTINGS, 'dotted',    state.dotted    and '1' or '0', true)
   reaper.SetExtState(SETTINGS, 'triplet',   state.triplet   and '1' or '0', true)
   reaper.SetExtState(SETTINGS, 'watermark', state.watermark and '1' or '0', true)
   reaper.SetExtState(SETTINGS, 'sig_ix',    tostring(state.sig_ix), true)
-  -- seit 1.5.0
+  -- since 1.5.0
   reaper.SetExtState(SETTINGS, 'tips',      state.tips      and '1' or '0', true)
   reaper.SetExtState(SETTINGS, 'autofit',   state.autofit   and '1' or '0', true)
   reaper.SetExtState(SETTINGS, 'zoom',      string.format('%.2f', state.zoom), true)
@@ -203,9 +208,9 @@ local function col_w(base)
 end
 
 --------------------------------------------------------------------
--- Rechnung (unveraendert seit 1.0.0, nur als Zeilenliste herausgezogen)
+-- Calculation (unchanged since 1.0.0, only pulled out as a row list)
 --------------------------------------------------------------------
--- Notenwerte: je Teilung bis zu drei Varianten; Text wie die Zwischenablage (%.1f ms, %.3f Hz)
+-- Note values: up to three variants per division; text as on the clipboard (%.1f ms, %.3f Hz)
 local function note_rows()
   local beat_ms = 60000 / state.bpm
   local rows = {}
@@ -229,7 +234,7 @@ local function note_rows()
   return rows
 end
 
--- Takte: Taktlaenge aus der Taktart (6/8 = sechs Achtel), Sekunden und Hz mit %.3f
+-- Bars: bar length from the time signature (6/8 = six eighth notes), seconds and Hz with %.3f
 local function bar_rows()
   local sig = SIGNATURES[state.sig_ix]
   local beat_sec = 60 / state.bpm
@@ -254,22 +259,10 @@ local font_bold   = ImGui.CreateFont('sans-serif', ImGui.FontFlags_Bold)
 local font_mono   = ImGui.CreateFont('monospace')
 local font_mono_b = ImGui.CreateFont('monospace', ImGui.FontFlags_Bold)
 
--- Brand wordmark: Zilap Orion (installed variants), fallback sans bold
-local font_brand
-do
-  local candidates = { 'Zilap Orion Urban', 'Zilap Orion Futuristic',
-                       'Zilap Orion Linear' }
-  for _, family in ipairs(candidates) do
-    local ok_font, font = pcall(ImGui.CreateFont, family)
-    if ok_font and font then
-      font_brand = font
-      break
-    end
-  end
-  font_brand = font_brand or font_bold
-end
+-- The classic fallback view does not need an installed brand font either.
+local font_brand = font_bold
 
--- Kit-Schrift: Inter Medium wie der Theme Adjuster (Windows-Schriftordner, Benutzer-Schriften, macOS); sonst Systemschrift
+-- Kit font: Inter Medium (Windows font folder, user fonts, macOS); otherwise the system font
 local FONT_UI
 do
   local cands = {
@@ -294,7 +287,6 @@ ImGui.Attach(ctx, font_ui)
 ImGui.Attach(ctx, font_bold)
 ImGui.Attach(ctx, font_mono)
 ImGui.Attach(ctx, font_mono_b)
-if font_brand ~= font_bold then ImGui.Attach(ctx, font_brand) end
 if FONT_UI ~= font_ui then ImGui.Attach(ctx, FONT_UI) end
 
 -- Branding asset: rendered wordmark, searched next to this script first,
@@ -321,7 +313,7 @@ local function load_image(name)
   if not path then
     return nil
   end
-  local ok_img, image = pcall(ImGui.CreateImage, path)
+  local ok_img, image = pcall(ImGui.CreateImage, path, ImGui.ImageFlags_NoErrors)
   if ok_img and image then
     ImGui.Attach(ctx, image)
     return image
@@ -331,10 +323,55 @@ end
 
 local wordmark = load_image('TT_Wordmark.png')
 
+-- Self-drawn TT-BPM2MS2HZ wordmark: 105 x 9 pixels, 1 column of spacing.
+-- The installed font does not matter; the optional TT_Wordmark.png shows "TIM TECHLOR".
+local TITLE_MASK = {
+  T = {"11111111","11111111","00011000","00011000","00011000","00011000","00011000","00011000","00011000"},
+  ["-"] = {"0000","0000","0000","1111","1111","0000","0000","0000","0000"},
+  B = {"11111110","11111111","11000011","11000011","11111110","11000011","11000011","11111111","11111110"},
+  P = {"11111110","11111111","11000011","11000011","11111111","11111110","11000000","11000000","11000000"},
+  M = {"110000011","111000111","111101111","110111011","110010011","110000011","110000011","110000011","110000011"},
+  ["2"] = {"11111110","11111111","00000011","00000011","01111111","11111110","11000000","11111111","11111111"},
+  S = {"01111111","11111111","11000000","11111110","01111111","00000011","00000011","11111111","11111110"},
+  H = {"11000011","11000011","11000011","11111111","11111111","11000011","11000011","11000011","11000011"},
+  Z = {"11111111","11111111","00000111","00001110","00011100","00111000","01110000","11111111","11111111"},
+}
+
+-- Build once as a real RGBA texture; no system font needed even at 400 %.
+local function make_title_image()
+  local step, width, height = 8, 840, 72
+  local pixels = reaper.new_array(width * height)
+  pixels.clear()
+  local offset = 0
+  for i = 1, #WINDOW_TITLE do
+    local mask = TITLE_MASK[WINDOW_TITLE:sub(i, i)]
+    local rgb = i <= 3 and 0xF3F7F400 or 0x39FF1400
+    for row, bits in ipairs(mask) do
+      for col = 1, #bits do
+        if bits:sub(col, col) == '1' then
+          for j = 0, step - 1 do
+            local y = (row - 1) * step + j
+            local p = y * width + offset + (col - 1) * step
+            local color = rgb | (y % 16 >= 12 and 0x8F or 0xFF)
+            for k = 1, step do pixels[p + k] = color end
+          end
+        end
+      end
+    end
+    offset = offset + (#mask[1] + 1) * step
+  end
+  local img = ImGui.CreateImageFromSize(width, height)
+  ImGui.Image_SetPixels_Array(img, 0, 0, width, height, pixels)
+  ImGui.Attach(ctx, img)
+  return img
+end
+local title_ok, title_img = pcall(make_title_image)
+
 --------------------------------------------------------------------
 -- Copy helper (shared by both views)
 --------------------------------------------------------------------
-local function copy_value(value)
+local function copy_value(value, id, unit)
+  state.toast_id, state.toast_unit = id, unit
   ImGui.SetClipboardText(ctx, value)
   state.toast   = value
   state.toast_t = reaper.time_precise()
@@ -351,19 +388,12 @@ local function set_manual_bpm(bpm)
 end
 
 -- ==================================================================================================================
--- UIKit-7-Look: Kopie aus another TT plug-in/TT_ThemeAdjuster.lua 0.2.0, Kit-7-Portierung (Abschnitt "UIKit-7-Look
--- (ReaImGui-Portierung)"), 14.10.2026 auf den ImGui-Shim umgeschrieben (R.ImGui_X(...) -> ImGui.X(...), Konstanten als
--- Werte). Abweichungen von der Vorlage, sonst gleich:
---   * ptext/tw: optionaler Schrift-Schluessel (FONTS: ui, mono, monob) fuer die Zahlenspalten
---   * hit: Mindestgroesse 1 px (InvisibleButton verlangt w, h > 0)
---   * tipfor: Schalter state.tips statt TIPS_ON
---   * entfallen: knob (hier kein Drehknopf)
--- Die Widgets folgen _shared/tt-uikit.jsfx-inc (UKIT_VER 7): panel, led, btn, toggle, hslider; Tooltips nach 0,35 s,
--- Ziehen mit Shift = fein, Rechts-/Doppel-/Strg-Klick = Standardwert, Mausrad.
+-- UIKit-7 look: the TimTechlor UI kit 7 drawing layer, ported to the 0.10 shim.
+-- Primitives, hit test, tooltip delay and slider are kept. TT-BPM2MS2HZ 1.6.0 replaces the
+-- text fitting and the visible widgets with the high-contrast Tempo Terminal variant.
 -- ==================================================================================================================
 local floor = math.floor
-local UK = { sc = 1, ox = 0, oy = 0, dl = nil, ar = 0.2235, ag = 1.0, ab = 0.0784, mxd = 0, myd = 0, shift = false, ctrl = false }
-local DRAGS = {}
+local UK = { sc = 1, ox = 0, oy = 0, dl = nil, ar = 0.2235, ag = 1.0, ab = 0.0784, mxd = 0, shift = false }
 local HOVER = { id = nil, t = 0 }
 local KIT_ERR = nil
 local FONTS = { ui = FONT_UI, mono = font_mono, monob = font_mono_b }
@@ -371,45 +401,33 @@ local FONTS = { ui = FONT_UI, mono = font_mono, monob = font_mono_b }
 local function f255(v) if v < 0 then v = 0 elseif v > 1 then v = 1 end return floor(v * 255 + 0.5) end
 local function C(r, g, b, a) return (f255(r) << 24) | (f255(g) << 16) | (f255(b) << 8) | f255(a or 1) end
 local function acid(a) return C(UK.ar, UK.ag, UK.ab, a) end
-local function dimc(a) return C(UK.ar * 0.58, UK.ag * 0.57, UK.ab * 0.55, a) end
-local function tone(g, t, a) return C(g + (UK.ar - g) * t, g + (UK.ag - g) * t, g + (UK.ab - g) * t, a) end
 
 local function X(x) return UK.ox + x * UK.sc end
 local function Y(y) return UK.oy + y * UK.sc end
 local function Z(v) return v * UK.sc end
 local function lw() local w = floor(UK.sc + 0.5); return w < 1 and 1 or w end
 
--- ---- Text (Pixelgroesse = Designgroesse * Massstab, ganzzahlig gerundet)
-local TWC = {}
-local function tw(s, size, font)
-  size = size or 13
-  font = font or 'ui'
-  local k = font .. "|" .. size .. "|" .. s
-  local v = TWC[k]
-  if not v then
-    ImGui.PushFont(ctx, FONTS[font], size); UK.fonts = (UK.fonts or 0) + 1
-    v = ImGui.CalcTextSize(ctx, s)
+-- Measure the actual pixel width with exactly the font that is drawn. This keeps
+-- right cell edges correct at intermediate zooms and with unusual system fonts.
+-- No unbounded string cache for automated project tempos.
+local function label(x1, x2, cy, s, color, size, font, align, maxh)
+  local width = Z(x2 - x1)
+  local px = math.max(1, floor(Z(size) + 0.5))
+  local fh = maxh and Z(maxh) or math.huge
+  while true do
+    ImGui.PushFont(ctx, FONTS[font or 'monob'], px)
+    UK.fonts = (UK.fonts or 0) + 1
+    local w, h = ImGui.CalcTextSize(ctx, s)
+    local ratio = math.min(width / math.max(w, 1), fh / math.max(h, 1))
+    if ratio >= 0.999 or px == 1 then
+      local x = X(x1) + (width - w) * (align or 0)
+      ImGui.DrawList_AddText(UK.dl, floor(x + 0.5), floor(Y(cy) - h / 2 + 0.5), color, s)
+      ImGui.PopFont(ctx); UK.fonts = UK.fonts - 1
+      return
+    end
     ImGui.PopFont(ctx); UK.fonts = UK.fonts - 1
-    TWC[k] = v
+    px = math.max(1, math.min(px - 1, floor(px * ratio)))
   end
-  return v
-end
-local function ptext(x, y, s, colr, size, font)
-  size = size or 13
-  local px = floor(size * UK.sc + 0.5)
-  if px < 8 then px = 8 end
-  ImGui.PushFont(ctx, FONTS[font or 'ui'], px); UK.fonts = (UK.fonts or 0) + 1
-  ImGui.DrawList_AddText(UK.dl, X(x), Y(y), colr, s)
-  ImGui.PopFont(ctx); UK.fonts = UK.fonts - 1
-end
-local function ptext_c(cx, y, s, colr, size, font) ptext(cx - tw(s, size, font) / 2, y, s, colr, size, font) end
-local function ptext_r(rx, y, s, colr, size, font) ptext(rx - tw(s, size, font), y, s, colr, size, font) end
-local function spaced(x, y, s, colr, size, sp)
-  for ch in s:gmatch(".") do
-    ptext(x, y, ch, colr, size)
-    x = x + tw(ch, size) + sp
-  end
-  return x
 end
 
 -- ---- Primitive
@@ -422,7 +440,7 @@ local function rline(x, y, w, h, colr, r)
 end
 local function circ(cx, cy, r, colr) ImGui.DrawList_AddCircleFilled(UK.dl, X(cx), Y(cy), Z(r), colr, 0) end
 local function line(x1, y1, x2, y2, colr, th) ImGui.DrawList_AddLine(UK.dl, X(x1), Y(y1), X(x2), Y(y2), colr, th or lw()) end
--- senkrechter Verlauf, auch mit abgerundeten Ecken (Baender mit Clip-Rechteck)
+-- vertical gradient, also with rounded corners (bands with a clip rectangle)
 local function grad(x, y, w, h, r1, g1, b1, r2, g2, b2, rad, a)
   if (rad or 0) == 0 then
     local c1, c2 = C(r1, g1, b1, a), C(r2, g2, b2, a)
@@ -440,7 +458,7 @@ local function grad(x, y, w, h, r1, g1, b1, r2, g2, b2, rad, a)
   end
 end
 
--- ---- Eingabe
+-- ---- Input
 local function hit(id, x, y, w, h)
   ImGui.SetCursorScreenPos(ctx, X(x), Y(y))
   ImGui.InvisibleButton(ctx, id, math.max(1, Z(w)), math.max(1, Z(h)))
@@ -457,73 +475,54 @@ local function tipfor(id, s)
   end
 end
 
--- ---- Widgets
-local function panel(x, y, w, h, title)
-  for j = 0, 5 do
-    local e = 6 - j
-    ImGui.DrawList_AddRect(UK.dl, X(x) - Z(e), Y(y) - Z(e) + Z(3), X(x + w) + Z(e), Y(y + h) + Z(e) + Z(3),
-      C(0, 0, 0, 0.03 + 0.012 * j), Z(4 + e), 0, 1)
-  end
-  rfill(x, y, w, h, tone(0.11, 0.10), 4)
-  grad(x + 1.5, y + 1.5, w - 3, h - 3, 0.090, 0.096, 0.090, 0.060, 0.064, 0.060, 3)
-  rfill(x + 3, y + 1, w - 6, 1, C(1, 1, 1, 0.07))
-  rfill(x + 3, y + h - 2, w - 6, 1, C(0, 0, 0, 0.35))
-  rline(x, y, w, h, C(0, 0, 0, 0.5), 4)
-  ptext(x + 12, y + 3, title, C(0.88, 0.98, 0.86, 1), 14)
-  rfill(x + 10, y + 21, w - 20, 1, dimc(0.55))
-  rfill(x + 10, y + 21, 26, 1, acid(0.85))
+-- ---- Widgets of the TT front
+local INK, SOFT, EDGE, LCD = 0xF3F7F4FF, 0xB8C6BEFF, 0x354039FF, 0x080C09FF
+local function panel(x, y, w, h)
+  rfill(x, y + 2, w, h, 0x00000099, 3)
+  rfill(x, y, w, h, 0x151816FF, 3)
+  rline(x, y, w, h, EDGE, 3)
+  rfill(x + 3, y + 1, w - 6, 1, 0xFFFFFF0B)
+  rfill(x + 3, y + h - 2, w - 6, 1, 0x00000044)
 end
 
-local function led(cx, cy, r, on, colr)
-  if on then
-    circ(cx, cy, r + 2.2, colr and C(colr[1], colr[2], colr[3], 0.25) or acid(0.25))
-    circ(cx, cy, r, colr and C(colr[1], colr[2], colr[3], 1) or acid(1))
-    circ(cx - r * 0.3, cy - r * 0.3, r * 0.35, C(1, 1, 1, 0.5))
-  else
-    circ(cx, cy, r, tone(0.17, 0.06))
-  end
+local function rule(x, y, w)
+  rfill(x, y, w, 1, EDGE)
+  rfill(x, y, 26, 1, ACID)
 end
 
-local function btn(id, x, y, w, h, label, on, prim, tiptxt)
+local function btn(id, x, y, w, h, text, on, primary, tiptxt, size)
   local hov, act = hit(id, x, y, w, h)
   local clicked = ImGui.IsItemActivated(ctx)
-  if on then
-    rfill(x, y, w, h, acid(0.88))
-    ptext_c(x + w / 2, y + (h - 13) / 2 - 1, label, C(0, 0, 0, 1))
-  else
-    rfill(x, y, w, h, C(0.098, 0.103, 0.098))
-    local bc = hov and tone(0.37, 0.35) or (prim and acid(0.55) or tone(0.16, 0.12))
-    rline(x, y, w, h, bc, 0)
-    local tc = hov and C(0.85, 0.95, 0.82) or (prim and acid(1) or C(0.78, 0.84, 0.76))
-    ptext_c(x + w / 2, y + (h - 13) / 2 - 1, label, tc)
-    if act then rfill(x + 1, y + 1, w - 2, h - 2, C(1, 1, 1, 0.05)) end
+  local bg = on and ACID or (act and 0x263628FF or (hov and 0x29302AFF or 0x191E1BFF))
+  rfill(x, y, w, h, bg, 2)
+  if not on then
+    rline(x, y, w, h, (hov or primary) and acid(0.75) or 0x49544CFF, 2)
+    rfill(x + 2, y + 1, w - 4, 1, 0xFFFFFF0A)
   end
+  local fg = on and LCD or (primary and ACID or INK)
+  label(x + 4, x + w - 4, y + h / 2, text, fg, size or 15, 'monob', 0.5, h - 4)
   tipfor(id, tiptxt)
   return clicked
 end
 
-local function toggle(id, x, y, w, h, on, label, tiptxt)
+local function toggle(id, x, y, w, h, on, text, tiptxt)
   local hov = hit(id, x, y, w, h)
   local clicked = ImGui.IsItemActivated(ctx)
-  rfill(x, y + 1.2, w, h, C(0, 0, 0, 0.35), 3)
-  if on then
-    grad(x, y, w, h, 0.150, 0.170, 0.145, 0.085, 0.100, 0.082, 3)
-    rline(x, y, w, h, acid(0.75), 3)
-  else
-    if hov then grad(x, y, w, h, 0.135, 0.142, 0.135, 0.075, 0.080, 0.075, 3)
-    else grad(x, y, w, h, 0.115, 0.120, 0.115, 0.062, 0.066, 0.062, 3) end
-    rline(x, y, w, h, hov and tone(0.37, 0.35) or tone(0.16, 0.12), 3)
-  end
-  rfill(x + 2, y + 1, w - 4, 1, C(1, 1, 1, 0.06))
-  led(x + h * 0.5, y + h * 0.5, math.min(3.2, h * 0.17), on)
-  local tc = on and C(0.96, 0.98, 0.96) or (hov and C(0.85, 0.95, 0.82) or C(0.72, 0.78, 0.70))
-  ptext(x + h * 0.95, y + (h - 13) / 2 - 1, label, tc)
+  if clicked then on = not on end
+  rfill(x, y + 1, w, h, 0x00000080, 3)
+  grad(x, y, w, h, 0.15, 0.175, 0.155, 0.077, 0.085, 0.08, 3)
+  rline(x, y, w, h, hov and ACID or (on and acid(0.65) or 0x59645DFF), 3)
+  local lx, ly = x + 14, y + h * 0.5
+  circ(lx, ly, 5.8, on and acid(0.25) or 0x070A08FF)
+  circ(lx, ly, 3.6, on and ACID or 0x68756DFF)
+  if on then circ(lx - 0.9, ly - 1.1, 1.2, 0xFFFFFFDD) end
+  label(x + 25, x + w - 6, ly, text, on and INK or SOFT, 14)
   tipfor(id, tiptxt)
   return clicked
 end
 
--- Schieber-Zeichnung der Vorlage (hslider), hier ohne eigene Eingabe: die Tempo-Eingabe setzt wie 1.0.0 absolut auf
--- die Mausposition (siehe tempo_slider), darum nur das Bild.
+-- Slider drawing of the template (hslider), here without its own input: the tempo input sets an absolute value from
+-- the mouse position (see tempo_slider), so only the picture is used.
 local function hslider_draw(x, y, w, h, t, hot)
   local ty = y + h * 0.5 - 2
   rfill(x - 1, ty - 1, w + 2, 6, C(0, 0, 0, 0.5), 3)
@@ -537,436 +536,416 @@ local function hslider_draw(x, y, w, h, t, hot)
   rfill(hx - 0.5, y + 2, 1, h - 4, acid(1))
 end
 -- ==================================================================================================================
--- Ende der Kit-Kopie
+-- End of the kit layer
 -- ==================================================================================================================
 
 --------------------------------------------------------------------
--- Kit-Ansicht: Layout im Designraster (Werte bei 100 % UI-Groesse)
+-- Tempo Terminal: fixed grid; only the whole front zooms, not each block on its own.
 --------------------------------------------------------------------
-local MARG, GAP, HEAD, FOOT = 12, 10, 40, 34
-local COL1 = 336              -- Breite der Tabellenspalte (und der einspaltigen Ansicht)
-local COL_T = 300             -- Breite des Tempo-Panels in der breiten Ansicht
-local TABS_H = 24
-local OPT_W, OPT_H = 318, 196 -- OPTIONS-Box
+local MARG, GAP, HEAD, FOOT = 12, 10, 50, 38
+local COL1, COL_T, TABS_H = 400, 326, 34
+local OPT_W, OPT_H = 376, 268
 local ZOOMS = { 1.0, 1.25, 1.5, 2.0, 3.0 }
-local WIN_RESIZE = nil        -- Faktor, der im naechsten Frame auf die Fenstergroesse angewendet wird
-local WIN_DES = nil           -- { Designbreite, Designhoehe, Rand x, Rand y } aus dem letzten Frame
-local HOLD = nil              -- Zoom-Taste bei AUTO FIT an: Zoom gilt bis zur naechsten Fensteraenderung
-local WIN_SET = nil           -- feste Fenstergroesse fuer den naechsten Frame (nur Test-Hook)
-local WIN_POS = nil           -- feste Fensterposition fuer den naechsten Frame (nur Test-Hook)
-local GRAY = C(0.45, 0.48, 0.45)
+local WIN_RESIZE, WIN_DES       -- window target and last design size incl. window border
+local WIN_SET, WIN_POS          -- only for the screenshot hook
+local ZOOM_DIRTY = false
 
--- Farben der Varianten im Kit (gleiche Rollen wie 1.0.0: voll = Acid, punktiert = grau, Triole = weiss)
-local KV = {
-  full    = { label = function() return acid(1) end,              value = function() return C(0.180, 0.640, 0.110) end },
-  dotted  = { label = function() return C(0.47, 0.48, 0.49) end,  value = function() return C(0.86, 0.90, 0.85) end },
-  triplet = { label = function() return C(0.93, 0.93, 0.93) end,  value = function() return C(0.86, 0.90, 0.85) end },
-}
-
-local function sizes()
-  local f = state.font_scale
+local function sizes(f)
   local z = {
-    bpm  = 34 * f,             -- grosse Tempozahl (Mono fett)
-    info = 11 * f,             -- Infozeilen unter dem Schieber
-    row  = floor(17 * f + 0.5),-- Tabellenzeile
-    tbl  = 13 * f,             -- Tabellentext (Mono)
-    hdr  = 11 * f,             -- Spaltenkopf
+    f = f, tbl = floor(18 * f + 0.5), info = 14 * f,
+    bpm = floor(48 * f + 0.5), rows = #DIVISIONS * (1 + (state.dotted and 1 or 0) + (state.triplet and 1 or 0)),
   }
-  z.tempo_h = 30 + z.bpm * 1.2 + 6 + 22 + 10 + 18 + 10 + 2 * (z.info + 5) + 6
+  -- Use the reserve inside the cells first; a larger font must not shrink AUTO FIT
+  -- in the same ratio. Tabs always have the same height.
+  local notes_h = 30 + 20 + 6 + z.rows * math.max(24, z.tbl + 3)
+  local bars_h = 30 + 66 + 6 + #BAR_COUNTS * math.max(32, z.tbl + 8)
+  z.th = math.max(notes_h, bars_h)
+  z.compact = 174 + math.max(0, z.bpm - 54)
   return z
 end
 
-local function n_note_rows()
-  return #DIVISIONS * (1 + (state.dotted and 1 or 0) + (state.triplet and 1 or 0))
-end
-
-local function table_h(z)
-  -- immer die groessere der beiden Tabellen, damit ein Tabwechsel den Massstab nicht aendert
-  local notes = 30 + z.hdr + 10 + n_note_rows() * z.row + 8
-  local bars = 30 + 30 + z.hdr + 10 + #BAR_COUNTS * z.row + 8
-  return math.max(notes, bars)
-end
-
--- mode 1 = eine Spalte (schmal/hoch), mode 2 = Tempo links, Tabelle rechts (breit)
-local function layout_for(mode, z)
-  local th = table_h(z)
-  if mode == 2 then
-    local W = MARG + COL_T + GAP + COL1 + MARG
-    local body = math.max(z.tempo_h, TABS_H + 6 + th)
-    return {
-      W = W, H = HEAD + body + GAP + FOOT,
-      tempo = { MARG, HEAD, COL_T, z.tempo_h },
-      tabs  = { MARG + COL_T + GAP, HEAD, COL1 },
-      tbl   = { MARG + COL_T + GAP, HEAD + TABS_H + 6, COL1, th },
-    }
-  end
-  local W = MARG + COL1 + MARG
-  local ty = HEAD + z.tempo_h + GAP
+local function layout_for(wide, z, small)
+  local tw = small and 362 or COL1
+  local left = small and 240 or COL_T
+  local body = TABS_H + 6 + z.th
+  local tx = wide and MARG + left + GAP or MARG
+  local ty = wide and HEAD or HEAD + z.compact + GAP
   return {
-    W = W, H = ty + TABS_H + 6 + th + GAP + FOOT,
-    tempo = { MARG, HEAD, COL1, z.tempo_h },
-    tabs  = { MARG, ty, COL1 },
-    tbl   = { MARG, ty + TABS_H + 6, COL1, th },
+    W = tx + tw + MARG, H = ty + body + FOOT,
+    wide = wide, tx = tx, ty = ty, tw = tw,
+    pw = wide and left or tw, ph = wide and body or z.compact,
   }
 end
 
--- ---- Grund, Kopf, Fuss
+local function choose_layout(cw, ch)
+  local z = sizes(state.font_scale)
+  local a, b = layout_for(false, z), layout_for(true, z)
+  local function fit(l) return math.min(cw / l.W, ch / l.H) end
+  local layout = fit(b) > fit(a) and b or a
+  if state.autofit and fit(layout) < 0.25 then
+    -- Keep the 25 % lower limit even in the smallest 160x160 content area:
+    -- same rows and switches, more compact columns instead of a cut-off front.
+    z = sizes(math.min(1, state.font_scale))
+    layout = layout_for(true, z, true)
+  end
+  return layout, z, fit(layout)
+end
+
 local function ground(cw, ch)
-  local dl, ox, oy = UK.dl, UK.gx, UK.gy
-  local top, bot = C(0.068, 0.073, 0.068), C(0.038, 0.041, 0.038)
-  ImGui.DrawList_AddRectFilledMultiColor(dl, ox, oy, ox + cw, oy + ch, top, top, bot, bot)
-  local bw = math.max(24, math.min(cw, ch) * 0.09)
-  local k, zz = C(0, 0, 0, 0.34), C(0, 0, 0, 0)
-  ImGui.DrawList_AddRectFilledMultiColor(dl, ox, oy, ox + cw, oy + bw, k, k, zz, zz)
-  ImGui.DrawList_AddRectFilledMultiColor(dl, ox, oy + ch - bw, ox + cw, oy + ch, zz, zz, k, k)
-  ImGui.DrawList_AddRectFilledMultiColor(dl, ox, oy, ox + bw, oy + ch, k, zz, zz, k)
-  ImGui.DrawList_AddRectFilledMultiColor(dl, ox + cw - bw, oy, ox + cw, oy + ch, zz, k, k, zz)
+  local top, bot = 0x101411FF, 0x090B0AFF
+  ImGui.DrawList_AddRectFilledMultiColor(UK.dl, UK.gx, UK.gy, UK.gx + cw, UK.gy + ch, top, top, bot, bot)
 end
 
--- Wasserzeichen (OPTIONS > WATERMARK): Schriftzug-Bild blass unten rechts, wie 1.0.0
-local function watermark_draw(W, H)
-  if not (wordmark and state.watermark) then return end
-  local wm_w = math.min(W * 0.9, 300)
-  local wm_h = wm_w / WORDMARK_ASPECT
-  local x, y = W - wm_w - 20, H - FOOT - wm_h - 8
-  ImGui.DrawList_AddImage(UK.dl, wordmark, X(x), Y(y), X(x + wm_w), Y(y + wm_h), 0, 0, 1, 1, C(1, 1, 1, 0.05))
+local function screw(x, y)
+  circ(x, y, 4.7, 0x030403FF)
+  circ(x, y, 3.8, 0x383E3AFF)
+  line(x - 2.7, y + 1.7, x + 2.7, y - 1.7, 0x0B100CFF, math.max(1, Z(1.4)))
+  line(x - 2, y + 2.5, x + 2.8, y - 0.5, 0x75857888)
 end
 
-local function header(W)
-  local x = spaced(MARG, 11, "TT-BPM2MS2HZ", acid(1), 17, 1.6)
-  ptext(x + 8, 16, "v" .. VERSION, GRAY, 11)
-  if btn("b_options", W - MARG - 76, 9, 76, 22, "OPTIONS", state.options, true,
-      "Show or hide OPTIONS: tooltips, AUTO FIT, UI size, font size, note variants and watermark.") then
-    state.options = not state.options
-  end
-  rfill(MARG, HEAD - 5, W - 2 * MARG, 1, dimc(0.35))
-end
-
--- Leiterbahnen mit Loetpunkten (Dekor wie 1.0.0)
-local function traces(x, y)
-  for i = 0, 2 do
-    local bx = x + i * 16
-    line(bx, y, bx + 10, y - 10, acid(0.22))
-    circ(bx + 11.5, y - 11.5, 1.6, acid(0.50))
-  end
-end
-
-local function footer(W, y)
-  local gw = W - 2 * MARG
-  ImGui.DrawList_AddRectFilledMultiColor(UK.dl, X(MARG), Y(y), X(MARG + gw), Y(y + 1.5),
-    acid(0.85), acid(0), acid(0), acid(0.85))
-  if state.toast and (reaper.time_precise() - state.toast_t) < 3 then
-    ptext(MARG + 2, y + 5, '>>  copied:  ' .. state.toast, acid(1), 11, 'mono')
+local function header(w)
+  rfill(0, 0, w, HEAD - 6, 0x0B0D0CFF)
+  screw(11, 12); screw(w - 11, 12)
+  if title_ok and title_img then
+    ImGui.DrawList_AddImage(UK.dl, title_img, X(26), Y(14), X(236), Y(32))
   else
-    ptext(MARG + 2, y + 5, 'Click any value to copy it to the clipboard', GRAY, 11, 'mono')
+    label(26, 236, 23, WINDOW_TITLE, ACID, 22)
   end
-  -- zweite Zeile: Leiterbahnen + Markenzeichen rechts (wie 1.0.0)
-  local tag = '// BPM2MS2HZ'
-  local tx = W - MARG - tw(tag, 11, 'mono')
-  traces(tx - 56, y + 31)
-  ptext(tx, y + 19, tag, acid(0.60), 11, 'mono')
+  label(246, w - 134, 24, "v" .. VERSION, SOFT, 14, 'mono')
+  rule(MARG, HEAD - 7, w - 2 * MARG)
+  return btn("b_options", w - 120, 8, 94, 29, "OPTIONS", state.options, true,
+    "Adjust the window, font size, note variants, wordmark and tooltips.")
 end
 
--- ---- Tempo-Panel
--- Schieber: wie 1.0.0 setzt ein Klick/Zug den Wert absolut auf die Mausposition (40..300 BPM, 0.1-BPM-Raster) und
--- schaltet auf manuelles Tempo; neu (1.5.0): Mausrad 1 BPM, mit Shift 0.1 BPM.
-local function tempo_slider(x, y, w, h)
-  local hov, act = hit("s_bpm", x - 6, y - 3, w + 12, h + 6)
+local function footer(w, y)
+  local copied = state.toast and reaper.time_precise() - state.toast_t < 3
+  local fg = copied and ACID or SOFT
+  rfill(MARG, y + 6, w - 2 * MARG, 1, EDGE)
+  screw(11, y + 26); screw(w - 11, y + 26)
+  if copied then
+    line(26, y + 22, 30, y + 26, ACID, Z(2))
+    line(30, y + 26, 38, y + 17, ACID, Z(2))
+  else
+    rline(26, y + 15, 9, 11, SOFT, 1)
+    rfill(29, y + 18, 9, 11, 0x0B0D0CFF, 1)
+    rline(29, y + 18, 9, 11, SOFT, 1)
+  end
+  local message = copied and ("COPIED  " .. state.toast .. " " .. (state.toast_unit or "")) or "Click a value to copy"
+  label(47, w - 169, y + 22, message, fg, 14, copied and 'monob' or 'mono')
+  if wordmark and state.watermark then
+    local h = 132 / WORDMARK_ASPECT
+    ImGui.DrawList_AddImage(UK.dl, wordmark, X(w - 158), Y(y + 22 - h/2), X(w - 26), Y(y + 22 + h/2),
+      0, 0, 1, 1, 0xFFFFFF76)
+  end
+end
+
+-- ---- Project/manual tempo: absolute slider with 0.1 BPM, mouse wheel 1 or 0.1 BPM
+local function tempo_slider(x, cy, w)
+  local hov, act = hit("s_bpm", x - 6, cy - 14, w + 12, 28)
   if act then
-    local t = (UK.mxd - x) / w
-    if t < 0 then t = 0 elseif t > 1 then t = 1 end
-    local nv = 40 + t * 260
-    if math.abs(nv - state.bpm) > 0.049 then set_manual_bpm(nv) end
+    set_manual_bpm(40 + (UK.mxd - x) * 260 / w)
   elseif hov then
-    local wv = ImGui.GetMouseWheel(ctx)
-    if wv and wv ~= 0 then set_manual_bpm(state.bpm + wv * (UK.shift and 0.1 or 1)) end
+    local wheel = ImGui.GetMouseWheel(ctx)
+    if wheel and wheel ~= 0 then set_manual_bpm(state.bpm + wheel * (UK.shift and 0.1 or 1)) end
   end
-  hslider_draw(x, y, w, h, math.max(0, math.min(1, (state.bpm - 40) / 260)), hov or act)
-  local mc = acid(0.65)
-  ptext_r(x - 6, y + h / 2 - 8, '<', mc, 12)
-  ptext(x + w + 6, y + h / 2 - 8, '>', mc, 12)
-  tipfor("s_bpm", "Manual tempo from 40 to 300 BPM in 0.1 BPM steps; click or drag switches FROM PROJECT off, the wheel moves 1 BPM (Shift: 0.1 BPM).")
+  tipfor("s_bpm", "Click or drag for manual tempo (40 to 300 BPM); scroll for 1 BPM steps or Shift-scroll for 0.1 BPM.")
+  return hov or act
 end
 
-local function p_tempo(x, y, w, h, z)
-  panel(x, y, w, h, "TEMPO")
-  local cx = x + w / 2
-  local yy = y + 30
-  -- grosse Tempozahl, Einheit zaehlt zur Zentrierung (wie 1.0.0)
-  local flashing  = (reaper.time_precise() - state.flash_t) < 0.35
-  local bpm_color = flashing and C(0.93, 0.93, 0.93) or (state.sync and acid(1) or C(0.93, 0.93, 0.93))
-  local bpm_text  = string.format('%.2f', state.bpm)
-  local tw_b, tw_u = tw(bpm_text, z.bpm, 'monob'), tw('BPM', 13)
-  local bx = cx - (tw_b + 8 + tw_u) / 2
-  ptext(bx, yy, bpm_text, bpm_color, z.bpm, 'monob')
-  ptext(bx + tw_b + 8, yy + z.bpm * 0.62, 'BPM', C(0.47, 0.48, 0.49), 13)
-  hit("t_bpm", bx, yy, tw_b + 8 + tw_u, z.bpm * 1.1)
-  tipfor("t_bpm", "Current tempo in BPM: green follows the project tempo, white is a manual tempo (40 to 300 BPM).")
-  yy = yy + z.bpm * 1.2 + 6
-  -- Sync-Schalter, mittig unter der Zahl
-  if toggle("t_sync", cx - 75, yy, 150, 22, state.sync, "FROM PROJECT",
-      "On: the tempo follows the project tempo live, including tempo automation; off: manual tempo from the slider.") then
+local function tempo_track(x, cy, w, hot)
+  for i = 0, 26 do
+    local h = i % 5 == 0 and 5 or 2
+    rfill(x + w * i / 26, cy - 5 - h, 1, h, 0x708075FF)
+  end
+  hslider_draw(x, cy - 10, w, 20, math.max(0, math.min(1, (state.bpm - 40) / 260)), hot)
+  label(x - 36, x - 10, cy, "40", SOFT, 14)
+  label(x + w + 10, x + w + 37, cy, "300", SOFT, 14, 'monob', 1)
+end
+
+local function signature()
+  local sig = SIGNATURES[state.sig_ix]
+  return string.format("%d/%d", sig[1], sig[2]), sig
+end
+
+-- The two bar strips are not level meters: the top one is a quarter note, the bottom one the whole
+-- bar, divided by the denominator. In 6/8 two of the six cells are a quarter note.
+local function references(x, y, w, h, z, wide)
+  local meter, sig = signature()
+  local beat_name = sig[2] == 8 and "1/4 NOTE" or "1 BEAT"
+  local beat = string.format("%.2f ms", 60000 / state.bpm)
+  local bar = string.format("%.3f s", 60 / state.bpm * sig[1] * 4 / sig[2])
+  if not wide then
+    local mid = x + w * 0.47
+    rfill(x + 12, y, w - 24, 1, EDGE)
+    rfill(mid, y + 7, 1, h - 14, EDGE)
+    label(x + 13, mid - 12, y + h/2, beat_name .. " " .. beat, INK, z.info, 'monob', 0.5)
+    label(mid + 10, x + w - 12, y + h/2, "1 BAR (" .. meter .. ") " .. bar, SOFT, z.info, 'monob', 0.5)
+    return
+  end
+  panel(x, y, w, h)
+  local l, r = x + 16, x + w - 16
+  label(l, r - 90, y + 21, "REFERENCE", INK, 15)
+  label(r - 88, r, y + 21, meter, SOFT, 16, 'monob', 1)
+  rule(l, y + 39, r - l)
+  local rh = (h - 48) / 2
+  for k = 1, 2 do
+    local yy = y + 40 + (k - 1) * rh
+    local count = k == 1 and sig[2] / 4 or sig[1]
+    local sw = (r - l - (sig[1] - 1) * 3) / sig[1]
+    label(l, l + 70, yy + rh * 0.38, k == 1 and beat_name or "1 BAR", SOFT, 15)
+    label(l + 78, r, yy + rh * 0.38, k == 1 and beat or bar,
+      k == 1 and INK or SOFT, 25 * z.f, 'monob', 1, rh * 0.54)
+    for i = 1, sig[1] do
+      local sx, sy = l + (i - 1) * (sw + 3), yy + rh * 0.68
+      local active = i <= count
+      rfill(sx, sy, sw, 8, 0x070B08FF)
+      rfill(sx + 1, sy + 1, sw - 2, 6, active and (k == 1 and 0x39FF14D0 or 0x72A67AFF) or 0x334036FF)
+    end
+    if k == 1 then rfill(l, yy + rh, r - l, 1, EDGE) end
+  end
+end
+
+local function p_tempo(l, z)
+  local x, y, w, h = MARG, HEAD, l.pw, l.ph
+  local top = l.wide and floor((h - GAP) * 0.51) or h
+  panel(x, y, w, top)
+  local narrow = w < 300
+  local sx = x + w - (narrow and 134 or 162)
+  label(x + 14, x + 80, y + 23, "TEMPO", INK, 15)
+  local hints = l.wide and top >= 214
+  local display_h = top - (l.wide and (hints and 139 or 101) or 112)
+  local dx, dy, dw = x + 12, y + 44, w - 24
+  local cy = dy + display_h * 0.5
+  -- Evaluate input before drawing so tempo and tables switch in the same frame.
+  local sy = l.wide and dy + display_h + 30 or y + top - 51
+  local hot = tempo_slider(x + 48, sy, w - 96)
+  if toggle("t_sync", sx, y + 9, x + w - sx - 12, 28, state.sync, "FROM PROJECT",
+      "Follow the REAPER project tempo live or switch to manual tempo without changing the project.") then
     set_sync(not state.sync)
   end
-  yy = yy + 22 + 10
-  tempo_slider(x + 16, yy, w - 32, 18)
-  yy = yy + 18 + 10
-  -- Infozeilen (Text wie 1.0.0)
-  local sig = SIGNATURES[state.sig_ix]
-  local beat_ms = 60000 / state.bpm
-  local bar_sec = 60 / state.bpm * sig[1] * 4 / sig[2]
-  ptext_c(cx, yy, string.format('1 beat = %.2f ms', beat_ms), C(0.47, 0.48, 0.49), z.info, 'mono')
-  ptext_c(cx, yy + z.info + 5, string.format('1 bar (%d/%d) = %.3f s', sig[1], sig[2], bar_sec), C(0.47, 0.48, 0.49), z.info, 'mono')
+  if not narrow then
+    label(x + 81, sx - 8, y + 23, state.sync and "PROJECT" or "MANUAL", state.sync and ACID or SOFT, 13)
+  end
+  tempo_track(x + 48, sy, w - 96, hot)
+  if hints then
+    rule(dx, y + top - 43, dw)
+    label(dx, dx + dw/2 - 3, y + top - 22, "WHEEL  1 BPM", SOFT, 13, 'monob', 0.5)
+    label(dx + dw/2 + 3, dx + dw, y + top - 22, "SHIFT  0.1 BPM", SOFT, 13, 'monob', 0.5)
+  end
+  rfill(dx, dy, dw, display_h, LCD, 2)
+  rline(dx, dy, dw, display_h, 0x314337FF, 2)
+  rfill(dx + 2, dy + 1, dw - 4, 2, 0x00000094)
+  local sz = math.min(display_h - 6, l.wide and 56 * z.f or z.bpm)
+  local number = string.format("%.2f", state.bpm)
+  local edge = dx + dw / 2 + math.min((dw - 110) / 2, #number * sz * 0.3 - 25)
+  label(dx + 8, edge, cy, number, state.sync and ACID or INK, sz, 'monob', 1, display_h - 6)
+  label(edge + 9, dx + dw - 7, cy + sz * 0.20, "BPM", SOFT, 18)
+  hit("t_bpm", dx, dy, dw, display_h)
+  tipfor("t_bpm", "Green follows the project tempo; white shows a manual tempo.")
+  if l.wide then references(x, y + top + GAP, w, h - top - GAP, z, true)
+  else references(x, y + h - 32, w, 32, z, false) end
 end
 
--- ---- Tabs und Tabellen
 local function p_tabs(x, y, w)
   local bw = (w - 6) / 2
   if btn("tab_notes", x, y, bw, TABS_H, "NOTE VALUES", state.tab == 1, false,
-      "Note values 1/1 to 1/32 (plain, dotted, triplet) in milliseconds and Hertz.") then
+      "Show straight, dotted and triplet note values from 1/1 to 1/32 in milliseconds and hertz.", 16) then
     state.tab = 1
   end
   if btn("tab_bars", x + bw + 6, y, bw, TABS_H, "BARS", state.tab == 2, false,
-      "Whole bars 1 to 64 in seconds and Hertz for the selected time signature.") then
+      "Whole bars from 1 to 64 are shown in seconds and hertz for the selected time signature.", 16) then
     state.tab = 2
   end
 end
 
--- Spalten: Bezeichnung links, Werte rechtsbuendig (Mono)
-local function columns(x, w)
-  local x0 = x + 14
-  return x0, x0 + (w - 28) * 0.62, x + w - 14
-end
-
--- Breite der Beschriftungsspalte: laengste Zeilenbeschriftung bei der aktuellen Tabellenschrift + Abstand, mindestens 70
-local function labw(rows, z)
-  local m = 70
-  for _, r in ipairs(rows) do
-    local v = tw(r.label, z.tbl, 'mono') + 12
-    if v > m then m = v end
-  end
-  return m
-end
-
-local function value_cell(id, x1, x2, y, h, text, unit, colr, z)
+local function value_cell(id, x1, x2, y, h, text, unit, sz)
   local hov = hit(id, x1, y, x2 - x1, h)
-  if ImGui.IsItemActivated(ctx) then copy_value(text) end
-  if hov then rfill(x1, y, x2 - x1, h, acid(0.10)) end
-  ptext_r(x2 - 4, y + (h - z.tbl) / 2 - 1, text, hov and acid(1) or colr, z.tbl, 'mono')
-  tipfor(id, string.format('Click to copy %s %s to the clipboard.', text, unit))
-end
-
-local function table_head(x, y, w, a, b, z)
-  local _, c1, c2 = columns(x, w)
-  local x0 = x + 14
-  local mid = (c1 + (x0 + 70)) / 2
-  ptext(x0, y, a == 'SEC' and 'BARS' or 'NOTE', acid(0.85), z.hdr, 'monob')
-  ptext_r(c1 - 4, y, a, acid(0.85), z.hdr, 'monob')
-  ptext_r(c2 - 4, y, b, acid(0.85), z.hdr, 'monob')
-  rfill(x + 10, y + z.hdr + 5, w - 20, 1, tone(0.16, 0.12))
-  return mid
-end
-
-local function p_notes(x, y, w, h, z)
-  panel(x, y, w, h, "NOTE VALUES")
-  local x0, c1, c2 = columns(x, w)
-  local yy = y + 30
-  table_head(x, yy, w, 'MS', 'HZ', z)
-  yy = yy + z.hdr + 10
-  local rows = note_rows()
-  local lw0 = labw(rows, z)
-  for i, r in ipairs(rows) do
-    if i % 2 == 0 then rfill(x + 8, yy, w - 16, z.row, C(1, 1, 1, 0.022)) end
-    local kv = KV[r.variant.kind]
-    ptext(x0, yy + (z.row - z.tbl) / 2 - 1, r.label, kv.label(), z.tbl, 'mono')
-    value_cell("c_" .. r.label .. "_ms", x0 + lw0, c1, yy, z.row, r.a, 'ms', kv.value(), z)
-    value_cell("c_" .. r.label .. "_hz", c1, c2, yy, z.row, r.b, 'Hz', kv.value(), z)
-    yy = yy + z.row
+  if ImGui.IsItemActivated(ctx) then copy_value(text, id, unit) end
+  local marked = state.toast_id == id and state.toast == text and reaper.time_precise() - state.toast_t < 3
+  if hov or marked then
+    rfill(x1, y, x2 - x1, h, acid(marked and 0.16 or 0.09))
+    if marked then rfill(x1, y + 2, 2, h - 4, ACID) end
   end
+  local fg = (hov or marked) and ACID or (unit == "s" and SOFT or INK)
+  label(x1 + 6, x2 - 8, y + h/2, text, fg, sz, 'monob', 1, h - 2)
+  tipfor(id, string.format("Click to copy %s %s to the clipboard.", text, unit))
 end
 
-local function p_bars(x, y, w, h, z)
-  local sig = SIGNATURES[state.sig_ix]
-  panel(x, y, w, h, string.format("BARS  %d/%d", sig[1], sig[2]))
-  local x0, c1, c2 = columns(x, w)
-  local yy = y + 30
-  -- Taktart: Chips statt Combo (gleiche Liste, gespeichert wie 1.0.0)
-  ptext(x0, yy + 5, 'TIME SIG', acid(1), 11)
-  local cx = x0 + 62
-  local cw = (x + w - 14 - cx - 6 * 3) / #SIGNATURES
+local function p_signatures(x, y, w)
+  label(x + 14, x + w - 14, y + 16, "TIME SIGNATURE", SOFT, 14)
+  local cw = (w - 24 - 6 * 4) / #SIGNATURES
   for i, s in ipairs(SIGNATURES) do
-    local lab = string.format('%d/%d', s[1], s[2])
-    if btn("sig" .. i, cx + (i - 1) * (cw + 3), yy, cw, 22, lab, state.sig_ix == i, false,
-        string.format('Time signature %s: one bar = %d %s notes; sets the bar length of this table.',
-          lab, s[1], s[2] == 8 and 'eighth' or 'quarter')) then
+    local text = string.format("%d/%d", s[1], s[2])
+    if btn("sig" .. i, x + 12 + (i - 1) * (cw + 4), y + 30, cw, 29, text, state.sig_ix == i, false,
+        string.format("Use %s for this table: %d %s notes per bar.", text, s[1], s[2] == 8 and 'eighth' or 'quarter')) then
       state.sig_ix = i
       save_settings()
     end
   end
-  yy = yy + 30
-  table_head(x, yy, w, 'SEC', 'HZ', z)
-  yy = yy + z.hdr + 10
-  local rows = bar_rows()
-  local lw0 = labw(rows, z)
+end
+
+local VARIANT_NAME = {full = "STRAIGHT", dotted = "DOTTED", triplet = "TRIPLET"}
+local function results(x, y, w, h, z)
+  local bars = state.tab == 2
+  if bars then y, h = y + 66, h - 66 end
+  local rows = bars and bar_rows() or note_rows()
+  local show_kind = not bars and z.f < 1.2
+  local x0, x3 = x + 15, x + w - 7
+  local x1 = x + w * (show_kind and 0.405 or 0.335)
+  local x2 = x + w * (show_kind and 0.715 or 0.685)
+  local unit = bars and "s" or "ms"
+  label(x0, x1 - 4, y + 15, bars and "BARS" or "NOTE", SOFT, 15)
+  label(x1 + 4, x2 - 8, y + 15, unit, SOFT, 16, 'monob', 1)
+  label(x2 + 4, x3 - 8, y + 15, "Hz", SOFT, 16, 'monob', 1)
+  rule(x + 8, y + 29, w - 16)
+  local gap = bars and 0 or 4
+  local rh = (h - 36 - 5 * gap) / #rows
+  local yy = y + 30
   for i, r in ipairs(rows) do
-    if i % 2 == 0 then rfill(x + 8, yy, w - 16, z.row, C(1, 1, 1, 0.022)) end
-    ptext(x0, yy + (z.row - z.tbl) / 2 - 1, r.label, acid(1), z.tbl, 'mono')
-    value_cell("c_" .. r.label .. "_s", x0 + lw0, c1, yy, z.row, r.a, 's', C(0.180, 0.640, 0.110), z)
-    value_cell("c_" .. r.label .. "_hz", c1, c2, yy, z.row, r.b, 'Hz', C(0.180, 0.640, 0.110), z)
-    yy = yy + z.row
+    local kind = r.variant and r.variant.kind
+    local first = kind == 'full'
+    if first and i > 1 then
+      rfill(x + 8, yy + 1.5, w - 16, 1, EDGE)
+      yy = yy + gap
+    end
+    if first or (bars and i % 2 == 1) then rfill(x + 7, yy, w - 14, rh, 0xFFFFFF09) end
+    if first then rfill(x + 7, yy + 4, 2, rh - 8, ACID) end
+    local sz = bars and 22 * z.f or z.tbl
+    label(x0, show_kind and x + 75 or x1 - 6, yy + rh/2, r.label,
+      (bars or first) and INK or SOFT, bars and 18 * z.f or 17 * z.f, 'monob', 0, rh - 2)
+    if show_kind then
+      label(x + 82, x1 - 5, yy + rh/2, VARIANT_NAME[kind], SOFT, 13, 'mono')
+    end
+    local id = "c_" .. r.label .. "_"
+    value_cell(id .. unit, x1, x2, yy, rh, r.a, unit, sz)
+    value_cell(id .. "hz", x2, x3, yy, rh, r.b, "Hz", sz)
+    yy = yy + rh
   end
 end
 
--- ---- OPTIONS-Box (Overlay)
+-- ---- OPTIONS as a real modal in the visible area, also at a fixed zoom
 local function pct(v) return string.format("%d%%", floor(v * 100 + 0.5)) end
 
-local function set_zoom(f)
-  state.zoom = f
-  WIN_RESIZE = f
-  if state.autofit then HOLD = { n = 0 } end
-  save_settings()
-end
-
-local function p_options(x, y)
-  local w, h = OPT_W, OPT_H
-  -- Schatten + Box
-  rfill(x + 3, y + 4, w, h, C(0, 0, 0, 0.45), 5)
-  panel(x, y, w, h, "OPTIONS")
-  if toggle("o_tips", x + w - 128, y + 3, 118, 18, state.tips, state.tips and "TOOLTIPS ON" or "TOOLTIPS OFF",
-      "Show or hide the tooltips of all controls (saved).") then
+local function p_options(sc)
+  panel(0, 0, OPT_W, OPT_H)
+  label(14, 160, 25, "OPTIONS", INK, 18)
+  if toggle("o_tips", 214, 10, 148, 30, state.tips, state.tips and "TOOLTIPS ON" or "TOOLTIPS OFF",
+      "Show or hide tooltips for all controls.") then
     state.tips = not state.tips
+    HOVER.id = nil
     save_settings()
   end
-  local lx, yy = x + 12, y + 32
-  local lab = C(0.72, 0.78, 0.70)
-  -- UI SIZE: Zoom-Tasten
-  ptext(lx, yy + 4, "UI SIZE", lab, 11)
+  rule(14, 49, 348)
+  label(14, 93, 73, "UI SIZE", SOFT, 15)
+  label(98, 187, 73, pct(sc), INK, 17)
+  if toggle("o_autofit", 214, 58, 148, 30, state.autofit, state.autofit and "AUTO FIT ON" or "AUTO FIT OFF",
+      "Fit the entire panel to the window (25 to 400%) or keep the current size and allow scrolling.") then
+    state.autofit = not state.autofit
+    state.zoom = sc
+    save_settings()
+  end
   for i, f in ipairs(ZOOMS) do
-    if btn("o_z" .. i, lx + 64 + (i - 1) * 45, yy, 41, 22, pct(f), math.abs(UK.sc - f) < 0.005, false,
-        "Resize this window to " .. pct(f) .. " of its design size; with AUTO FIT on, the next window change rescales again.") then
-      set_zoom(f)
+    if btn("o_z" .. i, 14 + (i - 1) * 71, 96, 64, 30, pct(f), math.abs(sc - f) < 0.005, false,
+        "Resize to " .. pct(f) .. " of the design size; AUTO FIT follows the next window resize.") then
+      state.zoom, WIN_RESIZE = f, f
+      save_settings()
     end
   end
-  yy = yy + 28
-  if toggle("o_autofit", lx + 64, yy, 136, 22, state.autofit, state.autofit and "AUTO FIT ON" or "AUTO FIT OFF",
-      "On: the UI rescales to the window size (25 to 400 %); off: the UI size stays fixed and scrollbars appear if needed.") then
-    state.autofit = not state.autofit
-    HOLD = nil
-    state.zoom = floor(UK.sc * 100 + 0.5) / 100
+  label(14, 150, 152, "FONT SIZE", SOFT, 15)
+  if btn("o_fdn", 172, 137, 52, 30, "-", false, false,
+      "Reduce the tempo and table font sizes in 5% steps down to 80%.", 19) then
+    state.font_scale = math.max(80, floor(state.font_scale * 100 + 0.5) - 5) / 100
     save_settings()
   end
-  ptext(lx + 210, yy + 4, "now " .. pct(UK.sc), GRAY, 11)
-  yy = yy + 32
-  -- FONT SIZE (seit 1.0.0, 80..150 %, Schritt 5 %): Tempozahl, Infozeilen und Tabellen
-  ptext(lx, yy + 4, "FONT SIZE", lab, 11)
-  if btn("o_fdn", lx + 64, yy, 30, 22, "-", false, false, "Smaller text in the tempo display and the tables, down to 80 %.") then
-    state.font_scale = math.max(0.80, state.font_scale - 0.05)
+  label(225, 309, 152, pct(state.font_scale), INK, 17, 'monob', 0.5)
+  if btn("o_fup", 310, 137, 52, 30, "+", false, false,
+      "Enlarge the tempo and table font sizes in 5% steps up to 150%.", 19) then
+    state.font_scale = math.min(150, floor(state.font_scale * 100 + 0.5) + 5) / 100
     save_settings()
   end
-  ptext_c(lx + 64 + 30 + 28, yy + 4, pct(state.font_scale), acid(1), 12)
-  if btn("o_fup", lx + 64 + 86, yy, 30, 22, "+", false, false, "Larger text in the tempo display and the tables, up to 150 %.") then
-    state.font_scale = math.min(1.50, state.font_scale + 0.05)
-    save_settings()
-  end
-  yy = yy + 32
-  -- NOTE VARIANTS
-  ptext(lx, yy + 4, "VARIANTS", lab, 11)
-  if toggle("o_dotted", lx + 64, yy, 104, 22, state.dotted, "DOTTED 1/4.",
-      "Show or hide the dotted rows (x1.5, e.g. 1/4.).") then
+  label(14, 108, 192, "NOTE ROWS", SOFT, 15)
+  if toggle("o_dotted", 116, 177, 115, 30, state.dotted, "DOTTED",
+      "Show dotted notes such as 1/4. at one and a half times the straight duration.") then
     state.dotted = not state.dotted
     save_settings()
   end
-  if toggle("o_triplet", lx + 172, yy, 122, 22, state.triplet, "TRIPLETS 1/4T",
-      "Show or hide the triplet rows (x2/3, e.g. 1/4T).") then
+  if toggle("o_triplet", 237, 177, 125, 30, state.triplet, "TRIPLETS",
+      "Show triplets such as 1/4T at two thirds of the straight duration.") then
     state.triplet = not state.triplet
     save_settings()
   end
-  yy = yy + 32
-  -- BRANDING
-  ptext(lx, yy + 4, "BRANDING", lab, 11)
-  if toggle("o_wm", lx + 64, yy, 136, 22, state.watermark, "WATERMARK",
-      "Show or hide the faint Tim Techlor wordmark in the background.") then
+  rfill(14, 217, 348, 1, EDGE)
+  if toggle("o_wm", 14, 226, 155, 30, state.watermark, "WATERMARK",
+      "Show or hide the Tim Techlor image in the footer when TT_Wordmark.png is installed.") then
     state.watermark = not state.watermark
     save_settings()
   end
-  return w, h
+  if btn("o_close", 255, 226, 107, 30, "DONE", true, false,
+      "Close OPTIONS; changes are saved immediately.") then
+    state.options = false
+  end
 end
 
--- ---- ganze Kit-Ansicht
-local ZOOM_DIRTY = false
 local function draw_ui_kit(cw, ch)
+  if cw <= 0 or ch <= 0 then return end
   local mx, my = ImGui.GetMousePos(ctx)
-  local mods = ImGui.GetKeyMods(ctx)
-  UK.shift = (mods & ImGui.Mod_Shift) ~= 0
-  UK.ctrl = (mods & ImGui.Mod_Ctrl) ~= 0
+  UK.shift = (ImGui.GetKeyMods(ctx) & ImGui.Mod_Shift) ~= 0
   UK.dl = ImGui.GetWindowDrawList(ctx)
   local gx, gy = ImGui.GetCursorScreenPos(ctx)
   UK.gx, UK.gy = gx, gy
-
-  local z = sizes()
-  local L1, L2 = layout_for(1, z), layout_for(2, z)
-  local s1, s2 = math.min(cw / L1.W, ch / L1.H), math.min(cw / L2.W, ch / L2.H)
-  local Lo, fit, mode
-  if s2 > s1 then Lo, fit, mode = L2, s2, 2 else Lo, fit, mode = L1, s1, 1 end
-  local W, H = Lo.W, Lo.H
-
-  -- AUTO FIT: groesster ganzer Prozentwert, bei dem alles ins Fenster passt (25..400 %). Eine Zoom-Taste gilt bis zur
-  -- naechsten Fensteraenderung (HOLD: Fenstermass zwei Frames nach dem Groessenwechsel merken, jede Abweichung loest).
-  if HOLD then
-    HOLD.n = HOLD.n + 1
-    if HOLD.n == 3 then HOLD.cw, HOLD.ch = cw, ch
-    elseif HOLD.n > 3 and (math.abs(cw - HOLD.cw) > 1 or math.abs(ch - HOLD.ch) > 1) then HOLD = nil end
-  end
-  local sc
-  if state.autofit and not HOLD then
-    sc = floor(fit * 100 + 0.0001) / 100
-    if sc < 0.25 then sc = 0.25 elseif sc > 4 then sc = 4 end
-    -- Review R2: angepasster Zoom = gespeicherter Zoom (AUTO FIT AUS behaelt ihn), gespeichert erst, wenn die Maus los ist
+  local l, z, fit = choose_layout(cw, ch)
+  local w, h = l.W, l.H
+  local sc = state.zoom
+  if state.autofit then
+    sc = math.max(0.25, math.min(4, floor(fit * 100 + 0.0001) / 100))
     if math.abs(sc - state.zoom) > 0.001 then state.zoom = sc; ZOOM_DIRTY = true end
     if ZOOM_DIRTY and not ImGui.IsMouseDown(ctx, 0) then ZOOM_DIRTY = false; save_settings() end
-  else
-    sc = state.zoom
   end
-  if sc < 0.25 then sc = 0.25 elseif sc > 4 then sc = 4 end
+  local ww, wh = ImGui.GetWindowSize(ctx)
+  WIN_DES = { w, h, ww - cw, wh - ch }
   UK.sc = sc
-  local okw, ww, wh = pcall(ImGui.GetWindowSize, ctx)
-  if okw and ww then WIN_DES = { W, H, ww - cw, wh - ch } end
-  UK.ox = gx + math.max(0, (cw - W * sc) / 2)
-  UK.oy = gy + math.max(0, (ch - H * sc) / 2)
+  UK.ox = gx + math.max(0, (cw - w * sc) / 2)
+  UK.oy = gy + math.max(0, (ch - h * sc) / 2)
   UK.mxd = (mx - UK.ox) / sc
-  UK.myd = (my - UK.oy) / sc
   if HOOK and HOOK.diag then
-    HOOK.diag.sc, HOOK.diag.mode, HOOK.diag.W, HOOK.diag.H = sc, mode, W, H
+    HOOK.diag.sc, HOOK.diag.mode, HOOK.diag.W, HOOK.diag.H = sc, l.wide and 2 or 1, w, h
   end
 
-  ground(math.max(cw, W * sc), math.max(ch, H * sc))
-  watermark_draw(W, H)
-  header(W)
-  -- bei offener OPTIONS-Box ist die Front gesperrt (Klicks gehen nur an die Box und den OPTIONS-Knopf)
-  local locked = state.options
+  -- The box follows the visible client area, not the scrolled front.
+  local vx, vy = gx + ImGui.GetScrollX(ctx), gy + ImGui.GetScrollY(ctx)
+  local os = math.max(0.01, math.min(sc, (cw - 8) / OPT_W, (ch - 8) / OPT_H))
+  local ox, oy = vx + (cw - OPT_W * os) / 2, vy + (ch - OPT_H * os) / 2
+  local inbox = mx >= ox and mx < ox + OPT_W * os and my >= oy and my < oy + OPT_H * os
+  local over_opts = state.options and inbox
+  ground(math.max(cw, w * sc), math.max(ch, h * sc))
+  if over_opts then ImGui.BeginDisabled(ctx, true); UK.disabled = true end
+  local opened = header(w)
+  if over_opts then ImGui.EndDisabled(ctx); UK.disabled = false end
+  if opened then state.options = not state.options end
+
+  local locked = state.options or opened
   if locked then ImGui.BeginDisabled(ctx, true); UK.disabled = true end
-  p_tempo(Lo.tempo[1], Lo.tempo[2], Lo.tempo[3], Lo.tempo[4], z)
-  p_tabs(Lo.tabs[1], Lo.tabs[2], Lo.tabs[3])
-  if state.tab == 2 then p_bars(Lo.tbl[1], Lo.tbl[2], Lo.tbl[3], Lo.tbl[4], z)
-  else p_notes(Lo.tbl[1], Lo.tbl[2], Lo.tbl[3], Lo.tbl[4], z) end
-  footer(W, H - FOOT)
+  p_tabs(l.tx, l.ty, l.tw)
+  local table_y = l.ty + TABS_H + 6
+  panel(l.tx, table_y, l.tw, z.th)
+  -- Time signature and tempo first: references and table never show an old frame.
+  if state.tab == 2 then p_signatures(l.tx, table_y, l.tw) end
+  p_tempo(l, z)
+  results(l.tx, table_y, l.tw, z.th, z)
+  footer(w, h - FOOT)
   if locked then ImGui.EndDisabled(ctx); UK.disabled = false end
   if state.options then
-    local ox, oy = math.max(MARG, W - MARG - OPT_W), HEAD - 2
-    p_options(ox, oy)
-    -- Klick neben Box und OPTIONS-Knopf schliesst
-    if ImGui.IsMouseClicked(ctx, 0) then
-      local inbox = UK.mxd >= ox and UK.mxd <= ox + OPT_W and UK.myd >= oy and UK.myd <= oy + OPT_H
-      local inbtn = UK.mxd >= W - MARG - 76 and UK.mxd <= W - MARG and UK.myd >= 9 and UK.myd <= 31
-      if not inbox and not inbtn then state.options = false end
-    end
+    ImGui.DrawList_AddRectFilled(UK.dl, vx, vy, vx + cw, vy + ch, 0x020503B8)
+    UK.sc, UK.ox, UK.oy = os, ox, oy
+    rfill(2, 4, OPT_W, OPT_H, 0x000000A0, 3)
+    p_options(sc)
+    if not opened and not inbox and ImGui.IsMouseClicked(ctx, 0) then state.options = false end
   end
-  -- Inhaltsgroesse fuer die Scrollleisten (nur bei festem Zoom groesser als das Fenster)
   ImGui.SetCursorScreenPos(ctx, gx, gy)
-  ImGui.Dummy(ctx, math.max(1, W * sc), math.max(1, H * sc))
+  ImGui.Dummy(ctx, math.max(1, w * sc), math.max(1, h * sc))
 end
 
--- Stilfarben der Kit-Ansicht (wie der Theme Adjuster)
+-- Style colours of the kit view
 local function acid_a(a) return 0x39FF1400 | math.floor(255 * a + 0.5) end
 local KIT_COLS = {
   { ImGui.Col_WindowBg, 0x0D0E0DFF }, { ImGui.Col_ChildBg, 0x0D0E0DFF }, { ImGui.Col_PopupBg, 0x121412FF },
@@ -983,14 +962,14 @@ local function kit_frame()
   for _, c in ipairs(KIT_COLS) do ImGui.PushStyleColor(ctx, c[1], c[2]) end
   ImGui.PushStyleVar(ctx, ImGui.StyleVar_WindowRounding, 0)
   ImGui.PushStyleVar(ctx, ImGui.StyleVar_WindowPadding, 0, 0)
-  ImGui.PushStyleVar(ctx, ImGui.StyleVar_WindowMinSize, 160, 160)
+  ImGui.PushStyleVar(ctx, ImGui.StyleVar_WindowMinSize, 160, 184)
   ImGui.PushStyleVar(ctx, ImGui.StyleVar_WindowTitleAlign, 0.5, 0.5)
   ImGui.PushFont(ctx, FONT_UI, 14)
 
-  ImGui.SetNextWindowSize(ctx, MARG * 2 + COL1, 700, ImGui.Cond_FirstUseEver)
-  -- einmalig auf die neue Startgroesse (1.5.0, Kit-Ansicht: 100 % einspaltig)
-  if reaper.GetExtState(SETTINGS, 'layout') ~= '3' and not (HOOK and HOOK.nosave) then
-    ImGui.SetNextWindowSize(ctx, MARG * 2 + COL1, 700, ImGui.Cond_Always)
+  ImGui.SetNextWindowSize(ctx, MARG * 2 + COL1, 824, ImGui.Cond_FirstUseEver)
+  -- Do not reset saved windows of the old kit view (layout=3).
+  if not (HOOK and HOOK.nosave) and reaper.GetExtState(SETTINGS, 'layout') ~= '3' then
+    ImGui.SetNextWindowSize(ctx, MARG * 2 + COL1, 824, ImGui.Cond_Always)
     reaper.SetExtState(SETTINGS, 'layout', '3', true)
   end
   if WIN_SET then
@@ -1002,13 +981,18 @@ local function kit_frame()
     WIN_POS = nil
   end
   if WIN_RESIZE and WIN_DES then
-    ImGui.SetNextWindowSize(ctx, math.floor(WIN_DES[1] * WIN_RESIZE + WIN_DES[3] + 0.5),
-      math.floor(WIN_DES[2] * WIN_RESIZE + WIN_DES[4] + 0.5), ImGui.Cond_Always)
+    -- Round up: never drop from 125 to 124 percent because of half a pixel.
+    ImGui.SetNextWindowSize(ctx, math.ceil(WIN_DES[1] * WIN_RESIZE + WIN_DES[3]),
+      math.ceil(WIN_DES[2] * WIN_RESIZE + WIN_DES[4]), ImGui.Cond_Always)
     WIN_RESIZE = nil
   end
-  local flags = ImGui.WindowFlags_NoCollapse
-  if state.autofit and not HOLD then flags = flags | ImGui.WindowFlags_NoScrollbar | ImGui.WindowFlags_NoScrollWithMouse
-  else flags = flags | ImGui.WindowFlags_HorizontalScrollbar end
+  local flags = ImGui.WindowFlags_NoCollapse | ImGui.WindowFlags_NoNavInputs
+  if state.autofit then
+    ImGui.SetNextWindowScroll(ctx, 0, 0)
+    flags = flags | ImGui.WindowFlags_NoScrollbar | ImGui.WindowFlags_NoScrollWithMouse
+  else
+    flags = flags | ImGui.WindowFlags_HorizontalScrollbar
+  end
   if HOOK and HOOK.notitle then flags = flags | ImGui.WindowFlags_NoTitleBar end
   local visible, open = ImGui.Begin(ctx, WINDOW_TITLE, true, flags)
   if visible then
@@ -1016,7 +1000,7 @@ local function kit_frame()
     local ok_k, err = pcall(draw_ui_kit, cw, ch)
     if not ok_k then
       if UK.disabled then ImGui.EndDisabled(ctx); UK.disabled = false end
-      -- offene Font-/Clip-Stapel der Kit-Ansicht schliessen, bevor die klassische Ansicht uebernimmt (Review R1)
+      -- close open font/clip stacks of the kit view before the classic view takes over
       while (UK.fonts or 0) > 0 do ImGui.PopFont(ctx); UK.fonts = UK.fonts - 1 end
       while (UK.clips or 0) > 0 and UK.dl do ImGui.DrawList_PopClipRect(UK.dl); UK.clips = UK.clips - 1 end
       KIT_ERR = tostring(err)
@@ -1031,7 +1015,7 @@ local function kit_frame()
 end
 
 --------------------------------------------------------------------
--- Klassische Ansicht (Oberflaeche 1.0.0, nur noch Rueckfall bei einem Fehler der Kit-Ansicht)
+-- Classic view (1.0.0 interface, now only a fallback if the kit view fails)
 --------------------------------------------------------------------
 local STYLE_COLORS = {
   { ImGui.Col_WindowBg,             BLACK },
@@ -1419,7 +1403,7 @@ local function classic_frame()
     ImGui.PushStyleColor(ctx, style[1], style[2])
   end
 
-  local visible, open = ImGui.Begin(ctx, WINDOW_TITLE, true)
+  local visible, open = ImGui.Begin(ctx, WINDOW_TITLE, true, ImGui.WindowFlags_NoNavInputs)
   if visible then
     draw_decor()
     draw_header()
@@ -1447,6 +1431,9 @@ end
 -- Frame loop
 --------------------------------------------------------------------
 local function frame()
+  -- No text input: leave global REAPER shortcuts incl. transport to the host.
+  -- No own Space binding and no second transport command. Shift+wheel stays active.
+  ImGui.SetNextFrameWantCaptureKeyboard(ctx, false)
   if HOOK and HOOK.pending then
     local p = HOOK.pending
     HOOK.pending = nil
