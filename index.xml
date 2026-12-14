@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<index version="1" name="TimTechlor ReaScripts" commit="1620cfaa015733778b257db9d98dae5cfc46b51d">
+<index version="1" name="TimTechlor ReaScripts" commit="d6d2843b6f5d8e0f372a50a1dd9b25e2417e1cbd">
   <category name="Drum Tools/TT-DRUMCLUTCH">
     <reapack name="tt-drumclutch.jsfx" type="effect" desc="TT-DRUMCLUTCH Sampler v1.1.1">
       <metadata>
@@ -232,6 +232,26 @@
         <source file="img/tt-drumclutch/tt-drumclutch-view-cards.png" hash="12203187c0b8e5889b877820041303a30b80aa1b5a082084dda0caad459ce70dea81">https://timtechlor.de/rp/a607d61d197c52bbe8dfb85d727ef61412383549/Drum%20Tools/TT-DRUMCLUTCH/img/tt-drumclutch/tt-drumclutch-view-cards.png</source>
         <source file="img/tt-drumclutch/tt-drumclutch-view-classic.png" hash="1220800e70d23d6a7aa70d5d214e1d2c3f9be8013d261ce9e20980cc31ed78b0daf1">https://timtechlor.de/rp/a607d61d197c52bbe8dfb85d727ef61412383549/Drum%20Tools/TT-DRUMCLUTCH/img/tt-drumclutch/tt-drumclutch-view-classic.png</source>
         <source file="img/tt-drumclutch/tt-drumclutch-wave-mix.png" hash="12202fa076950ef737ceaf998eaf3ab4014508a3fd19043ff134d93e6d861f7c8e7b">https://timtechlor.de/rp/a607d61d197c52bbe8dfb85d727ef61412383549/Drum%20Tools/TT-DRUMCLUTCH/img/tt-drumclutch/tt-drumclutch-wave-mix.png</source>
+      </version>
+    </reapack>
+  </category>
+  <category name="Helper Tools/TT-WindowFit">
+    <reapack name="TT-WindowFit.lua" type="script" desc="TT-WindowFit - Resize compatible floating JSFX windows">
+      <metadata>
+        <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
+{\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
+\widowctrl\hyphauto
+
+{\pard \ql \f0 \sa180 \li0 \fi0 Optional automatic sizing for compatible floating JSFX windows in REAPER. Install js_ReaScriptAPI through ReaPack, restart REAPER, then run TT-WindowFit from the Action List. Run it again to stop. Start with REAPER is opt-in. Your JSFX still works if you do not install or run the helper.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 {\b Developers:} Use a unique gmem namespace and declare WindowFit protocol 1 in your main JSFX. See README-DEVELOPERS.md and the stand-alone JSFX example in the source repository: https://github.com/timtechlor/reapack-TimTechlor No TT UI code or package is required by your JSFX. Floating track and master FX only; docked windows and take FX are not resized.\par}
+}
+]]></description>
+      </metadata>
+      <version name="1.0.0" author="TimTechlor" time="2026-12-14T23:52:43Z">
+        <changelog><![CDATA[Fit floating JSFX windows to UI SIZE, with optional startup.
+Documented protocol-1 opt-in for third-party JSFX; legacy TT effects still work.]]></changelog>
+        <source main="main" hash="1220cbddbc0d69e3b9c4f5f7e2d510f73163e8efbdaf47dd2e0e0a7665df62c9b32a">https://timtechlor.de/rp/d6d2843b6f5d8e0f372a50a1dd9b25e2417e1cbd/Helper%20Tools/TT-WindowFit/TT-WindowFit.lua</source>
+        <source file="TT-WindowFit-Startup.lua" hash="12209bdbc668720d6b0581c9b767ea979b9f56455d55c115b69c1853eeda18ef1494">https://timtechlor.de/rp/d6d2843b6f5d8e0f372a50a1dd9b25e2417e1cbd/Helper%20Tools/TT-WindowFit/TT-WindowFit-Startup.lua</source>
       </version>
     </reapack>
   </category>
