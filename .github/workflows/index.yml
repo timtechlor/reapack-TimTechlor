@@ -47,6 +47,11 @@ jobs:
             --url-template 'https://timtechlor.de/rp/$commit/$path' \
             --rebuild --amend --no-commit
 
+      - name: SHA-256 je Datei eintragen
+        # reapack-index schreibt keine Pruefsummen; ohne sie melden ReaPack und TT-Reapermanager
+        # "file(s) have no published checksum" (14.12.2026). Gehasht wird der ausgelieferte Git-Blob <commit>:<pfad>.
+        run: python3 .github/add_hashes.py index.xml
+
       - name: index.xml committen und pushen (nur bei Aenderung)
         run: |
           git add index.xml
