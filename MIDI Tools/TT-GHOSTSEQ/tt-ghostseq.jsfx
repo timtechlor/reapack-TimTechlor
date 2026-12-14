@@ -1,8 +1,11 @@
-desc:TT-GHOSTSEQ Step Sequencer v1.0.1 [Tim Techlor]
+desc:TT-GHOSTSEQ Step Sequencer v1.0.2 [Tim Techlor]
 // @description TT-GHOSTSEQ - 16-track polymetric step sequencer with sample-accurate MIDI output
 // @author TimTechlor
-// @version 1.0.1
+// @version 1.0.2
 // @changelog
+//   Fix: the MAP: GM/LINEAR button no longer covers the ROOT knob value (moved below GRID).
+//   Preset bank loading hardened (damaged slots no longer overwrite valid ones, NaN-safe style values); pending pattern/scene changes
+//   that are already due are executed before a new choice; changing ROOT in GM mode no longer panics.
 //   GM drum-note mapping by default for new instances; existing projects and presets retain Linear.
 //   Add a GM/LINEAR switch; keep CH 1 for DRUMCLUTCH kits, set CH 10 for GM devices.
 // @license MIT
@@ -1319,12 +1322,35 @@ function tt_pb_run(a, i, n) local(z, j) (
 );
 
 // Lesen: ein Slot-Datensatz (RLE) in den Puffer, danach in Slot j uebernehmen. Liefert 1 = ok.
-function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
+function tt_pb_id(x, want) ( x > -1 && x < 65536 && x === want; );
+
+// Missing or invalid style values must neither inject NaN/Inf nor the previous colour.
+function tt_pb_styleval(lo, hi, df) local(v) (
+  v = df; file_var(0, v);
+  (v > lo - 0.000001 && v < hi + 0.000001) ? min(hi, max(lo, v)) : df;
+);
+
+// Read: one slot record (RLE) into the buffer, then adopt it into slot j. Returns 1 = ok.
+// 12.12.2026 (review finding 3): slot j is only touched once its record has been read completely (name into the string
+// #tt_pb_nr, data into tt_pb_buf). A damaged slot leaves name, data and occupancy of slot j unchanged; before, the name was
+// stored in the slot before the check and the error branch cleared it. A string instead of a memory buffer, so that tt_pb_end and
+// with it the memory map of all products stay the same.
+function tt_pb_rdone(j, sw) local(u, i, i0, k, ok, c, z) (
   u = 0; ok = 1;
   // Review zcode 17.10.2026: Chunk endet vor dem Slot-Wort (abgeschnitten) = Fehler (BANK DAMAGED) statt still leerer Slot. Historie: u = 0; file_var(0, u); ok = 1;
-  file_avail(0) > 0 ? ( file_var(0, u); ) : ( ok = 0; );
+  file_avail(0) > 0 ? ( file_var(0, u); ok = tt_pb_id(u, 0) || tt_pb_id(u, 1); ) : ( ok = 0; );
   u > 0 && ok ? (
-    ok = file_mem(0, tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, TTPB_NW) == TTPB_NW;   // Review 11.10.2026: Rueckgabe = gelesene Worte; abgeschnittene Datei = Fehler. 09.12.2026 (Review Ember): Name direkt in den Slot (bei Fehler leert tt_pb_serialize den Slot), tt_pb_ebuf bleibt der Editierpuffer eines offenen SAVE/RENAME-Felds (Undo ueberschrieb den getippten Namen). Historie: file_mem(0, tt_pb_ebuf, TTPB_NW) und memcpy nach tt_pb_names bei ok
+    // Historie: ok = file_mem(0, tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, TTPB_NW) == TTPB_NW;   // Review 11.10.2026: Rueckgabe = gelesene Worte; abgeschnittene Datei = Fehler. 09.12.2026 (Review Ember): Name direkt in den Slot (bei Fehler leert tt_pb_serialize den Slot), tt_pb_ebuf bleibt der Editierpuffer eines offenen SAVE/RENAME-Felds (Undo ueberschrieb den getippten Namen). Historie: file_mem(0, tt_pb_ebuf, TTPB_NW) und memcpy nach tt_pb_names bei ok
+    // 12.12.2026: read the 25 name words one by one (a missing one = truncated = error); characters up to the first zero, like tt_pb_wstr.
+    // tt_pb_ebuf stays untouched (Ember).
+    strcpy(#tt_pb_nr, ""); z = 0; i = 0;
+    while (ok && i < TTPB_NW) (
+      i += 1;                                     // i = word number (1..25); ?: as last statement in the while body
+      file_avail(0) > 0 ? (
+        c = 0; file_var(0, c);
+        (z === 0 && c > 0 && i <= TTPB_NMAX) ? ( sprintf(#tt_pb_nc, "%c", c); strcat(#tt_pb_nr, #tt_pb_nc); ) : ( z = 1; );
+      ) : ( ok = 0; );
+    );
     memset(tt_pb_buf, 0, tt_pb_wps);
     i = 0;
     while (ok && i < sw) (
@@ -1335,9 +1361,10 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
     );
     ok ? (
       memcpy(tt_pb_data + j*tt_pb_wps, tt_pb_buf, tt_pb_wps);
+      tt_pb_setname(tt_pb_nfac + j, #tt_pb_nr);   // 12.12.2026: name goes into the slot only now
       tt_pb_used[j] = 1;
     );
-  ) : (
+  ) : ok ? (                                      // 12.12.2026: only a read "empty" clears the slot. History: ) : (
     tt_pb_used[j] = 0;
     memset(tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, 0, TTPB_NW);
     memset(tt_pb_data + j*tt_pb_wps, 0, tt_pb_wps);
@@ -1372,46 +1399,55 @@ function tt_pb_wrone(j) local(u, a, i, i0, jj, k, z) (
 // f2on+f2RGB, bgon+bgURGB). Rueckwaertskompatibel: alte Chunks enden vor dem Block (file_avail = 0
 // -> nichts gelesen), alte Modul-Staende lesen neue Chunks bis zum Bank-Ende und lassen den Rest liegen.
 // Die Stil-Werte sind KEINE Preset-Leisten-Daten: sie gelten pro Instanz, nicht pro Preset.
-function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, v3, mk, jj) (
+// head > 0: the four header words (MAGIC, version, count, width) have already been read.
+// need > 0: fixed slot width of the calling format. Returns: number of slots read completely.
+function tt_pb_xfer(head, need) local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, v3, mk, jj) (
   rd = file_avail(0) >= 0;
   jj = 0;
   rd ? tt_pb_stk = 0;      // 1.5.1 (B3): vor dem Lesen immer zurueck; nur ein gueltiger Stern-Block setzt ihn wieder
   rd ? (
     file_avail(0) > 0 ? (
-      m = 0; file_var(0, m);
-      abs(m - TTPB_MAGIC) < 256 ? (
+      m = 0; head > 0 ? ( m = head[0]; ) : file_var(0, m);
+      tt_pb_id(m, TTPB_MAGIC) ? (
         ver = 0; nu = 0; sw = 0; cu = 0; ck = 0;
-        file_var(0, ver); file_var(0, nu); file_var(0, sw); file_var(0, cu); file_var(0, ck);
-        (ver === 1 && nu === floor(nu) && nu >= 1 && nu <= tt_pb_nusr && sw === floor(sw) && sw >= 1 && sw <= tt_pb_wps) ? (   // P22: Alt-Chunk mit weniger Anwender-Slots bleibt ladbar (Rest = leer)
+        head > 0 ? ( ver = head[1]; nu = head[2]; sw = head[3]; )
+                 : ( file_var(0, ver); file_var(0, nu); file_var(0, sw); );
+        file_var(0, cu); file_var(0, ck);
+        (tt_pb_id(ver, 1) && nu === floor(nu) && nu >= 1 && nu <= tt_pb_nusr && sw === floor(sw) && sw >= 1 && sw <= tt_pb_wps && (need === 0 || sw === need)) ? (   // P22: Alt-Chunk mit weniger Anwender-Slots bleibt ladbar (Rest = leer)
           // P24: Slots, die der Chunk nicht mitbringt (nu < tt_pb_nusr), ausdruecklich leeren - sonst blieben die
           // Presets der bisherigen Instanz in den hinteren Slots stehen.
-          ok = 1; j = nu;
+          // 12.12.2026 (review finding 3): only AFTER the complete read (below, at ok), so that a damaged chunk does not take it
+          // along. History: the clearing loop used to sit here, before the slots were read.
+          ok = 1;
+          j = 0;
+          while (ok && j < nu) (
+            ok = tt_pb_rdone(j, sw);
+            j += 1;
+            ok ? ( jj = j; );
+          );
+          // 1.5.1 (B4): if slot j fails while reading, a mix of chunk (0..j-1) and the old bank used to remain.
+          // Now the rest (from the faulty slot on) is cleared, the selection removed and BANK DAMAGED reported.
+          // 12.12.2026 (review finding 3): clearing deleted the existing user presets from the damaged slot on when reading into an occupied
+          // instance (Ctrl+Z, preset, chunk). Now the damaged slot and all slots behind it stay unchanged
+          // (tt_pb_rdone does not touch a damaged slot); the slots before it come completely read from the chunk. A full backup of the
+          // whole bank would have cost up to 32 x wps words (GHOSTSEQ/another TT plug-in about 2.7 million) and would have shifted
+          // tt_pb_end in every product. Removing the selection and BANK DAMAGED remain.
+          // Historie: jj = max(0, j - 1); loop(max(0, tt_pb_nusr - jj), tt_pb_used[jj] = 0; memset(Namen); memset(Daten); jj += 1; );
+          !ok ? (
+            tt_pb_curKind = 0; tt_pb_cur = -1; tt_pb_reset = 1;
+            tt_pb_msgt = 90; strcpy(#tt_pb_msg, "BANK DAMAGED");
+          );
+          ok ? (
+            j = nu;
           loop(max(0, tt_pb_nusr - nu),
             tt_pb_used[j] = 0;
             memset(tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, 0, TTPB_NW);
             memset(tt_pb_data + j*tt_pb_wps, 0, tt_pb_wps);
             j += 1;
           );
-          j = 0;
-          while (ok && j < nu) (
-            ok = tt_pb_rdone(j, sw);
-            j += 1;
-          );
-          // 1.5.1 (B4): scheitert Slot j beim Lesen, blieb vorher eine Mischung aus Chunk (0..j-1) und alter Bank stehen.
-          // Jetzt wird der Rest (ab dem fehlerhaften Slot) geleert, die Auswahl entfernt und BANK DAMAGED gemeldet.
-          !ok ? (
-            jj = max(0, j - 1);
-            loop(max(0, tt_pb_nusr - jj),
-              tt_pb_used[jj] = 0;
-              memset(tt_pb_names + (tt_pb_nfac + jj)*TTPB_NW, 0, TTPB_NW);
-              memset(tt_pb_data + jj*tt_pb_wps, 0, tt_pb_wps);
-              jj += 1;
-            );
-            tt_pb_curKind = 0; tt_pb_cur = -1; tt_pb_reset = 1;
-            tt_pb_msgt = 90; strcpy(#tt_pb_msg, "BANK DAMAGED");
           );
           ok ? (
-            tt_pb_curKind = (ck == 1 || ck == 2) ? floor(ck) : 0;
+            tt_pb_curKind = (tt_pb_id(ck, 1) || tt_pb_id(ck, 2)) && cu === floor(cu) ? ck : 0;
             tt_pb_cur = tt_pb_curKind == 1 ? (cu >= 0 && cu < tt_pb_nfac ? floor(cu) : -1)
                       : tt_pb_curKind == 2 ? (cu >= 0 && cu < tt_pb_nusr && tt_pb_used[floor(cu)] > 0 ? floor(cu) : -1) : -1;
             tt_pb_cur < 0 ? tt_pb_curKind = 0;
@@ -1426,41 +1462,42 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
             tth_autooff = 0;                    // 10.10.2026: AUTO FIT an (Vorgabe; Chunks vor Stil-Block 4 kennen den Schalter nicht)
             file_avail(0) > 0 ? (
               m2 = 0; file_var(0, m2);
-              abs(m2 - TTPB_MAG2) < 256 ? (
+              tt_pb_id(m2, TTPB_MAG2) ? (
                 v2 = 0; file_var(0, v2);
                 // exakt v1: ein unbekannter Spaeter-Block wird nicht fehlinterpretiert
                 // (der Zeiger bleibt dann stehen - der Stil-Block ist der letzte im Chunk,
                 // beim naechsten Speichern wird er ohnehin neu geschrieben)
-                (v2 === 1 || v2 === 2 || v2 === 3 || v2 === 4) ? (       // P23: v2 = v1 + ein Wert dahinter (tth_tipoff); 10.10.2026: v4 = v3 + tth_autooff (Historie: v2 == 1 || v2 == 2 || v2 == 3)
-                  file_var(0, tth_f1sz); file_var(0, tth_f2sz);
-                  file_var(0, tth_f1on); file_var(0, tth_f1R); file_var(0, tth_f1G); file_var(0, tth_f1B);
-                  file_var(0, tth_f2on); file_var(0, tth_f2R); file_var(0, tth_f2G); file_var(0, tth_f2B);
-                  file_var(0, tth_bgon); file_var(0, tth_bgUR); file_var(0, tth_bgUG); file_var(0, tth_bgUB);
+                (v2 > 0 && (v2 === 1 || v2 === 2 || v2 === 3 || v2 === 4)) ? (       // P23: v2 = v1 + ein Wert dahinter (tth_tipoff); 10.10.2026: v4 = v3 + tth_autooff (Historie: v2 == 1 || v2 == 2 || v2 == 3)
+                  tth_f1sz = tt_pb_styleval(-4, 8, 0); tth_f2sz = tt_pb_styleval(-4, 8, 0);
+                  tth_f1on = tt_pb_styleval(0, 1, 0); tth_f1R = tt_pb_styleval(0, 1, 0.92); tth_f1G = tt_pb_styleval(0, 1, 0.95); tth_f1B = tt_pb_styleval(0, 1, 0.92);
+                  tth_f2on = tt_pb_styleval(0, 1, 0); tth_f2R = tt_pb_styleval(0, 1, 0.92); tth_f2G = tt_pb_styleval(0, 1, 0.95); tth_f2B = tt_pb_styleval(0, 1, 0.92);
+                  tth_bgon = tt_pb_styleval(0, 1, 0); tth_bgUR = tt_pb_styleval(0, 1, 0.05); tth_bgUG = tt_pb_styleval(0, 1, 0.054); tth_bgUB = tt_pb_styleval(0, 1, 0.05);
                   tth_f1sz = max(-4, min(8, floor(tth_f1sz + 0.5)));
                   tth_f2sz = max(-4, min(8, floor(tth_f2sz + 0.5)));
                   tth_f1on = tth_f1on > 0.5; tth_f2on = tth_f2on > 0.5; tth_bgon = tth_bgon > 0.5;
-                  v2 >= 2 ? ( file_var(0, tth_tipoff); tth_tipoff = tth_tipoff > 0.5; );
+                  v2 >= 2 ? ( tth_tipoff = tt_pb_styleval(0, 1, 0) > 0.5; );
                   // Version 3: UI-Zoom, Scrollposition und Waehler-Ziel. v1/v2 bleiben lesbar.
                   v2 >= 3 ? (
-                    file_var(0,tth_uisize); file_var(0,tth_panx); file_var(0,tth_pany); file_var(0,tth_ctgt);
+                    tth_uisize = tt_pb_styleval(25, 400, 125); tth_panx = tt_pb_styleval(0, 1000000000000, 0); tth_pany = tt_pb_styleval(0, 1000000000000, 0); tth_ctgt = tt_pb_styleval(0, 2, 0);
                     // 10.10.2026: Untergrenze 25 (AUTO FIT); Historie: max(50, ...)
                     tth_uisize=max(25,min(400,floor(tth_uisize+0.5)));
                     tth_panx=max(0,tth_panx); tth_pany=max(0,tth_pany); tth_ctgt=max(0,min(2,floor(tth_ctgt+0.5)));
                   );
                   // Version 4 (10.10.2026): AUTO FIT-Schalter.
-                  v2 >= 4 ? ( file_var(0, tth_autooff); tth_autooff = tth_autooff > 0.5; );
+                  v2 >= 4 ? ( tth_autooff = tt_pb_styleval(0, 1, 0) > 0.5; );
                   // 1.5.1 (B3): Stern-Block (alte Chunks enden vorher: file_avail = 0, der Stern bleibt aus)
                   file_avail(0) > 0 ? (
                     m3 = 0; file_var(0, m3);
-                    abs(m3 - TTPB_MAG3) < 256 ? (
+                    tt_pb_id(m3, TTPB_MAG3) ? (
                       v3 = 0; mk = 0; file_var(0, v3); file_var(0, mk);
-                      tt_pb_stk = (v3 === 1 && mk > 0.5) ? 1 : 0;
+                      tt_pb_stk = (tt_pb_id(v3, 1) && tt_pb_id(mk, 1)) ? 1 : 0;
                     );
                   );
                   tth_edit=0; tth_cdrag=0; tth_sdrag=0; tth_stini=0;
                 );
               );
             );
+            tt_pb_mod = tt_pb_stk;  // saving again before the first @gfx must write the same star
             // Schema (+ eigenen Grund) neu anwenden; tth_cur < 0 heisst noch nie synchronisiert
             // (FX noch nie gezeichnet) - dann uebernimmt das erste tth_sync das Slider-Schema.
             tth_cur >= 0 ? ( tth_apply(tth_cur); tth_tgtcol(); tth_rgb2hsv(tth_tr,tth_tg,tth_tb); );
@@ -1491,7 +1528,9 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
     m3 = TTPB_MAG3; v3 = 1; mk = (tt_pb_curKind > 0 && tt_pb_mod) ? 1 : 0;
     file_var(0, m3); file_var(0, v3); file_var(0, mk);
   );
+  jj;
 );
+function tt_pb_serialize() ( tt_pb_xfer(0, 0); );
 
 // Am Anfang von @gfx (nach tth_pre): rohe Maus merken; solange ein Overlay offen ist (und danach bis zum Loslassen), sieht das
 // Produkt keine Maus. Die Leiste selbst maskiert ebenfalls. Waehrend eines Overlays ist auch der OPTIONS-Button taub.
@@ -3967,7 +4006,7 @@ GSPB_PSW = 84800;   // Worte je Anwender-Preset: [0] Layoutversion 1, [1..11] Zu
                     // [32..84511] Pattern-Bank GH_PAT (84480), [84512..84799] Scene-Bank (288)
 
 GS_STRIDE = 5280;   // Bytes/Worte je Pattern (siehe Speicherkarte)
-strcpy(#tt_ver, "v1.0.1"); // Historie: GS_VER = 500;       // v0.5.0 als Ganzzahl — EINE Quelle fuer Front-Anzeige (@version pflegt der Kopf)
+strcpy(#tt_ver, "v1.0.2"); // Historie: GS_VER = 500;       // v0.5.0 als Ganzzahl — EINE Quelle fuer Front-Anzeige (@version pflegt der Kopf)
 GS_TSTR   = 328;    // Worte je Track (8 Kopf + 64 x 5)
 QSZ = 8;  QCAP = 2048;
 GS_M = 2147483647;  // Lehmer-Modul 2^31-1 (hashn-Muster nach Kick)
@@ -4771,8 +4810,9 @@ function gs_readSliders() local(mr, v, pb, tk) (
     gs_initTracks(absPos); gs_resetLast(absPos);
   );
   v = floor(slider9 + 0.5); v != mr[7] ? (
-    gs_panicS(absPos); mr[7] = v; GH_STV[SV_ROOT] = gs_cl(v, 0, 112);
-    gs_initTracks(absPos); gs_resetLast(absPos);
+    !GH_STV[SV_GM] ? gs_panicS(absPos);
+    mr[7] = v; GH_STV[SV_ROOT] = gs_cl(v, 0, 112);
+    !GH_STV[SV_GM] ? ( gs_initTracks(absPos); gs_resetLast(absPos); );
   );
   v = slider22 >= 0.5; v != mr[14] ? (
     gs_panicS(absPos); mr[14] = v; GH_STV[SV_GM] = v;
@@ -10942,16 +10982,10 @@ prevPlay = b_play; runPrev = b_run; gs_prevHost = b_host;
 // Block liegt oder schon vorbei ist — Wechsel-Sample = Beat -> Samples -------
 b_pos = b_host ? beat_position : absPos/beatSamp;
 b_blkBeats = samplesblock/beatSamp;
-(b_run && GH_STV[SV_PENDP] >= 0 && GH_STV[SV_PENDPT] < b_pos + b_blkBeats) ? (
-  b_tc = absPos + gs_cl(floor((GH_STV[SV_PENDPT] - b_pos)*beatSamp), 0, samplesblock - 1);   // Historie: gs_ir(...) rundete auf und setzte b_tc bei gebrochener Beat-Laenge bis 0.5 Sample HINTER den Takt-Tick; gs_initTracks beginnt strikt ab b_tc, der Step am Wechsel (meist die Kick auf der Eins) fehlte. floor liegt nie dahinter.
-  gs_patChange(GH_STV[SV_PENDP], b_tc);
-  GH_STV[SV_PENDP] = -1;
-);
-(b_run && GH_STV[SV_PENDS] >= 0 && GH_STV[SV_PENDST] < b_pos + b_blkBeats) ? (
-  b_tc = absPos + gs_cl(floor((GH_STV[SV_PENDST] - b_pos)*beatSamp), 0, samplesblock - 1);   // Historie: gs_ir(...), siehe Pattern-Wechsel oben.
-  gs_applyScene(GH_STV[SV_PENDS], b_tc);
-  GH_STV[SV_PENDS] = -1;
-);
+// Old requests that are already due at the start of the block (also loop wrap) are executed before a
+// new choice. Only targets later in the block can still be replaced.
+(b_run && GH_STV[SV_PENDP] >= 0 && b_pos >= GH_STV[SV_PENDPT] && (patReq >= 0 || scnReq >= 0)) ? gs_patChange(GH_STV[SV_PENDP], absPos) : 0;
+(b_run && GH_STV[SV_PENDS] >= 0 && b_pos >= GH_STV[SV_PENDST] && (patReq >= 0 || scnReq >= 0)) ? gs_applyScene(GH_STV[SV_PENDS], absPos) : 0;
 // Sofortige Wechsel-Wuensche (Slider/Kommando -2/-3) am aktuellen Blockanfang
 // v0.5.0 (FIX-11, M5-09/agy-P1-3): PLEN verdrahtet — der UI-Pfad (patReq/
 // scnReq aus Slider 3/4, auch via Automation) armiert bei laufendem Transport
@@ -10984,6 +11018,17 @@ gs_sr && b_run ? (
 ) : 0;
 gs_sr && b_run == 0 ? ( gs_applyScene(scnReq, absPos); ) : 0;
 gs_sr ? ( scnReq = -1; ) : 0;
+// Also trigger targets that have just been queued within this block before the ticks.
+(b_run && GH_STV[SV_PENDP] >= 0 && b_pos + b_blkBeats > GH_STV[SV_PENDPT]) ? (
+  b_tc = absPos + gs_cl(floor((GH_STV[SV_PENDPT] - b_pos)*beatSamp), 0, samplesblock - 1);   // Historie: gs_ir(...) rundete auf und setzte b_tc bei gebrochener Beat-Laenge bis 0.5 Sample HINTER den Takt-Tick; gs_initTracks beginnt strikt ab b_tc, der Step am Wechsel (meist die Kick auf der Eins) fehlte. floor liegt nie dahinter.
+  gs_patChange(GH_STV[SV_PENDP], b_tc);
+  GH_STV[SV_PENDP] = -1;
+);
+(b_run && GH_STV[SV_PENDS] >= 0 && b_pos + b_blkBeats > GH_STV[SV_PENDST]) ? (
+  b_tc = absPos + gs_cl(floor((GH_STV[SV_PENDST] - b_pos)*beatSamp), 0, samplesblock - 1);   // Historie: gs_ir(...), siehe Pattern-Wechsel oben.
+  gs_applyScene(GH_STV[SV_PENDS], b_tc);
+  GH_STV[SV_PENDS] = -1;
+);
 
 // ---------- Preset-Leiste: anstehende Anwendungen (aus @gfx/Kommando -52/-53).
 // Im Audio-Thread, damit die Bank nie mitten im Zugriff der Engine umgeschrieben wird.
@@ -11485,8 +11530,9 @@ gs_nv = floor(gs_nv + 0.5);
 gs_nv != slider9 ? ( tt_slset(9, gs_nv); ) : 0;
 gsu_klab(818, 640, 14, "ROOT"); gsu_note(floor(slider9)); gsu_kval(818, 640, 14, #gs_ns);
 tipAt(788, 606, 60, 70, "ROOT - first note in LINEAR mode (ignored in GM)");
-btn(777, 661, 82, 17, slider22 >= 0.5, slider22 >= 0.5 ? "MAP: GM" : "MAP: LINEAR") ? tt_slset(22, slider22 < 0.5) : 0;
-tipAt(777, 661, 82, 17, "MIDI note map: GM drums or legacy consecutive notes. Set CH 1 for DrumClutch KIT, CH 10 for GM devices.");
+// v1.0.2: the MAP button used to sit at (777, 661), on top of the ROOT value (forum feedback). Now below GRID (free area). History: btn(777, 661, 82, 17, ...)
+btn(340, 652, 88, 17, slider22 >= 0.5, slider22 >= 0.5 ? "MAP: GM" : "MAP: LINEAR") ? tt_slset(22, slider22 < 0.5) : 0;
+tipAt(340, 652, 88, 17, "MIDI note map: GM drums or legacy consecutive notes. Set CH 1 for DrumClutch KIT, CH 10 for GM devices.");
 
 // ==================== Tooltip + Frame-Ende ====================================
 // Historie: direkter Tooltip-Zeichner ohne Verweilzeit; jetzt Standardweg des Kits.
