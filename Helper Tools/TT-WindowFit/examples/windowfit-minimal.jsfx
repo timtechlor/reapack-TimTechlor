@@ -1,0 +1,74 @@
+desc:WindowFit protocol example
+// @noindex
+options:gmem=WindowFit_DocExample
+// @windowfit 1 5190
+
+// Minimal JSFX that asks TT-WindowFit to resize its floating window.
+// Click the left half for Small or the right half for Large. While the
+// helper's heartbeat changes, the click also sends a resize request.
+// No audio or MIDI processing. Protocol: README-DEVELOPERS.md.
+
+@init
+// Without this, @init runs again at every playback start and resets the choice.
+ext_noinit = 1;
+
+// Same base as in the opt-in line of the header.
+wf_base = 5190;
+wf_cell_width_delta  = wf_base + 38;  // written here: width change in pixels
+wf_cell_height_delta = wf_base + 39;  // written here: height change in pixels
+wf_cell_request      = wf_base + 45;  // written here, after both changes
+wf_cell_heartbeat    = wf_base + 46;  // written by the helper only
+
+wf_small_w = 320;
+wf_small_h = 150;
+wf_large_w = 520;
+wf_large_h = 240;
+wf_token_wrap = 1000000;
+wf_heartbeat_timeout = 1.5;  // seconds; the helper beats every 0.4 s
+
+wf_size = 0;  // 0 = Small, 1 = Large
+wf_prev_down = 0;
+wf_helper_seen = 0;
+wf_prev_heartbeat = gmem[wf_cell_heartbeat];
+
+@gfx 320 150
+wf_now = time_precise();
+wf_heartbeat = gmem[wf_cell_heartbeat];
+wf_heartbeat != wf_prev_heartbeat ? (
+  wf_prev_heartbeat = wf_heartbeat;
+  wf_last_heartbeat_time = wf_now;
+  wf_helper_seen = 1;
+);
+wf_helper_live = wf_helper_seen && wf_now - wf_last_heartbeat_time < wf_heartbeat_timeout;
+
+wf_down = mouse_cap & 1;
+wf_clicked = wf_down && !wf_prev_down && mouse_x >= 0 && mouse_x < gfx_w &&
+  mouse_y >= 0 && mouse_y < gfx_h;
+wf_clicked ? (
+  wf_size = mouse_x >= gfx_w * 0.5;
+  // Without a running helper nobody would answer; just redraw.
+  wf_helper_live ? (
+    wf_target_w = wf_size ? wf_large_w : wf_small_w;
+    wf_target_h = wf_size ? wf_large_h : wf_small_h;
+    // Changes, not sizes: the helper adds them to the outer window, whose
+    // title bar and borders gfx_w and gfx_h do not include. The extra pixel
+    // keeps the content from ending one pixel short after rounding.
+    gmem[wf_cell_width_delta] = wf_target_w + 1 - gfx_w;
+    gmem[wf_cell_height_delta] = wf_target_h + 1 - gfx_h;
+    // The token changes last: it tells the helper that both values are ready.
+    gmem[wf_cell_request] = (gmem[wf_cell_request] + 1) % wf_token_wrap;
+  );
+);
+wf_prev_down = wf_down;
+
+gfx_set(0.06, 0.09, 0.1, 1);
+gfx_rect(0, 0, gfx_w, gfx_h);
+gfx_set(0.20, 0.40, 0.36, 1);
+wf_size ? gfx_rect(gfx_w * 0.5, 0, gfx_w * 0.5, gfx_h * 0.6)
+        : gfx_rect(0, 0, gfx_w * 0.5, gfx_h * 0.6);
+gfx_setfont(1, "sans-serif", max(10, min(22, floor(min(gfx_w / 19, gfx_h / 5)))));
+gfx_set(0.93, 0.98, 0.95, 1);
+gfx_x = 8; gfx_y = 10; gfx_drawstr("Small");
+gfx_x = gfx_w * 0.5 + 8; gfx_y = 10; gfx_drawstr("Large");
+gfx_x = 8; gfx_y = gfx_h * 0.68;
+wf_helper_live ? gfx_drawstr("WindowFit active") : gfx_drawstr("Manual resize");

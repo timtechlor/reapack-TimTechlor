@@ -62,6 +62,7 @@ Updates later: **Extensions → ReaPack → Synchronize packages**.
 | ⏱️ | **TT-BPM2MS2HZ** | ReaScript (Lua) | Note values to milliseconds and Hertz, synced to the project tempo. | [📖](https://timtechlor.de/docs/bpm2ms2hz-manual.html) |
 | 🔤 | **TT-THEMEFONTEDITOR** | ReaScript (Lua) | Find and change theme fonts with a picker – as a copy or baked into the original theme. | [📖](https://timtechlor.de/docs/TT_ThemeFontEditor_Manual.html) |
 | 🎨 | **Clean & Flat Acid** | REAPER theme | Dark graphite panels, one acid-green accent, flat buttons, and a theme adjuster. | [📖](https://timtechlor.de/docs/clean-flat-acid-manual.html) |
+| 🪟 | **TT-WindowFit** | ReaScript (Lua) | Resizes floating TimTechlor plug-in windows when you choose a UI size. Other JSFX developers can use it too. | [📖](https://timtechlor.de/docs/tt-windowfit-manual.html) |
 
 More are on the way – see [ACID SEASON](https://timtechlor.de/acid-season/) for the schedule.
 
@@ -73,6 +74,7 @@ More are on the way – see [ACID SEASON](https://timtechlor.de/acid-season/) fo
 | TT-BPM2MS2HZ | [ReaImGui](https://github.com/cfillion/reaimgui) – via the **ReaTeam Extensions** repository |
 | TT-THEMEFONTEDITOR | ReaImGui 0.10+ and js_ReaScriptAPI – both via **ReaTeam Extensions** |
 | Clean & Flat Acid | The theme itself needs nothing else. The adjuster needs ReaImGui 0.10+, js_ReaScriptAPI and SWS, all via **ReaTeam Extensions** |
+| TT-WindowFit | [js_ReaScriptAPI](https://github.com/juliansader/ReaExtensions) – via **ReaTeam Extensions** |
 
 ---
 
