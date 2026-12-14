@@ -1,13 +1,11 @@
-desc:TT-GHOSTSEQ Step Sequencer v1.0.2 [Tim Techlor]
+desc:TT-GHOSTSEQ Step Sequencer v1.0.3 [Tim Techlor]
 // @description TT-GHOSTSEQ - 16-track polymetric step sequencer with sample-accurate MIDI output
 // @author TimTechlor
-// @version 1.0.2
+// @version 1.0.3
 // @changelog
-//   Fix: the MAP: GM/LINEAR button no longer covers the ROOT knob value (moved below GRID).
-//   Preset bank loading hardened (damaged slots no longer overwrite valid ones, NaN-safe style values); pending pattern/scene changes
-//   that are already due are executed before a new choice; changing ROOT in GM mode no longer panics.
-//   GM drum-note mapping by default for new instances; existing projects and presets retain Linear.
-//   Add a GM/LINEAR switch; keep CH 1 for DRUMCLUTCH kits, set CH 10 for GM devices.
+//   Fix: hits on the first beat are no longer lost at playback start and at loop wraps (no All Notes Off next to new notes).
+//   Fix: no redundant Note Offs and no stuck note when the tempo changes.
+//   AUTO FIT: the OPTIONS box shows the state of the optional window helper (FIT HELPER).
 // @license MIT
 // @tags midi sequencer polymetric drum patterns scenes ratchet swing
 // @link Manual https://timtechlor.de/docs/tt-ghostseq-manual.html
@@ -254,7 +252,7 @@ ext_noinit = 1;   // @init laeuft NICHT bei jedem Transportstart (Zustand bleibt
 // tth_f1sz/tth_f2sz = Schrift-Stufen -4..+8 (Slot 1 = Titel, Slots 2..5 = Text; das Kit skaliert in uikit_begin);
 // tth_f1on/f2on + tth_f1R../f2R.. = eigene Textfarben; tth_bgon + tth_bgUR.. = eigener Grund
 // (pn/bd/kn folgen mit dem Schema-Abstand, s. tth_bgmix).
-THEME_VER = 6;      // v3 (P23): TOOLTIPS ON/OFF in der OPTIONS-Box (tth_tipoff, im Stil-Block serialisiert); v4 (P25): tt_slset, tt_undo, tt_testok; v6 (10.10.2026): AUTO FIT (UI-Zoom folgt der Fenstergroesse, tth_autooff)
+THEME_VER = 6;      // v3 (P23): TOOLTIPS ON/OFF in the OPTIONS box (tth_tipoff, serialized in the style block); v4 (P25): tt_slset, tt_undo, tt_testok; v6 (10.10.2026): AUTO FIT (UI zoom follows the window size, tth_autooff); 14.12.2026: with AUTO FIT ON a zoom choice requests a window change through gmem +38/+39/+45 (TT-WindowFit.lua)
 TTH_FONT  = 10;      // Schrift-Slot der Box (Produkte nutzen 1..5 und 9)
 tth_on    = 1;
 tth_cur   = -1;      // zuletzt angewandtes Schema
@@ -430,6 +428,20 @@ function tth_view(w, h) local(vw, vh, cw, ch) (
   // Historie: tth_vbar = ch > vh; tth_hbar = cw > vw - 14*tth_vbar; tth_vbar = ch > vh - 14*tth_hbar;
   tth_vbar = ch > vh + 0.01; tth_hbar = cw > vw - 14*tth_vbar + 0.01;
   tth_vbar = ch > vh - 14*tth_hbar + 0.01;
+  // 14.12.2026: window request after a zoom choice (tth_size). gmem[tth_gmb + 38/39] = requested change of window width/height in
+  // pixels (front at this zoom + 1 pixel reserve minus the current gfx_w/gfx_h, so that the window snaps back to exactly this zoom
+  // after resizing and no scroll bar appears), gmem[tth_gmb + 45] = sequence number (increments per request). Without a running
+  // helper (TT-WindowFit.lua) nothing else happens: the zoom stays as before until the next window change.
+  tth_winreq ? (
+    gmem[tth_gmb + 38] = ceil(cw) + 1 - gfx_w; gmem[tth_gmb + 39] = ceil(ch) + 1 - gfx_h;
+    gmem[tth_gmb + 45] = gmem[tth_gmb + 45] + 1;
+    tth_winreq = 0;
+  );
+  // 14.12.2026: heartbeat of the window helper TT-WindowFit.lua (gmem[tth_gmb + 46] counts up about every 0.4 s). If the value changes
+  // within 1.5 s the helper counts as running (display in the OPTIONS box only, no function depends on it).
+  tth_hbn = gmem[tth_gmb + 46];
+  tth_hbn != tth_hbv ? ( tth_hbv = tth_hbn; tth_hbt = time_precise(); );
+  tth_hbon = tth_hbt > 0 && time_precise() - tth_hbt < 1.5;
   tth_visw = max(1, vw - 14*tth_vbar); tth_vish = max(1, vh - 14*tth_hbar);
   tth_maxx = max(0, cw - tth_visw); tth_maxy = max(0, ch - tth_vish);
   tth_panx = max(0, min(tth_maxx, tth_panx)); tth_pany = max(0, min(tth_maxy, tth_pany));
@@ -446,6 +458,10 @@ function tth_size(v) (
   // 10.10.2026: Untergrenze 25 statt 50 (AUTO FIT darf ein kleines Fenster ausfuellen; Historie: max(50, ...)).
   v = max(25, min(400, floor(v + 0.5)));
   v != tth_uisize ? ( tth_uisize = v; tth_panx = 0; tth_pany = 0; tt_undoreq = 1; );
+  // 14.12.2026 (bug report): a chosen zoom step should also resize the window when AUTO FIT is ON. JSFX cannot change the window
+  // itself (assigning gfx_w/gfx_h has no effect, measured: _shared/spikes/spk_winresize.jsfx.txt, result spk_winresize_results.txt); the request therefore goes
+  // to the window helper _shared/TT-WindowFit.lua (see tth_view). Also with an unchanged zoom: the window may differ.
+  !tth_autooff ? tth_winreq = 1;
 );
 function tth_sizekey(k) local(v) (
 k==13 ? ( v=tth_parsepercent(#tth_szinput); v>0 ? tth_size(v); tth_edit=0; )
@@ -587,6 +603,7 @@ function tth_testcmd() (
       gmem[tth_gmb + 28] = tth_ctgt; gmem[tth_gmb + 29] = SC; gmem[tth_gmb + 30] = tth_cur;
       gmem[tth_gmb + 33] = tth_autooff;      // 10.10.2026 (31/32 anderweitig belegt)
       gmem[tth_gmb + 35] = gfx_w; gmem[tth_gmb + 36] = gfx_h; gmem[tth_gmb + 37] = tth_vbar + 2*tth_hbar;   // 10.10.2026: Fenstermass und Scrollleisten (Test)
+      gmem[tth_gmb + 47] = tth_hbon;      // 14.12.2026: window helper is running (test, OPTIONS display)
       gmem[tth_gmb] = 0;
     )
   : tth_gm === 5 ? (
@@ -739,6 +756,10 @@ function tth_post(px, py, sc) local(bw, bh, pw, ph, x0, y0, i, sx, sy, sw, sh, c
     tth_sbtn(bx1, y0 + 110*sc, 92*sc, 16*sc, tth_autooff ? "AUTO FIT OFF" : "AUTO FIT ON", tth_inbox(bx1, y0 + 110*sc, 92*sc, 16*sc), !tth_autooff);
     (click && tth_cdrag == 0 && tth_inbox(bx1, y0 + 110*sc, 92*sc, 16*sc)) ? ( tth_autooff = !tth_autooff; !tth_autooff ? tth_afreq = 1; );
     tth_hint(bx1,y0+110*sc,92*sc,16*sc,"When on, resizing the window rescales the UI to fit it; the zoom buttons still work. Off keeps the chosen zoom.");
+    // 14.12.2026: state of the window helper (heartbeat from gmem). Off: hint to the action; the tooltip explains the purpose.
+    gfx_set(tth_hbon ? tth_ikR : tth_dmR, tth_hbon ? tth_ikG : tth_dmG, tth_hbon ? tth_ikB : tth_dmB, 1);
+    gfx_x = x0 + 62*sc; gfx_y = y0 + 113*sc; gfx_drawstr(tth_hbon ? "FIT HELPER: ON" : "FIT HELPER: OFF");
+    tth_hint(x0+62*sc,y0+110*sc,(bx1-x0-66*sc),16*sc,tth_hbon ? "The window helper is running: choosing a UI zoom also resizes this window (limited to the screen)." : "Auto-resize window: run the REAPER action 'TT: Window Fit' (script TT-WindowFit.lua, needs js_ReaScriptAPI). Without it a zoom button changes only the front.");
     i=0;
     loop(5,
       v=i==0 ? 100 : i==1 ? 125 : i==2 ? 150 : i==3 ? 200 : 300;
@@ -3958,6 +3979,8 @@ EV_ST  = 2;         //   Statusbyte (0x80..0xEF inkl. Kanal) bzw. Roh-Status
 EV_D1  = 3;         //   Datenbyte 1 (Note / CC-Nr.)
 EV_D2  = 4;         //   Datenbyte 2 (Velocity / CC-Wert)
 EV_TRK = 5;         //   Quell-Track (0..15) bzw. -1
+EV_TAG = 6;         //   tick, pattern and step for generated On/Off pairs (runtime only)
+EV_BEGIN = 7;       //   on a gate Off: rounded time of the matching On (runtime only)
 GH_TRK   = 210976;  // Laufzeit je Track: 16 x 16 W:
 TR_NEXT = 0;        //   absoluter Sample des naechsten Grid-Ticks (Double)
 TR_TICK = 1;        //   absoluter Tickzaehler (Swing-Paritaet, Hash-Koordinate)
@@ -3969,6 +3992,7 @@ TR_LSTP = 5;        //   Review 16.10.2026 (A3): Step-Index des zuletzt GEFEUERT
                     //   wegen des Lookahead schon weiter). Wort 5 war frei -> Rule 5 unberuehrt.
 TR_PHAP = 6;        //   v0.7.0: zuletzt auf TR_STEP angewendete Spurphase (TK_PHASE % LEN); Aenderung wirkt als Verschiebung
                     //   des laufenden Step-Zaehlers beim naechsten Tick. Wort 6 war frei -> Rule 5 unberuehrt.
+TR_HIT = 7;         //   EV_TAG of the last On actually sent, otherwise GS_NONE (runtime only)
 GH_STV   = 211232;  // Zustand/Parameter 64 W (SV_*), ab +48 Slider-Spiegel
 SV_PLAY  = 0;       //   PLAY (0/1) — Sequencer-Gate
 SV_PAT   = 1;       //   aktives Pattern 0..15
@@ -4006,7 +4030,7 @@ GSPB_PSW = 84800;   // Worte je Anwender-Preset: [0] Layoutversion 1, [1..11] Zu
                     // [32..84511] Pattern-Bank GH_PAT (84480), [84512..84799] Scene-Bank (288)
 
 GS_STRIDE = 5280;   // Bytes/Worte je Pattern (siehe Speicherkarte)
-strcpy(#tt_ver, "v1.0.2"); // Historie: GS_VER = 500;       // v0.5.0 als Ganzzahl — EINE Quelle fuer Front-Anzeige (@version pflegt der Kopf)
+strcpy(#tt_ver, "v1.0.3"); // History: GS_VER = 500;       // v0.5.0 as an integer - ONE source for the front display (@version is kept in the header)
 GS_TSTR   = 328;    // Worte je Track (8 Kopf + 64 x 5)
 QSZ = 8;  QCAP = 2048;
 GS_M = 2147483647;  // Lehmer-Modul 2^31-1 (hashn-Muster nach Kick)
@@ -4280,9 +4304,9 @@ function gs_stateSum(base, n) local(i, s) (
 // Eintraege werden mit absolutem Sample (floor(t+0.5)) abgelegt und von
 // gs_qDrain blockweise per midisend(Offset) gesendet.
 // Review 16.10.2026 (A2): bei voller Queue zuerst einen verbrauchten Platz (ord 9, z. B. vom
-// gerade laufenden gs_cutTrack/gs_qRetrig freigegeben) wiederverwenden, damit ein Panic-Off
+// gs_cutTrack currently running) is reused, so that a panic Off
 // nicht an einer vollen Queue scheitert. Historie: bis v0.6.2 nur  qN < QCAP ? anhaengen : qOvf += 1.
-function gs_qPush(t, ord, st, d1, d2, trk) local(e, i, k) (
+function gs_qPush(t, ord, st, d1, d2, trk, tag, onset) local(e, i, k) (
   e = 0;
   qN < QCAP ? (
     e = GH_EVQ + qN*QSZ;
@@ -4297,7 +4321,7 @@ function gs_qPush(t, ord, st, d1, d2, trk) local(e, i, k) (
   );
   e ? (
     e[EV_T] = floor(t + 0.5); e[EV_ORD] = ord;
-    e[EV_ST] = st; e[EV_D1] = d1; e[EV_D2] = d2; e[EV_TRK] = trk;
+    e[EV_ST] = st; e[EV_D1] = d1; e[EV_D2] = d2; e[EV_TRK] = trk; e[EV_TAG] = tag; e[EV_BEGIN] = onset;
   ) : ( qOvf += 1; );
 );
 // 25.10.2026 (Review R019): Zahl der belegten Queue-Eintraege (EV_ORD != 9; freie Plaetze
@@ -4310,9 +4334,9 @@ function gs_qLive() local(i, k, n) (
 
 // v0.2.1 (F5): Wechsel-Marker (kind 5 Pattern / 6 Scene) als Queue-Eintrag der
 // Spur -2 (ord 1, direkt nach den Panic-Events gepusht). gs_qDrain loggt ihn
-// ohne MIDI -> Log-Reihenfolge CC123, Offs, Marker, neue Ons. Historie: bis
-// v0.2.0 lief gs_tlog(t, kind, ...) sofort beim Wechsel, also VOR den Offs.
-function gs_qMark(t, kind, a) ( gs_qPush(t, 1, kind, a, 0, -2); );
+// without MIDI -> log order Offs, marker, new Ons. History: up to
+// v0.2.0 gs_tlog(t, kind, ...) ran right at the change, i.e. BEFORE the Offs.
+function gs_qMark(t, kind, a) ( gs_qPush(t, 1, kind, a, 0, -2, 0, 0); );
 
 // v0.4.1 (FIX-7, M5-15): MIDI-Kanal am Ausgang klemmen — beschaedigte Blobs
 // oder gmem-Writes koennen SV_CH ausserhalb 0..15 tragen; der gespeicherte
@@ -4333,77 +4357,99 @@ function gs_qClampAll(t) local(i, e) (
   );
 );
 
-// Klingende Note eines Tracks vor dem Neuanschlag schliessen (monophone
-// Spur): ausstehende Note-Offs >= tOn des Tracks loeschen (das sind stale
-// Gate-Offs der alten Note, die den neuen Ton abschneiden wuerden) —
-// Offs VOR tOn gehoeren noch zur alten Note und muessen gesendet werden —
-// danach frisches Off auf tOn.
-function gs_qRetrig(trk, tOn) local(i, e, a) (
-  i = 0;
+// Jump/start: restamp onto the new clock BEFORE the old lookahead is cut.
+// Otherwise a forward start can push planned old Ons below the new block start.
+function gs_qMove(t) local(i, e, delta) (
+  delta = t - absPos; i = 0;
   loop(qN,
     e = GH_EVQ + i*QSZ;
-    (e[EV_TRK] == trk && e[EV_ORD] == 1 && e[EV_T] >= tOn) ? ( e[EV_ORD] = 9; );
+    e[EV_T] += delta;
+    e[EV_BEGIN] += delta;
     i += 1;
   );
-  a = GH_ACT + trk*8;
-  a[AT_ON] ? gs_qPush(tOn, 1, 0x80 + gs_cl(floor(a[AT_CH]), 0, 15), a[AT_NOTE], 0, trk);
+  absPos = t;
 );
 
-// Einen Track sofort stumm: geplante Ons >= t verwerfen, geplante Offs auf t
-// vorziehen, klingende Note schliessen. (Passthrough-Events ord=0 bleiben.)
-function gs_cutTrack(trk, t) local(i, e, a, tr) (
+// For every On there is already an Off with its actual note and its original channel.
+// Only shorten a gate that is still open. AT_ON follows the scheduling, NOT the output:
+// after an expired gate, do not create an extra Off on the next hit.
+function gs_qRetrig(trk, tOn) local(i, e) (
   i = 0;
   loop(qN,
     e = GH_EVQ + i*QSZ;
-    (e[EV_TRK] == trk && e[EV_ORD] == 2 && e[EV_T] >= t) ? ( e[EV_ORD] = 9; );
-    (e[EV_TRK] == trk && e[EV_ORD] == 1 && e[EV_T] > t)  ? ( e[EV_T] = t; );
+    (e[EV_TRK] == trk && e[EV_ORD] == 1 && e[EV_T] > tOn) ? ( e[EV_T] = tOn; );
     i += 1;
   );
-  a = GH_ACT + trk*8;
-  a[AT_ON] ? (
-    gs_qPush(t, 1, 0x80 + gs_cl(floor(a[AT_CH]), 0, 15), a[AT_NOTE], 0, trk);
-    a[AT_ON] = 0;
+);
+
+// Delete complete lookahead pairs from t on. Because each track is monophonic there is
+// exactly ONE Off more than Ons if a gate that began before t reaches to t.
+// The earliest Off belongs to that gate. Reuse its slot directly:
+// no Off for unheard notes, no extra slot even with a full queue.
+function gs_cutTrack(trk, t) local(i, e, a, tr, bal, first) (
+  i = 0; bal = 0; first = 0;
+  loop(qN,
+    e = GH_EVQ + i*QSZ;
+    (e[EV_TRK] == trk && e[EV_T] >= t) ? (
+      e[EV_ORD] == 2 ? ( bal -= 1; e[EV_ORD] = 9; );
+      e[EV_ORD] == 1 ? (
+        bal += 1; e[EV_ORD] = 9;
+        (first == 0 || e[EV_T] < first[EV_T]) ? first = e;
+      );
+    );
+    i += 1;
   );
-  // v0.2.1 (F3): nach dem Schnitt liegt kein On >= t mehr in der Queue
+  bal > 0 ? ( first[EV_ORD] = 1; first[EV_T] = t; );
+  a = GH_ACT + trk*8;
+  a[AT_ON] = 0;
   tr = GH_TRK + trk*16;
+  tr[TR_HIT] = GS_NONE;
   tr[TR_LAST] = min(tr[TR_LAST], t - 1);
 );
 
-// All-Off: alle Tracks schneiden + CC123 (All Notes Off) auf dem Ausgabekanal.
-// Bei Transport-Stop, Pattern- und Scene-Wechsel (PLAN §2, Regel 4).
+// Close own gates only. No blanket CC123 next to new Ons:
+// identical offsets may arrive at the receiver in a different order.
 function gs_panicAll(t) local(i) (
   i = 0;
   loop(16, gs_cutTrack(i, t); i += 1; );
-  gs_qPush(t, 0, 0xB0 + gs_ch(), 123, 0, -1);
 );
 
 // Review 11.10.2026 (5): durchgereichtes Ereignis in die Queue; bei voller Queue gehen Note-Offs direkt raus.
 function gs_thru(o, s1, s2, s3) (
   (qN >= QCAP && ((s1 & 0xF0) == 0x80 || ((s1 & 0xF0) == 0x90 && s3 == 0))) ? midisend(o, s1, s2, s3)
-  : gs_qPush(absPos + o, 0, s1, s2, s3, -1);
+  : gs_qPush(absPos + o, 0, s1, s2, s3, -1, 0, 0);
 );
 
-// Review 11.10.2026 (6): CC64 = 0 auf dem Ausgabekanal und auf den Kanaelen aktuell klingender Noten (Ursprungskanaele der
-// Offs). Nur beim Transport-Stop/Enable-Aus; bei Pattern-/Scene-Wechseln bleibt ein Pedal des Anwenders unberuehrt.
-// Aufruf VOR gs_panicAll (das loescht AT_ON). ord 0 = Rohereignis, wie CC123.
-function gs_susOff(t) local(i, a, m, c) (
-  m = pow(2, gs_ch());
+// Release sustain on the output channel and on the note channels used so far.
+// Save the mask BEFORE the cut, queue CC64 only AFTER the lookahead slots have been
+// freed. At equal times gs_qDrain sends ord 0 before the Offs.
+function gs_susMask() local(i, a, m, c) (
+  // CC64 can still hold an already closed note even after a mute/pattern cut.
+  // On host undo, SV_CH already holds the new channel by then.
+  m = pow(2, gs_ch()) | gs_sentMask;
+  gs_sentMask = 0;
   i = 0;
   loop(16,
     a = GH_ACT + i*8;
     a[AT_ON] ? ( c = gs_cl(floor(a[AT_CH]), 0, 15); m = m | pow(2, c); );
     i += 1;
   );
+  m;
+);
+function gs_susOff(t, m) local(i) (
   i = 0;
   loop(16,
-    (floor(m / pow(2, i)) & 1) ? gs_qPush(t, 0, 0xB0 + i, 64, 0, -1);
+    (floor(m / pow(2, i)) & 1) ? gs_qPush(t, 0, 0xB0 + i, 64, 0, -1, 0, 0);
     i += 1;
   );
 );
 
-// v0.7.1: harter Panic = CC64 = 0 (gs_susOff) VOR dem All-Off (gs_panicAll loescht AT_ON). Fuer Kanal-/Root-/GRID-Wechsel, Sprung,
-// Preset-Apply und Host-Undo-Load. Pattern- und Szene-Wechsel rufen weiter gs_panicAll direkt (Pedal des Anwenders bleibt).
-function gs_panicS(t) ( gs_susOff(t); gs_panicAll(t); );
+// Channel/root/GRID, preset and host undo: release the pedal and close own gates only.
+// Pattern/scene changes stay with gs_panicAll, without touching the pedal.
+function gs_panicS(t) local(m) ( m = gs_susMask(); gs_panicAll(t); gs_susOff(t, m); );
+
+// A hit sent before a pattern change is never the new downbeat.
+function gs_hitTag(tick, stp) ( tick*1024 + gs_cl(floor(GH_STV[SV_PAT]), 0, 15)*64 + stp; );
 
 // ---------- Track-Tick: Step auswerten, Events einreihen, Phase weiter -------
 // Die Ticks einer Spur liegen auf dem absoluten Song-Grid (TR_NEXT/TR_TICK);
@@ -4413,7 +4459,7 @@ function gs_panicS(t) ( gs_susOff(t); gs_panicAll(t); );
 function gs_phOf(tk, ln) ( gs_cl(floor(tk[TK_PHASE]), 0, 63) % ln; );
 // v0.7.0: Ratchet-Abstand in Beats je Code TK_RGAP (0 = AUTO: kein fester Abstand, Aufrufer teilt den Step)
 function gs_rgapBeats(tk) local(c) ( c = gs_cl(floor(tk[TK_RGAP]), 0, 4); c == 0 ? 0 : 0.5/pow(2, c - 1); );
-function gs_fireTick(trk) local(tr, tp, tk, sb, ln, ph, dph, mu, stp, tick, tG, vl, gate, bAny, rgb, reps, kk, u1, vv, stot, tOn0, subD, gSub, st, nt, a, tNeed, bEnd, bNs, bLast, bTon, bOnr, bTof, bGo) (
+function gs_fireTick(trk) local(tr, tp, tk, sb, ln, ph, dph, mu, stp, tick, tG, vl, gate, bAny, rgb, reps, kk, u1, vv, stot, tOn0, subD, gSub, st, nt, a, tNeed, bEnd, bNs, bLast, bTon, bOnr, bTof, bGo, tag) (
   tr = GH_TRK + trk*16;
   tp = GH_PAT + gs_cl(floor(GH_STV[SV_PAT]), 0, 15)*GS_STRIDE;
   tk = tp + 32 + trk*GS_TSTR;
@@ -4456,10 +4502,10 @@ function gs_fireTick(trk) local(tr, tp, tk, sb, ln, ph, dph, mu, stp, tick, tG, 
       // noch klingende Note dieser Spur schliessen (Off vor On, gleiches t)
       a = GH_ACT + trk*8;
       // v0.4.1 (FIX-6, M5-12): der Hit wird als Paar-Menge reserviert
-      // (Retrig-Off + 2*reps Queue-Plaetze) — passt er nicht mehr, entfaellt
-      // er komplett; nie ein On ohne sein Off (v0.4.0 droppte pro Event:
+      // (2*reps slots, a retrigger shortens an existing Off) - if it no longer fits it is dropped
+      // completely; never an On without its Off (v0.4.0 dropped per event:
       // On landete, Off nicht -> unterminated).
-      tNeed = (a[AT_ON] ? 1 : 0) + 2*reps;
+      tNeed = 2*reps;
       // 25.10.2026 (Review R019): qN ist der Hoechststand, EV_ORD == 9-Plaetze sind frei (gs_qPush
       // belegt sie neu) - erst scheitern, wenn auch die lebenden Eintraege nicht passen;
       // gs_qLive laeuft dank &&-Kurzschluss nur im vollen Fall
@@ -4489,6 +4535,7 @@ function gs_fireTick(trk) local(tr, tp, tk, sb, ln, ph, dph, mu, stp, tick, tG, 
         // (kein Schwappen auf den Folge-Tick / dessen On). Grenzfall: liegt
         // das geklemmte Off nicht hinter seinem On (On am Intervallrand,
         // Null-Laenge), entfaellt der Sub ganz.
+        tag = gs_hitTag(tick, stp);
         bNs = 0; bLast = tr[TR_LAST]; kk = 0;   // bEnd: siehe oben (A1)
         loop(reps,
           bTon = tOn0 + kk*subD; bOnr = floor(bTon + 0.5); bTof = bTon + gSub;
@@ -4499,8 +4546,8 @@ function gs_fireTick(trk) local(tr, tp, tk, sb, ln, ph, dph, mu, stp, tick, tG, 
             floor(bTof + 0.5) <= bOnr ? bGo = 0 : 0;
           ) : 0;
           bGo ? (
-            gs_qPush(bTon, 2, st, nt, vv, trk);
-            gs_qPush(bTof, 1, 0x80 + gs_ch(), nt, 0, trk);
+            gs_qPush(bTon, 2, st, nt, vv, trk, tag, bOnr);
+            gs_qPush(bTof, 1, 0x80 + gs_ch(), nt, 0, trk, tag, bOnr);
             bLast = bOnr; bNs += 1;
           ) : 0;
           kk += 1;
@@ -4534,6 +4581,13 @@ function gs_fireTick(trk) local(tr, tp, tk, sb, ln, ph, dph, mu, stp, tick, tG, 
 function gs_gridOrg() (
   (floor(GH_STV[SV_TMODE]) == 0 && (play_state & 1)) ? absPos - beat_position*beatSamp : 0;
 );
+// The HOST sometimes reports the first position after start/wrap a few samples behind
+// the boundary. Only at the anchor, allow the narrowly missed tick, never reach back a whole
+// buffer. The grid phase stays exact; gs_bar limits the On.
+function gs_gridTick(t0, org) local(tol) (
+  tol = t0 === absPos ? min(gs_edgeTol, stepSamp*0.01) : 0;
+  floor((t0 - org - tol - 0.000001)/stepSamp) + 1;
+);
 function gs_initTracks(t0) local(i, tr, g, tk, tp, ln, ph, org) (
   tp = GH_PAT + gs_cl(floor(GH_STV[SV_PAT]), 0, 15)*GS_STRIDE;
   org = gs_gridOrg();
@@ -4543,7 +4597,7 @@ function gs_initTracks(t0) local(i, tr, g, tk, tp, ln, ph, org) (
     tk = tp + 32 + i*GS_TSTR;
     ln = gs_cl(floor(tk[TK_LEN]), 1, 64);
     ph = gs_phOf(tk, ln);                // v0.7.0: Spurphase (Historie: tr[TR_STEP] = g % ln;)
-    g = floor((t0 - org - 0.000001)/stepSamp) + 1;   // v1.0.0: Raster ab Host-Beat 0 (Historie: (t0 - 0.000001)/stepSamp, TR_NEXT = g*stepSamp)
+    g = gs_gridTick(t0, org);   // v1.0.0: grid from host beat 0 (history: (t0 - 0.000001)/stepSamp, TR_NEXT = g*stepSamp)
     tr[TR_NEXT] = org + g*stepSamp;
     tr[TR_TICK] = g;
     tr[TR_STEP] = (g + ph) - ln*floor((g + ph)/ln);   // 14.11.2026 (Review grok-bot F1): % rechnet mit Absolutwerten, bei negativer Host-Position (Vorlauf) sass das Pattern gedreht. Historie: (g + ph) % ln
@@ -4562,7 +4616,7 @@ function gs_initOne(i, t0) local(tr, g, tk, tp, ln, ph, org) (
   ln = gs_cl(floor(tk[TK_LEN]), 1, 64);
   ph = gs_phOf(tk, ln);                  // v0.7.0: Spurphase (Historie: tr[TR_STEP] = g % ln;)
   org = gs_gridOrg();
-  g = floor((t0 - org - 0.000001)/stepSamp) + 1;   // v1.0.0: Raster ab Host-Beat 0 wie gs_initTracks
+  g = gs_gridTick(t0, org);   // v1.0.0: grid from host beat 0 like gs_initTracks
   tr[TR_NEXT] = org + g*stepSamp;
   tr[TR_TICK] = g;
   tr[TR_STEP] = (g + ph) - ln*floor((g + ph)/ln);   // 14.11.2026 (Review grok-bot F1): % rechnet mit Absolutwerten, bei negativer Host-Position (Vorlauf) sass das Pattern gedreht. Historie: (g + ph) % ln
@@ -4582,11 +4636,36 @@ function gs_stepZero(i) local(tr, tk, ln, ph) (
 );
 
 // Review 11.10.2026 (3): Zeitbasis nach Tempowechsel umrechnen (r = neues/altes Samples je Beat), Fixpunkt t = absPos.
+// When speeding up, a 1-sample retrigger can round to length 0. The Off would then
+// come BEFORE its own On. As in the ratchet edge case, discard only this
+// still unsent pair and lose no tone that has already started.
+function gs_zeroGate(e, t, r) local(i, z, onset) (
+  onset = e[EV_BEGIN];
+  (onset >= t && floor(t + (onset - t)*r + 0.5) === floor(t + (e[EV_T] - t)*r + 0.5)) ? (
+    i = 0;
+    loop(qN,
+      z = GH_EVQ + i*QSZ;
+      (z[EV_ORD] == 2 && z[EV_TRK] == e[EV_TRK] && z[EV_T] === onset) ? (
+        z[EV_ORD] = 9; e[EV_ORD] = 9;
+      );
+      i += 1;
+    );
+  );
+);
 function gs_tempoRescale(t, r) local(i, e, tr) (
+  r < 1 ? (
+    i = 0;
+    loop(qN,
+      e = GH_EVQ + i*QSZ;
+      (e[EV_ORD] == 1 && e[EV_TRK] >= 0) ? gs_zeroGate(e, t, r);
+      i += 1;
+    );
+  );
   i = 0;
   loop(qN,
     e = GH_EVQ + i*QSZ;
     e[EV_T] > t ? ( e[EV_T] = floor(t + (e[EV_T] - t)*r + 0.5); );
+    e[EV_BEGIN] > t ? ( e[EV_BEGIN] = floor(t + (e[EV_BEGIN] - t)*r + 0.5); );
     i += 1;
   );
   i = 0;
@@ -4607,6 +4686,59 @@ function gs_resetLast(t) local(i, tr) (
   gs_bar = t;
   i = 0;
   loop(16, tr = GH_TRK + i*16; tr[TR_LAST] = GS_NONE; i += 1; );
+);
+
+// With a negative SHIFT or an unsplit final block the hit may already have been
+// sent before the wrap. Only then keep its gate and its
+// remaining ratchets: same track, same pattern, same step.
+// b_blkBeats is still the length of the PREVIOUS block here. Only count boundaries actually
+// crossed with a matching remaining offset. Differing
+// phases are no evidence of the same hit: do not swallow a normal seek.
+function gs_jumpTracks() local(i, j, tr, tk, a, e, g, edge, tag, nt, keep, tol, oldLag, newLag, near, ng, ln, stp) (
+  gs_initTracks(absPos);
+  gs_resetLast(absPos);
+  tol = min(gs_edgeTol, stepSamp*0.01) + 0.000001;
+  g = floor((expBeat*beatSamp + tol)/stepSamp);
+  ng = floor((beat_position*beatSamp + tol)/stepSamp);
+  oldLag = expBeat*beatSamp - g*stepSamp;
+  newLag = beat_position*beatSamp - ng*stepSamp;
+  near = abs(newLag) <= tol;
+  edge = gs_prevHost && runPrev && b_run && (beat_position < expBeat - 0.02)
+         && (oldLag <= tol || oldLag < b_blkBeats*beatSamp - 0.000001)
+         && ((near && abs(oldLag) <= tol) || abs(newLag - oldLag) <= tol);
+  i = 0;
+  loop(16,
+    tr = GH_TRK + i*16;
+    tk = GH_PAT + gs_cl(floor(GH_STV[SV_PAT]), 0, 15)*GS_STRIDE + 32 + i*GS_TSTR;
+    ln = gs_cl(floor(tk[TK_LEN]), 1, 64);
+    stp = (tr[TR_STEP] + ln - (near ? 0 : 1)) % ln;
+    tag = gs_hitTag(g, stp);
+    keep = edge && (tr[TR_HIT] === tag);
+    keep ? (
+      a = GH_ACT + i*8; a[AT_ON] = 0;
+      nt = gs_hitTag(ng, stp);
+      tr[TR_HIT] = nt; tr[TR_LAST] = absPos - 1;
+      gs_sentMask = gs_sentMask | (1 << gs_ch());
+      j = 0;
+      loop(qN,
+        e = GH_EVQ + j*QSZ;
+        (e[EV_TRK] == i && e[EV_ORD] != 9) ? (
+          e[EV_TAG] === tag ? (
+            e[EV_TAG] = nt;
+            a[AT_ON] = 1; a[AT_NOTE] = e[EV_D1]; a[AT_CH] = e[EV_ST] & 15;
+            e[EV_ORD] == 2 ? ( tr[TR_LAST] = max(tr[TR_LAST], e[EV_T]); );
+          ) : ( e[EV_ORD] = 9; );
+        );
+        j += 1;
+      );
+      // If the reported remaining offset is beyond the tolerance, the anchor is already further on.
+      near ? (
+        tr[TR_STEP] = (tr[TR_STEP] + 1) % ln;
+        tr[TR_TICK] += 1; tr[TR_NEXT] += stepSamp;
+      );
+    ) : gs_cutTrack(i, absPos);
+    i += 1;
+  );
 );
 
 // ---------- Zustand -> Slider (nach Serialize-Load und nach jedem
@@ -4761,7 +4893,11 @@ function gs_qDrain() local(i, w, e, best, bt, bo, go, ts, ord) (
         // (EV_TRK < 0) und Wechsel-Marker (-2) beruehren es nicht. Bewusst
         // flach (keine Ternary-Verschachtelung, EEL2-Falle vgl. Kick).
         e[EV_TRK] >= 0 ? ( w = e[EV_ST] & 0xF0; ) : 0;
-        w == 0x90 && e[EV_TRK] >= 0 ? ( GH_MON[76 + e[EV_TRK]] = 1; ) : 0;
+        w == 0x90 && e[EV_TRK] >= 0 ? (
+          GH_MON[76 + e[EV_TRK]] = 1;
+          GH_TRK[e[EV_TRK]*16 + TR_HIT] = e[EV_TAG];
+          gs_sentMask = gs_sentMask | (1 << (e[EV_ST] & 15));
+        ) : 0;
         w == 0x80 && e[EV_TRK] >= 0 ? ( GH_MON[76 + e[EV_TRK]] = 0; ) : 0;
         ord == 1 ? gs_tlog(e[EV_T], 0, e[EV_ST] & 15, e[EV_D1], e[EV_D2])
         : ord == 2 ? gs_tlog(e[EV_T], 1, e[EV_ST] & 15, e[EV_D1], e[EV_D2])
@@ -10101,7 +10237,7 @@ blkCount = 0; qN = 0; qOvf = 0; logN = 0;
 gs_pbPend = -1; gs_pbFac = -1; gs_cfAct = 0; gs_cfSlot = -1;   // v0.5.0 (FIX-12): Load-Bestaetigung
 gs_bsPrev = 0; gs_pbDone = 0; gs_pvK = 0; gs_pvC = 0; gs_pvChk = 0; gs_pvStk = 0; gs_pvOk = 0;   // Review 11.10.2026 (1,3,4)
 absPos = 0; beatSamp = 60*srate/120; stepSamp = beatSamp/4; swingSamp = 0;
-prevPlay = 0; runPrev = 0; expBeat = 0;
+prevPlay = 0; runPrev = 0; expBeat = 0; gs_edgeTol = 0; gs_sentMask = 0;
 gs_prevHost = 0;   // 15.11.2026 (Review Astra F4)
 patReq = -1; scnReq = -1; serLoaded = 0; dumpReq = 0; cfgSeq = -1; gsu_ranc = 0;
 testId = 0; testIdPrev = 0;
@@ -10936,13 +11072,17 @@ b_stop  = b_host && !b_play && prevPlay;
 b_jump  = b_host && b_play && prevPlay && (!gs_prevHost || abs(beat_position - expBeat) > 0.02);
 b_rise = b_run && !runPrev;
 b_fall = !b_run && runPrev;
+// 0.0005 beat, at least 4 samples, limited in gs_gridTick to 1 % of the step.
+// A pattern/scene change that is due right at the wrap uses the same anchor.
+gs_edgeTol = (b_start || b_jump) ? max(4, beatSamp*0.0005) : 0;
 (b_start || b_rise) ? (
   // Anker: Host-Start am Beatraster, FREE/Enable an der laufenden Position.
   // v1.0.0 (Bewertung 07.12.2026): floor statt gs_ir - aufgerundet lag der Anker bei gebrochener Beat-Laenge (128 BPM / 44,1 kHz: 82687,5)
   // hinter dem Step der Eins, gs_initTracks plante erst den naechsten Step: die Eins fiel beim Start aus. Historie: gs_ir(beat_position*beatSamp)
-  absPos = b_start ? floor(beat_position*beatSamp) : absPos;
+  b_start ? gs_qMove(floor(beat_position*beatSamp));
   gs_resync();
-  gs_panicAll(absPos);          // Altlasten schliessen, CC123 auf dem Bus
+  // When switching FREE -> HOST while running, release the old pedal too, otherwise no CC at start.
+  (b_start && runPrev) ? gs_panicS(absPos) : gs_panicAll(absPos);
   gs_initTracks(absPos);        // Phasen ans Song-Grid (Polymeter-autark)
   gs_resetLast(absPos);         // v0.2.1 F3/F4: Monotonie frisch, Barriere = Start
   logN = 0;
@@ -10951,19 +11091,15 @@ b_fall = !b_run && runPrev;
 (b_stop || b_fall) ? (
   GH_STV[SV_PENDP] = -1; GH_STV[SV_PENDS] = -1;
   gs_pushToSliders();
-  gs_susOff(absPos);            // Review 11.10.2026 (6): Sustain (CC64) vor dem All-Off loesen, sonst bleiben Noten gehalten
-  gs_panicAll(absPos);
+  gs_panicS(absPos);
+  gs_qPush(absPos, 0, 0xB0 + gs_ch(), 123, 0, -1, 0, 0);  // stop/PLAY off only: no new sequencer hit
   gs_tlog(absPos, 4, 3, 0, 0);
 );
 b_jump ? (
-  gs_panicS(absPos);
-  absPos = floor(beat_position*beatSamp);   // v1.0.0: floor wie beim Start (Eins fiel nach einem Sprung auf gebrochene Position aus). Historie: gs_ir(...)
-  // v0.4.1 (FIX-2, M5-02): Panic-Events (auf der ALTEN absPos gestempelt)
-  // liegen nach einem Rueckwaerts-Sprung/Wrap in der Zukunft — auf die neue
-  // Position klemmen, damit sie in diesem Block gesendet werden.
-  gs_qClampAll(absPos);
-  gs_initTracks(absPos);
-  gs_resetLast(absPos);         // v0.2.1: nach dem Sprung (panic lief auf der ALTEN absPos)
+  gs_jumpMask = gs_susMask();
+  gs_qMove(floor(beat_position*beatSamp));
+  gs_jumpTracks();
+  gs_susOff(absPos, gs_jumpMask);
   gs_tlog(absPos, 4, 2, 0, 0);
   // 09.12.2026 (Release-Pruefung): ein bewaffneter Wechsel, dessen Ziel-Beat nach einem Rueckwaertssprung (Loop-Wrap, Zurueckspulen) hinter
   // der neuen Position liegt, feuert jetzt am Sprung. Vorher wartete er auf den alten absoluten Beat: lag das Loop-Ende auf der PLEN-Grenze
@@ -11082,6 +11218,7 @@ while (midirecv(b_o, b_a1, b_a2, b_a3)) (
 gs_qDrain();
 absPos += samplesblock;
 expBeat = beat_position + b_blkBeats;
+gs_edgeTol = 0;   // no tolerance for normal slider/grid changes
 testId > 0 ? ( gmem[testId*65536 + 30030] = absPos; );
 
 // ==================== Projekt-/Preset-Zustand ===============================
