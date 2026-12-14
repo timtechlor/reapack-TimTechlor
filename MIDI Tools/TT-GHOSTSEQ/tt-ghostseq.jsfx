@@ -1,11 +1,10 @@
-desc:TT-GHOSTSEQ Step Sequencer v1.0.3 [Tim Techlor]
+desc:TT-GHOSTSEQ Step Sequencer v1.0.4 [Tim Techlor]
 // @description TT-GHOSTSEQ - 16-track polymetric step sequencer with sample-accurate MIDI output
 // @author TimTechlor
-// @version 1.0.3
+// @version 1.0.4
 // @changelog
-//   Fix: hits on the first beat are no longer lost at playback start and at loop wraps (no All Notes Off next to new notes).
-//   Fix: no redundant Note Offs and no stuck note when the tempo changes.
-//   AUTO FIT: the OPTIONS box shows the state of the optional window helper (FIT HELPER).
+//   TT-WindowFit support: install the free helper TT-WindowFit from ReaPack and the floating window follows the UI SIZE.
+//   OPTIONS shows FIT HELPER: ON/OFF. Sound and MIDI are unchanged.
 // @license MIT
 // @tags midi sequencer polymetric drum patterns scenes ratchet swing
 // @link Manual https://timtechlor.de/docs/tt-ghostseq-manual.html
@@ -44,6 +43,10 @@ desc:TT-GHOSTSEQ Step Sequencer v1.0.3 [Tim Techlor]
 //   Preset bar: 30 factory presets (INIT + 29 grooves, 14 of them techno) + 32 user slots.
 //   Factory build-ups: every groove preset carries ten patterns (kick, +hats, +clap, core, main, strip, rolls, break, drop, fill); Scene n plays pattern n.
 //   Lane patterns: 39 fixed standard patterns (kick, snare/clap, hats, perc) written into one track.
+//
+//   Optional window resizing: Install TT-WindowFit and js_ReaScriptAPI via ReaPack.
+//   Restart REAPER and run TT-WindowFit.lua from the Action List. With AUTO FIT on,
+//   UI SIZE resizes the floating window. The plug-in and zoom also work without the helper.
 // @changelog
 //   1.0.0 - First public release (10.12.2026).
 //     - FIX: an undo on another pattern keeps a pattern change that is armed for the next boundary.
@@ -759,7 +762,7 @@ function tth_post(px, py, sc) local(bw, bh, pw, ph, x0, y0, i, sx, sy, sw, sh, c
     // 14.12.2026: state of the window helper (heartbeat from gmem). Off: hint to the action; the tooltip explains the purpose.
     gfx_set(tth_hbon ? tth_ikR : tth_dmR, tth_hbon ? tth_ikG : tth_dmG, tth_hbon ? tth_ikB : tth_dmB, 1);
     gfx_x = x0 + 62*sc; gfx_y = y0 + 113*sc; gfx_drawstr(tth_hbon ? "FIT HELPER: ON" : "FIT HELPER: OFF");
-    tth_hint(x0+62*sc,y0+110*sc,(bx1-x0-66*sc),16*sc,tth_hbon ? "The window helper is running: choosing a UI zoom also resizes this window (limited to the screen)." : "Auto-resize window: run the REAPER action 'TT: Window Fit' (script TT-WindowFit.lua, needs js_ReaScriptAPI). Without it a zoom button changes only the front.");
+    tth_hint(x0+62*sc,y0+110*sc,(bx1-x0-66*sc),16*sc,tth_hbon ? "TT-WindowFit is running. With AUTO FIT on, zoom resizes floating windows." : "Auto-resize needs TT-WindowFit from ReaPack and js_ReaScriptAPI.");
     i=0;
     loop(5,
       v=i==0 ? 100 : i==1 ? 125 : i==2 ? 150 : i==3 ? 200 : 300;
@@ -4030,7 +4033,7 @@ GSPB_PSW = 84800;   // Worte je Anwender-Preset: [0] Layoutversion 1, [1..11] Zu
                     // [32..84511] Pattern-Bank GH_PAT (84480), [84512..84799] Scene-Bank (288)
 
 GS_STRIDE = 5280;   // Bytes/Worte je Pattern (siehe Speicherkarte)
-strcpy(#tt_ver, "v1.0.3"); // History: GS_VER = 500;       // v0.5.0 as an integer - ONE source for the front display (@version is kept in the header)
+strcpy(#tt_ver, "v1.0.4"); // History: GS_VER = 500;       // v0.5.0 as an integer - ONE source for the front display (@version is kept in the header)
 GS_TSTR   = 328;    // Worte je Track (8 Kopf + 64 x 5)
 QSZ = 8;  QCAP = 2048;
 GS_M = 2147483647;  // Lehmer-Modul 2^31-1 (hashn-Muster nach Kick)
