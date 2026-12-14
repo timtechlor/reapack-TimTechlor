@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<index version="1" name="TimTechlor ReaScripts" commit="a607d61d197c52bbe8dfb85d727ef61412383549">
+<index version="1" name="TimTechlor ReaScripts" commit="1620cfaa015733778b257db9d98dae5cfc46b51d">
   <category name="Drum Tools/TT-DRUMCLUTCH">
     <reapack name="tt-drumclutch.jsfx" type="effect" desc="TT-DRUMCLUTCH Sampler v1.1.1">
       <metadata>
@@ -396,7 +396,7 @@
     </reapack>
   </category>
   <category name="MIDI Tools/TT-GHOSTSEQ">
-    <reapack name="tt-ghostseq.jsfx" type="effect" desc="TT-GHOSTSEQ Step Sequencer v1.0.2 [Tim Techlor]">
+    <reapack name="tt-ghostseq.jsfx" type="effect" desc="TT-GHOSTSEQ Step Sequencer v1.0.3 [Tim Techlor]">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
@@ -506,6 +506,39 @@
         <source file="img/tt-ghostseq/scenes.png" hash="1220ef5906e96907cc4426405411daa41259b874208e798c486bcd8e2444a2614479">https://timtechlor.de/rp/c8c9ec1e1b7d7250967aa4c299d39a4399d31e90/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/scenes.png</source>
         <source file="img/tt-ghostseq/timing-panel.png" hash="12201c951b30a0b4fbba1dc0707f411d21b232494d32cc1d01c45003c8003f971347">https://timtechlor.de/rp/c8c9ec1e1b7d7250967aa4c299d39a4399d31e90/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/timing-panel.png</source>
         <source file="img/tt-ghostseq/undo.png" hash="12202ce8b890ef4a0bb73ff3f4402322b58a2899b9ee98376ad77af2c273c70d5c8f">https://timtechlor.de/rp/c8c9ec1e1b7d7250967aa4c299d39a4399d31e90/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/undo.png</source>
+      </version>
+      <version name="1.0.3" author="TimTechlor" time="2026-12-14T22:44:20Z">
+        <changelog><![CDATA[1.0.0 - First public release (10.12.2026).
+  - FIX: an undo on another pattern keeps a pattern change that is armed for the next boundary.
+  - FIX: a later pattern or scene selection replaces an armed one of the other kind (the last selection wins).
+  - FIX: a pattern or scene change armed for the next boundary now also fires when the transport loops or jumps back.
+  - FIX: GRID and SWING changes from the front reach the engine in one step.
+  - FIX: starting or jumping to a position that falls between two samples (e.g. 128 BPM at 44.1 kHz) no longer skips the step on the one.
+  - FIX: after a tempo change, a pattern or scene change lands on the host grid again (before, up to half a step off).
+  - FIX: GROOVE FILE loads MIDI files again (every file was rejected as "no MIDI file").
+  - CHANGE: wider track column: larger M / MX / < > buttons, LEN and PH faders with labels and their values.]]></changelog>
+        <source hash="1220e27c6aaf47e58001d1bdb44a91a5f98125b24ac8cc8152eaa849378d7fac5bb7">https://timtechlor.de/rp/1620cfaa015733778b257db9d98dae5cfc46b51d/MIDI%20Tools/TT-GHOSTSEQ/tt-ghostseq.jsfx</source>
+        <source type="data" file="TimTechlor/Grooves/Human 16th (ppq 96).mid" hash="12203d372a1c48c4564817f3a54544a47ccbbc87ce92912951e6bad3f7e23bb45f0c">https://timtechlor.de/rp/1620cfaa015733778b257db9d98dae5cfc46b51d/MIDI%20Tools/TT-GHOSTSEQ/grooves/Human%2016th%20(ppq%2096).mid</source>
+        <source type="data" file="TimTechlor/Grooves/Shuffle 16th 58pct.mid" hash="122006ce514bf7498f7ace730078a2fa5f27126c58862dbbf9af8d49c65a2728f4cd">https://timtechlor.de/rp/1620cfaa015733778b257db9d98dae5cfc46b51d/MIDI%20Tools/TT-GHOSTSEQ/grooves/Shuffle%2016th%2058pct.mid</source>
+        <source type="data" file="TimTechlor/Grooves/Straight 16th.mid" hash="12208d0e053450a4c584272bde148e7c3a1a02944db020272b3ee169b5927b0e4467">https://timtechlor.de/rp/1620cfaa015733778b257db9d98dae5cfc46b51d/MIDI%20Tools/TT-GHOSTSEQ/grooves/Straight%2016th.mid</source>
+        <source type="data" file="TimTechlor/Grooves/Swing Hats 2 bars.mid" hash="1220c3ca0174e2201ceb5bb1b0269df2e85518e292d55dfac896f9621d5e2abdb8ac">https://timtechlor.de/rp/1620cfaa015733778b257db9d98dae5cfc46b51d/MIDI%20Tools/TT-GHOSTSEQ/grooves/Swing%20Hats%202%20bars.mid</source>
+        <source type="data" file="TimTechlor/Grooves/Triplet 8th.mid" hash="1220bffe968425ed72527871aa858301a0f6014f104bb99f2a626a35bbbd7ad5a916">https://timtechlor.de/rp/1620cfaa015733778b257db9d98dae5cfc46b51d/MIDI%20Tools/TT-GHOSTSEQ/grooves/Triplet%208th.mid</source>
+        <source file="img/tt-ui-options/ghostseq-front.png" hash="12205d6d2d0d1d6115d3ef0cd3d5dbe4e1d3d23b2680c3e34e7dfb2262f9cd8eb12f">https://timtechlor.de/rp/1620cfaa015733778b257db9d98dae5cfc46b51d/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ui-options/ghostseq-front.png</source>
+        <source file="img/tt-ui-options/ghostseq-options.png" hash="1220ba8f0dd18770ccad6483b0427ae6c9f99b7e54368fc60236d188f935dbbb2053">https://timtechlor.de/rp/1620cfaa015733778b257db9d98dae5cfc46b51d/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ui-options/ghostseq-options.png</source>
+        <source file="tt-ghostseq-manual.html" hash="122041ff37614d8733161991ae9641c85a91e128bcb7a1e4885395a4ff2094235ada">https://timtechlor.de/rp/1620cfaa015733778b257db9d98dae5cfc46b51d/MIDI%20Tools/TT-GHOSTSEQ/tt-ghostseq-manual.html</source>
+        <source file="img/og-tt-ghostseq.png" hash="122079c86ad25f8bc9ae89d3e138ecd50dec635d5477ef8d12b96c10cbb5aa8e741d">https://timtechlor.de/rp/1620cfaa015733778b257db9d98dae5cfc46b51d/MIDI%20Tools/TT-GHOSTSEQ/img/og-tt-ghostseq.png</source>
+        <source file="img/tt-ghostseq/lane-patterns.png" hash="12207358b184e780c7b42648498821313e2cc3593eab68133a0c8047ea69c61bba17">https://timtechlor.de/rp/1620cfaa015733778b257db9d98dae5cfc46b51d/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/lane-patterns.png</source>
+        <source file="img/tt-ghostseq/lane-maximized.png" hash="1220c579e0b644d616fd4f9138c362659de5f50779f0aa25babbb6957b48703137d9">https://timtechlor.de/rp/1620cfaa015733778b257db9d98dae5cfc46b51d/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/lane-maximized.png</source>
+        <source file="img/tt-ghostseq/grid-overview.png" hash="12207f675872537228e274d05c354dd820478305f03adbb7449f300386dbee9367ac">https://timtechlor.de/rp/1620cfaa015733778b257db9d98dae5cfc46b51d/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/grid-overview.png</source>
+        <source file="img/tt-ghostseq/cell-hover.png" hash="122040ec7b82acd0f5a2492a49be3d6a3d375a64659f033b14a3c1bdc6750aaf9b3f">https://timtechlor.de/rp/1620cfaa015733778b257db9d98dae5cfc46b51d/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/cell-hover.png</source>
+        <source file="img/tt-ghostseq/polymeter-tracks.png" hash="1220a08e768fbad972c0f179aaf5e6fc97694c9392414190813eea9214e6d432b247">https://timtechlor.de/rp/1620cfaa015733778b257db9d98dae5cfc46b51d/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/polymeter-tracks.png</source>
+        <source file="img/tt-ghostseq/preset-confirm.png" hash="122064acfd2e9f95e91cd835849dd7c16fdb8dbd3b291fdf34a66e2aca1e8fd60833">https://timtechlor.de/rp/1620cfaa015733778b257db9d98dae5cfc46b51d/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/preset-confirm.png</source>
+        <source file="img/tt-ghostseq/preset-bar-open.png" hash="1220747a8ebe96104cd0ea009e779b6c357f01226e894dd5af88f995cf22a99f7164">https://timtechlor.de/rp/1620cfaa015733778b257db9d98dae5cfc46b51d/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/preset-bar-open.png</source>
+        <source file="img/tt-ghostseq/layer-toolbar.png" hash="1220b97ebc79034cfd51b07eae54bd70b24c3751d5c0fafab7a4df8625d89105c443">https://timtechlor.de/rp/1620cfaa015733778b257db9d98dae5cfc46b51d/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/layer-toolbar.png</source>
+        <source file="img/tt-ghostseq/midi-io.png" hash="1220220b455406eb7842b9560e7367fc7419858a86ca5cdcd6d21e525467897092ec">https://timtechlor.de/rp/1620cfaa015733778b257db9d98dae5cfc46b51d/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/midi-io.png</source>
+        <source file="img/tt-ghostseq/scenes.png" hash="1220ef5906e96907cc4426405411daa41259b874208e798c486bcd8e2444a2614479">https://timtechlor.de/rp/1620cfaa015733778b257db9d98dae5cfc46b51d/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/scenes.png</source>
+        <source file="img/tt-ghostseq/timing-panel.png" hash="12201c951b30a0b4fbba1dc0707f411d21b232494d32cc1d01c45003c8003f971347">https://timtechlor.de/rp/1620cfaa015733778b257db9d98dae5cfc46b51d/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/timing-panel.png</source>
+        <source file="img/tt-ghostseq/undo.png" hash="12202ce8b890ef4a0bb73ff3f4402322b58a2899b9ee98376ad77af2c273c70d5c8f">https://timtechlor.de/rp/1620cfaa015733778b257db9d98dae5cfc46b51d/MIDI%20Tools/TT-GHOSTSEQ/img/tt-ghostseq/undo.png</source>
       </version>
     </reapack>
   </category>
