@@ -2,7 +2,7 @@
 -- TT-DRUMCLUTCH Setup Multi-Out
 -- TimTechlor / TT-DRUMCLUTCH Sampler
 --
--- Creates the REAPER routing for the pads that have their own output (OUT 1-16 in the plug-in):
+-- Creates the REAPER routing for the pads that have their own output (OUT 3/4 ... 33/34 in the plug-in):
 --   - the DRUMCLUTCH track gets 34 channels (main 1/2, pad pairs 3/4 .. 33/34) and sends only 1/2 to its parent,
 --   - for every used pair a track is added next to it that receives that pair; its name is the pad name.
 -- Choose the instance by selecting its track (not needed with only one instance in the project). Run the script again

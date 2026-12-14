@@ -1,7 +1,7 @@
-desc:TT-DRUMCLUTCH Sampler v1.1.0
+desc:TT-DRUMCLUTCH Sampler v1.1.1
 // @description TT-DRUMCLUTCH Sampler
 // @author TimTechlor
-// @version 1.1.0
+// @version 1.1.1
 // @license MIT
 // @tags sampler instrument drums 16 pads layers techno
 // @provides
@@ -52,7 +52,7 @@ desc:TT-DRUMCLUTCH Sampler v1.1.0
 //   img/tt-drumclutch/tt-drumclutch-view-classic.png
 //   img/tt-drumclutch/tt-drumclutch-wave-mix.png
 // @about
-//   # TT-DRUMCLUTCH Sampler v1.1.0
+//   # TT-DRUMCLUTCH Sampler v1.1.1
 //
 //   16-pad drum sampler for Reaper with two phase-aligned layers (A/B)
 //   per pad, in the Tim-Techlor design (sibling of the TT-303 Acid
@@ -163,7 +163,8 @@ desc:TT-DRUMCLUTCH Sampler v1.1.0
 //             targets VOL/PAN/PITCH/CUTOFF/RESO/LFO1/2-RATE/XFADE),
 //             2 LFOs, mod envelope, velocity depth + curve with
 //             sketch, panorama per slot, GUI modifiers G1-G3.
-//   MIDI/ARP  Drum kit matrix: click a key to assign it to the pad.
+//   MIDI/ARP  Drum kit matrix: click a key to assign it to the pad;
+//             the number on a key is the pad that owns it.
 //             Right: the arpeggiator - mode (R-click back), shuffle
 //             (drag the number = swing), octaves +/-, rate, gate.
 //             Modes UP/DOWN/UP-DN/RND/ROLL (ROLL = retrigger wall,
@@ -217,6 +218,10 @@ desc:TT-DRUMCLUTCH Sampler v1.1.0
 //   per pad.
 //
 // @changelog
+//   1.1.1
+//     - CHANGE: the keys of the drum-kit matrix (MIDI/ARP tab) have a flat outline, no inset second frame; the outline of black keys is black instead of light grey. The number of the pad that owns a key is printed on the key.
+//     - CHANGE: the output pairs are named by their channels (3/4, 5/6 ... 33/34, as in REAPER's routing) in the OUT fields and the pin names, instead of OUT 1 to OUT 16.
+//     - NEW: pads can be renamed. Double-click (or right-click) the pad name in the header of the WAVE, GRID and CARDS views, type the name (16 characters), Enter. The name is saved with the project; an empty name brings back the default. Presets, banks, INIT and kit files leave the names alone.
 //   1.1.0
 //     - NEW: multiple outputs. Besides the main output (1/2) there is one stereo pair per pad (3/4 to 33/34), chosen with OUT on each pad; ALL: OWN OUT and ALL: MAIN in the SYSTEM tab. Saved with the project; pairs that no pad uses are left untouched.
 //     - NEW: script "TT-DRUMCLUTCH Setup Multi-Out" sets the track to 34 channels and adds one track per used pair, named after the pad.
@@ -245,38 +250,38 @@ desc:TT-DRUMCLUTCH Sampler v1.1.0
 in_pin:none
 out_pin:TT-DRUMCLUTCH L
 out_pin:TT-DRUMCLUTCH R
-out_pin:PAD OUT 1 L
-out_pin:PAD OUT 1 R
-out_pin:PAD OUT 2 L
-out_pin:PAD OUT 2 R
-out_pin:PAD OUT 3 L
-out_pin:PAD OUT 3 R
-out_pin:PAD OUT 4 L
-out_pin:PAD OUT 4 R
-out_pin:PAD OUT 5 L
-out_pin:PAD OUT 5 R
-out_pin:PAD OUT 6 L
-out_pin:PAD OUT 6 R
-out_pin:PAD OUT 7 L
-out_pin:PAD OUT 7 R
-out_pin:PAD OUT 8 L
-out_pin:PAD OUT 8 R
-out_pin:PAD OUT 9 L
-out_pin:PAD OUT 9 R
-out_pin:PAD OUT 10 L
-out_pin:PAD OUT 10 R
-out_pin:PAD OUT 11 L
-out_pin:PAD OUT 11 R
-out_pin:PAD OUT 12 L
-out_pin:PAD OUT 12 R
-out_pin:PAD OUT 13 L
-out_pin:PAD OUT 13 R
-out_pin:PAD OUT 14 L
-out_pin:PAD OUT 14 R
-out_pin:PAD OUT 15 L
-out_pin:PAD OUT 15 R
-out_pin:PAD OUT 16 L
-out_pin:PAD OUT 16 R
+out_pin:OUT 3/4 L
+out_pin:OUT 3/4 R
+out_pin:OUT 5/6 L
+out_pin:OUT 5/6 R
+out_pin:OUT 7/8 L
+out_pin:OUT 7/8 R
+out_pin:OUT 9/10 L
+out_pin:OUT 9/10 R
+out_pin:OUT 11/12 L
+out_pin:OUT 11/12 R
+out_pin:OUT 13/14 L
+out_pin:OUT 13/14 R
+out_pin:OUT 15/16 L
+out_pin:OUT 15/16 R
+out_pin:OUT 17/18 L
+out_pin:OUT 17/18 R
+out_pin:OUT 19/20 L
+out_pin:OUT 19/20 R
+out_pin:OUT 21/22 L
+out_pin:OUT 21/22 R
+out_pin:OUT 23/24 L
+out_pin:OUT 23/24 R
+out_pin:OUT 25/26 L
+out_pin:OUT 25/26 R
+out_pin:OUT 27/28 L
+out_pin:OUT 27/28 R
+out_pin:OUT 29/30 L
+out_pin:OUT 29/30 R
+out_pin:OUT 31/32 L
+out_pin:OUT 31/32 R
+out_pin:OUT 33/34 L
+out_pin:OUT 33/34 R
 
 options:gfx_hz=45 gmem=ttphx
 
@@ -1666,6 +1671,15 @@ function tt_pb_run(a, i, n) local(z, j) (
   j;
 );
 
+// Small ids are stored exactly in the chunk; a positive range test also blocks NaN with ===.
+function tt_pb_id(x, want) ( x > -1 && x < 65536 && x === want; );
+
+// Missing or invalid style values must bring in neither NaN/Inf nor the previous colour.
+function tt_pb_styleval(lo, hi, df) local(v) (
+  v = df; file_var(0, v);
+  (v > lo - 0.000001 && v < hi + 0.000001) ? min(hi, max(lo, v)) : df;
+);
+
 // Lesen: ein Slot-Datensatz (RLE) in den Puffer, danach in Slot j uebernehmen. Liefert 1 = ok.
 // Slot j is only touched once its record has been read completely (name into the string
 // #tt_pb_nr, data into tt_pb_buf). A damaged slot leaves name, data and usage of slot j unchanged; before, the name reached
@@ -1674,7 +1688,7 @@ function tt_pb_run(a, i, n) local(z, j) (
 function tt_pb_rdone(j, sw) local(u, i, i0, k, ok, c, z) (
   u = 0; ok = 1;
   // Review zcode 17.10.2026: Chunk endet vor dem Slot-Wort (abgeschnitten) = Fehler (BANK DAMAGED) statt still leerer Slot. Historie: u = 0; file_var(0, u); ok = 1;
-  file_avail(0) > 0 ? ( file_var(0, u); ) : ( ok = 0; );
+  file_avail(0) > 0 ? ( file_var(0, u); ok = tt_pb_id(u, 0) || tt_pb_id(u, 1); ) : ( ok = 0; );
   u > 0 && ok ? (
     // read the 25 name words one by one (one missing = truncated = error); characters up to the first zero, as tt_pb_wstr.
     // tt_pb_ebuf stays untouched.
@@ -1726,25 +1740,29 @@ function tt_pb_wrone(j) local(u, a, i, i0, jj, k, z) (
   );
 );
 
-// Serialisierung (am ENDE des @serialize des Plugins aufrufen; Lesen und Schreiben)
-// Format: MAGIC, VER, nUser, wps, cur, curKind, dann je Slot: used [, Name (25 Worte), Daten RLE-gepackt].
-// RLE je Slot: Wort k < 0 = |k| Nullen; k > 0 = k Literalworte folgen.
-// Lesen: fehlt der Block (altes Projekt) oder passt Magic/Version/nUser/wps nicht, bleibt die Bank unveraendert.
-// P20 (v2): dahinter der Stil-Block TTPB_MAG2, Stilversion, 14 Werte (tth_f1sz/f2sz, f1on+f1RGB,
-// f2on+f2RGB, bgon+bgURGB). Rueckwaertskompatibel: alte Chunks enden vor dem Block (file_avail = 0
-// -> nichts gelesen), alte Modul-Staende lesen neue Chunks bis zum Bank-Ende und lassen den Rest liegen.
-// Die Stil-Werte sind KEINE Preset-Leisten-Daten: sie gelten pro Instanz, nicht pro Preset.
-function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, v3, mk, jj) (
+// Serialization (call at the END of the plug-in's @serialize; reading and writing)
+// Format: MAGIC, VER, nUser, wps, cur, curKind, then per slot: used [, name (25 words), data RLE-packed].
+// RLE per slot: word k < 0 = |k| zeros; k > 0 = k literal words follow.
+// Reading: if the block is missing (old project) or magic/version/nUser/wps do not match, the bank stays unchanged.
+// P20 (v2): behind it the style block TTPB_MAG2, style version, 14 values (tth_f1sz/f2sz, f1on+f1RGB,
+// f2on+f2RGB, bgon+bgURGB). Backward compatible: old chunks end before the block (file_avail = 0
+// -> nothing read), old module versions read new chunks up to the end of the bank and leave the rest.
+// The style values are NOT preset-bar data: they apply per instance, not per preset.
+// head > 0: the four header words already read (MAGIC, version, count, width).
+// need > 0: fixed slot width of the calling format. Returns: number of slots read completely.
+function tt_pb_xfer(head, need) local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, v3, mk, jj) (
   rd = file_avail(0) >= 0;
   jj = 0;
   rd ? tt_pb_stk = 0;      // 1.5.1 (B3): vor dem Lesen immer zurueck; nur ein gueltiger Stern-Block setzt ihn wieder
   rd ? (
     file_avail(0) > 0 ? (
-      m = 0; file_var(0, m);
-      abs(m - TTPB_MAGIC) < 256 ? (
+      m = 0; head > 0 ? ( m = head[0]; ) : file_var(0, m);
+      tt_pb_id(m, TTPB_MAGIC) ? (
         ver = 0; nu = 0; sw = 0; cu = 0; ck = 0;
-        file_var(0, ver); file_var(0, nu); file_var(0, sw); file_var(0, cu); file_var(0, ck);
-        (ver === 1 && nu === floor(nu) && nu >= 1 && nu <= tt_pb_nusr && sw === floor(sw) && sw >= 1 && sw <= tt_pb_wps) ? (   // P22: Alt-Chunk mit weniger Anwender-Slots bleibt ladbar (Rest = leer)
+        head > 0 ? ( ver = head[1]; nu = head[2]; sw = head[3]; )
+                 : ( file_var(0, ver); file_var(0, nu); file_var(0, sw); );
+        file_var(0, cu); file_var(0, ck);
+        (tt_pb_id(ver, 1) && nu === floor(nu) && nu >= 1 && nu <= tt_pb_nusr && sw === floor(sw) && sw >= 1 && sw <= tt_pb_wps && (need === 0 || sw === need)) ? (   // P22: an old chunk with fewer user slots stays loadable (rest = empty)
           // P24: Slots, die der Chunk nicht mitbringt (nu < tt_pb_nusr), ausdruecklich leeren - sonst blieben die
           // Presets der bisherigen Instanz in den hinteren Slots stehen.
           // only AFTER the complete read (below, when ok), so that a damaged chunk does not
@@ -1754,6 +1772,7 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
           while (ok && j < nu) (
             ok = tt_pb_rdone(j, sw);
             j += 1;
+            ok ? ( jj = j; );
           );
           // 1.5.1 (B4): scheitert Slot j beim Lesen, blieb vorher eine Mischung aus Chunk (0..j-1) und alter Bank stehen.
           // Jetzt wird der Rest (ab dem fehlerhaften Slot) geleert, die Auswahl entfernt und BANK DAMAGED gemeldet.
@@ -1776,7 +1795,7 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
             );
           );
           ok ? (
-            tt_pb_curKind = (ck == 1 || ck == 2) ? floor(ck) : 0;
+            tt_pb_curKind = (tt_pb_id(ck, 1) || tt_pb_id(ck, 2)) && cu === floor(cu) ? ck : 0;
             tt_pb_cur = tt_pb_curKind == 1 ? (cu >= 0 && cu < tt_pb_nfac ? floor(cu) : -1)
                       : tt_pb_curKind == 2 ? (cu >= 0 && cu < tt_pb_nusr && tt_pb_used[floor(cu)] > 0 ? floor(cu) : -1) : -1;
             tt_pb_cur < 0 ? tt_pb_curKind = 0;
@@ -1791,41 +1810,42 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
             tth_autooff = 0;                    // 10.10.2026: AUTO FIT an (Vorgabe; Chunks vor Stil-Block 4 kennen den Schalter nicht)
             file_avail(0) > 0 ? (
               m2 = 0; file_var(0, m2);
-              abs(m2 - TTPB_MAG2) < 256 ? (
+              tt_pb_id(m2, TTPB_MAG2) ? (
                 v2 = 0; file_var(0, v2);
                 // exakt v1: ein unbekannter Spaeter-Block wird nicht fehlinterpretiert
                 // (der Zeiger bleibt dann stehen - der Stil-Block ist der letzte im Chunk,
                 // beim naechsten Speichern wird er ohnehin neu geschrieben)
-                (v2 === 1 || v2 === 2 || v2 === 3 || v2 === 4) ? (       // P23: v2 = v1 + ein Wert dahinter (tth_tipoff); 10.10.2026: v4 = v3 + tth_autooff (Historie: v2 == 1 || v2 == 2 || v2 == 3)
-                  file_var(0, tth_f1sz); file_var(0, tth_f2sz);
-                  file_var(0, tth_f1on); file_var(0, tth_f1R); file_var(0, tth_f1G); file_var(0, tth_f1B);
-                  file_var(0, tth_f2on); file_var(0, tth_f2R); file_var(0, tth_f2G); file_var(0, tth_f2B);
-                  file_var(0, tth_bgon); file_var(0, tth_bgUR); file_var(0, tth_bgUG); file_var(0, tth_bgUB);
+                (v2 > 0 && (v2 === 1 || v2 === 2 || v2 === 3 || v2 === 4)) ? (       // P23: v2 = v1 + one value behind it (tth_tipoff); 10.10.2026: v4 = v3 + tth_autooff (history: v2 == 1 || v2 == 2 || v2 == 3)
+                  tth_f1sz = tt_pb_styleval(-4, 8, 0); tth_f2sz = tt_pb_styleval(-4, 8, 0);
+                  tth_f1on = tt_pb_styleval(0, 1, 0); tth_f1R = tt_pb_styleval(0, 1, 0.92); tth_f1G = tt_pb_styleval(0, 1, 0.95); tth_f1B = tt_pb_styleval(0, 1, 0.92);
+                  tth_f2on = tt_pb_styleval(0, 1, 0); tth_f2R = tt_pb_styleval(0, 1, 0.92); tth_f2G = tt_pb_styleval(0, 1, 0.95); tth_f2B = tt_pb_styleval(0, 1, 0.92);
+                  tth_bgon = tt_pb_styleval(0, 1, 0); tth_bgUR = tt_pb_styleval(0, 1, 0.05); tth_bgUG = tt_pb_styleval(0, 1, 0.054); tth_bgUB = tt_pb_styleval(0, 1, 0.05);
                   tth_f1sz = max(-4, min(8, floor(tth_f1sz + 0.5)));
                   tth_f2sz = max(-4, min(8, floor(tth_f2sz + 0.5)));
                   tth_f1on = tth_f1on > 0.5; tth_f2on = tth_f2on > 0.5; tth_bgon = tth_bgon > 0.5;
-                  v2 >= 2 ? ( file_var(0, tth_tipoff); tth_tipoff = tth_tipoff > 0.5; );
+                  v2 >= 2 ? ( tth_tipoff = tt_pb_styleval(0, 1, 0) > 0.5; );
                   // Version 3: UI-Zoom, Scrollposition und Waehler-Ziel. v1/v2 bleiben lesbar.
                   v2 >= 3 ? (
-                    file_var(0,tth_uisize); file_var(0,tth_panx); file_var(0,tth_pany); file_var(0,tth_ctgt);
+                    tth_uisize = tt_pb_styleval(25, 400, 125); tth_panx = tt_pb_styleval(0, 1000000000000, 0); tth_pany = tt_pb_styleval(0, 1000000000000, 0); tth_ctgt = tt_pb_styleval(0, 2, 0);
                     // 10.10.2026: Untergrenze 25 (AUTO FIT); Historie: max(50, ...)
                     tth_uisize=max(25,min(400,floor(tth_uisize+0.5)));
                     tth_panx=max(0,tth_panx); tth_pany=max(0,tth_pany); tth_ctgt=max(0,min(2,floor(tth_ctgt+0.5)));
                   );
                   // Version 4 (10.10.2026): AUTO FIT-Schalter.
-                  v2 >= 4 ? ( file_var(0, tth_autooff); tth_autooff = tth_autooff > 0.5; );
+                  v2 >= 4 ? ( tth_autooff = tt_pb_styleval(0, 1, 0) > 0.5; );
                   // 1.5.1 (B3): Stern-Block (alte Chunks enden vorher: file_avail = 0, der Stern bleibt aus)
                   file_avail(0) > 0 ? (
                     m3 = 0; file_var(0, m3);
-                    abs(m3 - TTPB_MAG3) < 256 ? (
+                    tt_pb_id(m3, TTPB_MAG3) ? (
                       v3 = 0; mk = 0; file_var(0, v3); file_var(0, mk);
-                      tt_pb_stk = (v3 === 1 && mk > 0.5) ? 1 : 0;
+                      tt_pb_stk = (tt_pb_id(v3, 1) && tt_pb_id(mk, 1)) ? 1 : 0;
                     );
                   );
                   tth_edit=0; tth_cdrag=0; tth_sdrag=0; tth_stini=0;
                 );
               );
             );
+            tt_pb_mod = tt_pb_stk;  // saving again before the first @gfx must write the same star
             // Schema (+ eigenen Grund) neu anwenden; tth_cur < 0 heisst noch nie synchronisiert
             // (FX noch nie gezeichnet) - dann uebernimmt das erste tth_sync das Slider-Schema.
             tth_cur >= 0 ? ( tth_apply(tth_cur); tth_tgtcol(); tth_rgb2hsv(tth_tr,tth_tg,tth_tb); );
@@ -1856,7 +1876,9 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
     m3 = TTPB_MAG3; v3 = 1; mk = (tt_pb_curKind > 0 && tt_pb_mod) ? 1 : 0;
     file_var(0, m3); file_var(0, v3); file_var(0, mk);
   );
+  jj;
 );
+function tt_pb_serialize() ( tt_pb_xfer(0, 0); );
 
 // Am Anfang von @gfx (nach tth_pre): rohe Maus merken; solange ein Overlay offen ist (und danach bis zum Loslassen), sieht das
 // Produkt keine Maus. Die Leiste selbst maskiert ebenfalls. Waehrend eines Overlays ist auch der OPTIONS-Button taub.
@@ -2020,7 +2042,7 @@ function tt_pb_post(px, py, sc)
 // P25 (Harmonisierung 7): Historie: "tth_test = 1;   // P20: gmem-Testhaken des Theme-Moduls (gmem[5190], nur bei gesetztem Flag)".
 // Der Testhaken haengt jetzt an der Suite-Freigabe tt_testok() (gmem[tth_gmb - 1] = 20261001, Namespace ttphx, tth_gmb = Vorgabe
 // 5190; DRUMCLUTCH selbst legt nichts in gmem ab - nur die Testkopie zz_pbtest.jsfx nutzt gmem[0..45]).
-strcpy(#tt_ver, "v1.1.0");          // P25: einzige Versionsstelle im Code (Front zeichnet #tt_ver)
+strcpy(#tt_ver, "v1.1.1");          // P25: the only version place in the code (the front draws #tt_ver)
 tth_sync(slider64);                  // Farbschema aus dem versteckten Slider (Theme-Modul, Options-Box)
 // __UIKIT_BEGIN__   // generiert aus _shared/tt-uikit.jsfx-inc
 // tt-uikit.jsfx-inc — Tim Techlor UI-Kit fuer JSFX-Geraetefronten
@@ -4703,6 +4725,10 @@ PF_END_A = 118; PF_END_B = 119;
 // Stored in M_PAD and therefore in the project without a format change (older states have 0 = MAIN here). Part of the project
 // wiring: presets, banks, INIT, kit reset and kit files leave the value alone (writeDefaults(1), padCopyKeepOut, kitParApply).
 PF_OUT = 120;
+// 1.1.1: pad name (set by the user, rename with a double-click on the name in the header of WAVE/GRID/CARDS): 6 words per pad from field 121,
+// 3 characters of 8 bit per word (24 bit = exact in float32), characters 32..126, end marker = null character. Old states have 0 here = default name.
+// Belongs to the project like PF_OUT: presets, banks, INIT, kit reset and kit files leave the name alone (padKeepF).
+PF_NAME = 121; PN_WORDS = 6; PN_MAX = 16;
 
 // M5: Master-FX (M_FX, 352 Woerter). 0..44 Parameter [serialisiert],
 // 48..67 EQ-Koeffizienten-Cache [serialisiert], 80..95 frei,
@@ -5204,6 +5230,55 @@ function defaultPadName(p) (
   : p == 4 ? "CLAP" : p == 5 ? "RIM" : p == 6 ? "RIDE" : p == 7 ? "CRASH"
   : p == 8 ? "TOM LO" : p == 9 ? "TOM MD" : p == 10 ? "TOM HI" : p == 11 ? "SHAKER"
   : p == 12 ? "COWBELL" : p == 13 ? "TAMB" : p == 14 ? "PERC" : "SNAP";
+);
+
+// 1.1.1: fields that belong to the wiring/naming of the project and are not touched by preset, bank, INIT, kit reset and kit file.
+function padKeepF(f) ( f == PF_OUT || (f >= PF_NAME && f < PF_NAME + PN_WORDS); );
+
+// Clear the user name of the pad (= default name)
+function padNameClear(p) local(i) ( i = 0; loop(PN_WORDS, PF_SET(PF_NAME + i, p, 0); i += 1; ); );
+
+// Helpers without a ternary in the while body (the structure check requires ?: as the last statement)
+function pnCh(s, m, n) ( m < n ? str_getchar(s, m) : 0; );
+function pnMul(j) ( j == 0 ? 1 : j == 1 ? 256 : 65536; );
+function pnUn(w, j) ( j == 0 ? w % 256 : j == 1 ? floor(w/256) % 256 : floor(w/65536); );
+
+// Set the user name of pad p: string handle s, at most PN_MAX characters 32..126; any other character ends the name.
+function padNameSet(p, s) local(i, j, n, w, c, ok) (
+  padNameClear(p);
+  n = min(strlen(s), PN_MAX); ok = 1; i = 0;
+  while (ok && i < PN_WORDS) (
+    w = 0; j = 0;
+    while (ok && j < 3) (
+      c = pnCh(s, i*3 + j, n);
+      ok = ok && c >= 32 && c < 127;
+      w += ok*c*pnMul(j);
+      j += 1;
+    );
+    PF_SET(PF_NAME + i, p, w);
+    i += 1;
+  );
+);
+
+// Name of the pad for display (string handle): the user name, otherwise the default name. Invalid words (NaN, foreign values)
+// count as the end of the name; only characters 32..126, at most PN_MAX. The return value is valid until the next call.
+function padNameGet(p) local(i, j, w, c, n, ok) (
+  strcpy(#dcpn_s, "");
+  n = 0; ok = 1; i = 0;
+  while (ok && i < PN_WORDS) (
+    w = PF(PF_NAME + i, p);
+    i += 1;
+    (w > 0.5 && w < 16777216) ? (
+      w = floor(w + 0.5); j = 0;
+      while (ok && j < 3) (
+        c = pnUn(w, j);
+        j += 1;
+        ok = ok && c >= 32 && c < 127 && n < PN_MAX;
+        ok ? ( sprintf(#dcpn_c, "%c", c); strcat(#dcpn_s, #dcpn_c); n += 1; );
+      );
+    ) : ( ok = 0; );
+  );
+  n > 0 ? #dcpn_s : defaultPadName(p);
 );
 
 // Filtertyp-Name
@@ -6872,7 +6947,7 @@ function phxDropPoll() local(n, cnt, pad0, slot, p, ok, dx, dy) (
 function padCopyKeepOut(src) local(p, k) (
   p = 0;
   loop(16,
-    k = 0; loop(128, k != PF_OUT ? M_PAD[p*128+k] = src[p*128+k]; k += 1; );
+    k = 0; loop(128, !padKeepF(k) ? M_PAD[p*128+k] = src[p*128+k]; k += 1; );
     p += 1;
   );
 );
@@ -7599,6 +7674,100 @@ function wvPost() local(s_mX, s_mY, s_lmb, s_clk, pi_) (
   );
 );
 
+// ---------- 1.1.1: rename pad (double-click or right-click on the name in the header) ----------
+// Own overlay (the name field of the preset module belongs to all products and stays untouched). Keyboard through gfx_getchar as there:
+// the space bar belongs to the transport (no want_all_kb), a blank in the name with Shift+Space. The name is kept in M_PAD (PF_NAME) and
+// thus in the project; empty name = default name. Mask: after tth_pre the front sees no mouse while the overlay is open (like tt_pb_pre).
+function dcRnPre() (
+  dcRnMx = tth_rmx; dcRnMy = tth_rmy; dcRnCap = tth_rcap0;
+  dcRnOpen ? ( mouse_cap = 0; mouse_x = -10000; mouse_y = -10000; tth_rcap = 0; tth_rmx = -10000; tth_rmy = -10000; );
+);
+
+function dcRnOpenReq() (
+  dcRnOpen = 1; dcRnPad = selPad; dcRnPrev = 1;
+  strcpy(#dcrn_s, padNameGet(selPad));
+  tt_pb_kflush();
+);
+
+// Clean the name (leading/trailing blanks) and write it to the pad; empty = default name
+function dcRnCommit() local(n, i) (
+  n = strlen(#dcrn_s);
+  while (n > 0 && str_getchar(#dcrn_s, n - 1) == 32) ( n -= 1; );
+  i = 0;
+  while (i < n && str_getchar(#dcrn_s, i) == 32) ( i += 1; );
+  n - i > 0 ? (
+    strcpy_substr(#dcrn_t, #dcrn_s, i, n - i);
+    padNameSet(dcRnPad, #dcrn_t);
+  ) : (
+    padNameClear(dcRnPad);
+  );
+  tt_undo();
+);
+
+function dcRnPost() local(kk, dsc, fs, w, h, x0, y0, bw, bh, c, n, done, canc, okx, fy, click, hokk, hcan, hfld, tw, th, mx, my) (
+  dcRnOpen ? (
+    dsc = max(0.5, min(2, SC)); fs = max(9, floor(10*dsc + 0.5));
+    w = 300*dsc; h = 90*dsc; bh = 17*dsc; bw = 56*dsc;
+    x0 = floor(max(4, (gfx_w - w)*0.5)); y0 = floor(max(4, min(gfx_h - h - 4, gfx_h*0.3)));
+    done = 0; canc = 0;
+    c = gfx_getchar(); n = 0;
+    while (c > 0 && n < 40) (
+      kk = c; c = gfx_getchar(); n += 1;
+      kk == 13 || kk == 10 ? ( done = 1; )
+      : kk == 27 ? ( canc = 1; )
+      : kk == 8 ? ( strlen(#dcrn_s) > 0 ? str_setlen(#dcrn_s, strlen(#dcrn_s) - 1); )
+      : (kk >= 32 && kk < 127 && strlen(#dcrn_s) < PN_MAX) ? ( sprintf(#dcrn_c, "%c", kk); strcat(#dcrn_s, #dcrn_c); );
+    );
+    mx = dcRnMx; my = dcRnMy;
+    click = (dcRnCap & 1) && !dcRnPrev;
+    okx = x0 + w - 2*bw - 12*dsc; fy = y0 + 67*dsc;
+    hokk = mx >= okx && mx < okx + bw && my >= fy && my < fy + bh;
+    hcan = mx >= okx + bw + 4*dsc && mx < okx + 2*bw + 4*dsc && my >= fy && my < fy + bh;
+    hfld = mx >= x0 + 8*dsc && mx < x0 + w - 8*dsc && my >= y0 + 26*dsc && my < y0 + 43*dsc;
+    click ? (
+      hokk ? ( done = 1; ) : hcan ? ( canc = 1; ) : !(mx >= x0 && mx < x0 + w && my >= y0 && my < y0 + h) ? ( canc = 1; );
+    );
+    done ? ( dcRnCommit(); dcRnOpen = 0; );
+    canc ? ( dcRnOpen = 0; );
+    dcRnOpen ? (
+      tt_pb_font(fs); gfx_mode = 0;
+      tt_pb_ovl(x0, y0, w, h, dsc);
+      gfx_set(tth_pnR, tth_pnG, tth_pnB, 1); gfx_rect(x0 + 1, y0 + 1, w - 2, 20*dsc, 1);
+      gfx_set(0.92, 0.95, 0.92, 1);
+      sprintf(#tt_pb_s, "RENAME PAD %02d", dcRnPad + 1);
+      tt_pb_txt(x0 + 10*dsc, y0 + 1, w, 20*dsc, 1);
+      gfx_set(tth_bgR, tth_bgG, tth_bgB, 1); gfx_rect(x0 + 8*dsc, y0 + 26*dsc, w - 16*dsc, 17*dsc, 1);
+      gfx_set(accR, accG, accB, 0.8); gfx_rect(x0 + 8*dsc, y0 + 26*dsc, w - 16*dsc, 17*dsc, 0);
+      strcpy(#tt_pb_s, #dcrn_s);
+      gfx_set(1, 1, 1, 1);
+      tt_pb_txt(x0 + 12*dsc, y0 + 26*dsc, w, 17*dsc, 1);
+      gfx_measurestr(#tt_pb_s, tw, th);
+      (floor(gfxBeat/15) & 1) == 0 ? ( gfx_set(accR, accG, accB, 1); gfx_rect(x0 + 12*dsc + tw + 1, y0 + 29*dsc, max(1, dsc), 11*dsc, 1); );
+      // Hint line: explains the element under the mouse (tooltip replacement in the overlay)
+      gfx_set(tth_dmR, tth_dmG, tth_dmB, 1);
+      strcpy(#tt_pb_s, hokk ? "Store this name (Enter). An empty name brings back the default."
+                     : hcan ? "Keep the old name (a click outside the box does the same)."
+                     : hfld ? "Type the pad name, 16 characters at most."
+                     : "Enter = OK    Shift+Space = blank");
+      tt_pb_fit(w - 20*dsc);
+      tt_pb_txt(x0 + 10*dsc, y0 + 46*dsc, w, 16*dsc, 1);
+      tt_pb_btn(okx, fy, bw, bh, hokk, 0); strcpy(#tt_pb_s, "OK"); tt_pb_txt(okx, fy, bw, bh, 0);
+      tt_pb_btn(okx + bw + 4*dsc, fy, bw, bh, hcan, 0); strcpy(#tt_pb_s, "CANCEL"); tt_pb_txt(okx + bw + 4*dsc, fy, bw, bh, 0);
+    );
+  );
+  dcRnPrev = dcRnCap & 1;
+);
+
+// Name in the header: double-click (within 0.5 s) or right-click opens the rename of the selected pad. Box in design units.
+function padNameClick(x, y, w, h) (
+  (inBox(x, y, w, h) && !dcRnOpen && !tt_pb_open && !tth_open) ? (
+    uiRClk ? ( dcRnOpenReq(); );
+    uiClick ? (
+      (time_precise() - dcRnLt < 0.5 && dcRnLp == selPad) ? ( dcRnLt = 0; dcRnOpenReq(); ) : ( dcRnLt = time_precise(); dcRnLp = selPad; );
+    );
+  );
+);
+
 function knobDef(id) local(kds, kdk, kdt) (
   id == 1 ? 0 : id == 2 ? 0 : id == 3 ? 0 : id == 4 ? 0
   : id == 5 ? 80 : id == 6 ? 0
@@ -7839,7 +8008,7 @@ function drawWaveH(x, y, w, h, sl, rr, gg, bb) local(k, amp, sx) (
 // lief im Slim-Pad (56 breit) schon bei Stufe 0 unter das Nachbar-Pad, Pad 16 ueber den Panelrand.
 // Historie: M_SLI[s*10+SF] == 1 ? ( nameFill(s); tth_txt(); gfx_drawstr(#nmstr); ) : ( tth_txt(); gfx_drawstr(defaultPadName(p)); );
 function drawPadName(s, p, x, y) local(w, h, n) (
-  M_SLI[s*10+SF] == 1 ? ( nameFill(s); ) : ( strcpy(#nmstr, defaultPadName(p)); );
+  M_SLI[s*10+SF] == 1 ? ( nameFill(s); ) : ( strcpy(#nmstr, padNameGet(p)); );
   phxNameMax > 0 ? (
     gfx_measurestr(#nmstr, w, h); n = strlen(#nmstr);
     while (n > 1 && w > phxNameMax*SC) ( n -= 1; str_setlen(#nmstr, n); gfx_measurestr(#nmstr, w, h); );
@@ -7854,7 +8023,7 @@ function drawPadName(s, p, x, y) local(w, h, n) (
 function writeDefaults(keepOut) local(p, mr2) (
   p = 0;
   loop(16,
-    keepOut ? 0 : PF_SET(PF_OUT, p, 0);
+    keepOut ? 0 : ( PF_SET(PF_OUT, p, 0); padNameClear(p); );
     PF_SET(PF_VOL, p, 80); PF_SET(PF_PAN, p, 0);
     PF_SET(PF_TRNA, p, 0); PF_SET(PF_FINA, p, 0);
     PF_SET(PF_TRNB, p, 0); PF_SET(PF_FINB, p, 0);
@@ -7966,7 +8135,7 @@ function kitParApply() local(i, p, f) (
       i = 0;
       loop(kitParN,
         p = M_KP[i*3]; f = M_KP[i*3 + 1];
-        f != PF_OUT ? PF_SET(f, p, M_KP[i*3 + 2]);   // Multi-out: a kit file does not change the outputs
+        !padKeepF(f) ? PF_SET(f, p, M_KP[i*3 + 2]);   // Multi-out: a kit file does not change the outputs
         i += 1;
       );
       paramsDirty = 1;
@@ -7980,7 +8149,7 @@ function kitParApply() local(i, p, f) (
 // Pruefsumme fuer den Stern (`*`): gleicher Bereich wie Capture, jeden Frame
 function pbSum() local(i, a, b, s) (
   s = 0; i = 0;
-  loop(2048, (i % 128) != PF_OUT ? s += M_PAD[i]*((i % 97) + 1); i += 1; );   // without PF_OUT (not part of a preset)
+  loop(2048, !padKeepF(i % 128) ? s += M_PAD[i]*((i % 97) + 1); i += 1; );   // without PF_OUT (not part of a preset)
   i = 0;
   loop(45, s += M_FX[i]*((i % 13) + 3)*1.7; i += 1; );
   s + polyMax*3.1 + gmod1*5.3 + gmod2*7.7 + gmod3*11.9 + M_SYS[SYS_AA]*17 + M_SYS[SYS_SYNC]*19;
@@ -8753,7 +8922,7 @@ tabSel == 6 ? (
   xbtn(716, 596, 102, 15, 0, "CHROMATIC") ? ( noteLayout(1); );
   tt_hov(716, 596, 102, 15, "Puts pads 1-16 on the chromatic notes 36-51 (C2 to D#3); root keys and kill notes follow, so the pads sound the same.");
   kw = 36; kx0 = 26; ky0 = 614; kh = 68;
-  tt_hov(26, 614, 792, 68, "Drum-kit keyboard: click a key to assign that note to the selected pad (kit mode); lit keys are already assigned to a pad.");
+  tt_hov(26, 614, 792, 68, "Drum-kit keyboard: click a key to assign that note to the selected pad (kit mode); lit keys are already assigned to a pad, and the number on a key is that pad (the selected pad is bright green).");
   ki = 0;
   loop(37,
     kn = 36 + ki;
@@ -8765,9 +8934,12 @@ tabSel == 6 ? (
                : ( gfx_set(0.88, 0.88, 0.88, 1); );
       inBox(kx0, ky0, kw, kh) ? ( tth_tn(0.55, 1.0, 0.45, 1); );
       xrect(kx0, ky0, kw - 1, kh);
-      gfx_set(0.02, 0.02, 0.02, 1); vframe(kx0, ky0, kw - 1, kh); vframe(kx0 + 1, ky0 + 1, kw - 3, kh - 2);   // outline (also marked keys)
+      // 1.1.1 (user 14.12.2026): flat outline, one frame on the key edge (before: a second frame one unit inside, which looked inset)
+      gfx_set(0.02, 0.02, 0.02, 1); vframe(kx0, ky0, kw - 1, kh);
       gfx_set(0.10, 0.10, 0.10, 1);
       ks == 0 ? ( gfx_setfont(5); xat(kx0 + 3, ky0 + kh - 12); gfx_printf("C%d", floor(kn/12) - 1); );
+      // 1.1.1: the number of the pad is printed on its key (with several pads on the same note, the highest)
+      kAs >= 0 ? ( gfx_setfont(5); gfx_set(0.02, 0.02, 0.02, 1); xat(kx0 + kw - 18, ky0 + kh - 12); gfx_printf("%d", kAs + 1); );
       // Review 14.10.2026 (zcode F3): nicht ausloesen, wenn der Klick auf einer schwarzen Taste liegt (die zeichnet die zweite Schleife darueber)
       kBl = (ki > 0) && ((kn - 1) - 12*floor((kn - 1)/12) == 1 || (kn - 1) - 12*floor((kn - 1)/12) == 3 || (kn - 1) - 12*floor((kn - 1)/12) == 6 || (kn - 1) - 12*floor((kn - 1)/12) == 8 || (kn - 1) - 12*floor((kn - 1)/12) == 10);
       kBr = (ki < 36) && ((kn + 1) - 12*floor((kn + 1)/12) == 1 || (kn + 1) - 12*floor((kn + 1)/12) == 3 || (kn + 1) - 12*floor((kn + 1)/12) == 6 || (kn + 1) - 12*floor((kn + 1)/12) == 8 || (kn + 1) - 12*floor((kn + 1)/12) == 10);
@@ -8787,7 +8959,8 @@ tabSel == 6 ? (
       kAs >= 0 ? ( kAs == selPad ? ( colAcid(1); ) : ( tth_tn(0.30, 0.62, 0.24, 1); ); )
                : ( tth_tn(0.04, 0.05, 0.04, 1); );
       xrect(kx0 - 11, ky0, 22, kh*0.62);
-      gfx_set(0.55, 0.58, 0.55, 1); vframe(kx0 - 11, ky0, 22, kh*0.62);   // outline of the black key (bright, also sets off marked neighbours)
+      gfx_set(0, 0, 0, 1); vframe(kx0 - 11, ky0, 22, kh*0.62);   // 1.1.1 (user 14.12.2026): outline of the black key black and flat. History: light grey (0.55, 0.58, 0.55), which set off the neighbouring marks
+      kAs >= 0 ? ( gfx_setfont(5); gfx_set(0.02, 0.02, 0.02, 1); xat(kx0 - 5, ky0 + kh*0.62 - 12); gfx_printf("%d", kAs + 1); );
       uiClick && inBox(kx0 - 11, ky0, 22, kh*0.62) ? ( pushNote(kn); );
     ) : ( kx0 += kw; );
     ki += 1;
@@ -8841,7 +9014,7 @@ tabSel == 6 ? (
   mdS = floor(PF(PF_MODE, selPad) + 0.5);
   gfx_printf("PAD %02d  ", selPad + 1);
   M_SLI[(selPad*2)*10+SF] == 1 ? ( nameFill(selPad*2); tth_txt(); gfx_drawstr(#nmstr); )
-                              : ( tth_txt(); gfx_drawstr(defaultPadName(selPad)); );
+                              : ( tth_txt(); gfx_drawstr(padNameGet(selPad)); );
   gfx_printf("  |  KIT NOTE ");
   noteStr(floor(PF(PF_NOTE, selPad) + 0.5)); tth_txt(); gfx_drawstr(#vstr);
   gfx_printf("  |  %s  |  ARP OCT %d", mdS == 0 ? "KIT MODE (CH 1)" : "MULTITRACK",
@@ -9302,10 +9475,10 @@ function vInput(kind, x, y, w) local(md, kl, r) (
     tt_hov(x, y, w, 18, "Root note of the multitrack keytrack: the note that plays the sample at its original pitch.");
   ) : kind == 9 ? (
     kl = padOut(selPad);
-    kl > 0 ? sprintf(#vt_v, "OUT %d", kl) : strcpy(#vt_v, "MAIN");
+    kl > 0 ? sprintf(#vt_v, "%d/%d", 2*kl + 1, 2*kl + 2) : strcpy(#vt_v, "MAIN");
     r = vstep(x, y, w, 18, kl > 0 ? 0 : 2);
     r != 0 ? pushOut(kl + r);
-    tt_hov(x, y, w, 18, "Output of this pad: MAIN (outputs 1/2 with master EQ and inserts) or its own stereo pair OUT 1-16 (outputs 3/4 to 33/34, no master FX).");
+    tt_hov(x, y, w, 18, "Output of this pad: MAIN (outputs 1/2 with master EQ and inserts) or its own stereo output pair, named by the channels it uses: 3/4 for the first pair up to 33/34 (no master FX).");
   ) : (
     sprintf(#vt_v, "%d st", floor(PF(PBR, selPad) + 0.5));
     r = vstep(x, y, w, 18, 0);
@@ -9709,8 +9882,9 @@ function vbPad(i, x, y, w, hh) local(sel, ld, vAct, hov, md, gvk, xx) (
 // Schalter-Zeile des gewaehlten Pads (Titel, A|B, A->B, PHASE, REV, SCR, WAVE EDITOR) bei y (Hoehe 18)
 function vbTitleRow(y) local(r) (
   gfx_setfont(6); colAcid(1); sprintf(#vt_s, "%02d", selPad + 1); vtl(24, y + 9, #vt_s);
-  gfx_setfont(6); vcInk(1); vtl(50, y + 9, defaultPadName(selPad));
-  tt_hov(22, y, 88, 18, "Number and name of the selected pad; click a pad to select another one.");   // Review 14.10.2026 (F6)
+  gfx_setfont(6); vcInk(1); strcpy(#vt_s, padNameGet(selPad)); vtfit(58); vtl(50, y + 9, #vt_s);
+  padNameClick(22, y, 88, 18);
+  tt_hov(22, y, 88, 18, "Number and name of the selected pad; click a pad to select another one. Double-click or right-click the name to rename the pad.");   // Review 14.10.2026 (F6)
   gfx_setfont(3);
   r = vseg(112, y, 26, 18, 2, slotSel, "A", "B", "", "", slotSel);
   r >= 0 ? ( slotSel = r; );
@@ -10477,10 +10651,10 @@ gfx_setfont(3);
 colAcid(1); xstr(834, 344, "INPUT");
 gfx_setfont(3); colInk(0.8); xstr(890, 344, "OUT");
 outS = padOut(selPad);
-outS > 0 ? sprintf(#vt_v, "%d", outS) : strcpy(#vt_v, "MAIN");
+outS > 0 ? sprintf(#vt_v, "%d/%d", 2*outS + 1, 2*outS + 2) : strcpy(#vt_v, "MAIN");
 cIn = vstep(916, 341, 74, 15, outS > 0 ? 0 : 2);
 cIn != 0 ? pushOut(outS + cIn);
-tt_hov(916, 341, 74, 15, "Output of this pad: MAIN (outputs 1/2 with master EQ and inserts) or its own stereo pair 1-16 (outputs 3/4 to 33/34, no master FX).");
+tt_hov(916, 341, 74, 15, "Output of this pad: MAIN (outputs 1/2 with master EQ and inserts) or its own stereo output pair, named by the channels it uses: 3/4 for the first pair up to 33/34 (no master FX).");
 mdS = floor(PF(PF_MODE, selPad) + 0.5);
 gfx_setfont(2);
 ptog(834, 358, 78, 18, mdS == 0, "KIT") ? ( pushMode(0); );
@@ -10692,8 +10866,9 @@ function vNavRow(x, y, nw, hh, rx) local(s, ld, slf, yc) (
 // Titelzeile des gewaehlten Pads: Nummer + Name, A|B, A->B, PHASE, REV, SCR, WAVE EDITOR (rechts an x1). Mit nav = 1 steht die Zeile < Name > hinter A|B.
 function vTitleRow(x0, x1, y, nav) local(r, bx, nm) (
   gfx_setfont(6); colAcid(1); sprintf(#vt_s, "%02d", selPad + 1); vtl(x0, y + 9, #vt_s);
-  vcInk(1); strcpy(#vt_s, defaultPadName(selPad)); vtfit(58); vtl(x0 + 26, y + 9, #vt_s);
-  tt_hov(x0 - 2, y, 88, 18, "Number and name of the selected pad; click a pad to select another one.");   // Review 14.10.2026 (F6)
+  vcInk(1); strcpy(#vt_s, padNameGet(selPad)); vtfit(58); vtl(x0 + 26, y + 9, #vt_s);
+  padNameClick(x0 - 2, y, 88, 18);
+  tt_hov(x0 - 2, y, 88, 18, "Number and name of the selected pad; click a pad to select another one. Double-click or right-click the name to rename the pad.");   // Review 14.10.2026 (F6)
   gfx_setfont(3);
   bx = x0 + 88;
   r = vseg(bx, y, 26, 18, 2, slotSel, "A", "B", "", "", slotSel);
@@ -11961,7 +12136,7 @@ smplPos += 1;
    ============================================================ */
 @gfx 1275 930
 
-tth_pre(); tt_pb_pre(); wvPre(); tth_sync(slider64);   // Theme-Modul: Mausmaskierung bei offener Options-Box; 1.30 Preset-Leiste: Maus maskieren (nach tth_pre, vor uikit_begin)
+tth_pre(); dcRnPre(); tt_pb_pre(); wvPre(); tth_sync(slider64);   // Theme module: mouse masking while the options box is open; 1.30 preset bar: mask the mouse (after tth_pre, before uikit_begin)
 
 // 25.10.2026 (Harmonisierung kick-R017): Herzschlag fuer den @block-Watchdog und eine
 // Lade-Scheibe je Frame - der UI-Thread traegt die Datei-I/O, solange das Fenster offen ist.
@@ -12052,6 +12227,7 @@ tt_testok() ? (
   wvOpen ? ( wvPrep(); gmem[5333] = floor(wvCorr()*1000); );
 );
 wvPost();   // v1.6.0: WAVE-Editor als Overlay ueber dem Hauptpanel (rohe Maus), unter Preset-Leiste und OPTIONS
+dcRnPost();   // 1.1.1: rename pad (overlay above the editor, below preset bar and OPTIONS)
 pb_act = tt_pb_post(OX + phxPbX*SC, OY + phxPbY*SC, SC);
 pb_act == 2 ? ( tt_pb_fetch(tt_pb_arg) > 0 ? ( pbApply(); tt_undo(); ); )
 : pb_act == 3 ? ( pbCapture(); tt_pb_commit(tt_pb_arg, PB_WPS); )
