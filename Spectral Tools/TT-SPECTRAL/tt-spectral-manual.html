@@ -1,0 +1,1323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TT-SPECTRAL Manual – Dynamic Resonance Suppressor for REAPER</title>
+<meta name="description" content="Reference manual for TT-SPECTRAL, a free dynamic spectral resonance suppressor JSFX for REAPER: narrowband resonance detection (bin level vs. robust local baseline over 2048 detector bins on an 8192-point zero-padded STFT), zero-phase removal, per-bin attack/release ballistics, frequency mask, focus bell, stereo link, mid/side modes, delta audition and a live resonance display.">
+<meta name="tt-doc-name" content="TT-SPECTRAL">
+<meta name="tt-doc-version" content="1.0.0">
+<meta name="tt-doc-date" content="2026-12-13">
+<link rel="canonical" href="https://timtechlor.de/docs/tt-spectral-manual.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="author" content="Tim Techlor">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" sizes="32x32" href="https://timtechlor.de/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="https://timtechlor.de/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="https://timtechlor.de/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tim Techlor">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="TT-SPECTRAL Manual – Dynamic Resonance Suppressor for REAPER">
+<meta property="og:description" content="Reference manual for TT-SPECTRAL, a free dynamic spectral resonance suppressor JSFX for REAPER: narrowband resonance detection (bin level vs. robust local baseline over 2048 detector bins on an 8192-point zero-padded STFT), zero-phase removal, per-bin attack/release ballistics, frequency mask, focus bell, stereo link, mid/side modes, delta audition and a live resonance display.">
+<meta property="og:url" content="https://timtechlor.de/docs/tt-spectral-manual.html">
+<meta property="og:image" content="https://timtechlor.de/docs/img/og-tt-spectral.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TT-SPECTRAL — User Manual">
+<meta property="article:modified_time" content="2026-12-13">
+<meta property="article:author" content="Tim Techlor">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TT-SPECTRAL Manual – Dynamic Resonance Suppressor for REAPER">
+<meta name="twitter:description" content="Reference manual for TT-SPECTRAL, a free dynamic spectral resonance suppressor JSFX for REAPER: narrowband resonance detection (bin level vs. robust local baseline over 2048 detector bins on an 8192-point zero-padded STFT), zero-phase removal, per-bin attack/release ballistics, frequency mask, focus bell, stereo link, mid/side modes, delta audition and a live resonance display.">
+<meta name="twitter:image" content="https://timtechlor.de/docs/img/og-tt-spectral.png">
+<meta name="twitter:image:alt" content="TT-SPECTRAL — User Manual">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "@id": "https://timtechlor.de/docs/tt-spectral-manual.html#article",
+   "headline": "TT-SPECTRAL — User Manual",
+   "name": "TT-SPECTRAL Manual – Dynamic Resonance Suppressor for REAPER",
+   "description": "Reference manual for TT-SPECTRAL, a free dynamic spectral resonance suppressor JSFX for REAPER: narrowband resonance detection (bin level vs. robust local baseline over 2048 detector bins on an 8192-point zero-padded STFT), zero-phase removal, per-bin attack/release ballistics, frequency mask, focus bell, stereo link, mid/side modes, delta audition and a live resonance display.",
+   "url": "https://timtechlor.de/docs/tt-spectral-manual.html",
+   "mainEntityOfPage": "https://timtechlor.de/docs/tt-spectral-manual.html",
+   "datePublished": "2026-12-13",
+   "dateModified": "2026-12-13",
+   "inLanguage": "en",
+   "image": "https://timtechlor.de/docs/img/og-tt-spectral.png",
+   "author": { "@id": "https://timtechlor.de/#artist" },
+   "publisher": { "@id": "https://timtechlor.de/#artist" },
+   "keywords": "REAPER resonance suppressor, dynamic spectral EQ, spectral resonance remover, harsh frequency tamer, JSFX, mid side resonance processing, zero phase notch",
+   "isPartOf": { "@id": "https://timtechlor.de/docs/#collection" },
+   "about": { "@id": "https://timtechlor.de/docs/tt-spectral-manual.html#software" },
+   "version": "1.0.0"
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://timtechlor.de/docs/tt-spectral-manual.html#software",
+   "name": "TT-SPECTRAL",
+   "applicationCategory": "MultimediaApplication",
+   "operatingSystem": "Windows, macOS, Linux (REAPER 6 or newer)",
+   "softwareVersion": "1.0.0",
+   "description": "JSFX plug-in for REAPER that finds narrow spectral resonances (bin level vs. robust local baseline over 2048 detector bins on an 8192-point zero-padded STFT) and pulls them down dynamically, bin by bin — frequency mask, focus bell, stereo link, mid/side modes, delta audition and per-bin ballistics.",
+   "author": { "@id": "https://timtechlor.de/#artist" },
+   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Tim Techlor", "item": "https://timtechlor.de/" },
+    { "@type": "ListItem", "position": 2, "name": "Docs", "item": "https://timtechlor.de/docs/" },
+    { "@type": "ListItem", "position": 3, "name": "TT-SPECTRAL", "item": "https://timtechlor.de/docs/tt-spectral-manual.html" }
+   ]
+  },
+  {
+   "@type": "MusicGroup",
+   "@id": "https://timtechlor.de/#artist",
+   "name": "Tim Techlor",
+   "url": "https://timtechlor.de/"
+  }
+ ]
+}
+</script>
+<style>
+@font-face { font-family: "Zilap Orion"; src: url("../fonts/ZilapOrionPersonalUseFuturistic-DzA3.woff2") format("woff2"), url("../fonts/ZilapOrionPersonalUseFuturistic-DzA3.woff") format("woff"); font-display: swap; }
+@font-face { font-family: "TT Pixel"; src: url("data:font/woff2;base64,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") format("woff2"); font-display: swap; }
+@font-face { font-family: "TT Pixel Mono"; src: url("data:font/woff2;base64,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") format("woff2"); font-display: swap; }
+:root {
+  --ac: #39FF14; --p0: #071206; --p1: #0c2a08; --p2: #145010; --p3: #1f7a17; --p4: #2bb51f; --p6: #c8ffb8;
+  --black: #000; --white: #fff; --acid: #39FF14; --acid-dim: rgba(57,255,20,.55); --acid-faint: rgba(57,255,20,.12);
+  --grey: #9aa396; --panel: #080c07; --panel2: #0f180c; --line: #1c261a; --line-bright: #2c3a27;
+  --text: #e9ece7; --head: #fff;
+  --sans: "Liberation Sans", Arimo, Arial, Helvetica, sans-serif;
+  --mono: "Liberation Mono", Cousine, Consolas, "Courier New", monospace;
+  --px: "TT Pixel", var(--mono); --pxm: "TT Pixel Mono", var(--mono);
+  --cut6: polygon(0 12px,6px 12px,6px 6px,12px 6px,12px 0,calc(100% - 12px) 0,calc(100% - 12px) 6px,calc(100% - 6px) 6px,calc(100% - 6px) 12px,100% 12px,100% calc(100% - 12px),calc(100% - 6px) calc(100% - 12px),calc(100% - 6px) calc(100% - 6px),calc(100% - 12px) calc(100% - 6px),calc(100% - 12px) 100%,12px 100%,12px calc(100% - 6px),6px calc(100% - 6px),6px calc(100% - 12px),0 calc(100% - 12px));
+  --cut3: polygon(0 3px,3px 3px,3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px));
+  color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--black); color: var(--text); font: 17px/1.65 var(--sans); overflow-x: clip; }
+img { max-width: 100%; height: auto; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+a { color: var(--acid); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--p3); }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--ac); outline-offset: 3px; }
+nav.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; font: 20px/1 var(--px); color: var(--grey); }
+nav.crumbs a { color: inherit; text-decoration: none; padding: 6px 0; }
+nav.crumbs a:hover { color: var(--head); }
+nav.crumbs .sep { color: var(--p4); margin: 0 12px; }
+nav.crumbs [aria-current] { color: var(--head); }
+nav.crumbs .px-wm { line-height: 0; }
+nav.crumbs svg { display: block; max-width: none; }
+.stage { position: relative; container-type: inline-size; }
+.stage canvas { display: block; max-width: 100%; }
+.wordmark { white-space: nowrap; color: var(--acid); font: 400 64px/1.1 "Zilap Orion", var(--sans); font-size: min(96px, calc(100cqi / var(--wm-n, 12) / .98)); text-transform: uppercase; }
+.wordmark .wm-alt { font-family: var(--sans); font-weight: 700; }
+.stage.on .wordmark { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+h1 { margin: 0; font: 400 30px/1.15 var(--pxm); color: var(--head); }
+.meta { margin-top: 12px; font: 20px/1.2 var(--pxm); color: var(--acid); }
+p.lead { margin: 16px 0 0; max-width: 66ch; font-size: 18px; line-height: 1.6; color: var(--text); }
+.hero-shot { position: relative; display: block; margin: 0; padding: 0; border: 0; line-height: 0; background: #000; cursor: zoom-in; }
+.hero-shot img { display: block; width: auto; max-width: min(100%, 380px); max-height: 240px; }
+.hero-shot .zoom { font: 20px/1 var(--px); }
+canvas.px-mz { position: absolute; pointer-events: none; image-rendering: pixelated; }
+.lay { display: none; gap: 0; }
+.js .lay { display: inline-flex; }
+.lay button { margin: 0; padding: 9px 12px 7px; border: 0; border-radius: 0; font: 20px/1 var(--px); -webkit-text-stroke: .6px currentColor; background: var(--lay-bg, #060906); color: var(--lay-fg, #9aa396); cursor: pointer; }
+.lay button:hover { color: var(--lay-hov, #fff); }
+.lay button[aria-pressed=true] { background: var(--lay-on, #39FF14); color: var(--lay-onfg, #000); }
+nav.crumbs .lay { margin-left: auto; }
+main { min-width: 0; }
+main p, main li, main dd { color: var(--text); }
+.chb > p, .chb > ul, .chb > ol { max-width: 72ch; }
+.chb > :first-child { margin-top: 0; }
+.chb > :last-child { margin-bottom: 0; }
+p { margin: 0 0 16px; }
+strong, b { color: var(--head); }
+em { font-style: italic; }
+h2 { margin: 0; font-weight: 400; }
+h3 { margin: 36px 0 12px; font: 400 20px/1.3 var(--pxm); text-wrap: balance; }
+ul, ol { margin: 0 0 18px; }
+main ul { list-style: none; padding-left: 26px; }
+main ul > li { position: relative; margin: 8px 0; }
+main ul > li::before { content: ""; position: absolute; left: -22px; top: .62em; width: 8px; height: 8px; background: var(--ac); box-shadow: 4px 4px 0 var(--p3); }
+main ol { list-style: none; counter-reset: st; padding-left: 58px; }
+main ol > li { position: relative; counter-increment: st; margin: 14px 0; min-height: 34px; }
+main ol > li::before { content: counter(st); position: absolute; left: -58px; top: -2px; min-width: 38px; height: 34px; display: grid; place-items: center; font: 20px/1 var(--px); padding-top: 2px; clip-path: var(--cut3); }
+.ctl { font: 700 .86em/1.3 var(--mono); padding: 2px 6px; white-space: nowrap; clip-path: var(--cut3); }
+h3 .ctl, th .ctl { font: inherit; background: none; padding: 0; clip-path: none; color: inherit; }
+code, .path { font: .9em var(--mono); padding: 2px 6px; overflow-wrap: anywhere; }
+kbd { display: inline-block; font: 700 14px/1 var(--mono); padding: 6px 9px 7px; margin: 0 1px; vertical-align: 1px; white-space: nowrap; }
+pre { margin: 20px 0; overflow-x: auto; font: 15px/1.6 var(--mono); }
+pre code { display: block; padding: 0; background: none; font: inherit; white-space: pre-wrap; }
+.tbl { margin: 20px 0 24px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 11px 16px; }
+th { font: 20px/1.2 var(--pxm); font-weight: 400; }
+td:first-child { font-weight: 700; color: var(--head); }
+figure, figure.shot { position: relative; margin: 26px 0 30px; }
+figure img { display: block; cursor: zoom-in; }
+figcaption { margin-top: 14px; font-size: 15px; line-height: 1.5; color: var(--grey); }
+.muted, p.muted, li.muted { color: var(--grey); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 20px 0; }
+.card h3:first-child { margin-top: 0; }
+.card > :last-child { margin-bottom: 0; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 0; margin: 16px 0 24px; }
+.kv dt { font: 700 15px/1.5 var(--mono); padding: 12px 24px 10px 0; }
+.kv dd { margin: 0; padding: 9px 0; }
+.pads { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0; }
+.pad { padding: 12px; font-size: 14px; line-height: 1.4; }
+.pad b, .pad b.ctl { display: block; padding: 0; margin-bottom: 4px; font: 20px/1.15 var(--px); white-space: normal; background: none; clip-path: none; -webkit-text-stroke: .6px currentColor; }
+.ttp .ttp-n { color: #9aa396; }
+.ttp .ctl { font: inherit; font-weight: 700; padding: 0; background: none; clip-path: none; color: inherit; }
+main .kr-tab th, main .kr-tab td { padding: 9px 10px; font-size: 14px; }
+main .kr-tab th.n { font: 700 13px/1.3 var(--mono); }
+.pad span, .pad i { display: block; font-style: normal; }
+nav.crumbs, h1, .meta, h3, th, h2 .num, h2 .t, .label, .num, .zoom, .tag, .pad b, .pb-n, .pb-c, .totop, main ol > li::before, .box::before, .box::after { -webkit-text-stroke: .6px currentColor; }
+h1, h2 .t, h2 .num { -webkit-text-stroke-width: .8px; }
+.ctl, .box .ctl { -webkit-text-stroke: 0; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; }
+nav.toc a { display: flex; text-decoration: none; }
+nav.toc .num { flex: none; font: 20px/1 var(--px); }
+.meter { display: flex; gap: 2px; }
+.meter i { flex: 1; height: 8px; background: var(--line); }
+.meter i.on { background: var(--ac); }
+.pbar { position: fixed; z-index: 20; left: 0; right: 0; top: 0; display: none; align-items: center; gap: 18px; padding: 8px 16px; background: #000; transform: translateY(-110%); transition: transform .2s steps(4); }
+.scrolled .pbar { transform: none; }
+.pbar .meter { flex: 1 1 120px; max-width: 320px; margin-left: auto; }
+.pbar .lay { flex: none; }
+.pbar .lay button { padding: 7px 10px 5px; background: #1b261a; color: #c2cabd; }
+.pbar .lay button[aria-pressed=true] { background: var(--ac); color: #000; }
+.pb-t { display: flex; gap: 12px; align-items: center; text-decoration: none; overflow: hidden; color: #fff; }
+.pb-n { font: 20px/1 var(--px); background: var(--ac); color: #000; padding: 6px 7px 4px; clip-path: var(--cut3); }
+.pb-c { font: 20px/1 var(--pxm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px 0; }
+.px-wave { display: block; width: 100%; height: 96px; }
+footer { padding: 30px 0 44px; font-size: 15px; line-height: 1.6; color: var(--grey); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: center; justify-content: space-between; }
+footer b { color: var(--head); }
+.totop { font: 20px/1 var(--px); text-decoration: none; padding: 13px 16px 11px; clip-path: var(--cut3); background: var(--ac); color: #000; }
+.totop:hover { background: var(--p6); }
+dialog.shot-modal { padding: 0; border: 6px solid var(--ac); background: #000; max-width: 96vw; max-height: 92vh; overflow: auto; }
+dialog.shot-modal::backdrop { background: rgba(0,0,0,.88) url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAGBAMAAAAS4vJ7AAAAMFBMVEUAAAAUUBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABvkd1tAAAAEHRSTlMA/wAAAAAAAAAAAAAAAAAAAnrWUQAAABlJREFUeNpjEBRgYGJgYGBiYGBgZGAUgLEBBAUAPLnR0hoAAAAASUVORK5CYII="); }
+dialog.shot-modal img { display: block; max-width: calc(96vw - 12px); max-height: calc(92vh - 12px); cursor: zoom-out; }
+dialog.shot-modal .close { position: absolute; top: 0; right: 0; width: 44px; height: 44px; padding: 0; border: 0; font: 30px/44px var(--px); color: #000; background: var(--ac); cursor: pointer; }
+@media (max-width: 900px) {
+  html { scroll-padding-top: 64px; }
+  body { font-size: 16px; }
+  .wrap { padding: 0 18px; }
+  .pbar { display: flex; }
+  .cols { grid-template-columns: 1fr; }
+  .ctl { white-space: normal; }
+  table { font-size: 15px; min-width: 560px; }
+  .tbl table:not(:has(td:nth-child(3), td[colspan])) { min-width: 0; }
+}
+@media (max-width: 560px) {
+  h1 { font-size: 20px; }
+  .meta { font-size: 20px; }
+  .pads { grid-template-columns: repeat(2, 1fr); }
+  .kv { grid-template-columns: 1fr; }
+  .kv dt { padding-bottom: 0; }
+  .kv dd { padding-top: 2px; }
+  .pbar .meter { display: none; }
+  .pbar .lay { margin-left: auto; }
+  nav.crumbs .lay { margin: 10px 0 0; width: 100%; }
+  nav.crumbs .lay button { flex: 1; padding: 13px 12px 11px; }
+  main ol { padding-left: 50px; }
+  main ol > li::before { left: -50px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .pbar { transition: none; } }
+</style>
+<style id="css-b" media="screen and (min-width: 901px)">
+:root { --w: #0a0e09; --bar: #1b261a; --edge: #35452f; }
+body { background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAGBAMAAAAS4vJ7AAAAMFBMVEULEQoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADVcgyCAAAAEHRSTlP/AAAAAAAAAAAAAAAAAAAAE1gGDAAAABVJREFUeNpjYGBgZGJgYEDGjIIMDAAA1AAcK2zNkgAAAABJRU5ErkJggg==") 0 0 / 6px 6px, #030503; }
+header.top { padding: 24px 0 0; }
+header.top .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 452px; gap: 0; }
+header.top .brand { display: contents; }
+nav.crumbs { grid-column: 1 / -1; background: var(--bar); padding: 12px 18px 10px; border: 4px solid var(--edge); border-bottom: 0; }
+.stage { grid-column: 1 / -1; background: #060906; border: 4px solid var(--edge); padding: 10px 0; overflow: hidden; display: flex; justify-content: center; }
+.stage:not(.on) { padding: 30px; }
+.intro { grid-column: 1; padding: 34px 24px 36px 36px; background: var(--w); border: 4px solid var(--edge); border-top: 0; border-right: 0; }
+.shotbox { grid-column: 2; padding: 34px 34px 30px; background: var(--w); border: 4px solid var(--edge); border-top: 0; border-left: 0; display: grid; align-content: center; justify-items: end; }
+.hero-shot { border: 4px solid var(--edge); background: var(--bar); }
+.hero-shot .zoom { display: block; padding: 11px 12px 9px; color: var(--ac); background: var(--bar); border-bottom: 4px solid var(--edge); text-align: left; }
+.hero-shot { display: flex; flex-direction: column-reverse; }
+.hero-shot:hover, .hero-shot:focus-visible { border-color: var(--ac); }
+.px-edge { display: none; }
+.layout { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 28px; padding-top: 28px; padding-bottom: 60px; }
+nav.toc { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow: auto; scrollbar-width: thin; scrollbar-color: var(--edge) var(--w); background: var(--w); border: 4px solid var(--edge); }
+nav.toc .label { position: sticky; top: 0; font: 20px/1 var(--px); color: var(--ac); padding: 13px 14px 11px; background: repeating-linear-gradient(0deg, transparent 0 3px, var(--edge) 3px 6px) 170px 50% / 100% 15px no-repeat, var(--bar); border-bottom: 4px solid var(--edge); }
+nav.toc a { align-items: stretch; color: var(--text); font-size: 15px; line-height: 1.35; }
+nav.toc .num { display: grid; place-items: center; width: 52px; color: var(--p4); background: #060906; padding-top: 2px; border-right: 2px solid var(--line); }
+nav.toc a > span:last-child { padding: 9px 12px; flex: 1; }
+nav.toc li:nth-child(4n+1) a { background: #10190e; }
+nav.toc a:hover { background: var(--p1) !important; color: #fff; }
+nav.toc a[aria-current] { background: var(--ac) !important; color: #000; font-weight: 700; }
+nav.toc a[aria-current] .num { background: #000; color: var(--ac); }
+nav.toc .meter { padding: 12px; border-top: 4px solid var(--edge); background: var(--bar); }
+nav.toc .lay { display: none; }
+.js nav.toc .lay { display: flex; position: sticky; bottom: 0; border-top: 4px solid var(--edge); }
+nav.toc .lay button { flex: 1; padding: 12px 8px 10px; }
+.ch { background: var(--w); border: 4px solid var(--edge); }
+.ch + .ch { margin-top: 28px; }
+.chb { padding: 30px 36px 34px; }
+h2 { display: flex; align-items: center; background: var(--bar); border-bottom: 4px solid var(--edge); }
+h2 .num { flex: none; align-self: stretch; display: grid; place-items: center; min-width: 64px; padding-top: 3px; background: var(--ac); color: #000; font: 30px/1 var(--px); }
+h2 .t { flex: 0 1 auto; padding: 17px 20px 13px; font: 30px/1.1 var(--pxm); color: #fff; }
+h2::after { content: ""; flex: 1 1 30px; min-width: 30px; height: 21px; margin-right: 16px; background: repeating-linear-gradient(0deg, transparent 0 3px, var(--edge) 3px 6px); }
+h3 { color: var(--ac); padding-bottom: 8px; border-bottom: 2px dashed var(--edge); }
+main ol > li::before { background: #060906; color: var(--ac); border: 2px solid var(--p3); clip-path: none; }
+.ctl { background: #14240f; color: var(--ac); }
+code, .path { background: #060906; color: #8dff75; }
+kbd { background: var(--bar); color: #fff; border: 2px solid; border-color: #6c7d64 #20291d #20291d #6c7d64; }
+pre { padding: 20px 22px; background: repeating-linear-gradient(0deg, rgba(57,255,20,.05) 0 1px, transparent 1px 3px), #050805; border: 4px solid var(--edge); color: var(--ac); }
+pre code { color: inherit; }
+.tbl { border: 4px solid var(--edge); }
+th { background: var(--bar); color: var(--ac); border-bottom: 4px solid var(--edge); }
+th + th, td + td { border-left: 2px solid var(--line); }
+td { background: #060906; }
+tr:nth-child(2n) td { background: #0f180d; }
+tr:hover td { background: #17300f; }
+figure img { border: 4px solid var(--edge); }
+figcaption b, figcaption strong { color: #fff; }
+figcaption .tag { font: 20px/1 var(--pxm); color: var(--ac); margin-right: 10px; }
+.box { position: relative; margin: 24px 0; padding: 68px 24px 22px; background: #0d160b; border: 4px solid var(--p3); }
+.box[data-k]::before { content: attr(data-k); position: absolute; left: 0; right: 0; top: 0; padding: 14px 18px 10px 62px; font: 20px/1.1 var(--pxm); color: #fff; background: var(--p2); border-bottom: 4px solid var(--p3); }
+.box::after { content: "i"; position: absolute; left: 14px; top: 8px; width: 32px; height: 32px; display: grid; place-items: center; font: 20px/1 var(--px); padding-top: 2px; background: var(--ac); color: #000; }
+.box:not([data-k]) { padding-top: 22px; padding-left: 64px; }
+.box.warn { border-color: #fff; background: #111; }
+.box.warn[data-k]::before { background: #fff; color: #000; border-color: #fff; }
+.box.warn::after { content: "!"; background: #000; color: #fff; }
+.card { padding: 22px 24px; background: #0f180d; border: 4px solid; border-color: #4b5f43 #1b261a #1b261a #4b5f43; }
+.kv { border: 4px solid var(--edge); background: #060906; }
+.kv dt { color: var(--ac); padding-left: 16px; border-right: 2px solid var(--line); }
+.kv dd { padding-left: 16px; padding-right: 16px; }
+.kv dt:nth-of-type(2n), .kv dd:nth-of-type(2n) { background: #0f180d; }
+.pad { background: var(--bar); border: 4px solid; border-color: #4b5f43 #101a0e #101a0e #4b5f43; color: var(--text); }
+.pad b, .pad b.ctl { color: var(--ac); }
+.pad:hover { background: var(--p2); }
+.px-wave { border-top: 4px solid var(--edge); background: #050805; }
+footer { background: var(--bar); border-top: 4px solid var(--edge); padding: 22px 0 26px; color: #c2cabd; }
+@media (max-width: 1020px) {
+  header.top .wrap { grid-template-columns: minmax(0, 1fr); }
+  .intro { border-right: 4px solid var(--edge); border-bottom: 0; padding: 26px 24px; }
+  .shotbox { grid-column: 1; border-left: 4px solid var(--edge); padding: 0 24px 26px; justify-items: start; }
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  nav.toc { position: static; max-height: none; }
+  .chb { padding: 24px 18px 26px; }
+  h2 .t { font-size: 20px; padding: 15px 14px 11px; }
+  h2 .num { min-width: 50px; font-size: 20px; }
+  h2::after { display: none; }
+}
+</style>
+<style id="css-c" media="print, not all and (min-width: 901px)">
+:root { --lay-bg: transparent; --lay-fg: #000; --lay-hov: #000; --lay-on: #000; --lay-onfg: #39FF14; --black: #fff; --white: #0a0c09; --acid: #0b6b00; --grey: #565e52; --panel: #f2f5f0; --panel2: #e8eee5; --line: #d5dcd1; --line-bright: #aab4a4; --text: #14170f; --head: #000; color-scheme: light; }
+body { background: #fff; }
+a { color: #000; text-decoration-color: var(--ac); text-decoration-thickness: 4px; }
+a:hover { background: var(--ac); }
+:focus-visible { outline: 3px solid #000; }
+header.top { background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAAqBAMAAACOzy/RAAAAMFBMVEUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABaPxwLAAAAEHRSTlMA/wAAAAAAAAAAAAAAAAAAAnrWUQAAASFJREFUeNrtmtEOgyAMRbtlP9D//8j7C3swMyKIOFbU5ZwHo0Kx9KakEh5u8M88CQECAwIDAgMCw+95rZ5lZmb+uZnup/e+uC7xhaE1NxX7zJ9Y+WOpV6sOuWOetlpq2OKPZVbFAW3juzmqTsFKgc1fehYW357O1EQGs0QDAgMCAwJDaBWtjdp1JCrVq/Vu86OCHfMj8VH697E7YE+UyGCWaEBgQGBAYDirilZf2aY2W2uuijvPmRwteovm+mou9QkeHVPdvyRkMEs0IDAgMCAwDDjRcSl0QzfaN4o1JCZkMEs0IDAgMCAw3K6Klp1WPxc3tBU8KQXHSmQwIDACAwIDAsNNqmgF7wzHbTgPOC9dGV/X2FEng1miAYEBgQGBIYA3FfFPdL35ODwAAAAASUVORK5CYII=") repeat-x 0 0, var(--ac); color: #000; }
+header.top .wrap { padding-top: 58px; padding-bottom: 12px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 396px); gap: 0 48px; }
+header.top .brand { display: contents; }
+nav.crumbs { grid-column: 1 / -1; color: #000; }
+nav.crumbs .sep, nav.crumbs [aria-current], nav.crumbs a:hover { color: #000; }
+nav.crumbs a:hover { background: none; text-decoration: underline; }
+nav.crumbs svg rect { fill: #000; }
+.stage { grid-column: 1 / -1; margin-top: 26px; }
+.wordmark { color: #000; }
+.intro { margin-top: 4px; }
+h1 { color: #000; }
+.meta { color: #000; }
+p.lead { color: #000; }
+.shotbox { margin-top: 4px; justify-self: end; }
+.hero-shot { padding: 8px; background: #000; clip-path: var(--cut6); }
+.hero-shot .zoom { display: block; padding: 12px 8px 5px; color: var(--ac); text-align: left; }
+.hero-shot:hover .zoom, .hero-shot:focus-visible .zoom { color: #fff; }
+.px-edge { height: 54px; background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAA2BAMAAAD62+0xAAAAMFBMVEUAAAA5/xQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQBJ/hAAAAEHRSTlMA/wAAAAAAAAAAAAAAAAAAAnrWUQAAAR5JREFUeNrt2lsOgjAURVE1ToD5D/JMwQ9jghaR8ixm7S+BQh87bU5uvHYX/DM3S0AwCAbBIBgEg2AQTDAIBsE4nmtV62fhOq/fKW72W2b0I89X+pXwfG9WXo538XPMU4Y6OK+R+5f36fQnmOJpin4HJ1iuTPflcvBrsYMd0SAYBINgbMK99oUs7jKTA/BavWfu0yyY4LzuurljiB3siAbBIBgEo+EUvTyarhWqc9yqpSZIZ8uuYwc7okEwCAbBOFWK3jrQfqTr8QJvg8E7sxpkck3bDgbBBINgEIyzp+hGcmlrJevamvy6g48d7IgGwSAYBKONFL1WIs0ZAvCe/4i2g0EwCCYYBEMtujZOt5mWz1j6toMd0SAYBINg7MIDXFxEE1e7NQgAAAAASUVORK5CYII=") repeat-x 0 0; }
+.wrap { max-width: 1128px; }
+.layout { padding-top: 26px; padding-bottom: 70px; }
+nav.toc .label { display: inline-block; font: 30px/1 var(--px); color: #000; margin-bottom: 16px; }
+nav.toc ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+nav.toc a { height: 100%; align-items: stretch; color: #000; background: var(--panel2); font-size: 16px; line-height: 1.3; clip-path: var(--cut3); }
+nav.toc .num { display: grid; place-items: center; width: 54px; padding-top: 2px; background: #000; color: var(--ac); }
+nav.toc a > span:last-child { align-self: center; padding: 13px 14px; }
+nav.toc a:hover { background: var(--ac); }
+nav.toc .meter, .js nav.toc .lay { display: none; }
+nav.crumbs .lay { border: 3px solid #000; }
+nav.crumbs .lay button:not([aria-pressed=true]):hover { background: rgba(0,0,0,.16); }
+td b[style*="color"] { display: inline-block; padding: 2px 7px; background: #000; }
+.ttp { --acid: #39FF14; --line-bright: #2c3a27; --head: #fff; --text: #e9ece7; color-scheme: dark; }
+.kr-calc { --acid-dim: #0b6b00; }
+.kr-calc svg text { fill: #b9c2b4 !important; }
+.pbar { display: flex; padding: 8px 24px; }
+html { scroll-padding-top: 76px; }
+main { margin-top: 72px; }
+.ch + .ch { margin-top: 84px; }
+h2 { display: flex; align-items: stretch; margin-bottom: 30px; background: #000; clip-path: var(--cut6); }
+h2 .num { flex: none; display: grid; place-items: center; min-width: 92px; padding: 18px 14px 13px; background: var(--ac); color: #000; font: 40px/1 var(--px); }
+h2 .t { align-self: center; padding: 19px 24px 14px; font: 30px/1.15 var(--px); color: #fff; text-wrap: balance; }
+.chb { padding-left: 92px; }
+.chb > .tbl, .chb > figure, .chb > pre { margin-left: -92px; }
+h3 { color: #000; }
+h3::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 12px; background: var(--ac); box-shadow: 4px 4px 0 #000; }
+main ul > li::before { background: #000; box-shadow: 4px 4px 0 var(--ac); }
+main ol > li::before { background: #000; color: var(--ac); }
+.ctl { background: #000; color: #fff; }
+code, .path { background: #dcf9d5; color: #000; }
+kbd { background: #fff; color: #000; border: 2px solid #000; box-shadow: 0 4px 0 #000; margin-bottom: 4px; }
+pre { padding: 22px 26px; background: #000; color: var(--ac); clip-path: var(--cut6); }
+pre code { color: inherit; background: none; }
+.tbl { border: 4px solid #000; }
+th { background: #000; color: var(--ac); }
+th .ctl { color: var(--ac); }
+td { background: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 6px) 0 100% / 100% 2px no-repeat; }
+tr:last-child td { background-image: none; }
+tr:nth-child(2n) td { background-color: #f2f5f0; }
+tr:hover td { background-color: #dcf9d5; }
+figure { padding: 0 12px 0 0; }
+figure img { border: 6px solid #000; box-shadow: none; }
+figure { background: none; }
+figcaption b, figcaption strong { color: #000; }
+figcaption .tag { display: inline-block; font: 20px/1 var(--px); background: #000; color: var(--ac); padding: 6px 7px 4px; margin-right: 10px; }
+.box { position: relative; margin: 26px 0; padding: 22px 26px 22px 92px; background: linear-gradient(#000 0 0) 0 0 / 68px 100% no-repeat, #c9fbbd; clip-path: var(--cut6); min-height: 84px; }
+.box::after { content: "i"; position: absolute; left: 14px; top: 20px; width: 40px; height: 40px; display: grid; place-items: center; font: 30px/1 var(--px); padding-top: 3px; background: var(--ac); color: #000; clip-path: var(--cut3); }
+.box[data-k]::before { content: attr(data-k); display: block; font: 20px/1.2 var(--px); color: #000; margin-bottom: 8px; }
+.box.warn { color: #fff; background: repeating-linear-gradient(135deg, var(--ac) 0 12px, #000 12px 24px) 0 0 / 68px 100% no-repeat, #000; }
+.box.warn { --text: #fff; --head: #fff; }
+.box.warn b, .box.warn p, .box.warn li { color: #fff; }
+.box.warn a { color: var(--ac); }
+.box.warn::after { content: "!"; background: #fff; }
+.box.warn[data-k]::before { color: var(--ac); }
+.card { padding: 24px 26px; background: var(--panel); border: 4px solid #000; }
+.kv { border-top: 4px solid #000; border-bottom: 4px solid #000; }
+.kv dt { color: #000; }
+.kv dt:not(:last-of-type), .kv dd:not(:last-of-type) { border-bottom: 2px solid var(--line); }
+.pad { background: #000; color: #fff; clip-path: var(--cut3); }
+.pad b, .pad b.ctl { color: var(--ac); }
+.pad:hover { background: var(--ac); color: #000; }
+.pad:hover b, .pad:hover b.ctl { color: #000; }
+footer { background: #000; color: #c6cdc2; }
+footer b { color: #fff; }
+.totop:hover { background: #fff; }
+.meter i { background: #2a2f28; }
+@media (max-width: 1000px) {
+  header.top .wrap { grid-template-columns: minmax(0, 1fr); }
+  .shotbox { justify-self: start; margin-top: 26px; }
+}
+@media (max-width: 900px) {
+  .chb { padding-left: 0; }
+  .chb > .tbl, .chb > figure, .chb > pre { margin-left: 0; }
+  h2 .num { min-width: 64px; font-size: 30px; }
+  h2 .t { font-size: 20px; padding: 16px 16px 12px; }
+  .pbar { padding: 8px 16px; }
+  .box { padding-left: 76px; background-size: 56px 100%, auto; }
+  .box::after { left: 8px; }
+}
+</style>
+<style media="print">
+@page { margin: 14mm 12mm 16mm; }
+html { scroll-padding-top: 0; }
+body { font-size: 10.5pt; line-height: 1.5; background: #fff; }
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.wrap { max-width: none; padding: 0; }
+.pbar, .px-edge, .px-wave, .totop, .zoom, .lay, dialog, .stage canvas, .px-mz, .ttp-now, .ttp-chips, .ttp-filter, .ttp canvas, .kr-btns { display: none !important; }
+header.top { background: #fff; border-bottom: 6px solid #000; }
+header.top .wrap { display: block; padding: 0 0 18px; }
+.stage { margin-top: 14px; }
+.stage.on .wordmark, .wordmark { position: static; width: auto; height: auto; overflow: visible; clip-path: none; color: #000; font-size: 44pt; }
+h1 { font-size: 20px; margin-top: 10px; }
+.shotbox { margin-top: 16px; }
+.hero-shot { padding: 0; background: none; clip-path: none; border: 3px solid #000; }
+.layout { padding: 18px 0 0; }
+nav.toc { break-after: page; }
+nav.toc ol { grid-template-columns: 1fr 1fr; gap: 5px; }
+nav.toc a { font-size: 10pt; }
+nav.toc a > span:last-child { padding: 5px 10px; }
+main { margin-top: 0; }
+.ch + .ch { margin-top: 26px; }
+h2 { margin-bottom: 16px; clip-path: none; break-after: avoid; break-inside: avoid; }
+h2 .num { min-width: 52px; padding: 8px 10px 5px; font-size: 20px; }
+h2 .t { padding: 9px 14px 6px; font-size: 20px; }
+h3 { break-after: avoid; margin-top: 20px; }
+.chb { padding-left: 0; }
+.chb > .tbl, .chb > figure, .chb > pre { margin-left: 0; }
+figure, .box, .card, .kv, pre, tr, li { break-inside: avoid; }
+figure img { max-height: 105mm; width: auto; max-width: 100%; }
+p { orphans: 3; widows: 3; }
+.tbl { overflow: visible; border-width: 2px; }
+table, .tbl table { min-width: 0 !important; font-size: 9.5pt; }
+thead { display: table-header-group; }
+th { font-size: 10pt; font-family: var(--mono); font-weight: 700; }
+th, td { padding: 5px 9px; }
+.cols { grid-template-columns: 1fr 1fr; }
+footer { margin-top: 24px; padding: 10px 0 0; background: none; color: #333; border-top: 3px solid #000; }
+footer b { color: #000; }
+.chb > p, .chb > ul, .chb > ol { max-width: none; }
+tr:first-child { break-after: avoid; }
+.ttp, .ttp * { color: #000 !important; background: none !important; box-shadow: none !important; }
+pre, .ctl, .pad, .box.warn { color: #000 !important; background: #fff !important; border: 2px solid #000; clip-path: none; }
+.ctl { border-width: 1px; padding: 0 4px; }
+.pad b, .pad b.ctl, .box.warn b, .box.warn p, .box.warn li, .box.warn[data-k]::before { color: #000 !important; border: 0; }
+h3 .ctl, th .ctl, .ttp .ctl { border: 0; color: inherit !important; background: none !important; }
+</style>
+<script>
+(function () {
+  'use strict';
+  var r = document.documentElement, b = document.getElementById('css-b'), c = document.getElementById('css-c');
+  var mq = matchMedia('(min-width: 901px)'), KEY = 'tt-manual-layout', pick = null;
+  try { pick = localStorage.getItem(KEY); } catch (e) {}
+  if (pick !== 'b' && pick !== 'c') pick = null;
+  function set() {
+    var v = pick || (mq.matches ? 'b' : 'c');
+    if (r.getAttribute('data-v') === v) return;
+    r.setAttribute('data-v', v);
+    b.media = v === 'b' ? 'screen' : 'not all';
+    c.media = v === 'b' ? 'print' : 'all';
+    if (window.ttOnLayout) window.ttOnLayout(v);
+  }
+  window.ttLayout = function (v) { pick = v; try { localStorage.setItem(KEY, v); } catch (e) {} set(); };
+  if (mq.addEventListener) mq.addEventListener('change', set); else mq.addListener(set);
+  r.classList.add('js'); set();
+})();
+</script>
+</head>
+<body id="top">
+<div class="pbar"><a class="pb-t" href="#toc" tabindex="-1" aria-hidden="true"><b class="pb-n">00</b><span class="pb-c">Contents</span></a><span class="meter" aria-hidden="true"></span><span class="lay" role="group" aria-label="Page layout"><button type="button" data-l="b" aria-pressed="false" title="Dark layout for reading on a computer" tabindex="-1">Screen</button><button type="button" data-l="c" aria-pressed="false" title="Light layout for phones and for printing" tabindex="-1">Paper</button></span></div>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="https://timtechlor.de/" class="px-wm" aria-label="Tim Techlor"><svg xmlns="http://www.w3.org/2000/svg" width="168" height="14" viewBox="0 0 84 7" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="1" y="0" width="7" height="1" fill="#ffffff"/><rect x="9" y="0" width="2" height="1" fill="#ffffff"/><rect x="12" y="0" width="2" height="1" fill="#ffffff"/><rect x="19" y="0" width="2" height="1" fill="#ffffff"/><rect x="24" y="0" width="7" height="1" fill="#ffffff"/><rect x="32" y="0" width="8" height="1" fill="#ffffff"/><rect x="42" y="0" width="6" height="1" fill="#ffffff"/><rect x="50" y="0" width="2" height="1" fill="#ffffff"/><rect x="56" y="0" width="2" height="1" fill="#ffffff"/><rect x="59" y="0" width="2" height="1" fill="#ffffff"/><rect x="66" y="0" width="1" height="1" fill="#a9b0a4"/><rect x="67" y="0" width="6" height="1" fill="#ffffff"/><rect x="74" y="0" width="1" height="1" fill="#a9b0a4"/><rect x="75" y="0" width="6" height="1" fill="#ffffff"/><rect x="81" y="0" width="1" height="1" fill="#a9b0a4"/><rect x="2" y="1" width="6" height="1" fill="#ffffff"/><rect x="9" y="1" width="2" height="1" fill="#ffffff"/><rect x="12" y="1" width="3" height="1" fill="#ffffff"/><rect x="18" y="1" width="3" height="1" fill="#ffffff"/><rect x="25" y="1" width="6" height="1" fill="#ffffff"/><rect x="32" y="1" width="1" height="1" fill="#a9b0a4"/><rect x="33" y="1" width="7" height="1" fill="#ffffff"/><rect x="41" y="1" width="8" height="1" fill="#ffffff"/><rect x="50" y="1" width="2" height="1" fill="#ffffff"/><rect x="56" y="1" width="2" height="1" fill="#ffffff"/><rect x="59" y="1" width="2" height="1" fill="#ffffff"/><rect x="66" y="1" width="7" height="1" fill="#ffffff"/><rect x="73" y="1" width="1" height="1" fill="#a9b0a4"/><rect x="75" y="1" width="7" height="1" fill="#ffffff"/><rect x="82" y="1" width="1" height="1" fill="#a9b0a4"/><rect x="4" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="9" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="12" y="2" width="3" height="1" fill="#d9ddd6"/><rect x="17" y="2" width="4" height="1" fill="#d9ddd6"/><rect x="27" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="41" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="50" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="52" y="2" width="4" height="1" fill="#a9b0a4"/><rect x="56" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="59" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="65" y="2" width="1" height="1" fill="#a9b0a4"/><rect x="66" y="2" width="1" height="1" fill="#d9ddd6"/><rect x="72" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="81" y="2" width="2" height="1" fill="#d9ddd6"/><rect x="4" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="9" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="12" y="3" width="1" height="1" fill="#d9ddd6"/><rect x="13" y="3" width="1" height="1" fill="#a9b0a4"/><rect x="14" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="16" y="3" width="1" height="1" fill="#a9b0a4"/><rect x="17" y="3" width="4" height="1" fill="#d9ddd6"/><rect x="27" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="33" y="3" width="6" height="1" fill="#d9ddd6"/><rect x="39" y="3" width="1" height="1" fill="#a9b0a4"/><rect x="41" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="50" y="3" width="8" height="1" fill="#d9ddd6"/><rect x="59" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="65" y="3" width="1" height="1" fill="#a9b0a4"/><rect x="66" y="3" width="1" height="1" fill="#d9ddd6"/><rect x="72" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="75" y="3" width="5" height="1" fill="#a9b0a4"/><rect x="80" y="3" width="2" height="1" fill="#d9ddd6"/><rect x="82" y="3" width="1" height="1" fill="#a9b0a4"/><rect x="4" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="9" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="12" y="4" width="1" height="1" fill="#d9ddd6"/><rect x="13" y="4" width="1" height="1" fill="#a9b0a4"/><rect x="15" y="4" width="3" height="1" fill="#d9ddd6"/><rect x="19" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="27" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="33" y="4" width="6" height="1" fill="#a9b0a4"/><rect x="41" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="50" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="56" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="59" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="65" y="4" width="1" height="1" fill="#a9b0a4"/><rect x="66" y="4" width="1" height="1" fill="#d9ddd6"/><rect x="72" y="4" width="2" height="1" fill="#d9ddd6"/><rect x="74" y="4" width="1" height="1" fill="#a9b0a4"/><rect x="75" y="4" width="7" height="1" fill="#d9ddd6"/><rect x="4" y="5" width="2" height="1" fill="#d9ddd6"/><rect x="9" y="5" width="2" height="1" fill="#d9ddd6"/><rect x="12" y="5" width="1" height="1" fill="#d9ddd6"/><rect x="13" y="5" width="1" height="1" fill="#a9b0a4"/><rect x="15" y="5" width="2" height="1" fill="#d9ddd6"/><rect x="19" y="5" width="2" height="1" fill="#d9ddd6"/><rect x="27" y="5" width="2" height="1" fill="#d9ddd6"/><rect x="32" y="5" width="1" height="1" fill="#a9b0a4"/><rect x="33" y="5" width="7" height="1" fill="#d9ddd6"/><rect x="41" y="5" width="8" height="1" fill="#d9ddd6"/><rect x="50" y="5" width="2" height="1" fill="#d9ddd6"/><rect x="56" y="5" width="2" height="1" fill="#d9ddd6"/><rect x="59" y="5" width="5" height="1" fill="#d9ddd6"/><rect x="64" y="5" width="1" height="1" fill="#a9b0a4"/><rect x="66" y="5" width="7" height="1" fill="#d9ddd6"/><rect x="73" y="5" width="2" height="1" fill="#a9b0a4"/><rect x="75" y="5" width="1" height="1" fill="#d9ddd6"/><rect x="79" y="5" width="1" height="1" fill="#a9b0a4"/><rect x="80" y="5" width="1" height="1" fill="#d9ddd6"/><rect x="81" y="5" width="1" height="1" fill="#a9b0a4"/><rect x="4" y="6" width="2" height="1" fill="#d9ddd6"/><rect x="9" y="6" width="2" height="1" fill="#d9ddd6"/><rect x="12" y="6" width="1" height="1" fill="#d9ddd6"/><rect x="13" y="6" width="1" height="1" fill="#a9b0a4"/><rect x="19" y="6" width="2" height="1" fill="#d9ddd6"/><rect x="27" y="6" width="2" height="1" fill="#d9ddd6"/><rect x="32" y="6" width="8" height="1" fill="#d9ddd6"/><rect x="42" y="6" width="6" height="1" fill="#d9ddd6"/><rect x="50" y="6" width="2" height="1" fill="#d9ddd6"/><rect x="56" y="6" width="2" height="1" fill="#d9ddd6"/><rect x="59" y="6" width="6" height="1" fill="#d9ddd6"/><rect x="66" y="6" width="1" height="1" fill="#a9b0a4"/><rect x="67" y="6" width="6" height="1" fill="#d9ddd6"/><rect x="74" y="6" width="1" height="1" fill="#a9b0a4"/><rect x="75" y="6" width="1" height="1" fill="#d9ddd6"/><rect x="80" y="6" width="2" height="1" fill="#d9ddd6"/></svg></a><span class="sep">//</span><a href="https://timtechlor.de/docs/">Docs</a><span class="sep">//</span><span aria-current="page">TT-SPECTRAL</span><span class="lay" role="group" aria-label="Page layout"><button type="button" data-l="b" aria-pressed="false" title="Dark layout for reading on a computer">Screen</button><button type="button" data-l="c" aria-pressed="false" title="Light layout for phones and for printing">Paper</button></span></nav>
+      <div class="stage"><div class="wordmark" style="--wm-n:11" role="img" aria-label="TT-SPECTRAL">TT-SPECTRAL</div></div>
+      <div class="intro">
+        <h1>TT-SPECTRAL — User Manual</h1>
+        <div class="meta">JSFX plug-in for REAPER // Version 1.0.0 // TimTechlor</div>
+        <p class="lead">TT-SPECTRAL works like a surgeon, not a compressor: every ~21 ms it compares each spectral bin against a <b>robust local baseline</b> of its neighbours and cuts only the bins that stick out — dynamically, with real-valued gains, following the ring over time. At the default sensitivity broadband material is left alone (measured 0.000 dB loss on pink noise at full depth); a harsh 3 kHz ringing gets carved without dulling the rest. Press DELTA to hear exactly what is taken out.</p>
+      </div>
+    </div>
+    <div class="shotbox"><button type="button" class="hero-shot" data-full="img/tt-ui-options/spectral-front.png" aria-label="Enlarge screenshot of the TT-SPECTRAL user interface" title="Click to enlarge"><img src="img/tt-ui-options/spectral-front.png" width="1132" height="725" alt="TT-SPECTRAL user interface: the current front" fetchpriority="high" decoding="async"><span class="zoom">CLICK TO ENLARGE</span></button></div>
+  </div>
+</header>
+<div class="px-edge" aria-hidden="true"></div>
+<div class="wrap layout">
+  <nav class="toc" id="toc" aria-label="Contents">
+    <div class="label">CONTENTS //</div>
+    <ol>
+<li><a href="#concept"><span class="num">01</span><span>The concept</span></a></li>
+<li><a href="#quickstart"><span class="num">02</span><span>Quick start</span></a></li>
+<li><a href="#practice"><span class="num">03</span><span>In practice</span></a></li>
+<li><a href="#display"><span class="num">04</span><span>Display &amp; handling</span></a></li>
+<li><a href="#presets"><span class="num">05</span><span>Presets</span></a></li>
+<li><a href="#detector"><span class="num">06</span><span>How detection works</span></a></li>
+<li><a href="#engine"><span class="num">07</span><span>Spectral engine</span></a></li>
+<li><a href="#controls"><span class="num">08</span><span>Controls</span></a></li>
+<li><a href="#focus"><span class="num">09</span><span>Mask &amp; focus bell</span></a></li>
+<li><a href="#stereo"><span class="num">10</span><span>Stereo link &amp; M/S</span></a></li>
+<li><a href="#audition"><span class="num">11</span><span>Audition, mix &amp; output</span></a></li>
+<li><a href="#latency"><span class="num">12</span><span>Latency, PDC &amp; diagnostics</span></a></li>
+<li><a href="#trouble"><span class="num">13</span><span>Troubleshooting</span></a></li>
+<li><a href="#changelog"><span class="num">14</span><span>Changelog</span></a></li>
+<li><a href="#ui-size-settings"><span class="num">15</span><span>UI Size & Saved Options</span></a></li>
+    </ol>
+    <span class="meter" aria-hidden="true"></span>
+    <span class="lay" role="group" aria-label="Page layout"><button type="button" data-l="b" aria-pressed="false" title="Dark layout for reading on a computer">Screen</button><button type="button" data-l="c" aria-pressed="false" title="Light layout for phones and for printing">Paper</button></span>
+  </nav>
+  <main>
+<section class="ch">
+<h2 id="concept"><span class="num">01</span><span class="t">The concept</span></h2>
+<div class="chb">
+<p>A static EQ notch removes a frequency <em>always</em> — also when nothing
+is ringing there. A multiband compressor squashes whole bands. TT-SPECTRAL
+asks a sharper question on every analysis hop: <b>is this bin louder than
+its own neighbourhood justifies?</b> Only then, and only there, does it
+cut.</p>
+<pre><code>cut[bin] = min( MAX CUT, DEPTH % &times; max(0, level[bin] &minus; baseline[bin] + focus[bin] &minus; threshold) )</code></pre>
+<p>The detector checks <b>2048 bins</b> (&asymp; 11.72 Hz apart at 48 kHz,
+every 21.3 ms — the numbers are in section 07), so a ringing resonance is
+carved while the programme material around it keeps its level. Measured at
+the default SENSITIVITY: pure pink noise passes at full suppression depth
+with <b>0.000 dB</b> level loss, and the bands &plusmn;60 Hz around a
+suppressed tone move by 0.00 dB. A very high SENSITIVITY or a strongly
+positive FOCUS bell can also trim flat, broadband material (section 09).</p>
+<figure class="shot"><img src="img/tt-ui-options/spectral-front.png" alt="Current suite front at 125% UI size, version 1.0.0"><figcaption>Current front in v1.0.0, at the default UI size of 125%.</figcaption></figure>
+
+</div>
+</section>
+<section class="ch">
+<h2 id="quickstart"><span class="num">02</span><span class="t">Quick start</span></h2>
+<div class="chb">
+<ol>
+  <li>Insert <code>TT-SPECTRAL</code> on a harsh track (cymbals, a sibilant
+      vocal, a resonant snare, an aggressive bus).</li>
+  <li>Optional shortcut: pick a starting point in the <b>preset bar</b> in the header
+      (for example <i>Vocal Harshness</i> or <i>Surgical Ring</i>) &mdash; see <a href="#presets">Presets</a>.</li>
+  <li>Set <b class="ctl">DEPTH</b> to ~80 and <b class="ctl">SHARPNESS</b> to ~70. The display shows
+      the live spectrum (grey), the robust baseline (blue-white line) and the
+      coloured area the suppression cuts — resonances appear as spikes through the
+      baseline.</li>
+  <li>Adjust <b class="ctl">SENSITIVITY</b>: higher = lower threshold = more bins count
+      as resonant.</li>
+  <li>Press <b class="ctl">DELTA</b> to hear exactly what is being removed. If you hear
+      music instead of just the ringing, back off SENSITIVITY or raise
+      SHARPNESS.</li>
+  <li>Limit the working range with <b class="ctl">LOW CUT / HIGH CUT</b> — e.g. only
+      hunt 200 Hz&ndash;8 kHz — and lift a stubborn spot with the
+      <b class="ctl">FOCUS</b> bell.</li>
+</ol>
+
+</div>
+</section>
+<section class="ch">
+<h2 id="practice"><span class="num">03</span><span class="t">In practice</span></h2>
+<div class="chb">
+<p>Three field-tested recipes. The pattern never changes: let the display
+show where the energy sits, tune the detector until only the resonant
+bins grow teeth, then prove it with <b class="ctl">DELTA</b> — the golden rule is
+that the delta must sound like isolated ringing or noise-like fizz,
+never like music. If you recognise the song in the delta, the detector
+is eating programme material.</p>
+
+<h3>Finding and taming a harsh resonance</h3>
+<p><b>Goal.</b> Kill the ring on a harsh source — a whistling synth, a
+snarling bass, a spitty vocal — without dulling the tone around it.</p>
+<ol>
+  <li>Loop the worst phrase and watch the spectrum. Resonances are the
+      <b>stationary narrow spikes</b> that keep standing while the rest
+      of the spectrum moves (on a spectrogram they would be persistent
+      horizontal lines). In the shot below, the 3 kHz ring pokes straight
+      through the blue-white baseline and carries an amber cut area.</li>
+  <li>Start at <b>DEPTH 80, SHARPNESS 70, SENSITIVITY 65</b>. A real ring
+      teeths immediately. If nothing shows, raise SENSITIVITY until the
+      spike appears; if broadband material starts toothing too, back it
+      off — SENSITIVITY moves the threshold from 15 dB down to 1 dB of
+      overhang.</li>
+  <li>Keep <b class="ctl">MAX CUT</b> at 12&ndash;15 dB while hunting: the per-bin
+      ceiling stops an over-eager setting from gutting the signal.</li>
+  <li>Flip <b class="ctl">DELTA</b> on (the figure shows this state). You should hear
+      thin, toneless ringing. If you hear music, raise SHARPNESS —
+      a narrower baseline stops wide harmonic structure counting as
+      resonance — or reduce SENSITIVITY.</li>
+  <li>Set <b class="ctl">SPEED</b> last: it scales the per-bin attack/release time
+      constants logarithmically (50&rarr;0.5 ms attack, 300&rarr;15 ms
+      release). Slow settings suit long sustained rings; faster
+      ballistics track short, spiky ringing. Then switch DELTA off.</li>
+</ol>
+<p><b>Pitfalls.</b> Chasing a resonance that is not narrow (raise
+SHARPNESS, it will leave the teeth anyway if it is real); running DELTA
+too long and EQ-ing by what <em>remains</em> instead of what is
+<em>removed</em>; letting MAX CUT exceed ~15 dB on the first pass —
+rather solve a stubborn ring with the FOCUS bell (section 09).</p>
+<figure class="shot"><img src="img/tt-spectral/tt-spectral-delta.png" alt="TT-SPECTRAL while suppressing a 3 kHz resonance — stationary spike through the baseline with an amber suppression tooth, DELTA engaged in the AUDITION panel, GR readout in the header" width="1129" height="719"><figcaption><span class="tag">DELTA</span><b>Resonance hunt with DELTA on.</b> The 3 kHz ring stands through the baseline, the suppression tooth eats exactly that spike (GR readout in the header), and the lit DELTA button lets you hear only the removed ringing.</figcaption></figure>
+
+<h3>Gentle bus cleanup</h3>
+<p><b>Goal.</b> Take the edge off an entire bus — set-and-forget,
+transparent, no pumping.</p>
+<ol>
+  <li>Dial in moderation everywhere: <b>DEPTH 30&ndash;40, SHARPNESS ~75,
+      SENSITIVITY ~45, SPEED ~60</b>. Only needle-sharp peaks count, the
+      ballistics are a touch lazy, and removal stays shallow.</li>
+  <li>Cap <b>MAX CUT at 6 dB</b> — nothing can ever be cut harder, so the
+      bus cannot be hollowed out by a loud section.</li>
+  <li>Switch <b class="ctl">AUTO GAIN</b> on. It compares long-term dry/wet power
+      (~400 ms averaging) and re-adds up to +12 dB through a 150 ms
+      smoother — it compensates the energy the resonances carried away.
+      It is deliberately <b>not</b> a loudness normaliser: quiet
+      programme stays quiet.</li>
+  <li>If it still feels like it is doing something, blend with
+      <b>MIX ~70&ndash;80 %</b>. MIX scales only the removed energy, so
+      the blend can never comb-filter against the dry path.</li>
+</ol>
+<p><b>Watch.</b> The header <code>GR</code> should idle at a few dB
+(6 dB in the figure), not double digits. Dullness, level swimming or a
+&lsquo;breathing&rsquo; top end mean DEPTH, SENSITIVITY or MAX CUT are
+too hot — check with DELTA; on a bus the delta should be nearly
+inaudible.</p>
+<figure class="shot"><img src="img/tt-spectral/tt-spectral-bus.png" alt="TT-SPECTRAL in bus-cleanup state — DEPTH 35, SENSITIVITY 45, MAX CUT 6 dB, AUTO GAIN lit, MAKE-UP ON readout, GR 6.0 dB" width="1129" height="719"><figcaption><span class="tag">BUS</span><b>Set-and-forget bus cleanup.</b> Mild detector settings, a hard 6 dB ceiling and AUTO GAIN engaged — the MAKE-UP ON readout confirms the compensating gain is active.</figcaption></figure>
+
+<h3>Targeted work: mask, FOCUS and stereo modes</h3>
+<p><b>Goal.</b> Process exactly one region or one channel — nothing
+else.</p>
+<ol>
+  <li>Restrict the band first: drag the <b class="ctl">LOW CUT / HIGH CUT</b> mask
+      edges in the display (or use the LOW/HIGH knobs). Outside the band
+      no detector bin is cut. The figure hunts only 250 Hz&ndash;5 kHz;
+      the regions outside are darkened and the ring at ~6 kHz, well outside,
+      is left alone. A tone right at an edge can still lose a little level,
+      because its energy spreads over neighbouring bins: leave some room
+      between a tone you want to protect and the edge, and check with DELTA.</li>
+  <li>Point the <b>FOCUS bell</b> at the stubborn frequency: FREQ on the
+      ring, <b>GAIN +6&hellip;+12 dB</b>, and Q narrow (2&ndash;4) so only
+      that neighbourhood becomes extra sensitive. The blue bell in the
+      display draws the exact threshold offset — the bump at 3 kHz in
+      the figure is +9 dB at Q 2.0.</li>
+  <li>Pick the channel mode deliberately: <b class="ctl">L/R</b> for normal stereo,
+      <b class="ctl">MID</b> when the problem sits in the centre (vocal harshness),
+      <b class="ctl">SIDE</b> for wide harshness (cymbals, reverb tails) while the
+      centre passes untouched, <b class="ctl">M+S</b> to process both components
+      independently.</li>
+  <li>Keep <b>STEREO LINK at 100 %</b> unless the image suffers — at
+      full link both channels share one detector and one cut curve, so a
+      centred source cannot be pulled sideways.
+      Lower it only if a hard-panned source sounds dragged toward the
+      centre.</li>
+</ol>
+<p><b>Pitfalls.</b> Ringing in MID mode when the ring lives in the sides
+(check where it sits before committing); a mask edge forgotten from a
+previous session — right-click the markers to reset to 100 Hz /
+16 kHz; FOCUS GAIN left positive while hunting elsewhere (it raises
+sensitivity only near FREQ, but still counts).</p>
+<figure class="shot"><img src="img/tt-spectral/tt-spectral-target.png" alt="TT-SPECTRAL with frequency mask 250 Hz to 5 kHz and FOCUS bell +9 dB at 3 kHz, Q 2.0 — mask markers and the FOCUS bell bump in the display" width="1129" height="719"><figcaption><span class="tag">TARGET</span><b>Masked hunting with a FOCUS bell.</b> Only the 250 Hz&ndash;5 kHz band can be cut (mask markers on the display), and the FOCUS bump makes 3 kHz count as resonant much earlier — the ~6 kHz ring outside the mask is ignored.</figcaption></figure>
+
+</div>
+</section>
+<section class="ch">
+<h2 id="display"><span class="num">04</span><span class="t">Display &amp; handling</span></h2>
+<div class="chb">
+<p>All REAPER sliders are hidden by design — the 900&times;570 front panel
+is the interface. The resonance display plots 20 Hz&ndash;20 kHz on a
+logarithmic axis against &minus;100&hellip;&minus;10 dBFS and draws three
+layers:</p>
+<div class="tbl"><table>
+  <tr><th>Curve</th><th>Colour</th><th>Meaning</th></tr>
+  <tr><td>SIGNAL</td><td>grey fill + line</td><td>Live level per column (maximum of both channels); rises instantly, decays smoothed</td></tr>
+  <tr><td>BASELINE</td><td>blue-white line</td><td>The robust local baseline the detector compares against — resonances show as spikes through it</td></tr>
+  <tr><td>CUT</td><td>acid / amber / red area under the signal</td><td>What the suppression removes right now: the area between the signal curve and the curve after the cut, with a bright line along the cut level. &le;6 dB acid green, 6&ndash;15 dB amber, &gt;15 dB red</td></tr>
+</table></div>
+<ul>
+  <li>Regions outside <b class="ctl">LOW CUT / HIGH CUT</b> are darkened. The two edges
+      are dashed lines with tabs above the plot (<code>LOW 100</code>, <code>HIGH 16.0k</code>): drag the tab or the line to move the mask edge; right-click resets it
+      (100 Hz / 16 kHz).</li>
+  <li>The <b>FOCUS bell</b> sits inside the display: the blue curve around
+      the middle line draws the exact threshold offset (up = cut more,
+      down = spare). Drag its handle or its value tag horizontally for FREQ
+      and vertically for GAIN, turn the mouse wheel anywhere over the plot
+      for Q; right-click on the handle resets to 3 kHz / 0 dB / Q 1. At
+      0 dB the bell is a short line whose length shows its width. Where the
+      handle and a mask line meet, the handle wins.</li>
+  <li>Knobs: drag vertically (hold <kbd>Shift</kbd> for fine steps) or use
+      the mouse wheel; <b>right-click or double-click resets</b> a knob to
+      its default.</li>
+  <li>Header readouts: ACTIVE/BYPASSED LED, <code>LAT</code> = latency in
+      samples and ms, <code>GR</code> = current maximum cut of both
+      channels; the footer repeats sample rate and latency. With larger
+      fonts (<code>OPTIONS &gt; FONT SIZE</code>) or a small window the
+      header makes room instead of overlapping: first the subtitle goes,
+      then <code>LAT</code> shows only the milliseconds, then the status
+      word and the <code>LAT</code> line (the AUDITION footer still shows
+      the latency); name, version and <code>GR</code> always stay.</li>
+</ul>
+<figure class="shot"><img src="img/tt-spectral/tt-spectral-display.png" alt="TT-SPECTRAL spectral display — log-frequency plot with mask edge tabs at 100 Hz and 16000 Hz, SIGNAL/BASELINE/CUT/FOCUS legend and the FOCUS handle in the plot" width="1117" height="420"><figcaption><span class="tag">DISPLAY</span><b>The spectral plot.</b> Signal, baseline and the cut area on a log axis, mask edges as draggable tabs, and the FOCUS bell with its handle — frequency by horizontal drag, gain by vertical, Q by wheel.</figcaption></figure>
+
+<figure class="shot"><img src="img/tt-ui-options/spectral-options.png" alt="TT-SPECTRAL header with the OPTIONS box open: ten colour swatches, the factory scheme ACID is marked" width="462" height="296"><figcaption><span class="tag">OPTIONS</span><b>Options / Color.</b> Click <code>OPTIONS</code> at the right end of the header (right of the preset bar), then a swatch. A click outside the box closes it.</figcaption></figure>
+<p><b>Options / Color.</b> The <code>OPTIONS</code> button at the right end of the header opens the box; <code>COLOR</code> offers ten schemes:
+ACID, CYAN, ORANGE, MAGENTA, YELLOW, RED, BLUE, VIOLET, MINT and ICE. A scheme changes the accent colour (knob rings, active buttons, LEDs, the light cut area), the second colour and, for RED to ICE, the slightly tinted panel background of the whole front at once. Colours that carry a meaning stay fixed:
+the blue-white BASELINE line and the amber and red cut areas (6&ndash;15 dB and above 15 dB). The choice applies <b>per plug-in instance</b>, is saved with the project
+and with FX-chain copies, and is not touched by parameter changes or randomising. The factory colour is <b class="ctl">ACID</b>. The colour is stored in the hidden parameter 32
+(<code>UI Color</code>, 0&ndash;9).</p>
+
+<p><b>Tooltips.</b> Every control and display of the front has a tooltip that appears after a short hover (not while you drag): the knobs, the PROCESS, AUTO GAIN, DELTA and BYPASS buttons, the spectral plot with its legend, axes and the two mask handles, the FOCUS handle and its value tag, the LAT, GR and status readouts, the preset bar and the <code>OPTIONS</code> button. <code>OPTIONS &gt; TOOLTIPS ON / OFF</code> (top right in the title row of the box) switches them off per instance; the setting is saved with the project and with FX-chain copies.</p>
+
+<p><b>Style: font size and custom colours.</b> Below the swatches the box carries the style controls: <code>FONT SIZE</code> scales the two font slots in steps of about 8 % (range -4&ndash;+8) &mdash; <code>FONT 1</code> is the large title font, <code>FONT 2</code> is all other text; the current step is shown between the <code>-</code> and <code>+</code> buttons. The front of TT-SPECTRAL has fixed text boxes: its texts grow up to <code>FONT 1</code> +1 and <code>FONT 2</code> +2; higher steps keep that size so no text runs into its neighbours (the OPTIONS box itself keeps scaling). The colour picker assigns a custom colour to <code>FONT 1</code>, <code>FONT 2</code> or the background <code>BG</code>: pick the target, then drag in the hue strip and the saturation/value field &mdash; every change applies live while you drag, and BG derives the panel, border and knob colours from the spacing of the active scheme. <code>RESET</code> restores the scheme value of the selected target, <code>RESET ALL</code> restores everything. If a custom text colour drops below a contrast of 3:1 against the background, the box shows a small warning. All style settings apply <b>per instance</b>, are stored with the project, the FX chain and REAPER presets &mdash; and are not part of the factory or user presets of the preset bar.</p>
+
+</div>
+</section>
+<section class="ch">
+<h2 id="presets"><span class="num">05</span><span class="t">Presets</span></h2>
+<div class="chb">
+<figure class="shot"><img src="img/tt-spectral/tt-spectral-presets.png" alt="Header of TT-SPECTRAL with the preset bar left of the OPTIONS button and the open preset list with the FACTORY section (six factory presets) and the USER section" width="669" height="355"><figcaption><span class="tag">PRESETS</span><b>The preset bar</b> sits in the header, directly left of <code>OPTIONS</code>: <code>&lt;</code> name <code>&gt;</code> <code>SAVE</code> <code>...</code>. The name opens the list with the FACTORY and USER sections.</figcaption></figure>
+<p>The bar loads and saves the <b>whole sound setting</b> of the instance in one step: <code>DEPTH</code>, <code>SHARPNESS</code>, <code>SPEED</code>, <code>SENS</code>, <code>MAXCUT</code>, <code>LOW</code> and <code>HIGH</code> cut,
+the three FOCUS values, <code>LINK</code>, the PROCESS mode (L/R, M+S, MID, SIDE), <code>OUT</code> and <code>AUTO GAIN</code> (14 values). <b>Not part of a preset:</b> <code>MIX</code>, <code>DELTA</code> and <code>BYPASS</code>
+(they describe how you use the plug-in on a track, not the sound of the setting), the colour scheme (<code>OPTIONS</code>) and the hidden test parameters. Loading a preset therefore never switches
+your audition or bypass state and never changes the wet/dry balance.</p>
+<div class="tbl"><table>
+  <tr><th>Control</th><th>Function</th></tr>
+  <tr><td><code>&lt;</code> / <code>&gt;</code></td><td>Previous / next preset: first the six factory presets, then the used user slots; wraps around and loads immediately.</td></tr>
+  <tr><td>Name field</td><td>Opens the list: <b class="ctl">FACTORY</b> (6 presets) and <b class="ctl">USER</b> (32 slots, empty ones show <code>- empty -</code>). Mouse wheel scrolls, click loads. A <code>*</code> behind the name means a value differs from the loaded preset.</td></tr>
+  <tr><td><code>SAVE</code></td><td>Saves the current setting into the selected user slot; with a factory preset (or none) selected, into the first free slot. A name box opens (up to 24 characters, default <code>User 01</code>): type, <kbd>Enter</kbd> or <code>OK</code> saves, <code>CANCEL</code> or a click outside cancels.</td></tr>
+  <tr><td><code>...</code></td><td><code>RENAME</code>, <code>COPY</code> (into the next free slot), <code>DELETE</code> (a second click confirms) for the selected user preset, and <code>INIT</code> (all 14 values back to the factory defaults: DEPTH 60, SHARPNESS 50, SPEED 50, SENS 50, MAXCUT 12 dB, LOW 100 Hz, HIGH 16 kHz, FOCUS 3 kHz / 0 dB / Q 1, LINK 100 %, L/R, OUT 0 dB, AUTO GAIN off).</td></tr>
+</table></div>
+<h3>Factory presets</h3>
+<p>Starting points, not final settings. Each preset was measured on the test signal with the zero-padded 8192-point engine (pink noise at &minus;18 dBFS plus steady tones at 1, 3 and 6 kHz, 9 to 15 dB above the noise floor; MIX 100 %, offline render, level change against the same signal with DEPTH 0) and verified on musical vocal, drum-bus and mix-bus programme:</p>
+<div class="tbl"><table>
+  <tr><th>Preset</th><th>Idea</th><th>Tones 1 / 3 / 6 kHz</th><th>Broadband</th></tr>
+  <tr><td><b>Gentle Master</b></td><td>Light polish for a full mix: low depth and sensitivity, 6 dB ceiling, mask 60 Hz&ndash;18 kHz.</td><td>&minus;2.2 / &minus;3.3 / &minus;3.3 dB (bus 1 kHz: &minus;4.1 dB)</td><td>0.00 dB</td></tr>
+  <tr><td><b>Vocal Harshness</b></td><td>Tames ringing and edge in a voice: mask from 150 Hz to 12 kHz, FOCUS bell at 3.5 kHz, +4 dB so that region counts as resonant earlier.</td><td>&minus;5.7 / &minus;9.8 / &minus;8.7 dB (vocal 3.5 kHz: &minus;10.0 dB)</td><td>&minus;0.09 dB</td></tr>
+  <tr><td><b>Surgical Ring</b></td><td>Narrow, deep cuts for stubborn resonances: high SHARPNESS and SENS, 18 dB ceiling.</td><td>&minus;8.3 / &minus;10.8 / &minus;11.0 dB (synth 3 kHz: &minus;15.3 dB)</td><td>&minus;0.04 dB</td></tr>
+  <tr><td><b>Drum Bus Ring</b></td><td>Fast ballistics (SPEED 75) for drum-room ring; FOCUS bell at 800 Hz, +3 dB, Q 0.8; LOW CUT 100 Hz leaves kick sub-bass intact (0.04 dB).</td><td>&minus;6.4 / &minus;6.6 / &minus;6.5 dB (snare 800 Hz: &minus;10.3 dB)</td><td>&minus;0.02 dB</td></tr>
+  <tr><td><b>Mid Only Clean</b></td><td>PROCESS = MID: only the centre is cleaned, the side signal stays untouched.</td><td>&minus;7.0 / &minus;8.4 / &minus;8.9 dB (mid); side tone 4&ndash;5 kHz: 0.00 dB</td><td>&minus;0.03 dB</td></tr>
+  <tr><td><b>Wide Mix Bus</b></td><td>PROCESS = M+S, LINK 60 %, AUTO GAIN on: gentle stereo-aware bus cleanup with make-up.</td><td>&minus;3.7 / &minus;5.1 / &minus;5.2 dB (bus mid &minus;5.6 / side &minus;7.1 dB)</td><td>0.00 dB (AUTO GAIN)</td></tr>
+</table></div>
+<p>A factory preset changes exactly the 14 values above; <code>MIX</code>, <code>DELTA</code>, <code>BYPASS</code> and the colour stay as they are. The numbers depend on the material &mdash; on real
+music the amount of cut is set by how far the resonances stand above their own neighbourhood.</p>
+<p><b>Where the user bank lives.</b> Plug-ins cannot write files, so the 32 user slots are part of the plug-in state: they are saved with the project, with FX-chain and track-template copies,
+and in every <b>REAPER preset</b> of this plug-in (the <code>+</code> button in the FX window toolbar). To take your bank to another project or computer, save a REAPER preset once
+(<code>+</code> &rarr; <i>Save preset</i>) and load it there: the whole bank comes with it.</p>
+<p><b>Typing names.</b> REAPER keeps <kbd>Space</kbd> for the transport, so type <kbd>Shift</kbd>+<kbd>Space</kbd> for a blank. Depending on your REAPER settings <kbd>Esc</kbd> closes the whole FX window; use <code>CANCEL</code> instead. (The <code>+</code> menu of the FX window also has <i>Send all keyboard input to plug-in</i>.)</p>
+
+</div>
+</section>
+<section class="ch">
+<h2 id="detector"><span class="num">06</span><span class="t">How detection works</span></h2>
+<div class="chb">
+<p>On every 1024-sample hop the engine converts each bin's power into a dB
+level against a sine calibration, smooths it over three bins
+(0.25/0.5/0.25 — this tames the &plusmn;5.6 dB Rayleigh scatter of noise
+and costs a steady tone about 1.3&ndash;2.6 dB of detected level, depending
+on where it falls between two bins), optionally blends in the stereo
+link, and builds a <b>robust local baseline</b>: a three-pass winsorised
+moving average — each bin's own peak is clipped to +3 dB, then +1.5 dB
+above the running average before averaging, so a resonance cannot inflate
+its own baseline by more than a fraction of a dB. The window scales with
+frequency (&plusmn;20 % of the bin frequency at SHARPNESS 0, &plusmn;13.5 % at
+50, &plusmn;7 % at 100, i.e. about 0.2&ndash;0.6 octaves wide, with a minimum
+of 5&ndash;12 bins at the low end) and follows <b class="ctl">SHARPNESS</b> — higher =
+narrower neighbourhood = only needle-thin spikes count.</p>
+<div class="tbl"><table>
+  <tr><th>Control</th><th>Range / default</th><th>Function</th></tr>
+  <tr><td><code>SENSITIVITY</code></td><td>0&ndash;100 %, def. 50</td><td>Detection threshold above the baseline: 15 dB at 0 %, 8 dB at 50 %, 1 dB at 100 % — how far a bin must exceed its baseline to count as resonant</td></tr>
+  <tr><td><code>SHARPNESS</code></td><td>0&ndash;100 %, def. 50</td><td>Baseline window width — higher means only very narrow resonances are caught</td></tr>
+  <tr><td><code>DEPTH</code></td><td>0&ndash;100 %, def. 60</td><td>Fraction of the detected overhang removed (80 % removes 0.8 dB per dB overhang)</td></tr>
+  <tr><td><code>MAX CUT</code></td><td>3&ndash;30 dB, def. 12</td><td>Ceiling of the target cut per bin — keeps the process transparent. Lowered during playback, a deeper cut eases back at the release rate</td></tr>
+  <tr><td><code>SPEED</code></td><td>0&ndash;100 %, def. 50</td><td>Scales the per-bin one-pole ballistics logarithmically: attack 50&rarr;0.5 ms, release 300&rarr;15 ms (measured: 50.0/300.0 ms at 0 %; 8 dB of cut within 7.8 ms on 50 ms bursts at 100 %)</td></tr>
+</table></div>
+<p>Before the ballistics run, the target notch is dilated &plusmn;2 bins —
+an STFT frame cannot carve a notch narrower than a few bins — and smoothed
+with a 1-2-1 kernel against gurgle; then the frequency mask is applied, so
+outside the band the target of every detector bin is exactly 0 dB. Tiny states under 0.005 dB
+snap to zero instead of lingering. Detection is level-relative, not
+absolute — the same setting works on quiet and loud passages alike.</p>
+<figure class="shot"><img src="img/tt-spectral/tt-spectral-suppdet.png" alt="TT-SPECTRAL SUPPRESSION panel (DEPTH, SHARPNESS, SPEED) and DETECTOR panel (SENS, MAXCUT, FOC Hz, FOC dB, FOC Q, LOW, HIGH)" width="1118" height="152"><figcaption><span class="tag">PARAMETERS</span><b>SUPPRESSION and DETECTOR.</b> DEPTH/SHARPNESS/SPEED shape how much and how fast the engine cuts; SENS/MAXCUT plus the FOCUS bell and LOW/HIGH mask edges decide where and when.</figcaption></figure>
+
+</div>
+</section>
+<section class="ch">
+<h2 id="engine"><span class="num">07</span><span class="t">Spectral engine</span></h2>
+<div class="chb">
+<p>The shared TimTechlor STFT core windows 4096 samples (&radic;Hann)
+and zero-pads each frame to an <b>8192-point real
+transform</b> on a 1024-sample hop (4&times; overlap, 21.3 ms at 48 kHz /
+23.2 ms at 44.1 kHz). The detector works on <b>2048 bins spaced
+srate/4096 &asymp; 11.72 Hz apart at 48 kHz</b> (the even points of the padded
+transform, identical to the bins of a 4096-point transform); the points in
+between get the average cut of their two neighbours. DC and Nyquist are
+zeroed before resynthesis and can never be cut. Because the frame is padded,
+a cut acts as a linear filter: its tail no longer wraps around into the
+frame.</p>
+<p>The work of one hop (two transforms, level conversions, two
+inverse transforms) is spread over 15 steps 32 samples apart instead of
+landing in a single sample, so a small audio buffer at 96/192 kHz no longer
+sees a spike every hop. The price is 512 samples of extra latency (section 12).
+Bit-exact hop optimisations skip the
+4,091 per-bin display <code>log10</code> conversions whenever the plug-in window
+is closed, skip unused channel/link <code>log10</code> work in <code>LINK 0&nbsp;%</code>,
+<code>MID</code> and <code>SIDE</code> modes, evaluate <code>10<sup>&minus;c/20</sup></code>
+only on bins with an active cut (<code>c &gt; 0</code>, saving ~90&ndash;98 % of
+<code>pow</code> calls), and flush subnormal <code>AUTO GAIN</code> power states
+below <code>10<sup>&minus;20</sup></code> during silence.</p>
+<p>The <b>removed</b> energy — not the residual — is reconstructed through
+its own overlap-add path with purely real bin gains and symmetric
+&radic;Hann windowing, so the output is <code>dry &minus; removal</code> and
+the removal does not rotate the phase of what it cuts (<b>zero-phase gains
+per frame</b>, plus the fixed 4608-sample delay). Because the gains follow the
+signal, the process as a whole is not a fixed linear-phase filter. Untouched frequencies pass straight through the integer-sample
+ring delay without any FFT/IFFT roundtrip, and blending <code>MIX</code> can
+never comb-filter or rotate phase. BYPASS does not depend on the STFT path: it
+crossfades directly to the latency-aligned dry input (section 11).</p>
+<div class="box" data-k="measured facts">Example measurements of the test setup, not guaranteed limits:
+broadband passthrough 0.000 dB loss at the default SENSITIVITY · cut exact to
+&plusmn;1 dB of the detection model · zero-phase real spectral gains · LINK
+100 % uses one cut curve for both channels (Q LINKERR exactly 0) · tones well outside the mask 0.0000 dB of change, removal energy
+&lt;&nbsp;&minus;80 dB (&minus;97.6 dB low / &minus;80.7 dB high) · delta/dry
+null below &minus;300 dBFS · BYPASS difference exactly 0 · <b>3.12 % of one
+core at 48 kHz stereo</b> (&asymp;32&times; real time; <b>2.22 % idle</b>,
+~45&times; real time) and <b>6.12 % at 96 kHz stereo</b> (~16&times; real
+time), measured in REAPER with the 8192-point zero-padded engine.</div>
+
+</div>
+</section>
+<section class="ch">
+<h2 id="controls"><span class="num">08</span><span class="t">Controls</span></h2>
+<div class="chb">
+<div class="tbl"><table>
+  <tr><th>Control</th><th>Values / default</th><th>Function</th></tr>
+  <tr><td><code>DEPTH</code></td><td>0&ndash;100 %, def. 60</td><td>Removal depth of the detected overhang</td></tr>
+  <tr><td><code>SHARPNESS</code></td><td>0&ndash;100 %, def. 50</td><td>Baseline neighbourhood width</td></tr>
+  <tr><td><code>SPEED</code></td><td>0&ndash;100 %, def. 50</td><td>Attack/release scaling of the per-bin state (section 06)</td></tr>
+  <tr><td><code>SENSITIVITY</code></td><td>0&ndash;100 %, def. 50</td><td>Detection threshold, 15&rarr;1 dB of overhang</td></tr>
+  <tr><td><code>MAX CUT</code></td><td>3&ndash;30 dB, def. 12</td><td>Per-bin cut ceiling</td></tr>
+  <tr><td><code>LOW CUT / HIGH CUT</code></td><td>20&ndash;500 Hz / 4&ndash;20 kHz, def. 100 / 16 k</td><td>Hard processing mask (draggable in the display); HIGH CUT is held &ge; 1.5&times; LOW CUT internally</td></tr>
+  <tr><td><code>FOCUS FREQ / GAIN / Q</code></td><td>100&ndash;16 kHz / &plusmn;12 dB / 0.3&ndash;8, def. 3 k / 0 / 1</td><td>Bell that shifts the threshold locally (section 09)</td></tr>
+  <tr><td><code>STEREO LINK</code></td><td>0&ndash;100 %, def. 100</td><td>Shared detection between channels (section 10)</td></tr>
+  <tr><td><code>PROCESS</code></td><td>L/R · MID · SIDE · M+S, def. L/R</td><td>Channel mode</td></tr>
+  <tr><td><code>MIX / OUT</code></td><td>0&ndash;100 % / &plusmn;12 dB, def. 100 / 0</td><td>Parallel blend of the removal and post trim</td></tr>
+  <tr><td><code>AUTO GAIN</code></td><td>OFF/ON, def. OFF</td><td>Smoothed make-up from the dry/wet power ratio (section 11)</td></tr>
+  <tr><td><code>DELTA / BYPASS</code></td><td>OFF/ON</td><td>Audition the removed part / latency-aligned bypass</td></tr>
+</table></div>
+<p>All parameters are automatable — the sliders stay hidden by design
+(<code>-</code> prefix); the front panel is the interface. Detector changes
+take effect on the next hop (about 21 ms); MIX and OUT glide, BYPASS and DELTA
+fade. A diagnostic
+readout block lives on hidden sliders 18&ndash;31 for tests and automation
+queries (section 12). Slider 32 (<code>UI Color</code>) stores the colour scheme of the
+OPTIONS box (section 04).</p>
+
+</div>
+</section>
+<section class="ch">
+<h2 id="focus"><span class="num">09</span><span class="t">Mask &amp; focus bell</span></h2>
+<div class="chb">
+<p>The <b>frequency mask</b> works on the detector bins: below LOW CUT and
+above HIGH CUT no bin is cut (measured: a 60 Hz tone well inside a masked-out
+region receives 0.0000 dB of reduction, and the removed spectrum carries
+&lt;&nbsp;&minus;60 dB outside the band). It is not an infinitely steep audio
+filter: a tone within a few bins of an edge can still lose some level,
+because the cut of the last bins inside spreads to its neighbours. The two lowest and two highest
+transform bins are excluded regardless, so DC and the top edge stay safe
+with any setting.</p>
+<p>The <b>FOCUS bell</b> adds a Gaussian dB offset to the detection
+threshold around FREQ, with an octave width &sigma;&nbsp;=&nbsp;0.7/Q —
+positive GAIN makes bins near FREQ count as resonant much earlier,
+negative GAIN protects them:</p>
+<div class="tbl"><table>
+  <tr><th>FOCUS GAIN</th><th>Effect</th><th>Use</th></tr>
+  <tr><td>+6&hellip;+12 dB</td><td>Bins near FREQ count as resonant much earlier — measured +12 dB lifts a marginal 5.9 dB cut to 15.5 dB</td><td>A known ring frequency (snare shell, room mode, vocal harshness)</td></tr>
+  <tr><td>0 dB</td><td>Neutral</td><td>—</td></tr>
+  <tr><td>&minus;6&hellip;&minus;12 dB</td><td>Bins near FREQ are protected — measured &minus;12 dB keeps the cut at 0.00 dB</td><td>Protect the body of the signal while the rest is cleaned</td></tr>
+</table></div>
+<p>The blue bell in the display draws exactly this offset — up means the
+bin counts as resonant earlier (the offset lowers its effective threshold),
+down means it is spared. If the top of the bell is higher than the threshold
+set by SENSITIVITY (8 dB at 50 %), bins near FREQ are cut even on flat
+material, and <code>GR</code> can show a value even in silence (the output
+stays silent).</p>
+
+</div>
+</section>
+<section class="ch">
+<h2 id="stereo"><span class="num">10</span><span class="t">Stereo link &amp; M/S</span></h2>
+<div class="chb">
+<p>With both channels processed, <b class="ctl">STEREO LINK</b> blends each channel's
+detector level toward the combined level in the dB domain: at 100 % both
+channels use one detector, one baseline and one cut curve — also at the
+lowest and highest bins and when left and right carry different levels
+(<code>Q LINKERR</code> is exactly 0); at 0 % each channel cuts only what it
+actually has. When LINK reaches 100 %, the two previous cut states are
+averaged and continue as one. In MID- or SIDE-only modes LINK is idle.</p>
+<div class="tbl"><table>
+  <tr><th>PROCESS</th><th>Behaviour</th></tr>
+  <tr><td><code>L/R</code></td><td>Normal stereo operation — separate detection per channel, blended by LINK</td></tr>
+  <tr><td><code>MID</code></td><td>Only the mid signal is analysed and cleaned — the side passes untouched (measured &minus;0.00 dB)</td></tr>
+  <tr><td><code>SIDE</code></td><td>Only the side signal — tame wide harshness (cymbals, reverb) while keeping the centre intact</td></tr>
+  <tr><td><code>M+S</code></td><td>Mid and side are both processed independently (LINK blends their detection)</td></tr>
+</table></div>
+<p>M/S processing happens per bin in the frequency domain
+(mid&nbsp;=&nbsp;(L+R)/2, side&nbsp;=&nbsp;(L&minus;R)/2) — measured
+isolation: 11&ndash;13 dB of cut in the processed channel, &minus;0.00 dB
+in the other. When you switch between <code>L/R</code> and any M/S mode
+(<code>MID</code>, <code>SIDE</code>, <code>M+S</code>), the per-bin ballistics
+state (<code>SP_C0/SP_C1</code>) starts fresh at the beginning of the next hop
+instead of reinterpreting left/right cuts as mid/side cuts (measured on a
+left-only 3 kHz resonance at <code>SPEED 0</code>: without reset, switching
+<code>L/R &rarr; M+S</code> bleeds 0.0212 of 3 kHz onto the right channel during
+the release tail; with the reset, 0.0059). Because the 4&times; overlap-add
+ring still holds the waning Hann-windowed frames of the previous hops, the
+mode change crossfades smoothly over ~64 ms without clicks.</p>
+
+</div>
+</section>
+<section class="ch">
+<h2 id="audition"><span class="num">11</span><span class="t">Audition, mix &amp; output</span></h2>
+<div class="chb">
+<ul>
+  <li><code>DELTA</code> plays exactly the removed spectrum at the MIX
+      amount — the ringing you are eliminating. Because the output is
+      <code>dry &minus; removal</code>, wet&nbsp;+&nbsp;delta reconstructs
+      the input (measured residue below &minus;300 dBFS) as long as
+      <code>OUT</code> is at 0 dB and <code>AUTO GAIN</code> is off:
+      <code>OUT</code> also trims DELTA, <code>AUTO GAIN</code> only acts on
+      the normal output. At DEPTH 0 the delta floor sits below &minus;300 dBFS.</li>
+  <li><code>MIX</code> scales the removed signal in linear amplitude, not
+      in dB: a steady 12 dB cut becomes about 4.1 dB at MIX 50 %; 0 % removes
+      nothing. A true parallel blend with no comb filtering. Use
+      <code>BYPASS</code> for the dry reference.</li>
+  <li><code>AUTO GAIN</code> compares the long-term dry/wet power
+      (~400 ms averaging) and applies up to +12 dB of make-up through a
+      150 ms smoothing — compensation for the removed energy, not a
+      loudness normaliser. Subnormal power states below
+      <code>10<sup>&minus;20</sup></code> are flushed to zero during silence.</li>
+  <li><b>Transport start (<code>@init</code>) behaviour.</b> Pressing Play or
+      seeking resets the input/OLA rings, the per-bin ballistics and the
+      <code>AUTO GAIN</code> state so stale audio, deep notches (up to
+      &minus;30 dB) or high make-up gain (up to +12 dB) from a previous loud
+      section are never carried into a quiet passage, and offline renders stay
+      100 % deterministic. Because of the 4608-sample ring pre-roll
+      (<code>pdc_delay = 4608</code>), <b>four full STFT hops already run
+      before Sample 0 reaches the output</b>: at the default
+      <code>SPEED 50&nbsp;%</code> (<code>&tau;<sub>A</sub> = 5 ms</code>), the
+      cut is already at <b>89 % of its steady-state depth (9.19 of 10.3 dB) on
+      Sample 0</b> and 96 % after 21 ms. Likewise, because <code>sp_msD</code>
+      and <code>sp_msW</code> start together at 0 with the same 400 ms
+      coefficient, their startup factor cancels out in the power ratio
+      <code>sp_msD / sp_msW</code> within milliseconds and <code>sp_mk</code>
+      glides in smoothly over 150 ms.</li>
+  <li><code>OUT</code> trims the result &plusmn;12 dB after everything
+      (except BYPASS, see below). <code>OUT</code> and <code>MIX</code> glide
+      to a new value over about 10 ms, so turning them or automating jumps
+      causes no zipper noise or clicks.</li>
+  <li><code>BYPASS</code> fades over ~20 ms to the latency-aligned dry
+      signal — bit-exact: <code>OUT</code>, <code>AUTO GAIN</code> and
+      <code>DELTA</code> do not act on it, so the A/B is level-true and
+      sample-aligned via REAPER's delay compensation. The analysis, the
+      cut state and the make-up keep running in the background (the
+      display and <code>GR</code> show what would be cut), so switching
+      BYPASS off fades straight back to the full result without a level
+      jump. CPU use therefore stays the same while bypassed; for zero load
+      use REAPER's own FX bypass.</li>
+</ul>
+<figure class="shot"><img src="img/tt-spectral/tt-spectral-bottom.png" alt="TT-SPECTRAL bottom row — STEREO panel (LINK %, L/R, M+S, MID, SIDE), OUTPUT panel (MIX, OUT, AUTO GAIN), AUDITION panel (DELTA, BYPASS)" width="869" height="120"><figcaption><span class="tag">OUTPUT</span><b>Stereo, output and audition.</b> LINK % and the PROCESS mode buttons on the left, MIX/OUT/AUTO GAIN in the middle, DELTA and BYPASS on the right — latency readout in the footer.</figcaption></figure>
+
+</div>
+</section>
+<section class="ch">
+<h2 id="latency"><span class="num">12</span><span class="t">Latency, PDC &amp; diagnostics</span></h2>
+<div class="chb">
+<div class="tbl"><table>
+  <tr><th>Source</th><th>Amount</th></tr>
+  <tr><td>STFT window (fixed)</td><td>4096 samples</td></tr>
+  <tr><td>Spread hop work</td><td>512 samples</td></tr>
+  <tr><td>Total, reported exactly to REAPER's plug-in delay compensation</td><td><b>4608 samples</b> (<b>104.5 ms</b> at 44.1 kHz, <b>96.0 ms</b> at 48 kHz, <b>48.0 ms</b> at 96 kHz, <b>24.0 ms</b> at 192 kHz). REAPER compensates it and renders stay sample-aligned (verified at 48, 96 and 192 kHz); output and dry signal sit exactly on the reported value</td></tr>
+</table></div>
+<p>The header (<code>LAT 4608 smp  96.0 ms</code>) and the <code>AUDITION</code>
+panel footer (<code>48.0 kHz  latency 96.0 ms</code>) show the live latency in
+samples and milliseconds plus the current maximum gain reduction
+(<code>GR</code>) of both channels. The plug-in remembers its reported
+<code>pdc_delay</code> across transport starts (<code>sp_pdc_mem</code>), so
+its own assignment writes <code>4608</code> only once when loaded (0 extra
+product writes across repeated transport starts; the shared STFT core
+<code>ttsp_init</code> still briefly sets <code>4096</code> inside
+<code>@init</code> before the product restores <code>4608</code> in the same
+block).</p>
+<div class="box" data-k="mixing vs. live monitoring">With 4608 samples of
+lookahead/STFT latency (96.0 ms at 48 kHz, 48.0 ms at 96 kHz), TT-SPECTRAL is
+designed as a <b>mixing and mastering insert</b> where REAPER's plug-in delay
+compensation (PDC) aligns all tracks with sample accuracy. It is not intended
+for live record-monitoring on an armed vocal or instrument track.</div>
+<h3>Hidden diagnostic readouts</h3>
+<p>Hidden sliders 18&ndash;31 and 33&ndash;36 (the <code>Q&nbsp;…</code> family) are
+test/automation readouts. Normal use never needs them, but they are
+readable via REAPER's parameter list and drive the header meters:</p>
+<div class="tbl"><table>
+  <tr><th>Readout</th><th>Meaning</th></tr>
+  <tr><td><code>Q IDX</code> / <code>Q VAL</code></td><td>Query interface: IDX selects an address — first the per-hop log ring at the tracked bin (state, target, overhang, level; 2048 hops each), then the per-bin arrays (cut state, level, baseline per channel) — VAL returns the value</td></tr>
+  <tr><td><code>Q TRKBIN</code></td><td>Bin observed by the per-hop log ring (1&ndash;2046, def. 256 &asymp; 3 kHz at 48 k)</td></tr>
+  <tr><td><code>Q PDC</code></td><td>Reported delay = 4608 samples</td></tr>
+  <tr><td><code>Q HOPS</code></td><td>Processed analysis-hop counter</td></tr>
+  <tr><td><code>Q SRATE</code></td><td>Current host sample rate</td></tr>
+  <tr><td><code>Q GMAX0 / Q GMAX1</code></td><td>Current maximum cut per channel in dB — the header GR meter</td></tr>
+  <tr><td><code>Q LINKERR</code></td><td>Max |cut&nbsp;L &minus; cut&nbsp;R| across bins (exactly 0 dB at LINK 100 %)</td></tr>
+  <tr><td><code>Q THR</code></td><td>Current detection threshold in dB (derived from SENSITIVITY)</td></tr>
+  <tr><td><code>Q MASKERR</code></td><td>Reserved — currently always 0</td></tr>
+  <tr><td><code>Q PEAKBIN</code></td><td>Index of the bin with the largest cut on channel 0</td></tr>
+  <tr><td><code>Q PB CMD</code> / <code>Q PB IDX</code> / <code>Q PB A</code> / <code>Q PB B</code></td><td>Preset-bank test interface (sliders 33&ndash;36): command, slot or factory index, and two readouts. Only used by the test suite; leave at 0. Commands that change something (save, load, factory preset, INIT) run only when a test script has set the suite's test key; otherwise they are ignored</td></tr>
+  <tr><td><code>Q TAUA / Q TAUR</code></td><td>Current attack/release time constants in ms (derived from SPEED)</td></tr>
+</table></div>
+
+</div>
+</section>
+<section class="ch">
+<h2 id="trouble"><span class="num">13</span><span class="t">Troubleshooting</span></h2>
+<div class="chb">
+<ul>
+  <li>Everything sounds dull — SENSITIVITY too high or SHARPNESS too low;
+      check with DELTA whether programme material is being removed, or drop
+      MIX to ~70 % for a gentler blend.</li>
+  <li>The ring is still there — MAX CUT may cap the cut; raise it, or
+      place the FOCUS bell on the ring frequency with +6&hellip;+12 dB.</li>
+  <li>Pumping on busy material — lower SPEED for slower ballistics, or
+      reduce DEPTH; the overhang is capped per bin, so the artefact is
+      usually ballistics, not depth.</li>
+  <li>Image feels pulled to centre on a panned source — lower STEREO LINK
+      below 100 % so each side only cuts what it has.</li>
+  <li>Nothing happens at the low end — the default LOW CUT is 100 Hz;
+      lower it toward 20 Hz for sub-range work. The two lowest bins stay
+      excluded regardless: the first bin that can be cut sits at
+      2&nbsp;&times;&nbsp;sample rate&nbsp;/&nbsp;4096 (23.4 Hz at 48 kHz,
+      46.9 Hz at 96 kHz, 93.8 Hz at 192 kHz).</li>
+  <li>Cuts start late on very short rings — raise SPEED; attack phases
+      shorter than ~2 hops (~40&ndash;46 ms) are quantised to the hop grid
+      by design.</li>
+  <li>Level glides briefly over ~150 ms after pressing Play with
+      <code>AUTO GAIN</code> on — by design, <code>@init</code> resets the
+      ballistics and make-up gain on transport start so old notches and old
+      make-up from a previous song position are never carried across seeks
+      (the 4608-sample pre-roll already runs 4 analysis hops before Sample 0
+      exits, so suppression is at ~89 % of steady state from the first output
+      sample at default SPEED).</li>
+  <li>Switching between <code>L/R</code> and <code>M/S</code> modes briefly
+      re-attacks — the per-bin ballistics reset on a channel-basis change so
+      left/right cuts are not applied as mid/side cuts; the 4&times; OLA
+      crossfades the transition over ~64 ms.</li>
+</ul>
+</div>
+</section>
+<section class="ch">
+<h2 id="changelog"><span class="num">14</span><span class="t">Changelog</span></h2>
+<div class="chb">
+<h3>1.0.0 &mdash; First public release</h3>
+<ul>
+  <li>Dynamic resonance suppression: every bin is compared with a robust local baseline and cut only while it sticks out.</li>
+  <li>Live display with the frequency mask and the FOCUS bell; DEPTH, SHARPNESS, SPEED, SENSITIVITY and MAX CUT.</li>
+  <li>Stereo link, L/R, MID, SIDE and M+S, DELTA audition, MIX, OUT, AUTO GAIN and a latency-aligned BYPASS.</li>
+  <li>Factory presets and 32 user slots, OPTIONS with colour schemes, UI size, AUTO FIT and tooltips.</li>
+</ul>
+
+
+</div>
+</section>
+<section class="ch">
+<h2 id="ui-size-settings"><span class="num">15</span><span class="t">UI Size &amp; Saved Options</span></h2>
+<div class="chb">
+<p>New instances open at <b>125%</b> UI size for clearer text.
+The controls and text are redrawn at the selected size; the colour scheme and background retain their appearance.</p>
+<figure class="shot"><img src="img/tt-ui-options/spectral-front.png" alt="Current front at the default UI size" loading="lazy"><figcaption>Current front at the default UI size of 125%.</figcaption></figure>
+<p>Open <b class="ctl">OPTIONS</b> and choose <b>UI SIZE: 100% / 125% / 150% / 200% / 300%</b>,
+or click the percentage field and enter a whole number from <b>25 to 400</b>.
+<b>Enter</b> or a click outside the field applies it; <b>Escape</b> cancels the edit.
+Values outside the range are limited to the nearest supported value.</p>
+<figure class="shot"><img src="img/tt-ui-options/spectral-options.png" alt="OPTIONS with UI size buttons and the custom percentage field" loading="lazy"><figcaption>The shared OPTIONS box, including the UI size controls.</figcaption></figure>
+<p><b class="ctl">AUTO FIT.</b> When you drag the edge of the FX window, the front rescales to the new window size (the largest whole percentage that shows the whole front, 25 to 400&nbsp;%) and the scrollbars disappear. The UI SIZE buttons and the percentage field still set a fixed size, which stays until you change the window again. <b class="ctl">AUTO FIT ON / OFF</b> in the UI SIZE row of OPTIONS switches the rescaling off for this instance; the setting is saved with the project. Switching it on fits the front to the current window at once.</p><p><b>Window follows the zoom (optional helper).</b> A JSFX cannot resize its own window, so a zoom button normally only changes the front. To let the floating window follow, install the free package <b>TT-WindowFit</b> with ReaPack (it needs the js_ReaScriptAPI extension) and run <code>TT-WindowFit.lua</code> from the Action List. It resizes the window to the zoomed front, never larger than the work area of your screen, and the OPTIONS box shows <b>FIT HELPER: ON</b> while it runs. A second start switches it off. On its first manual start it offers to start with REAPER; TT-Reapermanager can set this too.</p>
+<p>If the enlarged front exceeds the host window, use the horizontal and vertical scrollbars to reach every control.
+The mouse wheel over a scrollbar moves that view. OPTIONS stays visible at the upper right.
+You can also enlarge the REAPER FX window to show more of the front.</p>
+<p><b>All OPTIONS settings are saved per instance:</b> UI size, colour scheme, title and text font sizes,
+custom title/text/background colours, colour-picker target, and TOOLTIPS ON / OFF.
+Closing and reopening the FX window keeps them; saving and reopening the project restores them.
+They also travel with FX chains and native REAPER FX presets. Save the project to keep changes between sessions.</p>
+<p>The sound presets in the plugin's own preset bar retain the instance's appearance settings.
+</p>
+
+</div>
+</section>
+
+  </main>
+</div>
+<canvas class="px-wave" aria-hidden="true"></canvas>
+<footer>
+  <div class="wrap"><div><b>TT-SPECTRAL v1.0.0</b> — JSFX plug-in for REAPER · Tim Techlor design series<br> Manual revision 1.0.0 · Free JSFX, installable via the TimTechlor ReaPack repository · License: MIT</div><a class="totop" href="#top">Back to top</a></div>
+</footer>
+<dialog class="shot-modal" aria-label="Screenshot">
+  <button type="button" class="close" aria-label="Close" title="Close (Esc)">&times;</button>
+  <img src="data:," alt="">
+</dialog>
+<script>
+(function () {
+  'use strict';
+  var D = document, H = D.documentElement, V = H.getAttribute('data-v') || 'b', gen = 0;
+  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var DPR = Math.min(2, window.devicePixelRatio || 1);
+  var P = ['#071206', '#0c2a08', '#145010', '#1f7a17', '#2bb51f', '#39FF14', '#c8ffb8'];
+  var BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  function by(x, y) { return BY[(y & 3) * 4 + (x & 3)] / 16; }
+  function fit(cv, w, h) {
+    cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR); cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    var x = cv.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); return x;
+  }
+  function loop(el, step, ms) {
+    if (RM || !window.IntersectionObserver) return;
+    var raf = 0, last = 0;
+    function f(t) { raf = requestAnimationFrame(f); if (t - last < ms) return; last = t; step(t); }
+    new IntersectionObserver(function (e) {
+      var on = e[e.length - 1].isIntersecting;
+      if (on && !raf) raf = requestAnimationFrame(f);
+      if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
+    }).observe(el);
+  }
+  function rng(s) { return function () { s = s * 16807 % 2147483647; return s / 2147483647; }; }
+  var wm = D.querySelector('.wordmark'), stage = D.querySelector('.stage'), ready = 0;
+  function mask(rows) {
+    var k = 8, size = 400, c = D.createElement('canvas'), o = c.getContext('2d');
+    function runs() {
+      return [].map.call(wm.childNodes, function (n) {
+        return { t: n.textContent, f: n.nodeType === 1 ? '700 ' + size * .74 + 'px Arial, sans-serif' : size + 'px "Zilap Orion"' };
+      });
+    }
+    var R = runs(), w = 0, up = 0, dn = 0;
+    R.forEach(function (r) {
+      o.font = r.f; var m = o.measureText(r.t); r.w = m.width; w += m.width;
+      up = Math.max(up, m.actualBoundingBoxAscent); dn = Math.max(dn, m.actualBoundingBoxDescent);
+    });
+    var sc = rows * k / (up + dn), cols = Math.ceil(w * sc / k) + 1;
+    c.width = cols * k; c.height = rows * k; o = c.getContext('2d', { willReadFrequently: true });
+    o.scale(sc, sc); o.fillStyle = '#fff'; var x = 0;
+    R.forEach(function (r) { o.font = r.f; o.fillText(r.t, x, up); x += r.w; });
+    var d = o.getImageData(0, 0, c.width, c.height).data, M = [];
+    for (var y = 0; y < rows; y++) for (var q = 0; q < cols; q++) {
+      var n = 0;
+      for (var j = 1; j < k; j += 2) for (var i = 1; i < k; i += 2) if (d[((y * k + j) * c.width + q * k + i) * 4 + 3] > 120) n++;
+      M.push(n > 7 ? 1 : 0);
+    }
+    return { m: M, cols: cols, rows: rows };
+  }
+  function wordmark() {
+    var id = ++gen, W = stage.clientWidth, rows = W < 520 ? 11 : 16, M = mask(rows), s, extra, cv, x, HT, off = 0, colsAll;
+    if (V === 'b') {
+      s = Math.max(1.5, Math.min(7, Math.floor((W - 24) / (M.cols + 4) * 2) / 2));
+      colsAll = Math.floor(W / s); off = Math.max(1, Math.floor((colsAll - M.cols) / 2)); extra = 12;
+    } else {
+      s = Math.max(1.5, Math.min(7, Math.floor(W / M.cols * 2) / 2));
+      colsAll = M.cols; extra = 1;
+    }
+    var g = s > 3 ? 1 : 0, top = V === 'b' ? 4 : 0, N = rows + top + extra;
+    HT = N * s;
+    cv = stage.querySelector('canvas') || stage.appendChild(D.createElement('canvas'));
+    cv.setAttribute('aria-hidden', 'true'); x = fit(cv, colsAll * s, HT); stage.classList.add('on');
+    function at(c, r) { return c >= 0 && c < M.cols && r >= 0 && r < rows && M.m[r * M.cols + c]; }
+    function cell(c, r, col) { x.fillStyle = col; x.fillRect(c * s, r * s, s - g, s - g); }
+    var rnd = rng(303), dr = [];
+    function letters(k) {
+      for (var r = 0; r < rows; r++) for (var c = 0; c < M.cols; c++) if (at(c, r) && by(c, r) <= k) {
+        var col;
+        if (V === 'c') col = '#000';
+        else {
+          var f = r / rows, lv = 6 - f * 1.9 + (by(c, r) - .5) * 1.1;
+          col = P[Math.max(4, Math.min(6, Math.round(lv)))];
+          if (V === 'b') col = f < .16 ? P[6] : P[5];
+        }
+        cell(c + off, r + top, col);
+      }
+    }
+    function drips(t) {
+      dr.forEach(function (d) {
+        var n = Math.floor(Math.max(0, Math.min(1, (t - d.at) / (1 - d.at))) * d.n);
+        for (var i = 0; i < n; i++) cell(d.c, d.y + i, V === 'c' ? '#000' : i === n - 1 ? P[6] : P[Math.max(3, 5 - Math.floor(i / d.n * 3))]);
+      });
+    }
+    var tick = 0;
+    function matrix() {
+      for (var r = 0; r < N; r++) for (var c = 0; c < colsAll; c++) cell(c, r, '#0d140c');
+      for (c = 0; c < colsAll; c += 1) {
+        var bar = Math.floor(c / 3); if (c % 3 === 2) continue;
+        var a = (Math.sin(bar * .35 + tick * .11) * .4 + Math.sin(bar * .83 - tick * .17) * .35 + Math.sin(bar * 2.1 + tick * .23) * .25 + 1) / 2;
+        var h = Math.round(a * 8);
+        for (var q = 0; q < h; q++) cell(c, N - 1 - q, q === h - 1 ? P[5] : P[2 + (q > 4 ? 1 : 0)]);
+      }
+    }
+    if (V === 'b') {
+      matrix(); letters(1); stage._redraw = function () { tick++; matrix(); letters(1); };
+      return;
+    }
+    if (RM || stage._done) { letters(1); drips(1); return; }
+    stage._done = 1; var t0 = performance.now();
+    (function step(now) {
+        if (id !== gen) return;
+      var t = (now - t0) / 1000; x.clearRect(0, 0, colsAll * s, HT);
+      letters(Math.min(1, Math.floor(t / .07) / 8)); drips(Math.max(0, Math.min(1, (t - .5) / 1.4)));
+      if (t < 2) requestAnimationFrame(step);
+    })(t0);
+  }
+  if (wm && D.fonts) D.fonts.load('40px "Zilap Orion"', 'TT').then(function () {
+    wordmark(); ready = 1; loop(stage, function () { if (V === 'b' && stage._redraw) stage._redraw(); }, 80);
+    var tm, lw = innerWidth; addEventListener('resize', function () { if (innerWidth === lw) return; lw = innerWidth; clearTimeout(tm); tm = setTimeout(wordmark, 120); });
+  }, function () {});
+  function sharpen(img) {
+    var w = img.offsetWidth, h = img.offsetHeight; if (!w || !h || !img.naturalWidth) return;
+    var S = [28, 18, 11, 7, 4, 2], k = 0, cv = D.createElement('canvas'), t = D.createElement('canvas');
+    cv.className = 'px-mz'; cv.setAttribute('aria-hidden', 'true'); cv.style.left = img.offsetLeft + 'px'; cv.style.top = img.offsetTop + 'px';
+    img.insertAdjacentElement('afterend', cv); var x = fit(cv, w, h);
+    function draw() {
+      t.width = Math.max(1, Math.round(w / S[k])); t.height = Math.max(1, Math.round(h / S[k]));
+      t.getContext('2d').drawImage(img, 0, 0, t.width, t.height);
+      x.imageSmoothingEnabled = false; x.drawImage(t, 0, 0, w, h);
+    }
+    draw(); var iv = setInterval(function () { if (++k >= S.length || img.offsetWidth !== w || img.offsetHeight !== h) { clearInterval(iv); cv.remove(); return; } draw(); }, 90);
+  }
+  var dlg = D.querySelector('dialog.shot-modal');
+  function zoom(src, alt) {
+    if (!dlg || !dlg.showModal) { location.href = src; return; }
+    var i = dlg.querySelector('img'); i.src = src; i.alt = alt || ''; dlg.showModal();
+  }
+  if (dlg) dlg.addEventListener('click', function () { dlg.close(); });
+  var hero = D.querySelector('.hero-shot');
+  if (hero) hero.addEventListener('click', function () { zoom(hero.getAttribute('data-full'), hero.querySelector('img').alt); });
+  var io = !RM && window.IntersectionObserver && new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return; io.unobserve(e.target); var i = e.target;
+      if (i.complete) sharpen(i); else i.addEventListener('load', function () { sharpen(i); }, { once: true });
+    });
+  }, { threshold: .15 });
+  [].forEach.call(D.querySelectorAll('.hero-shot img, main figure img'), function (i) {
+    if (io) io.observe(i);
+    if (!i.closest('.hero-shot')) {
+      i.tabIndex = 0; i.setAttribute('role', 'button');
+      i.addEventListener('click', function () { zoom(i.currentSrc || i.src, i.alt); });
+      i.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zoom(i.currentSrc || i.src, i.alt); } });
+    }
+  });
+  var hs = [].slice.call(D.querySelectorAll('main h2[id]')), links = {}, meters = D.querySelectorAll('.meter'), cur = -2, lit = -1;
+  [].forEach.call(D.querySelectorAll('nav.toc a'), function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  [].forEach.call(meters, function (m) { for (var i = 0; i < 24; i++) m.appendChild(D.createElement('i')); });
+  function spy() {
+    var k = -1, max = D.documentElement.scrollHeight - innerHeight;
+    hs.forEach(function (h, i) { if (h.getBoundingClientRect().top < 140) k = i; });
+    if (max > 0 && scrollY > max - 4) k = hs.length - 1;
+    if (k !== cur) {
+      cur = k;
+      hs.forEach(function (h, i) { var a = links[h.id]; if (a) { if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); } });
+      var n = D.querySelector('.pb-n'), c = D.querySelector('.pb-c');
+      n.textContent = k < 0 ? '00' : ('0' + (k + 1)).slice(-2);
+      c.textContent = k < 0 ? 'Contents' : (hs[k].querySelector('.t') || hs[k]).textContent;
+      var a = k >= 0 && links[hs[k].id], nav = D.querySelector('nav.toc');
+      if (a && nav.scrollHeight > nav.clientHeight + 4) nav.scrollTop = a.offsetTop - nav.clientHeight / 2;
+    }
+    var f = max > 0 ? Math.round(scrollY / max * 24) : 0;
+    if (f !== lit) { lit = f; [].forEach.call(meters, function (m) { [].forEach.call(m.children, function (i, q) { i.className = q < f ? 'on' : ''; }); }); }
+    D.body.classList.toggle('scrolled', scrollY > 420);
+  }
+  var q = 0; addEventListener('scroll', function () { if (!q) q = requestAnimationFrame(function () { q = 0; spy(); }); }, { passive: true });
+  addEventListener('resize', spy); spy();
+  var wv = D.querySelector('.px-wave'), wdraw;
+  if (wv) {
+    var wx, ww, wt = 0, WH = 96;
+    wdraw = function () {
+      var pal = V === 'c' ? ['#fff', '#e9efe7', '#39FF14', '#39FF14', '#1f7a17', '#000', '#000'] : P, offc = V === 'c' ? '#f1f4ef' : '#0c120b';
+      var cols = Math.ceil(ww / 6); wx.clearRect(0, 0, ww, WH);
+      for (var c = 0; c < cols; c++) {
+        var a = c / cols * 6.283, n = Math.abs(Math.sin(a * 3 + wt * .05) * .5 + Math.sin(a * 7 - wt * .08 + 1.3) * .35 + Math.sin(a * 13 + wt * .13) * .25) / 1.1 * 8;
+        for (var r = 0; r < 16; r++) {
+          var d = Math.abs(r - 7.5);
+          wx.fillStyle = d > n ? offc : n - d < 1 ? pal[6] : pal[Math.max(2, Math.min(5, Math.round(2 + d / Math.max(1, n) * 3 + by(c, r) - .5)))];
+          wx.fillRect(c * 6, r * 6, 5, 5);
+        }
+      }
+    };
+    var wsize = function () { wv.style.width = ''; ww = wv.parentNode.clientWidth; wx = fit(wv, ww, WH); wv.style.width = '100%'; wdraw(); };
+    wsize(); addEventListener('resize', wsize); loop(wv, function () { wt++; wdraw(); }, 66);
+  }
+  var btns = [].slice.call(D.querySelectorAll('.lay button'));
+  function marks() { btns.forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-l') === V ? 'true' : 'false'); }); }
+  function redraw() {
+    V = H.getAttribute('data-v'); marks(); stage._done = 1; if (ready) wordmark(); if (wdraw) wsize(); cur = -2; lit = -1; spy();
+  }
+  btns.forEach(function (x) {
+    x.addEventListener('click', function () {
+      var v = x.getAttribute('data-l'); if (v === V) return;
+      var el = null;
+      if (scrollY > 200) [].some.call(D.querySelectorAll('main h2, main h3, main p, main li, main figure, main tr, main pre, main .box'), function (n) {
+        var r = n.getBoundingClientRect(); if (r.height && r.bottom > 90) { el = n; return true; }
+      });
+      var y = el && el.getBoundingClientRect().top, sb = H.style.scrollBehavior;
+      window.ttLayout(v);
+      if (el) { H.style.scrollBehavior = 'auto'; scrollBy(0, el.getBoundingClientRect().top - y); H.style.scrollBehavior = sb; }
+    });
+  });
+  window.ttOnLayout = redraw; marks();
+})();
+</script>
+</body>
+</html>

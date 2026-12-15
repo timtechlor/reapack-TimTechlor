@@ -1,7 +1,11 @@
-desc:TT-DRUMCLUTCH Sampler v1.1.1
+desc:TT-DRUMCLUTCH Sampler v1.1.2
 // @description TT-DRUMCLUTCH Sampler
 // @author TimTechlor
-// @version 1.1.1
+// @version 1.1.2
+// @license MIT
+// @description TT-DRUMCLUTCH Sampler
+// @author TimTechlor
+// @version 1.1.2
 // @license MIT
 // @tags sampler instrument drums 16 pads layers techno
 // @provides
@@ -52,7 +56,7 @@ desc:TT-DRUMCLUTCH Sampler v1.1.1
 //   img/tt-drumclutch/tt-drumclutch-view-classic.png
 //   img/tt-drumclutch/tt-drumclutch-wave-mix.png
 // @about
-//   # TT-DRUMCLUTCH Sampler v1.1.1
+//   # TT-DRUMCLUTCH Sampler v1.1.2
 //
 //   16-pad drum sampler for Reaper with two phase-aligned layers (A/B)
 //   per pad, in the Tim-Techlor design (sibling of the TT-303 Acid
@@ -218,6 +222,9 @@ desc:TT-DRUMCLUTCH Sampler v1.1.1
 //   per pad.
 //
 // @changelog
+//   1.1.2
+//     - NEW: with AUTO FIT on, choosing a UI size also resizes the floating window when the free helper TT-WindowFit (ReaPack, Helper Tools) is running; OPTIONS shows FIT HELPER: ON or OFF. Without the helper nothing changes.
+//     - FIX: a damaged or truncated user preset bank no longer removes or half-overwrites intact user presets; BANK DAMAGED is still reported.
 //   1.1.1
 //     - CHANGE: the keys of the drum-kit matrix (MIDI/ARP tab) have a flat outline, no inset second frame; the outline of black keys is black instead of light grey. The number of the pad that owns a key is printed on the key.
 //     - CHANGE: the output pairs are named by their channels (3/4, 5/6 ... 33/34, as in REAPER's routing) in the OUT fields and the pin names, instead of OUT 1 to OUT 16.
@@ -781,6 +788,20 @@ function tth_view(w, h) local(vw, vh, cw, ch) (
   // Historie: tth_vbar = ch > vh; tth_hbar = cw > vw - 14*tth_vbar; tth_vbar = ch > vh - 14*tth_hbar;
   tth_vbar = ch > vh + 0.01; tth_hbar = cw > vw - 14*tth_vbar + 0.01;
   tth_vbar = ch > vh - 14*tth_hbar + 0.01;
+  // Window request after a zoom choice (tth_size). gmem[tth_gmb + 38/39] = wanted change of the window width/height in
+  // pixels (front at this zoom + 1 pixel spare minus current gfx_w/gfx_h, so the window snaps back to exactly this zoom
+  // after resizing and no scrollbar appears), gmem[tth_gmb + 45] = sequence number (rises per request). Without the
+  // running helper (TT-WindowFit.lua) nothing else happens: the zoom stays until the next window change.
+  tth_winreq ? (
+    gmem[tth_gmb + 38] = ceil(cw) + 1 - gfx_w; gmem[tth_gmb + 39] = ceil(ch) + 1 - gfx_h;
+    gmem[tth_gmb + 45] = gmem[tth_gmb + 45] + 1;
+    tth_winreq = 0;
+  );
+  // Heartbeat of the window helper TT-WindowFit.lua (gmem[tth_gmb + 46] counts up every ~0.4 s). If the value changes
+  // within 1.5 s, the helper counts as running (display in the OPTIONS box only, no function depends on it).
+  tth_hbn = gmem[tth_gmb + 46];
+  tth_hbn != tth_hbv ? ( tth_hbv = tth_hbn; tth_hbt = time_precise(); );
+  tth_hbon = tth_hbt > 0 && time_precise() - tth_hbt < 1.5;
   tth_visw = max(1, vw - 14*tth_vbar); tth_vish = max(1, vh - 14*tth_hbar);
   tth_maxx = max(0, cw - tth_visw); tth_maxy = max(0, ch - tth_vish);
   tth_panx = max(0, min(tth_maxx, tth_panx)); tth_pany = max(0, min(tth_maxy, tth_pany));
@@ -797,6 +818,10 @@ function tth_size(v) (
   // 10.10.2026: Untergrenze 25 statt 50 (AUTO FIT darf ein kleines Fenster ausfuellen; Historie: max(50, ...)).
   v = max(25, min(400, floor(v + 0.5)));
   v != tth_uisize ? ( tth_uisize = v; tth_panx = 0; tth_pany = 0; tt_undoreq = 1; );
+  // A chosen zoom step should also resize the window while AUTO FIT is ON. JSFX cannot change the
+  // window itself (assigning gfx_w/gfx_h has no effect, measured), so the request goes to
+  // the window helper TT-WindowFit.lua (see tth_view). Also sent for an unchanged zoom: the window may differ.
+  !tth_autooff ? tth_winreq = 1;
 );
 function tth_sizekey(k) local(v) (
 k==13 ? ( v=tth_parsepercent(#tth_szinput); v>0 ? tth_size(v); tth_edit=0; )
@@ -938,6 +963,7 @@ function tth_testcmd() (
       gmem[tth_gmb + 28] = tth_ctgt; gmem[tth_gmb + 29] = SC; gmem[tth_gmb + 30] = tth_cur;
       gmem[tth_gmb + 33] = tth_autooff;      // 10.10.2026 (31/32 anderweitig belegt)
       gmem[tth_gmb + 35] = gfx_w; gmem[tth_gmb + 36] = gfx_h; gmem[tth_gmb + 37] = tth_vbar + 2*tth_hbar;   // 10.10.2026: Fenstermass und Scrollleisten (Test)
+      gmem[tth_gmb + 47] = tth_hbon;      // 14.12.2026: Fenster-Helfer laeuft (Test, OPTIONS-Anzeige)
       gmem[tth_gmb] = 0;
     )
   : tth_gm === 5 ? (
@@ -1090,6 +1116,10 @@ function tth_post(px, py, sc) local(bw, bh, pw, ph, x0, y0, i, sx, sy, sw, sh, c
     tth_sbtn(bx1, y0 + 110*sc, 92*sc, 16*sc, tth_autooff ? "AUTO FIT OFF" : "AUTO FIT ON", tth_inbox(bx1, y0 + 110*sc, 92*sc, 16*sc), !tth_autooff);
     (click && tth_cdrag == 0 && tth_inbox(bx1, y0 + 110*sc, 92*sc, 16*sc)) ? ( tth_autooff = !tth_autooff; !tth_autooff ? tth_afreq = 1; );
     tth_hint(bx1,y0+110*sc,92*sc,16*sc,"When on, resizing the window rescales the UI to fit it; the zoom buttons still work. Off keeps the chosen zoom.");
+    // Status of the window helper (heartbeat from gmem). Off: hint at the action; the tooltip explains the purpose.
+    gfx_set(tth_hbon ? tth_ikR : tth_dmR, tth_hbon ? tth_ikG : tth_dmG, tth_hbon ? tth_ikB : tth_dmB, 1);
+    gfx_x = x0 + 62*sc; gfx_y = y0 + 113*sc; gfx_drawstr(tth_hbon ? "FIT HELPER: ON" : "FIT HELPER: OFF");
+    tth_hint(x0+62*sc,y0+110*sc,(bx1-x0-66*sc),16*sc,tth_hbon ? "TT-WindowFit is running. With AUTO FIT on, zoom resizes floating windows." : "Auto-resize needs TT-WindowFit from ReaPack and js_ReaScriptAPI.");
     i=0;
     loop(5,
       v=i==0 ? 100 : i==1 ? 125 : i==2 ? 150 : i==3 ? 200 : 300;
@@ -1680,7 +1710,7 @@ function tt_pb_styleval(lo, hi, df) local(v) (
   (v > lo - 0.000001 && v < hi + 0.000001) ? min(hi, max(lo, v)) : df;
 );
 
-// Lesen: ein Slot-Datensatz (RLE) in den Puffer, danach in Slot j uebernehmen. Liefert 1 = ok.
+// Read one slot record (RLE) into the buffer, then copy it into slot j. Returns 1 = ok.
 // Slot j is only touched once its record has been read completely (name into the string
 // #tt_pb_nr, data into tt_pb_buf). A damaged slot leaves name, data and usage of slot j unchanged; before, the name reached
 // the slot before the check and the error branch then emptied it. A string instead of a memory buffer, so that tt_pb_end and
@@ -1692,6 +1722,7 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok, c, z) (
   u > 0 && ok ? (
     // read the 25 name words one by one (one missing = truncated = error); characters up to the first zero, as tt_pb_wstr.
     // tt_pb_ebuf stays untouched.
+    // tt_pb_ebuf bleibt weiter unberuehrt (Ember).
     strcpy(#tt_pb_nr, ""); z = 0; i = 0;
     while (ok && i < TTPB_NW) (
       i += 1;                                     // i = number of the word (1..25); ?: as the last statement in the while body
@@ -1774,8 +1805,9 @@ function tt_pb_xfer(head, need) local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2,
             j += 1;
             ok ? ( jj = j; );
           );
-          // 1.5.1 (B4): scheitert Slot j beim Lesen, blieb vorher eine Mischung aus Chunk (0..j-1) und alter Bank stehen.
-          // Jetzt wird der Rest (ab dem fehlerhaften Slot) geleert, die Auswahl entfernt und BANK DAMAGED gemeldet.
+          // 1.5.1 (B4): if slot j failed to read, a mix of chunk data (0..j-1) and the old bank used to remain.
+          // 1.5.1 (B4): if slot j failed to read, a mix of chunk data (0..j-1) and the old bank used to remain.
+          // Now the rest (from the faulty slot on) is emptied, the selection removed and BANK DAMAGED reported.
           // emptying used to delete the existing user presets from the damaged slot onwards when reading into an occupied instance
           // (Ctrl+Z, preset, chunk). Now the damaged slot and all behind it stay unchanged
           // (tt_pb_rdone does not touch a damaged slot); the slots before it come from the chunk, read completely. A
@@ -2042,7 +2074,7 @@ function tt_pb_post(px, py, sc)
 // P25 (Harmonisierung 7): Historie: "tth_test = 1;   // P20: gmem-Testhaken des Theme-Moduls (gmem[5190], nur bei gesetztem Flag)".
 // Der Testhaken haengt jetzt an der Suite-Freigabe tt_testok() (gmem[tth_gmb - 1] = 20261001, Namespace ttphx, tth_gmb = Vorgabe
 // 5190; DRUMCLUTCH selbst legt nichts in gmem ab - nur die Testkopie zz_pbtest.jsfx nutzt gmem[0..45]).
-strcpy(#tt_ver, "v1.1.1");          // P25: the only version place in the code (the front draws #tt_ver)
+strcpy(#tt_ver, "v1.1.2");          // P25: the only version place in the code (the front draws #tt_ver)
 tth_sync(slider64);                  // Farbschema aus dem versteckten Slider (Theme-Modul, Options-Box)
 // __UIKIT_BEGIN__   // generiert aus _shared/tt-uikit.jsfx-inc
 // tt-uikit.jsfx-inc — Tim Techlor UI-Kit fuer JSFX-Geraetefronten

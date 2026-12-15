@@ -1,7 +1,10 @@
-desc:TT-RUMBLER Rumble Machine v1.1.4
+desc:TT-RUMBLER Rumble Machine v1.1.5
 // @description TT-RUMBLER Rumble Machine - kick-triggered techno rumble with three engines (VERB/NOISE/PITCH), sample-accurate trigger, separate kick and rumble levels with mutes, and host latency compensation (PDC)
 // @author TimTechlor
-// @version 1.1.4
+// @version 1.1.5
+// @description TT-RUMBLER Rumble Machine - kick-triggered techno rumble with three engines (VERB/NOISE/PITCH), sample-accurate trigger, separate kick and rumble levels with mutes, and host latency compensation (PDC)
+// @author TimTechlor
+// @version 1.1.5
 // Historie: Manual und Screenshots dieser Version nachgezogen (2026-11-22).
 // @license MIT
 // @tags effect rumble sub bass techno reverb noise pitch
@@ -122,6 +125,11 @@ desc:TT-RUMBLER Rumble Machine v1.1.4
 //   to REAPER - one undo point, project marked as changed.
 //
 // @changelog
+//   1.1.5
+//     - NEW: with AUTO FIT on, choosing a UI size also resizes the floating window when the free helper TT-WindowFit (ReaPack, Helper Tools) is running; OPTIONS shows FIT HELPER: ON or OFF. Without the helper nothing changes.
+//     - FIX: MIDI triggers are no longer limited by a short queue, several triggers in one block work with PITCH.
+//     - FIX: delay time 0, RUMBLE mute with latency compensation and a clean reset after a sample rate change.
+//     - FIX: a damaged or truncated user preset bank no longer removes or half-overwrites intact user presets; BANK DAMAGED is still reported.
 //   1.1.4 - Shared UI-kit corrections: loading the user preset bank no longer overwrites a preset name that is being typed, and the dark shading at the right edge of the front is drawn as intended again. No sound, parameter or saved-data changes.
 //   1.1.3 - Shared UI-kit corrections and two small fixes, no sound or parameter changes: the footer no longer draws the product name as font text (the name on the front stays the embedded image); the short description no longer promises separate kick and rumble outputs (kick and rumble are summed to the stereo output and have their own levels and mutes); image buffer number inside the documented range, value bars and drawn curves guarded against division by zero, a double-click that ends a drag resets the drag state, curve data and the stored preset-bank header checked more strictly when a state is loaded, theme command word compared exactly. Saved data is unchanged.
 //   1.1.2 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
@@ -439,6 +447,20 @@ function tth_view(w, h) local(vw, vh, cw, ch) (
   // Historie: tth_vbar = ch > vh; tth_hbar = cw > vw - 14*tth_vbar; tth_vbar = ch > vh - 14*tth_hbar;
   tth_vbar = ch > vh + 0.01; tth_hbar = cw > vw - 14*tth_vbar + 0.01;
   tth_vbar = ch > vh - 14*tth_hbar + 0.01;
+  // Window request after a zoom choice (tth_size). gmem[tth_gmb + 38/39] = wanted change of the window width/height in
+  // pixels (front at this zoom + 1 pixel spare minus current gfx_w/gfx_h, so the window snaps back to exactly this zoom
+  // after resizing and no scrollbar appears), gmem[tth_gmb + 45] = sequence number (rises per request). Without the
+  // running helper (TT-WindowFit.lua) nothing else happens: the zoom stays until the next window change.
+  tth_winreq ? (
+    gmem[tth_gmb + 38] = ceil(cw) + 1 - gfx_w; gmem[tth_gmb + 39] = ceil(ch) + 1 - gfx_h;
+    gmem[tth_gmb + 45] = gmem[tth_gmb + 45] + 1;
+    tth_winreq = 0;
+  );
+  // Heartbeat of the window helper TT-WindowFit.lua (gmem[tth_gmb + 46] counts up every ~0.4 s). If the value changes
+  // within 1.5 s, the helper counts as running (display in the OPTIONS box only, no function depends on it).
+  tth_hbn = gmem[tth_gmb + 46];
+  tth_hbn != tth_hbv ? ( tth_hbv = tth_hbn; tth_hbt = time_precise(); );
+  tth_hbon = tth_hbt > 0 && time_precise() - tth_hbt < 1.5;
   tth_visw = max(1, vw - 14*tth_vbar); tth_vish = max(1, vh - 14*tth_hbar);
   tth_maxx = max(0, cw - tth_visw); tth_maxy = max(0, ch - tth_vish);
   tth_panx = max(0, min(tth_maxx, tth_panx)); tth_pany = max(0, min(tth_maxy, tth_pany));
@@ -455,6 +477,10 @@ function tth_size(v) (
   // 10.10.2026: Untergrenze 25 statt 50 (AUTO FIT darf ein kleines Fenster ausfuellen; Historie: max(50, ...)).
   v = max(25, min(400, floor(v + 0.5)));
   v != tth_uisize ? ( tth_uisize = v; tth_panx = 0; tth_pany = 0; tt_undoreq = 1; );
+  // A chosen zoom step should also resize the window while AUTO FIT is ON. JSFX cannot change the
+  // window itself (assigning gfx_w/gfx_h has no effect, measured), so the request goes to
+  // the window helper TT-WindowFit.lua (see tth_view). Also sent for an unchanged zoom: the window may differ.
+  !tth_autooff ? tth_winreq = 1;
 );
 function tth_sizekey(k) local(v) (
 k==13 ? ( v=tth_parsepercent(#tth_szinput); v>0 ? tth_size(v); tth_edit=0; )
@@ -596,6 +622,7 @@ function tth_testcmd() (
       gmem[tth_gmb + 28] = tth_ctgt; gmem[tth_gmb + 29] = SC; gmem[tth_gmb + 30] = tth_cur;
       gmem[tth_gmb + 33] = tth_autooff;      // 10.10.2026 (31/32 belegt S3 PRE)
       gmem[tth_gmb + 35] = gfx_w; gmem[tth_gmb + 36] = gfx_h; gmem[tth_gmb + 37] = tth_vbar + 2*tth_hbar;   // 10.10.2026: Fenstermass und Scrollleisten (Test)
+      gmem[tth_gmb + 47] = tth_hbon;      // 14.12.2026: Fenster-Helfer laeuft (Test, OPTIONS-Anzeige)
       gmem[tth_gmb] = 0;
     )
   : tth_gm === 5 ? (
@@ -748,6 +775,10 @@ function tth_post(px, py, sc) local(bw, bh, pw, ph, x0, y0, i, sx, sy, sw, sh, c
     tth_sbtn(bx1, y0 + 110*sc, 92*sc, 16*sc, tth_autooff ? "AUTO FIT OFF" : "AUTO FIT ON", tth_inbox(bx1, y0 + 110*sc, 92*sc, 16*sc), !tth_autooff);
     (click && tth_cdrag == 0 && tth_inbox(bx1, y0 + 110*sc, 92*sc, 16*sc)) ? ( tth_autooff = !tth_autooff; !tth_autooff ? tth_afreq = 1; );
     tth_hint(bx1,y0+110*sc,92*sc,16*sc,"When on, resizing the window rescales the UI to fit it; the zoom buttons still work. Off keeps the chosen zoom.");
+    // Status of the window helper (heartbeat from gmem). Off: hint at the action; the tooltip explains the purpose.
+    gfx_set(tth_hbon ? tth_ikR : tth_dmR, tth_hbon ? tth_ikG : tth_dmG, tth_hbon ? tth_ikB : tth_dmB, 1);
+    gfx_x = x0 + 62*sc; gfx_y = y0 + 113*sc; gfx_drawstr(tth_hbon ? "FIT HELPER: ON" : "FIT HELPER: OFF");
+    tth_hint(x0+62*sc,y0+110*sc,(bx1-x0-66*sc),16*sc,tth_hbon ? "TT-WindowFit is running. With AUTO FIT on, zoom resizes floating windows." : "Auto-resize needs TT-WindowFit from ReaPack and js_ReaScriptAPI.");
     i=0;
     loop(5,
       v=i==0 ? 100 : i==1 ? 125 : i==2 ? 150 : i==3 ? 200 : 300;
@@ -1329,13 +1360,36 @@ function tt_pb_run(a, i, n) local(z, j) (
   j;
 );
 
-// Lesen: ein Slot-Datensatz (RLE) in den Puffer, danach in Slot j uebernehmen. Liefert 1 = ok.
-function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
+// Read one slot record (RLE) into the buffer, then copy it into slot j. Returns 1 = ok.
+function tt_pb_id(x, want) ( x > -1 && x < 65536 && x === want; );
+
+// Missing or invalid style values must not bring in NaN/Inf or the previous colour.
+function tt_pb_styleval(lo, hi, df) local(v) (
+  v = df; file_var(0, v);
+  (v > lo - 0.000001 && v < hi + 0.000001) ? min(hi, max(lo, v)) : df;
+);
+
+// Read one slot record (RLE) into the buffer, then copy it into slot j. Returns 1 = ok.
+// Slot j is only touched once its record has been read completely (name into the string
+// #tt_pb_nr, data into tt_pb_buf). A broken slot leaves name, data and occupancy of slot j unchanged; before, the name
+// reached the slot before the check and the error branch emptied it. A string instead of a memory buffer, so tt_pb_end
+// and therefore the memory map of all products stay the same.
+function tt_pb_rdone(j, sw) local(u, i, i0, k, ok, c, z) (
   u = 0; ok = 1;
   // Review zcode 17.10.2026: Chunk endet vor dem Slot-Wort (abgeschnitten) = Fehler (BANK DAMAGED) statt still leerer Slot. Historie: u = 0; file_var(0, u); ok = 1;
-  file_avail(0) > 0 ? ( file_var(0, u); ) : ( ok = 0; );
+  file_avail(0) > 0 ? ( file_var(0, u); ok = tt_pb_id(u, 0) || tt_pb_id(u, 1); ) : ( ok = 0; );
   u > 0 && ok ? (
-    ok = file_mem(0, tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, TTPB_NW) == TTPB_NW;   // The return value is the number of words read; a truncated file counts as an error. 09.12.2026: the name goes straight into the slot (on error tt_pb_serialize empties the slot); tt_pb_ebuf stays the edit buffer of an open SAVE/RENAME field (loading used to overwrite the typed name).
+    // History: a truncated read counted as ok; the name now goes through a separate string so an open SAVE/RENAME field keeps its text.
+    // Read the 25 name words one by one (a missing one = truncated = error); characters up to the first zero as in tt_pb_wstr.
+    // tt_pb_ebuf bleibt weiter unberuehrt (Ember).
+    strcpy(#tt_pb_nr, ""); z = 0; i = 0;
+    while (ok && i < TTPB_NW) (
+      i += 1;                                     // i = word number (1..25); ?: as the last statement in the while body
+      file_avail(0) > 0 ? (
+        c = 0; file_var(0, c);
+        (z === 0 && c > 0 && i <= TTPB_NMAX) ? ( sprintf(#tt_pb_nc, "%c", c); strcat(#tt_pb_nr, #tt_pb_nc); ) : ( z = 1; );
+      ) : ( ok = 0; );
+    );
     memset(tt_pb_buf, 0, tt_pb_wps);
     i = 0;
     while (ok && i < sw) (
@@ -1346,9 +1400,10 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
     );
     ok ? (
       memcpy(tt_pb_data + j*tt_pb_wps, tt_pb_buf, tt_pb_wps);
+      tt_pb_setname(tt_pb_nfac + j, #tt_pb_nr);   // 12.12.2026: Name erst jetzt in den Slot
       tt_pb_used[j] = 1;
     );
-  ) : (
+  ) : ok ? (                                      // Only a read "empty" empties the slot.
     tt_pb_used[j] = 0;
     memset(tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, 0, TTPB_NW);
     memset(tt_pb_data + j*tt_pb_wps, 0, tt_pb_wps);
@@ -1383,46 +1438,55 @@ function tt_pb_wrone(j) local(u, a, i, i0, jj, k, z) (
 // f2on+f2RGB, bgon+bgURGB). Rueckwaertskompatibel: alte Chunks enden vor dem Block (file_avail = 0
 // -> nichts gelesen), alte Modul-Staende lesen neue Chunks bis zum Bank-Ende und lassen den Rest liegen.
 // Die Stil-Werte sind KEINE Preset-Leisten-Daten: sie gelten pro Instanz, nicht pro Preset.
-function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, v3, mk, jj) (
+// head > 0: the four header words already read (MAGIC, version, count, width).
+// need > 0: feste Slotbreite des aufrufenden Formats. Rueckgabe: Zahl vollstaendig gelesener Slots.
+function tt_pb_xfer(head, need) local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, v3, mk, jj) (
   rd = file_avail(0) >= 0;
   jj = 0;
   rd ? tt_pb_stk = 0;      // 1.5.1 (B3): vor dem Lesen immer zurueck; nur ein gueltiger Stern-Block setzt ihn wieder
   rd ? (
     file_avail(0) > 0 ? (
-      m = 0; file_var(0, m);
-      abs(m - TTPB_MAGIC) < 256 ? (
+      m = 0; head > 0 ? ( m = head[0]; ) : file_var(0, m);
+      tt_pb_id(m, TTPB_MAGIC) ? (
         ver = 0; nu = 0; sw = 0; cu = 0; ck = 0;
-        file_var(0, ver); file_var(0, nu); file_var(0, sw); file_var(0, cu); file_var(0, ck);
-        (ver === 1 && nu === floor(nu) && nu >= 1 && nu <= tt_pb_nusr && sw === floor(sw) && sw >= 1 && sw <= tt_pb_wps) ? (   // P22: an old chunk with fewer user slots stays loadable (rest = empty)
+        head > 0 ? ( ver = head[1]; nu = head[2]; sw = head[3]; )
+                 : ( file_var(0, ver); file_var(0, nu); file_var(0, sw); );
+        file_var(0, cu); file_var(0, ck);
+        (tt_pb_id(ver, 1) && nu === floor(nu) && nu >= 1 && nu <= tt_pb_nusr && sw === floor(sw) && sw >= 1 && sw <= tt_pb_wps && (need === 0 || sw === need)) ? (   // An older chunk with fewer user slots stays loadable (rest = empty)
           // P24: Slots, die der Chunk nicht mitbringt (nu < tt_pb_nusr), ausdruecklich leeren - sonst blieben die
           // Presets der bisherigen Instanz in den hinteren Slots stehen.
-          ok = 1; j = nu;
+          // Only AFTER reading everything (below, on ok), so a broken chunk does not
+          // take them with it.
+          ok = 1;
+          j = 0;
+          while (ok && j < nu) (
+            ok = tt_pb_rdone(j, sw);
+            j += 1;
+            ok ? ( jj = j; );
+          );
+          // 1.5.1 (B4): if slot j failed to read, a mix of chunk data (0..j-1) and the old bank used to remain.
+          // Now the rest (from the faulty slot on) is emptied, the selection removed and BANK DAMAGED reported.
+          // Emptying also wiped, when reading into an occupied instance (Ctrl+Z, preset, chunk),
+          // the existing user presets from the broken slot on. Now the broken slot and all behind it stay unchanged
+          // (tt_pb_rdone does not touch a broken slot); the slots before it come completely from the chunk. A
+          // full scratch copy of the whole bank would have cost up to 32 x wps words and
+          // shifted tt_pb_end in every product. Removing the selection and BANK DAMAGED stay.
+          // Historie: jj = max(0, j - 1); loop(max(0, tt_pb_nusr - jj), tt_pb_used[jj] = 0; memset(Namen); memset(Daten); jj += 1; );
+          !ok ? (
+            tt_pb_curKind = 0; tt_pb_cur = -1; tt_pb_reset = 1;
+            tt_pb_msgt = 90; strcpy(#tt_pb_msg, "BANK DAMAGED");
+          );
+          ok ? (
+            j = nu;
           loop(max(0, tt_pb_nusr - nu),
             tt_pb_used[j] = 0;
             memset(tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, 0, TTPB_NW);
             memset(tt_pb_data + j*tt_pb_wps, 0, tt_pb_wps);
             j += 1;
           );
-          j = 0;
-          while (ok && j < nu) (
-            ok = tt_pb_rdone(j, sw);
-            j += 1;
-          );
-          // 1.5.1 (B4): scheitert Slot j beim Lesen, blieb vorher eine Mischung aus Chunk (0..j-1) und alter Bank stehen.
-          // Jetzt wird der Rest (ab dem fehlerhaften Slot) geleert, die Auswahl entfernt und BANK DAMAGED gemeldet.
-          !ok ? (
-            jj = max(0, j - 1);
-            loop(max(0, tt_pb_nusr - jj),
-              tt_pb_used[jj] = 0;
-              memset(tt_pb_names + (tt_pb_nfac + jj)*TTPB_NW, 0, TTPB_NW);
-              memset(tt_pb_data + jj*tt_pb_wps, 0, tt_pb_wps);
-              jj += 1;
-            );
-            tt_pb_curKind = 0; tt_pb_cur = -1; tt_pb_reset = 1;
-            tt_pb_msgt = 90; strcpy(#tt_pb_msg, "BANK DAMAGED");
           );
           ok ? (
-            tt_pb_curKind = (ck == 1 || ck == 2) ? floor(ck) : 0;
+            tt_pb_curKind = (tt_pb_id(ck, 1) || tt_pb_id(ck, 2)) && cu === floor(cu) ? ck : 0;
             tt_pb_cur = tt_pb_curKind == 1 ? (cu >= 0 && cu < tt_pb_nfac ? floor(cu) : -1)
                       : tt_pb_curKind == 2 ? (cu >= 0 && cu < tt_pb_nusr && tt_pb_used[floor(cu)] > 0 ? floor(cu) : -1) : -1;
             tt_pb_cur < 0 ? tt_pb_curKind = 0;
@@ -1437,41 +1501,42 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
             tth_autooff = 0;                    // 10.10.2026: AUTO FIT an (Vorgabe; Chunks vor Stil-Block 4 kennen den Schalter nicht)
             file_avail(0) > 0 ? (
               m2 = 0; file_var(0, m2);
-              abs(m2 - TTPB_MAG2) < 256 ? (
+              tt_pb_id(m2, TTPB_MAG2) ? (
                 v2 = 0; file_var(0, v2);
                 // exakt v1: ein unbekannter Spaeter-Block wird nicht fehlinterpretiert
                 // (der Zeiger bleibt dann stehen - der Stil-Block ist der letzte im Chunk,
                 // beim naechsten Speichern wird er ohnehin neu geschrieben)
-                (v2 === 1 || v2 === 2 || v2 === 3 || v2 === 4) ? (       // P23: v2 = v1 + one value behind it (tth_tipoff); 10.10.2026: v4 = v3 + tth_autooff (history: v2 == 1 || v2 == 2 || v2 == 3)
-                  file_var(0, tth_f1sz); file_var(0, tth_f2sz);
-                  file_var(0, tth_f1on); file_var(0, tth_f1R); file_var(0, tth_f1G); file_var(0, tth_f1B);
-                  file_var(0, tth_f2on); file_var(0, tth_f2R); file_var(0, tth_f2G); file_var(0, tth_f2B);
-                  file_var(0, tth_bgon); file_var(0, tth_bgUR); file_var(0, tth_bgUG); file_var(0, tth_bgUB);
+                (v2 > 0 && (v2 === 1 || v2 === 2 || v2 === 3 || v2 === 4)) ? (       // v2 = v1 + one value after it (tth_tipoff); v4 = v3 + tth_autooff
+                  tth_f1sz = tt_pb_styleval(-4, 8, 0); tth_f2sz = tt_pb_styleval(-4, 8, 0);
+                  tth_f1on = tt_pb_styleval(0, 1, 0); tth_f1R = tt_pb_styleval(0, 1, 0.92); tth_f1G = tt_pb_styleval(0, 1, 0.95); tth_f1B = tt_pb_styleval(0, 1, 0.92);
+                  tth_f2on = tt_pb_styleval(0, 1, 0); tth_f2R = tt_pb_styleval(0, 1, 0.92); tth_f2G = tt_pb_styleval(0, 1, 0.95); tth_f2B = tt_pb_styleval(0, 1, 0.92);
+                  tth_bgon = tt_pb_styleval(0, 1, 0); tth_bgUR = tt_pb_styleval(0, 1, 0.05); tth_bgUG = tt_pb_styleval(0, 1, 0.054); tth_bgUB = tt_pb_styleval(0, 1, 0.05);
                   tth_f1sz = max(-4, min(8, floor(tth_f1sz + 0.5)));
                   tth_f2sz = max(-4, min(8, floor(tth_f2sz + 0.5)));
                   tth_f1on = tth_f1on > 0.5; tth_f2on = tth_f2on > 0.5; tth_bgon = tth_bgon > 0.5;
-                  v2 >= 2 ? ( file_var(0, tth_tipoff); tth_tipoff = tth_tipoff > 0.5; );
+                  v2 >= 2 ? ( tth_tipoff = tt_pb_styleval(0, 1, 0) > 0.5; );
                   // Version 3: UI-Zoom, Scrollposition und Waehler-Ziel. v1/v2 bleiben lesbar.
                   v2 >= 3 ? (
-                    file_var(0,tth_uisize); file_var(0,tth_panx); file_var(0,tth_pany); file_var(0,tth_ctgt);
+                    tth_uisize = tt_pb_styleval(25, 400, 125); tth_panx = tt_pb_styleval(0, 1000000000000, 0); tth_pany = tt_pb_styleval(0, 1000000000000, 0); tth_ctgt = tt_pb_styleval(0, 2, 0);
                     // 10.10.2026: Untergrenze 25 (AUTO FIT); Historie: max(50, ...)
                     tth_uisize=max(25,min(400,floor(tth_uisize+0.5)));
                     tth_panx=max(0,tth_panx); tth_pany=max(0,tth_pany); tth_ctgt=max(0,min(2,floor(tth_ctgt+0.5)));
                   );
                   // Version 4 (10.10.2026): AUTO FIT-Schalter.
-                  v2 >= 4 ? ( file_var(0, tth_autooff); tth_autooff = tth_autooff > 0.5; );
+                  v2 >= 4 ? ( tth_autooff = tt_pb_styleval(0, 1, 0) > 0.5; );
                   // 1.5.1 (B3): Stern-Block (alte Chunks enden vorher: file_avail = 0, der Stern bleibt aus)
                   file_avail(0) > 0 ? (
                     m3 = 0; file_var(0, m3);
-                    abs(m3 - TTPB_MAG3) < 256 ? (
+                    tt_pb_id(m3, TTPB_MAG3) ? (
                       v3 = 0; mk = 0; file_var(0, v3); file_var(0, mk);
-                      tt_pb_stk = (v3 === 1 && mk > 0.5) ? 1 : 0;
+                      tt_pb_stk = (tt_pb_id(v3, 1) && tt_pb_id(mk, 1)) ? 1 : 0;
                     );
                   );
                   tth_edit=0; tth_cdrag=0; tth_sdrag=0; tth_stini=0;
                 );
               );
             );
+            tt_pb_mod = tt_pb_stk;  // saving again before the first @gfx must write the same edit star
             // Schema (+ eigenen Grund) neu anwenden; tth_cur < 0 heisst noch nie synchronisiert
             // (FX noch nie gezeichnet) - dann uebernimmt das erste tth_sync das Slider-Schema.
             tth_cur >= 0 ? ( tth_apply(tth_cur); tth_tgtcol(); tth_rgb2hsv(tth_tr,tth_tg,tth_tb); );
@@ -1502,7 +1567,9 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
     m3 = TTPB_MAG3; v3 = 1; mk = (tt_pb_curKind > 0 && tt_pb_mod) ? 1 : 0;
     file_var(0, m3); file_var(0, v3); file_var(0, mk);
   );
+  jj;
 );
+function tt_pb_serialize() ( tt_pb_xfer(0, 0); );
 
 // Am Anfang von @gfx (nach tth_pre): rohe Maus merken; solange ein Overlay offen ist (und danach bis zum Loslassen), sieht das
 // Produkt keine Maus. Die Leiste selbst maskiert ebenfalls. Waehrend eines Overlays ist auch der OPTIONS-Button taub.
@@ -3882,7 +3949,7 @@ strcat(#ttwm_f, ";H999999999994A;;;;;;;;;;;;;;;;;;;1A3;;;8K;;;;A6;;;6A7;;;;:;;;;
 // __WORDMARK_END__
 APP_NAME = "TT-RUMBLER";
 // P25 (Punkt 6): EINE Versionsstelle im Code (#tt_ver, Kit) - Kopf und Fusszeile zeichnen #tt_ver.
-strcpy(#tt_ver, "v1.1.4");
+strcpy(#tt_ver, "v1.1.5");
 
 // ----------------------------------------------------------------------
 // SPEICHERKARTE v1 (PLAN.md Rev 2, S.3 - frozen ab M1, Regel 5)
@@ -3892,9 +3959,6 @@ M_UND   = 64;     // 1280 Undo-Ring: 20 Snapshots x 64 Worte (M_PAR-Kopie)
 M_ENG   = 1344;   // 64   Engine/Runtime-Felder (EC_*, feste Indizes)
 M_SCOPE = 1408;   // 512  Scope-Ring (gfx)
 M_VTAB  = 1920;   // 32   Verb-Koeffiziententabelle (glo_vt -> M_VTAB)
-M_EVQ   = 1952;   // 96   MIDI-Queue, 24 Events x 4 Worte [volatile]
-                  //      SPEC-DEVIATION: PLAN-Map laesst 1920+32..2047
-                  //      unbelegt; die Queue sitzt additiv in dieser
                   //      Luecke - kein bestehender Offset wandert.
 M_TOP   = 2048;   // dynamische Puffer:
                   //   M_TOP+0      .. +65536   Verb: 4 Comb-Linien a 16384
@@ -3910,6 +3974,8 @@ SCN     = 1024;
 // 0.9.3 (Nutzerwunsch 15.10.2026): Latenzausgleich. 4 Ringe a PDCN Worte (Kick L, Kick R, Rumble, Gate) hinter dem Scope-Ring.
 M_PDC   = 130000;
 PDCN    = 16384;
+M_PTQ   = M_PDC + 4*PDCN; // 195536..211919: extra MIDI dates for a constant PITCH window
+M_EVQ   = M_PTQ + PDCN;   // 211920..1048575: one monophonic MIDI trigger flag per block offset
 PG_LAT  = 30;     // LATENCY 0 = AUTO (Engine-Latenz, VERB/NOISE 0), 1 = FIXED (immer ein Fenster, glo_pW) [serialisiert, kein Preset-Wort]
 
 // ----------------------------------------------------------------------
@@ -4300,6 +4366,7 @@ function trigCommon() (
   eng[EC_AGT] = g_pos;
   eng[EC_AGK] = 0;
   eng[EC_AGR] = 0;
+  // EC_PTD stays the last date; independent MIDI hits also live in M_PTQ.
   // QA-FIX v0.1.0 (agy F5): anstehenden PITCH-Latenz-Trigger entwauffen -
   // sonst feuert er doppelt (MIDI mitten im Pending-Fenster) oder als
   // Geist nach einem Engine-Wechsel.
@@ -4702,7 +4769,7 @@ function envCoeff() local(t1, t2, t3, t4, sec) (
 
 function envRestart() (
   eng[EC_PHASE] = 0;
-  eng[EC_SECT]  = ESC_STA;      // A3: START ist Delay, KEIN Offset
+  eng[EC_SECT]  = eng[EC_TSTA] > 0 ? ESC_STA : ESC_ATT;
   rmbTrgN += 1;                 // P26: Zaehler fuer die Testdiagnose (gmem 6008, nur gelesen mit tt_testok)
 );
 
@@ -4749,15 +4816,16 @@ function envTick() local(s, t, v) (
 // QA-FIX v0.1.0 (M5-F1/F3): PITCH laeuft jetzt ebenfalls ueber PTD
 // (Fenster-Lock beim Feuern); der Audio-Follower wird gesperrt, sonst
 // feuert er 30 ms nach der Note nach (Doppelfeuer, gemessen).
-function handleMidi(m1, m2, m3) (
-  (m1 & 0xF0) == 0x90 && m3 > 0 && glo_tSrcM ? (
+function handleMidi() (
     trigCommon();
+  glo_engSel == 2 ? (
     // v0.6.1 (A1): PTD mit dem Ziel-Fenster planen (glo_pHlfT), weil das Fenster erst beim Feuern wechselt;
     // mit dem alten glo_pHlf traf der erste Treffer nach CHARACTER-Wechsel -8,6..+0,9 dB daneben (Lab 0.567 -> 0.567 ab Kick 2)
-    glo_engSel == 2 ? eng[EC_PTD] = g_pos + glo_pHlfT : envRestart();
+    eng[EC_PTD] = g_pos + glo_pHlfT;
+    M_PTQ[(rmbPdcW + glo_pHlfT) & (PDCN - 1)] = 1;
+  ) : envRestart();
     eng[EC_ARM]  = 0;
     eng[EC_MHLD] = glo_tSrcA ? 1 : 0;
-  ) : 0;
 );
 
 // ----------------------------------------------------------------------
@@ -5290,6 +5358,7 @@ function engReset() local(ag) (
   eng[EC_LTT]  = -1000000000;
   eng[EC_CLPL] = -1000000000;
   eng[EC_PTD]  = -1;
+  memset(M_PTQ, 0, PDCN);
   eng[EC_ARM]  = 1;
   eng[EC_NSE]  = 22222;      // LCG-Seed ungleich 0 (Park-Miller: 0 = Fixpunkt)
   eng[EC_AGV]  = ag > 0.0001 ? ag : 1;   // AutoGain: gelernt halten
@@ -5790,8 +5859,6 @@ rmbHard ? ( g_pos = 0; );   // globaler Sample-Zaehler (Trigger-Debounce, LED, A
 smplPos = 0;    // Position im aktuellen Block (MIDI-Queue-Vergleich)
 pdc_bot_ch = 0; pdc_top_ch = 2;   // 0.9.3: Latenz (pdc_delay) gilt fuer beide Kanaele
 rmbBR = M_PDC + PDCN; rmbBM = M_PDC + 2*PDCN; rmbBG = M_PDC + 3*PDCN;
-evN = 0;        // MIDI-Queue-Fuellstand
-evRd = 0;       // MIDI-Queue-Leseposition
 g_bpm = 120;    // Ersatz, bis updTargets() tempo liest
 
 srateConsts();
@@ -6001,6 +6068,9 @@ srate != lastSrate ? (
   lastSrate = srate;
   srateConsts();
   engReset();
+  // As with a hard @init: no audio of the old rate, set the read distances below again.
+  memset(M_PDC, 0, 4*PDCN); rmbPdcW = 0; rmbPdcIni = 0; rmbPdcRep = -1;
+  hcDiv = 0;                   // update HIGH CUT (low-pass) right in the first sample
   glo_pWc = 0;                  // P22: Fenster-Ziel beim srate-Reset sofort uebernehmen lassen
   updTargets(); trigCoeff(); envCoeff(); pitchCoeff();
   wKck = tKck; wRmb = tRmb; outSm = tOutG; ceilSm = tCeil; wClip = tClip;
@@ -6017,7 +6087,7 @@ srate != lastSrate ? (
 // den PITCH-Latenztrigger (W/2 > Blocklaenge) bei Stopp/Anspiel gekillt
 // (Regression des agy-F10-Fixes, gemessen: Env-Max 0.000 im Stopp).
 (play_state != lastPlayState) || (play_state != 0 && play_position < lastPlayPos) ?
-  eng[EC_PTD] = -1 : 0;
+  ( eng[EC_PTD] = -1; memset(M_PTQ, 0, PDCN); ) : 0;
 lastPlayState = play_state;
 lastPlayPos = play_position;
 
@@ -6064,10 +6134,18 @@ eSel = min2(2, max2(0, floor(par[PM_ENG] + 0.5)));
 eSel != glo_engSel ? (
   glo_engSel = eSel;
   eng[EC_PTD] = -1;            // QA-FIX (agy F5): kein Geist-Trigger nach Wechsel
+  memset(M_PTQ, 0, PDCN);
   eSel == 0 ? verbFlush()      // alter Hall-Tail nicht wiederholen
   : eSel == 1 ? ( eng[EC_NP1] = 0; eng[EC_NP2] = 0; eng[EC_NP3] = 0;
                   eng[EC_NB1] = 0; eng[EC_NB2] = 0; )
   : 0;                          // PITCH: Ring laeuft ohnehin pro Sample mit
+);
+
+// On a change of the PITCH latency only EC_PTD (the last date) remains, as before.
+// Otherwise an old GRAIN hit could bring back the old window after TIGHT.
+glo_engSel == 2 && rmbPitchQW != glo_pWcT ? (
+  memset(M_PTQ, 0, PDCN);
+  rmbPitchQW = glo_pWcT;
 );
 
 // 0.9.3: Latenzausgleich. Engine-Latenz = halbes Fenster (nur PITCH). AUTO: die Kick wird um genau diese Zeit verzoegert, der
@@ -6080,16 +6158,14 @@ rmbPdcIni != 1 ? ( rmbDk = rmbLtot; rmbDr = rmbDrT; rmbPdcIni = 1; );
 rmbLtot != rmbPdcRep ? ( pdc_delay = rmbLtot; rmbPdcRep = rmbLtot; );
 
 // MIDI einsammeln: die Queue M_EVQ haelt nur Note-Ons (Trigger-Quelle
-// 1/2) als [offset, m1, m2, m3]; ALLES geht per midisend durch (FX).
-evN = 0; evRd = 0; smplPos = 0;
+smplPos = 0;
+rmbEvLen = min2(samplesblock, 1048576 - M_EVQ);
+glo_tSrcM ? memset(M_EVQ, 0, rmbEvLen);
 while (midirecv(offs, m1, m2, m3)) (
   midisend(offs, m1, m2, m3);
   glo_tSrcM && (m1 & 0xF0) == 0x90 && m3 > 0 ? (
-    evN < 24 ? (
-      M_EVQ[evN*4]   = min2(samplesblock - 1, max2(0, offs));
-      M_EVQ[evN*4+1] = m1; M_EVQ[evN*4+2] = m2; M_EVQ[evN*4+3] = m3;
-      evN += 1;
-    ) : 0;
+    offs = min2(samplesblock - 1, max2(0, offs));
+    offs < rmbEvLen ? M_EVQ[offs] = 1;
   ) : 0;
 );
 
@@ -6108,10 +6184,7 @@ midS = (inL + inR)*0.5;                    // Engines auf Mono-Mid (PLAN S.1)
 glo_tAbs = max2(abs(inL), abs(inR));
 
 // ---------- MIDI-Dispatch (Queue aus @block, sample-genau) ----------
-while (evRd < evN && M_EVQ[evRd*4] <= smplPos) (
-  handleMidi(M_EVQ[evRd*4+1], M_EVQ[evRd*4+2], M_EVQ[evRd*4+3]);
-  evRd += 1;
-);
+glo_tSrcM && smplPos < rmbEvLen && M_EVQ[smplPos] ? handleMidi();
 
 // ---------- Audio-Trigger (Kern C: Follower/Hysterese/Debounce) ----------
 glo_tF = eng[EC_FST];
@@ -6134,8 +6207,12 @@ glo_tSrcA && eng[EC_ARM] && glo_tF > glo_tThr && (g_pos - eng[EC_LTT]) > glo_tDe
                   : envRestart();
 );
 // Pending-Trigger (nur PITCH): Huellkurve feuert synchron zum Fahnenende
-eng[EC_PTD] >= 0 && g_pos >= eng[EC_PTD] ? (
-  eng[EC_PTD] = -1;
+// Simultaneous MIDI and last dates share one restart. An earlier
+// MIDI hit that is due must not disarm the later EC_PTD.
+rmbLastDue = eng[EC_PTD] >= 0 && g_pos >= eng[EC_PTD];
+rmbLastDue || (glo_engSel == 2 && M_PTQ[rmbPdcW]) ? (
+  rmbLastDue ? eng[EC_PTD] = -1;
+  M_PTQ[rmbPdcW] = 0;
   rmbBridgeReady && glo_pWc != glo_pWcT ? rmbBridgePending = 1;
   glo_pWc = glo_pWcT; glo_pHlf = glo_pHlfT;   // P22: Fensterwechsel beim Trigger (kein Lesesprung im Tail)
   // Rate im SELBEN Sample nachziehen.
@@ -6146,7 +6223,7 @@ eng[EC_PTD] >= 0 && g_pos >= eng[EC_PTD] ? (
   // ph = 0.5: Kopf A hat Gewicht 1 und Verzoegerung W/2 = exakt der
   // Kick-Onset. Frei laufende Phase liess den Sub-Pegel zufaellig um
   // bis zu 29 dB pro Beat schwanken (gemessen, audit_m5.md F1).
-  eng[EC_PPH] = 0.5;
+  eng[EC_PPH] = 0.5 - glo_pInc;   // pitchRead adds before the first read.
 );
 eng[EC_LED] > 0 ? eng[EC_LED] -= 1;
 // Kick-Peak-Hold fuer AutoGain: laeuft "seit letztem Trigger" - das
@@ -6345,7 +6422,6 @@ abs(eng[EC_AGV]) < 0.000000000000000001 ? eng[EC_AGV] = 0;
 rmb *= eng[EC_AGV];
 
 // ---------- Mix: Dry stereo + Rumble mono ----------
-rmb *= wRmb*mRon;            // P15: RUMBLE-Mute NACH AutoGain/Engine (laufen weiter)
 mkF = wKck*mKon;             // P15: KICK-Mute nur auf dem durchgereichten Dry
 // 0.9.3: Latenzausgleich - Kick (L/R) um rmbDk, Rumble und Gate um rmbDr verzoegert, so beginnen sie gemeinsam.
 rmbDk += max2(-0.25, min2(0.25, rmbLtot - rmbDk));
@@ -6353,7 +6429,8 @@ rmbDr += max2(-0.25, min2(0.25, rmbDrT - rmbDr));
 M_PDC[rmbPdcW] = inL; rmbBR[rmbPdcW] = inR;
 rmbBM[rmbPdcW] = rmb; rmbBG[rmbPdcW] = eng[EC_VAL];
 dkL = rmbPdcRd(M_PDC, rmbDk); dkR = rmbPdcRd(rmbBR, rmbDk);
-rmbD = rmbPdcRd(rmbBM, rmbDr); rmbGtD = rmbPdcRd(rmbBG, rmbDr);
+// Both faders and mutes at the output; engine and AutoGain keep running while muted.
+rmbD = rmbPdcRd(rmbBM, rmbDr)*(wRmb*mRon); rmbGtD = rmbPdcRd(rmbBG, rmbDr);
 rmbPdcW += 1; rmbPdcW >= PDCN ? rmbPdcW = 0;
 outL = dkL*mkF + rmbD;
 outR = dkR*mkF + rmbD;

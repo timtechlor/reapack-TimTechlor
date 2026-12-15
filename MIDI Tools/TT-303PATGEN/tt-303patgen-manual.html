@@ -6,8 +6,8 @@
 <title>TT-303PATGEN Manual – Acid Pattern Generator with MIDI Output for REAPER</title>
 <meta name="description" content="Reference manual for TT-303PATGEN, a free acid pattern generator JSFX for REAPER: seeded generators (random walk, Markov, Euclid, motif, classic mutation), nine scales plus a custom mask, slide / tie / accent per step, eight slots with song chain, 32 style patterns, sample-accurate MIDI output for the TT-303 or any synth.">
 <meta name="tt-doc-name" content="TT-303PATGEN">
-<meta name="tt-doc-version" content="1.2.5">
-<meta name="tt-doc-date" content="2026-12-10">
+<meta name="tt-doc-version" content="1.2.6">
+<meta name="tt-doc-date" content="2026-12-17">
 <link rel="canonical" href="https://timtechlor.de/docs/tt-303patgen-manual.html">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="author" content="Tim Techlor">
@@ -26,7 +26,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="TT-303PATGEN — User Manual">
-<meta property="article:modified_time" content="2026-12-10">
+<meta property="article:modified_time" content="2026-12-17">
 <meta property="article:author" content="Tim Techlor">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="TT-303PATGEN Manual – Acid Pattern Generator for REAPER">
@@ -45,8 +45,8 @@
    "description": "Reference manual for TT-303PATGEN, a free acid pattern generator JSFX for REAPER: seeded generators (random walk, Markov, Euclid, motif, classic mutation), nine scales plus a custom mask, slide / tie / accent per step, eight slots with song chain, 32 style patterns, sample-accurate MIDI output for the TT-303 or any synth.",
    "url": "https://timtechlor.de/docs/tt-303patgen-manual.html",
    "mainEntityOfPage": "https://timtechlor.de/docs/tt-303patgen-manual.html",
-   "datePublished": "2026-12-10",
-   "dateModified": "2026-12-10",
+   "datePublished": "2026-12-17",
+   "dateModified": "2026-12-17",
    "inLanguage": "en",
    "image": "https://timtechlor.de/docs/img/og-tt-303patgen.png",
    "author": { "@id": "https://timtechlor.de/#artist" },
@@ -54,7 +54,7 @@
    "keywords": "REAPER acid pattern generator, TB-303 MIDI generator, JSFX MIDI generator, acid bassline generator, slide accent sequencer, euclidean rhythm generator, Markov melody generator, seeded random pattern",
    "isPartOf": { "@id": "https://timtechlor.de/docs/#collection" },
    "about": { "@id": "https://timtechlor.de/docs/tt-303patgen-manual.html#software" },
-   "version": "1.2.5"
+   "version": "1.2.6"
   },
   {
    "@type": "SoftwareApplication",
@@ -62,7 +62,7 @@
    "name": "TT-303PATGEN",
    "applicationCategory": "MultimediaApplication",
    "operatingSystem": "Windows, macOS, Linux (REAPER 6 or newer)",
-   "softwareVersion": "1.2.5",
+   "softwareVersion": "1.2.6",
    "description": "JSFX MIDI plug-in for REAPER: generates 303-style acid patterns (note, octave, gate, tie, accent, slide, probability per step), edits them on a piano-roll front panel and plays them as sample-accurate MIDI, synced to the host transport - for the TT-303 or any other synth.",
    "author": { "@id": "https://timtechlor.de/#artist" },
    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
@@ -497,8 +497,9 @@ h3 .ctl, th .ctl, .ttp .ctl { border: 0; color: inherit !important; background: 
       <div class="stage"><div class="wordmark" style="--wm-n:12" role="img" aria-label="TT-303PATGEN">TT-303PATGEN</div></div>
       <div class="intro">
         <h1>TT-303PATGEN — User Manual</h1>
-        <div class="meta">JSFX MIDI plug-in for REAPER // Version 1.2.5 // TimTechlor</div>
+        <div class="meta">JSFX MIDI plug-in for REAPER // Version 1.2.6 // TimTechlor</div>
         <p class="lead">A pattern generator that thinks in <em>acid</em>: accents, slides, ties, octave pops and a tense b2 - created by seeded algorithms, sculpted by density, scale and range, mutated instead of re-rolled, stored in eight slots and played as sample-accurate MIDI. Built for the TT-303 in HOST mode, happy with any mono synth.</p>
+        <a class="tvbtn" href="#teaser"><i class="tri" aria-hidden="true"></i>Watch the teaser</a>
       </div>
     </div>
     <div class="shotbox"><button type="button" class="hero-shot" data-full="img/tt-ui-options/303patgen-front.png" aria-label="Enlarge screenshot of the TT-303PATGEN user interface" title="Click to enlarge"><img src="img/tt-ui-options/303patgen-front.png" width="1131" height="804" alt="TT-303PATGEN user interface: the current front" fetchpriority="high" decoding="async"><span class="zoom">CLICK TO ENLARGE</span></button></div>
@@ -535,6 +536,21 @@ h3 .ctl, th .ctl, .ttp .ctl { border: 0; color: inherit !important; background: 
     <span class="lay" role="group" aria-label="Page layout"><button type="button" data-l="b" aria-pressed="false" title="Dark layout for reading on a computer">Screen</button><button type="button" data-l="c" aria-pressed="false" title="Light layout for phones and for printing">Paper</button></span>
   </nav>
   <main>
+<style>.tv{display:grid;grid-template-columns:272px minmax(0,1fr);gap:36px;align-items:center}.tv video{display:block;width:100%;height:auto;aspect-ratio:9/16;background:#000;border:4px solid var(--edge,#35452f)}.chb .tv p{max-width:46ch;margin:0 0 14px}.tv-b{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}a.tvbtn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:4px 18px 0;font:20px/1.1 var(--px);text-decoration:none;background:var(--ac);color:#000;border:2px solid var(--ac)}a.tvbtn.sec{background:transparent;color:var(--text);border-color:var(--line-bright)}a.tvbtn:hover,a.tvbtn:focus-visible{outline:3px solid var(--ac);outline-offset:2px}.tri{display:inline-block;width:14px;height:16px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%);margin-top:-4px}h2 .num .tri{width:22px;height:26px;background:#000;margin:0}.intro a.tvbtn{margin-top:18px;background:#000;color:#39FF14;border-color:#39FF14}#teaser{scroll-margin-top:60px}@media (max-width:760px){.tv{grid-template-columns:minmax(0,1fr);justify-items:center;gap:22px}.tv .tv-v{width:min(100%,320px)}.tv-t{justify-self:stretch}}@media print{#teaser,.intro a.tvbtn{display:none}}</style>
+<section class="ch" id="teaser" aria-label="30-second teaser">
+<h2><span class="num"><i class="tri" aria-hidden="true"></i></span><span class="t">30-second teaser</span></h2>
+<div class="chb"><div class="tv">
+<div class="tv-v"><video controls preload="none" playsinline width="1080" height="1920" poster="video/tt-303patgen-teaser.jpg?v=3271549257" aria-label="30-second teaser video">
+<source src="video/tt-303patgen-teaser.mp4?v=3271549257" type="video/mp4">
+<a href="video/tt-303patgen-teaser.mp4?v=3271549257">Download the teaser (MP4)</a>
+</video></div>
+<div class="tv-t">
+<p>See it move and hear it work: the real plug-in front, recorded in REAPER, in half a minute.</p>
+<p>Turn the sound on. A short voice-over names what you are looking at.</p>
+<div class="tv-b"><a class="tvbtn" href="#quickstart">Quick start</a><a class="tvbtn sec" href="video/tt-303patgen-teaser.mp4?v=3271549257" download>Download MP4</a></div>
+</div>
+</div></div>
+</section>
 <section class="ch">
 <h2 id="concept"><span class="num">01</span><span class="t">The concept</span></h2>
 <div class="chb">
@@ -585,7 +601,7 @@ the TT-303 it forms a complete, free acid rig.</p>
 <section class="ch">
 <h2 id="panel"><span class="num">03</span><span class="t">The front panel</span></h2>
 <div class="chb">
-<figure class="shot"><img src="img/tt-ui-options/303patgen-front.png" alt="Current suite front at 125% UI size, version 1.2.5"><figcaption>Current front in v1.2.5, at the default UI size of 125%.</figcaption></figure>
+<figure class="shot"><img src="img/tt-ui-options/303patgen-front.png" alt="Current suite front at 125% UI size, version 1.2.6"><figcaption>Current front in v1.2.6, at the default UI size of 125%.</figcaption></figure>
 <dl class="kv">
   <dt>HEADER</dt><dd>Wordmark, the <b>preset bar</b> (see <a href="#presets">Preset bar &amp; user bank</a>), the
   <code>OPTIONS</code> button, the <code>RUN</code> toggle and <code>PANIC</code>.</dd>
@@ -1058,7 +1074,7 @@ the project and with FX presets (and, in the user bank, with every preset you sa
 </section>
 <section class="ch">
 <h2 id="changelog"><span class="num">19</span><span class="t">Changelog</span></h2>
-<div class="chb"><h3>1.2.5 — Tie fix</h3><ul><li>FIX: in all algorithms except CLASSIC, tied steps at the start of the pattern now take the right pitch when a tie chain runs over the loop boundary (as CLASSIC already did).</li><li>Shared UI-kit corrections: loading the user preset bank no longer overwrites a preset name that is being typed, and the dark shading at the right edge of the front is drawn as intended again.</li></ul><h3>1.2.4 — Review fixes</h3><ul><li>FIX: The MIDI output queue can no longer lock up after weeks of continuous running.</li><li>FIX: A preset or project with a broken value can no longer push it into the sliders.</li><li>FIX: Chain repeat counts are always whole numbers; the presence cell reports the real version.</li><li>The about text says 1 to 32 steps and nine scales plus CUSTOM.</li><li>No sound, parameter or saved-data changes.</li></ul><h3>1.2.3 — Review fixes</h3><ul><li>FIX: PANIC sends its note-offs directly, so a full MIDI queue cannot drop them.</li><li>FIX: A double-click in the curve editor no longer drags a neighbouring point.</li><li>Step and point counts from damaged data are bounded.</li><li>No parameter, sound or saved-data changes.</li></ul><h3>1.2.2 — Product name</h3><ul><li>The product name on the front is drawn from an embedded image, so it looks the same on every computer.</li></ul><h3>1.2.1 — Review fixes</h3><ul><li>FIX: CLASSIC MUT keeps a tie on the same pitch as the note it follows.</li><li>The degree-shift command is bounded.</li><li>A lock word that is not finite is rejected.</li><li>The about text lists all six algorithms, including TECHNO BASS.</li></ul>
+<div class="chb"><h3>1.2.6 — FIT HELPER and fixes</h3><ul><li>NEW: with AUTO FIT on, choosing a UI size also resizes the floating window when the free helper TT-WindowFit (ReaPack, Helper Tools) is running; OPTIONS shows FIT HELPER: ON or OFF. Without the helper nothing changes.</li><li>FIX: held notes are tracked per MIDI channel, so the same key on two channels no longer ends the wrong note.</li><li>FIX: step locks in saved projects are read more robustly; the MIDI output queue keeps track of what was really sent.</li><li>FIX: a damaged or truncated user preset bank no longer removes or half-overwrites intact user presets; BANK DAMAGED is still reported.</li></ul><h3>1.2.5 — Tie fix</h3><ul><li>FIX: in all algorithms except CLASSIC, tied steps at the start of the pattern now take the right pitch when a tie chain runs over the loop boundary (as CLASSIC already did).</li><li>Shared UI-kit corrections: loading the user preset bank no longer overwrites a preset name that is being typed, and the dark shading at the right edge of the front is drawn as intended again.</li></ul><h3>1.2.4 — Review fixes</h3><ul><li>FIX: The MIDI output queue can no longer lock up after weeks of continuous running.</li><li>FIX: A preset or project with a broken value can no longer push it into the sliders.</li><li>FIX: Chain repeat counts are always whole numbers; the presence cell reports the real version.</li><li>The about text says 1 to 32 steps and nine scales plus CUSTOM.</li><li>No sound, parameter or saved-data changes.</li></ul><h3>1.2.3 — Review fixes</h3><ul><li>FIX: PANIC sends its note-offs directly, so a full MIDI queue cannot drop them.</li><li>FIX: A double-click in the curve editor no longer drags a neighbouring point.</li><li>Step and point counts from damaged data are bounded.</li><li>No parameter, sound or saved-data changes.</li></ul><h3>1.2.2 — Product name</h3><ul><li>The product name on the front is drawn from an embedded image, so it looks the same on every computer.</li></ul><h3>1.2.1 — Review fixes</h3><ul><li>FIX: CLASSIC MUT keeps a tie on the same pitch as the note it follows.</li><li>The degree-shift command is bounded.</li><li>A lock word that is not finite is rejected.</li><li>The about text lists all six algorithms, including TECHNO BASS.</li></ul>
 <h3>1.1.0 &mdash; Techno bass scenes</h3>
 <ul>
   <li>Eight new factory scenes <code>S17</code>&ndash;<code>S24</code> with techno basslines (peaktime, rolling, melodic, two-bar hooks, an evolving roll chain and a pedal-point progression); the FACTORY list now holds 56 entries.</li>
@@ -1183,7 +1199,7 @@ or click the percentage field and enter a whole number from <b>25 to 400</b>.
 <b>Enter</b> or a click outside the field applies it; <b>Escape</b> cancels the edit.
 Values outside the range are limited to the nearest supported value.</p>
 <figure class="shot"><img src="img/tt-ui-options/303patgen-options.png" alt="OPTIONS with UI size buttons and the custom percentage field" loading="lazy"><figcaption>The shared OPTIONS box, including the UI size controls.</figcaption></figure>
-<p><b class="ctl">AUTO FIT.</b> When you drag the edge of the FX window, the front rescales to the new window size (the largest whole percentage that shows the whole front, 25 to 400&nbsp;%) and the scrollbars disappear. The UI SIZE buttons and the percentage field still set a fixed size, which stays until you change the window again. <b class="ctl">AUTO FIT ON / OFF</b> in the UI SIZE row of OPTIONS switches the rescaling off for this instance; the setting is saved with the project. Switching it on fits the front to the current window at once.</p>
+<p><b class="ctl">AUTO FIT.</b> When you drag the edge of the FX window, the front rescales to the new window size (the largest whole percentage that shows the whole front, 25 to 400&nbsp;%) and the scrollbars disappear. The UI SIZE buttons and the percentage field still set a fixed size, which stays until you change the window again. <b class="ctl">AUTO FIT ON / OFF</b> in the UI SIZE row of OPTIONS switches the rescaling off for this instance; the setting is saved with the project. Switching it on fits the front to the current window at once.</p><p><b>Window follows the zoom (optional helper).</b> A JSFX cannot resize its own window, so a zoom button normally only changes the front. To let the floating window follow, install the free package <b>TT-WindowFit</b> with ReaPack (it needs the js_ReaScriptAPI extension) and run <code>TT-WindowFit.lua</code> from the Action List. It resizes the window to the zoomed front, never larger than the work area of your screen, and the OPTIONS box shows <b>FIT HELPER: ON</b> while it runs. A second start switches it off. On its first manual start it offers to start with REAPER; TT-Reapermanager can set this too.</p>
 <p>If the enlarged front exceeds the host window, use the horizontal and vertical scrollbars to reach every control.
 The mouse wheel over a scrollbar moves that view. OPTIONS stays visible at the upper right.
 You can also enlarge the REAPER FX window to show more of the front.</p>
@@ -1201,7 +1217,7 @@ Older projects and style blocks remain readable; projects that predate UI SIZE u
 </div>
 <canvas class="px-wave" aria-hidden="true"></canvas>
 <footer>
-  <div class="wrap"><div><b>TT-303PATGEN v1.2.5</b> — JSFX MIDI plug-in for REAPER · Tim Techlor design series<br> Manual revision 1.2.5 · Free JSFX, installable via the TimTechlor ReaPack repository · License: MIT</div><a class="totop" href="#top">Back to top</a></div>
+  <div class="wrap"><div><b>TT-303PATGEN v1.2.6</b> — JSFX MIDI plug-in for REAPER · Tim Techlor design series<br> Manual revision 1.2.6 · Free JSFX, installable via the TimTechlor ReaPack repository · License: MIT</div><a class="totop" href="#top">Back to top</a></div>
 </footer>
 <dialog class="shot-modal" aria-label="Screenshot">
   <button type="button" class="close" aria-label="Close" title="Close (Esc)">&times;</button>

@@ -6,8 +6,8 @@
 <title>TT-HOTT Manual – Three-Band Upward/Downward Compressor for REAPER</title>
 <meta name="description" content="Reference manual for TT-HOTT, a free three-band upward/downward compressor JSFX for REAPER in the OTT style: CLASSIC mode runs the measured model of the well-known factory setting with DEPTH, TIME, UP and DOWN macros, EXPERT exposes thresholds, ratios and times as direct per-band values, and every band shows its live transfer curve, a numbers bar and separate upward/downward meters. With sidechain input, stereo link and mid/side, auto gain, mix and delta monitoring, lookahead and 30 factory presets.">
 <meta name="tt-doc-name" content="TT-HOTT">
-<meta name="tt-doc-version" content="1.0.3">
-<meta name="tt-doc-date" content="2026-12-10">
+<meta name="tt-doc-version" content="1.0.4">
+<meta name="tt-doc-date" content="2026-12-17">
 <link rel="canonical" href="https://timtechlor.de/docs/tt-hott-manual.html">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="author" content="Tim Techlor">
@@ -26,7 +26,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="TT-HOTT — User Manual">
-<meta property="article:modified_time" content="2026-12-10">
+<meta property="article:modified_time" content="2026-12-17">
 <meta property="article:author" content="Tim Techlor">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="TT-HOTT Manual – Three-Band Upward/Downward Compressor for REAPER">
@@ -45,8 +45,8 @@
    "description": "Reference manual for TT-HOTT, a free three-band upward/downward compressor JSFX for REAPER in the OTT style: CLASSIC mode runs the measured model of the well-known factory setting with DEPTH, TIME, UP and DOWN macros, EXPERT exposes thresholds, ratios and times as direct per-band values, and every band shows its live transfer curve, a numbers bar and separate upward/downward meters. With sidechain input, stereo link and mid/side, auto gain, mix and delta monitoring, lookahead and 30 factory presets.",
    "url": "https://timtechlor.de/docs/tt-hott-manual.html",
    "mainEntityOfPage": "https://timtechlor.de/docs/tt-hott-manual.html",
-   "datePublished": "2026-12-10",
-   "dateModified": "2026-12-10",
+   "datePublished": "2026-12-17",
+   "dateModified": "2026-12-17",
    "inLanguage": "en",
    "image": "https://timtechlor.de/docs/img/og-tt-hott.png",
    "author": { "@id": "https://timtechlor.de/#artist" },
@@ -54,7 +54,7 @@
    "keywords": "REAPER OTT compressor, upward compression, downward compression, multiband compressor JSFX, multiband dynamics REAPER, multiband expansion, EDM mixing plugin, dubstep growl bass, bus glue, sidechain compressor REAPER, JSFX",
    "isPartOf": { "@id": "https://timtechlor.de/docs/#collection" },
    "about": { "@id": "https://timtechlor.de/docs/tt-hott-manual.html#software" },
-   "version": "1.0.3"
+   "version": "1.0.4"
   },
   {
    "@type": "SoftwareApplication",
@@ -62,7 +62,7 @@
    "name": "TT-HOTT",
    "applicationCategory": "MultimediaApplication",
    "operatingSystem": "Windows, macOS, Linux (REAPER 6 or newer)",
-   "softwareVersion": "1.0.3",
+   "softwareVersion": "1.0.4",
    "description": "JSFX plug-in for REAPER that compresses three frequency bands upward and downward at once (OTT style): the CLASSIC macros reproduce a measured model of the well-known setting, EXPERT gives direct thresholds, ratios and times, with live transfer curves per band, sidechain input, mid/side, auto gain and mix/delta monitoring.",
    "author": { "@id": "https://timtechlor.de/#artist" },
    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
@@ -497,8 +497,9 @@ h3 .ctl, th .ctl, .ttp .ctl { border: 0; color: inherit !important; background: 
       <div class="stage"><div class="wordmark" style="--wm-n:7" role="img" aria-label="TT-HOTT">TT-HOTT</div></div>
       <div class="intro">
         <h1>TT-HOTT — User Manual</h1>
-        <div class="meta">JSFX plug-in for REAPER // Version 1.0.3 // TimTechlor</div>
+        <div class="meta">JSFX plug-in for REAPER // Version 1.0.4 // TimTechlor</div>
         <p class="lead">TT-HOTT is a three-band compressor that works upward and downward at once: quiet parts are pushed up, loud parts pulled down, and the interaction of both branches turns thin material into a dense, loud mix. CLASSIC runs the measured model of the well-known factory setting, EXPERT exposes the same engine as direct values in dB and ms — and the front shows, per band, exactly what the sound does: transfer curve, thresholds, ratios, times and meters.</p>
+        <a class="tvbtn" href="#teaser"><i class="tri" aria-hidden="true"></i>Watch the teaser</a>
       </div>
     </div>
     <div class="shotbox"><button type="button" class="hero-shot" data-full="img/tt-ui-options/hott-front.png" aria-label="Enlarge screenshot of the TT-HOTT user interface" title="Click to enlarge"><img src="img/tt-ui-options/hott-front.png" width="1256" height="835" alt="TT-HOTT user interface: the current front" fetchpriority="high" decoding="async"><span class="zoom">CLICK TO ENLARGE</span></button></div>
@@ -528,6 +529,21 @@ h3 .ctl, th .ctl, .ttp .ctl { border: 0; color: inherit !important; background: 
     <span class="lay" role="group" aria-label="Page layout"><button type="button" data-l="b" aria-pressed="false" title="Dark layout for reading on a computer">Screen</button><button type="button" data-l="c" aria-pressed="false" title="Light layout for phones and for printing">Paper</button></span>
   </nav>
   <main>
+<style>.tv{display:grid;grid-template-columns:272px minmax(0,1fr);gap:36px;align-items:center}.tv video{display:block;width:100%;height:auto;aspect-ratio:9/16;background:#000;border:4px solid var(--edge,#35452f)}.chb .tv p{max-width:46ch;margin:0 0 14px}.tv-b{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}a.tvbtn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:4px 18px 0;font:20px/1.1 var(--px);text-decoration:none;background:var(--ac);color:#000;border:2px solid var(--ac)}a.tvbtn.sec{background:transparent;color:var(--text);border-color:var(--line-bright)}a.tvbtn:hover,a.tvbtn:focus-visible{outline:3px solid var(--ac);outline-offset:2px}.tri{display:inline-block;width:14px;height:16px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%);margin-top:-4px}h2 .num .tri{width:22px;height:26px;background:#000;margin:0}.intro a.tvbtn{margin-top:18px;background:#000;color:#39FF14;border-color:#39FF14}#teaser{scroll-margin-top:60px}@media (max-width:760px){.tv{grid-template-columns:minmax(0,1fr);justify-items:center;gap:22px}.tv .tv-v{width:min(100%,320px)}.tv-t{justify-self:stretch}}@media print{#teaser,.intro a.tvbtn{display:none}}</style>
+<section class="ch" id="teaser" aria-label="30-second teaser">
+<h2><span class="num"><i class="tri" aria-hidden="true"></i></span><span class="t">30-second teaser</span></h2>
+<div class="chb"><div class="tv">
+<div class="tv-v"><video controls preload="none" playsinline width="1080" height="1920" poster="video/tt-hott-teaser.jpg?v=1630458018" aria-label="30-second teaser video">
+<source src="video/tt-hott-teaser.mp4?v=1630458018" type="video/mp4">
+<a href="video/tt-hott-teaser.mp4?v=1630458018">Download the teaser (MP4)</a>
+</video></div>
+<div class="tv-t">
+<p>See it move and hear it work: the real plug-in front, recorded in REAPER, in half a minute.</p>
+<p>Turn the sound on. A short voice-over names what you are looking at.</p>
+<div class="tv-b"><a class="tvbtn" href="#quickstart">Quick start</a><a class="tvbtn sec" href="video/tt-hott-teaser.mp4?v=1630458018" download>Download MP4</a></div>
+</div>
+</div></div>
+</section>
 <section class="ch">
 <h2 id="concept"><span class="num">01</span><span class="t">The concept</span></h2>
 <div class="chb">
@@ -1070,7 +1086,7 @@ while you play and names the next thing to change.</p>
 </section>
 <section class="ch">
 <h2 id="changelog"><span class="num">12</span><span class="t">Changelog</span></h2>
-<div class="chb"><h3>1.0.3 — Range checks</h3><ul><li>FIX: values from damaged project data (KNEE, MAKEUP, DEPTH, MIX) are kept in their ranges; the mouse wheel on selector fields steps at most once every 0.15 s; switching BYPASS on while the output limiter is still reducing no longer makes the level jump.</li><li>Shared UI-kit corrections: loading the user preset bank no longer overwrites a preset name that is being typed, and the dark shading at the right edge of the front is drawn as intended again.</li></ul><h3>1.0.2 — UI-kit corrections</h3><ul><li>FIX: the mouse wheel on stepped knobs (UP, DOWN, MAKEUP, CEILING) now collects the wheel remainder: a fast spin moves several steps, and a touchpad no longer jumps a full step per tiny value.</li><li>Shared UI-kit corrections (drag reset after a double-click, guarded bars and curves, stricter checks of stored curve and preset data). No sound or parameter changes; saved data is unchanged.</li></ul><h3>1.0.0 — First stable release</h3><ul><li>Version 1.0.0 with the public release (Drop 07 of Acid Season), together with its twin. No sound change from 0.9.12.</li></ul><h3>0.9.12 — Review fixes</h3><ul><li>FIX: comments match the code.</li><li>The snapshot path does not call the expert band solver, and the floor runs from -96 to 0.</li><li>Sound unchanged.</li></ul>
+<div class="chb"><h3>1.0.4 — FIT HELPER and fixes</h3><ul><li>NEW: with AUTO FIT on, choosing a UI size also resizes the floating window when the free helper TT-WindowFit (ReaPack, Helper Tools) is running; OPTIONS shows FIT HELPER: ON or OFF. Without the helper nothing changes.</li><li>FIX: below 100 % MIX the dry signal now runs through the same crossover as the wet signal, which removes comb filtering.</li><li>FIX: the POST RMS line and the AUTO GAIN display; AUTO GAIN measures its input in time with the lookahead.</li><li>FIX: a damaged or truncated user preset bank no longer removes or half-overwrites intact user presets; BANK DAMAGED is still reported.</li></ul><h3>1.0.3 — Range checks</h3><ul><li>FIX: values from damaged project data (KNEE, MAKEUP, DEPTH, MIX) are kept in their ranges; the mouse wheel on selector fields steps at most once every 0.15 s; switching BYPASS on while the output limiter is still reducing no longer makes the level jump.</li><li>Shared UI-kit corrections: loading the user preset bank no longer overwrites a preset name that is being typed, and the dark shading at the right edge of the front is drawn as intended again.</li></ul><h3>1.0.2 — UI-kit corrections</h3><ul><li>FIX: the mouse wheel on stepped knobs (UP, DOWN, MAKEUP, CEILING) now collects the wheel remainder: a fast spin moves several steps, and a touchpad no longer jumps a full step per tiny value.</li><li>Shared UI-kit corrections (drag reset after a double-click, guarded bars and curves, stricter checks of stored curve and preset data). No sound or parameter changes; saved data is unchanged.</li></ul><h3>1.0.0 — First stable release</h3><ul><li>Version 1.0.0 with the public release (Drop 07 of Acid Season), together with its twin. No sound change from 0.9.12.</li></ul><h3>0.9.12 — Review fixes</h3><ul><li>FIX: comments match the code.</li><li>The snapshot path does not call the expert band solver, and the floor runs from -96 to 0.</li><li>Sound unchanged.</li></ul>
 <h3>0.9.11 — Techno presets, review fix</h3>
 <ul><li>Six techno factory presets: Techno Kick Bus, Techno Rumble, Hypnotic Tops, Warehouse Smash, Dub Techno Space, Techno Master.</li>
 <li>A damaged user preset with an absurd gain value can no longer make the output silent until the plug-in is reloaded: gains are capped at ±96 dB, and the wet sum is cleaned before AUTO GAIN and the limiter.</li></ul>
@@ -1143,7 +1159,7 @@ or click the percentage field and enter a whole number from <b>25 to 400</b>.
 <b>Enter</b> or a click outside the field applies it; <b>Escape</b> cancels the edit.
 Values outside the range are limited to the nearest supported value.</p>
 <figure class="shot"><img src="img/tt-ui-options/hott-options.png" alt="OPTIONS with UI size buttons and the custom percentage field" loading="lazy"><figcaption>The shared OPTIONS box, including the UI size controls.</figcaption></figure>
-<p><b class="ctl">AUTO FIT.</b> When you drag the edge of the FX window, the front rescales to the new window size (the largest whole percentage that shows the whole front, 25 to 400&nbsp;%) and the scrollbars disappear. The UI SIZE buttons and the percentage field still set a fixed size, which stays until you change the window again. <b class="ctl">AUTO FIT ON / OFF</b> in the UI SIZE row of OPTIONS switches the rescaling off for this instance; the setting is saved with the project. Switching it on fits the front to the current window at once.</p>
+<p><b class="ctl">AUTO FIT.</b> When you drag the edge of the FX window, the front rescales to the new window size (the largest whole percentage that shows the whole front, 25 to 400&nbsp;%) and the scrollbars disappear. The UI SIZE buttons and the percentage field still set a fixed size, which stays until you change the window again. <b class="ctl">AUTO FIT ON / OFF</b> in the UI SIZE row of OPTIONS switches the rescaling off for this instance; the setting is saved with the project. Switching it on fits the front to the current window at once.</p><p><b>Window follows the zoom (optional helper).</b> A JSFX cannot resize its own window, so a zoom button normally only changes the front. To let the floating window follow, install the free package <b>TT-WindowFit</b> with ReaPack (it needs the js_ReaScriptAPI extension) and run <code>TT-WindowFit.lua</code> from the Action List. It resizes the window to the zoomed front, never larger than the work area of your screen, and the OPTIONS box shows <b>FIT HELPER: ON</b> while it runs. A second start switches it off. On its first manual start it offers to start with REAPER; TT-Reapermanager can set this too.</p>
 <p>If the enlarged front exceeds the host window, use the horizontal and vertical scrollbars to reach every control.
 The mouse wheel over a scrollbar moves that view. OPTIONS stays visible at the upper right.
 You can also enlarge the REAPER FX window to show more of the front.</p>
@@ -1161,7 +1177,7 @@ Older projects and style blocks remain readable; projects that predate UI SIZE u
 </div>
 <canvas class="px-wave" aria-hidden="true"></canvas>
 <footer>
-  <div class="wrap"><div><b>TT-HOTT v1.0.3</b> — JSFX plug-in for REAPER · Tim Techlor design series<br> Manual revision 1.0.3 · Free JSFX, installable via the TimTechlor ReaPack repository · License: MIT</div><a class="totop" href="#top">Back to top</a></div>
+  <div class="wrap"><div><b>TT-HOTT v1.0.4</b> — JSFX plug-in for REAPER · Tim Techlor design series<br> Manual revision 1.0.4 · Free JSFX, installable via the TimTechlor ReaPack repository · License: MIT</div><a class="totop" href="#top">Back to top</a></div>
 </footer>
 <dialog class="shot-modal" aria-label="Screenshot">
   <button type="button" class="close" aria-label="Close" title="Close (Esc)">&times;</button>

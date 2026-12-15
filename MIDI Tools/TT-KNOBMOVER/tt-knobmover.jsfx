@@ -1,7 +1,11 @@
 desc:TT-KNOBMOVER (MIDI CC ride for the TT-303) [Tim Techlor]
 // @description TT-KNOBMOVER - MIDI CC ride for the TT-303 Acid Machine
 // @author TimTechlor
-// @version 1.1.5
+// @version 1.1.6
+// @license MIT
+// @description TT-KNOBMOVER - MIDI CC ride for the TT-303 Acid Machine
+// @author TimTechlor
+// @version 1.1.6
 // @license MIT
 // @tags midi cc automation acid 303 filter sweep arrangement
 // @provides
@@ -35,6 +39,11 @@ desc:TT-KNOBMOVER (MIDI CC ride for the TT-303) [Tim Techlor]
 //   band): untouched sections follow the class table, edited sections and live overrides use the full 0-100 range.
 //   Each lane has its own LFO. Notes pass through unchanged. Operated entirely from the drawn front panel.
 // @changelog
+//   1.1.6
+//     - NEW: with AUTO FIT on, choosing a UI size also resizes the floating window when the free helper TT-WindowFit (ReaPack, Helper Tools) is running; OPTIONS shows FIT HELPER: ON or OFF. Without the helper nothing changes.
+//     - FIX: PASS and TRIG count held notes per key; the CC is sent again after the plug-in is re-activated.
+//     - FIX: consistent header in the saved state, TRACKER preview and LFO grid corrected.
+//     - FIX: a damaged or truncated user preset bank no longer removes or half-overwrites intact user presets; BANK DAMAGED is still reported.
 //   1.1.5 - FIX: values from damaged project or preset data (class, voices, rate, intensity, smoothing, move amounts) are kept in their ranges; the curve display also redraws when INTENSITY changes. Shared UI-kit corrections: loading the user preset bank no longer overwrites a preset name that is being typed, and the dark shading at the right edge of the front is drawn as intended again. No parameter or saved-data changes.
 //   1.1.4 - FIX: damaged project data (NaN values) can no longer freeze the plug-in or corrupt the LFO and custom point fields. Moving a point between two very close neighbours no longer lets it jump past them. While the PREVIEW list is open, PANIC, CLASS, LEN, START and the R key no longer react behind it, and the section preview cannot index past its last section. Saved project data now carries its own length, so a project state this version cannot read no longer loses the preset bank behind it. No sound or parameter changes. Projects saved with 1.1.4 should not be opened with older versions.
 //   1.1.3 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
@@ -349,6 +358,20 @@ function tth_view(w, h) local(vw, vh, cw, ch) (
   // Historie: tth_vbar = ch > vh; tth_hbar = cw > vw - 14*tth_vbar; tth_vbar = ch > vh - 14*tth_hbar;
   tth_vbar = ch > vh + 0.01; tth_hbar = cw > vw - 14*tth_vbar + 0.01;
   tth_vbar = ch > vh - 14*tth_hbar + 0.01;
+  // Window request after a zoom choice (tth_size). gmem[tth_gmb + 38/39] = wanted change of the window width/height in
+  // pixels (front at this zoom + 1 pixel spare minus current gfx_w/gfx_h, so the window snaps back to exactly this zoom
+  // after resizing and no scrollbar appears), gmem[tth_gmb + 45] = sequence number (rises per request). Without the
+  // running helper (TT-WindowFit.lua) nothing else happens: the zoom stays until the next window change.
+  tth_winreq ? (
+    gmem[tth_gmb + 38] = ceil(cw) + 1 - gfx_w; gmem[tth_gmb + 39] = ceil(ch) + 1 - gfx_h;
+    gmem[tth_gmb + 45] = gmem[tth_gmb + 45] + 1;
+    tth_winreq = 0;
+  );
+  // Heartbeat of the window helper TT-WindowFit.lua (gmem[tth_gmb + 46] counts up every ~0.4 s). If the value changes
+  // within 1.5 s, the helper counts as running (display in the OPTIONS box only, no function depends on it).
+  tth_hbn = gmem[tth_gmb + 46];
+  tth_hbn != tth_hbv ? ( tth_hbv = tth_hbn; tth_hbt = time_precise(); );
+  tth_hbon = tth_hbt > 0 && time_precise() - tth_hbt < 1.5;
   tth_visw = max(1, vw - 14*tth_vbar); tth_vish = max(1, vh - 14*tth_hbar);
   tth_maxx = max(0, cw - tth_visw); tth_maxy = max(0, ch - tth_vish);
   tth_panx = max(0, min(tth_maxx, tth_panx)); tth_pany = max(0, min(tth_maxy, tth_pany));
@@ -365,6 +388,10 @@ function tth_size(v) (
   // 10.10.2026: Untergrenze 25 statt 50 (AUTO FIT darf ein kleines Fenster ausfuellen; Historie: max(50, ...)).
   v = max(25, min(400, floor(v + 0.5)));
   v != tth_uisize ? ( tth_uisize = v; tth_panx = 0; tth_pany = 0; tt_undoreq = 1; );
+  // A chosen zoom step should also resize the window while AUTO FIT is ON. JSFX cannot change the
+  // window itself (assigning gfx_w/gfx_h has no effect, measured), so the request goes to
+  // the window helper TT-WindowFit.lua (see tth_view). Also sent for an unchanged zoom: the window may differ.
+  !tth_autooff ? tth_winreq = 1;
 );
 function tth_sizekey(k) local(v) (
 k==13 ? ( v=tth_parsepercent(#tth_szinput); v>0 ? tth_size(v); tth_edit=0; )
@@ -506,6 +533,7 @@ function tth_testcmd() (
       gmem[tth_gmb + 28] = tth_ctgt; gmem[tth_gmb + 29] = SC; gmem[tth_gmb + 30] = tth_cur;
       gmem[tth_gmb + 33] = tth_autooff;      // 10.10.2026 (31/32 belegt S3 PRE)
       gmem[tth_gmb + 35] = gfx_w; gmem[tth_gmb + 36] = gfx_h; gmem[tth_gmb + 37] = tth_vbar + 2*tth_hbar;   // 10.10.2026: Fenstermass und Scrollleisten (Test)
+      gmem[tth_gmb + 47] = tth_hbon;      // 14.12.2026: Fenster-Helfer laeuft (Test, OPTIONS-Anzeige)
       gmem[tth_gmb] = 0;
     )
   : tth_gm === 5 ? (
@@ -658,6 +686,10 @@ function tth_post(px, py, sc) local(bw, bh, pw, ph, x0, y0, i, sx, sy, sw, sh, c
     tth_sbtn(bx1, y0 + 110*sc, 92*sc, 16*sc, tth_autooff ? "AUTO FIT OFF" : "AUTO FIT ON", tth_inbox(bx1, y0 + 110*sc, 92*sc, 16*sc), !tth_autooff);
     (click && tth_cdrag == 0 && tth_inbox(bx1, y0 + 110*sc, 92*sc, 16*sc)) ? ( tth_autooff = !tth_autooff; !tth_autooff ? tth_afreq = 1; );
     tth_hint(bx1,y0+110*sc,92*sc,16*sc,"When on, resizing the window rescales the UI to fit it; the zoom buttons still work. Off keeps the chosen zoom.");
+    // Status of the window helper (heartbeat from gmem). Off: hint at the action; the tooltip explains the purpose.
+    gfx_set(tth_hbon ? tth_ikR : tth_dmR, tth_hbon ? tth_ikG : tth_dmG, tth_hbon ? tth_ikB : tth_dmB, 1);
+    gfx_x = x0 + 62*sc; gfx_y = y0 + 113*sc; gfx_drawstr(tth_hbon ? "FIT HELPER: ON" : "FIT HELPER: OFF");
+    tth_hint(x0+62*sc,y0+110*sc,(bx1-x0-66*sc),16*sc,tth_hbon ? "TT-WindowFit is running. With AUTO FIT on, zoom resizes floating windows." : "Auto-resize needs TT-WindowFit from ReaPack and js_ReaScriptAPI.");
     i=0;
     loop(5,
       v=i==0 ? 100 : i==1 ? 125 : i==2 ? 150 : i==3 ? 200 : 300;
@@ -1239,13 +1271,36 @@ function tt_pb_run(a, i, n) local(z, j) (
   j;
 );
 
-// Lesen: ein Slot-Datensatz (RLE) in den Puffer, danach in Slot j uebernehmen. Liefert 1 = ok.
-function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
+// Read one slot record (RLE) into the buffer, then copy it into slot j. Returns 1 = ok.
+function tt_pb_id(x, want) ( x > -1 && x < 65536 && x === want; );
+
+// Missing or invalid style values must not bring in NaN/Inf or the previous colour.
+function tt_pb_styleval(lo, hi, df) local(v) (
+  v = df; file_var(0, v);
+  (v > lo - 0.000001 && v < hi + 0.000001) ? min(hi, max(lo, v)) : df;
+);
+
+// Read one slot record (RLE) into the buffer, then copy it into slot j. Returns 1 = ok.
+// Slot j is only touched once its record has been read completely (name into the string
+// #tt_pb_nr, data into tt_pb_buf). A broken slot leaves name, data and occupancy of slot j unchanged; before, the name
+// reached the slot before the check and the error branch emptied it. A string instead of a memory buffer, so tt_pb_end
+// and therefore the memory map of all products stay the same.
+function tt_pb_rdone(j, sw) local(u, i, i0, k, ok, c, z) (
   u = 0; ok = 1;
   // Review zcode 17.10.2026: Chunk endet vor dem Slot-Wort (abgeschnitten) = Fehler (BANK DAMAGED) statt still leerer Slot. Historie: u = 0; file_var(0, u); ok = 1;
-  file_avail(0) > 0 ? ( file_var(0, u); ) : ( ok = 0; );
+  file_avail(0) > 0 ? ( file_var(0, u); ok = tt_pb_id(u, 0) || tt_pb_id(u, 1); ) : ( ok = 0; );
   u > 0 && ok ? (
-    ok = file_mem(0, tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, TTPB_NW) == TTPB_NW;   // The return value is the number of words read; a truncated file counts as an error. 09.12.2026: the name goes straight into the slot (on error tt_pb_serialize empties the slot); tt_pb_ebuf stays the edit buffer of an open SAVE/RENAME field (loading used to overwrite the typed name).
+    // History: a truncated read counted as ok; the name now goes through a separate string so an open SAVE/RENAME field keeps its text.
+    // Read the 25 name words one by one (a missing one = truncated = error); characters up to the first zero as in tt_pb_wstr.
+    // tt_pb_ebuf bleibt weiter unberuehrt (Ember).
+    strcpy(#tt_pb_nr, ""); z = 0; i = 0;
+    while (ok && i < TTPB_NW) (
+      i += 1;                                     // i = word number (1..25); ?: as the last statement in the while body
+      file_avail(0) > 0 ? (
+        c = 0; file_var(0, c);
+        (z === 0 && c > 0 && i <= TTPB_NMAX) ? ( sprintf(#tt_pb_nc, "%c", c); strcat(#tt_pb_nr, #tt_pb_nc); ) : ( z = 1; );
+      ) : ( ok = 0; );
+    );
     memset(tt_pb_buf, 0, tt_pb_wps);
     i = 0;
     while (ok && i < sw) (
@@ -1256,9 +1311,10 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
     );
     ok ? (
       memcpy(tt_pb_data + j*tt_pb_wps, tt_pb_buf, tt_pb_wps);
+      tt_pb_setname(tt_pb_nfac + j, #tt_pb_nr);   // 12.12.2026: Name erst jetzt in den Slot
       tt_pb_used[j] = 1;
     );
-  ) : (
+  ) : ok ? (                                      // Only a read "empty" empties the slot.
     tt_pb_used[j] = 0;
     memset(tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, 0, TTPB_NW);
     memset(tt_pb_data + j*tt_pb_wps, 0, tt_pb_wps);
@@ -1293,46 +1349,55 @@ function tt_pb_wrone(j) local(u, a, i, i0, jj, k, z) (
 // f2on+f2RGB, bgon+bgURGB). Rueckwaertskompatibel: alte Chunks enden vor dem Block (file_avail = 0
 // -> nichts gelesen), alte Modul-Staende lesen neue Chunks bis zum Bank-Ende und lassen den Rest liegen.
 // Die Stil-Werte sind KEINE Preset-Leisten-Daten: sie gelten pro Instanz, nicht pro Preset.
-function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, v3, mk, jj) (
+// head > 0: the four header words already read (MAGIC, version, count, width).
+// need > 0: feste Slotbreite des aufrufenden Formats. Rueckgabe: Zahl vollstaendig gelesener Slots.
+function tt_pb_xfer(head, need) local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, v3, mk, jj) (
   rd = file_avail(0) >= 0;
   jj = 0;
   rd ? tt_pb_stk = 0;      // 1.5.1 (B3): vor dem Lesen immer zurueck; nur ein gueltiger Stern-Block setzt ihn wieder
   rd ? (
     file_avail(0) > 0 ? (
-      m = 0; file_var(0, m);
-      abs(m - TTPB_MAGIC) < 256 ? (
+      m = 0; head > 0 ? ( m = head[0]; ) : file_var(0, m);
+      tt_pb_id(m, TTPB_MAGIC) ? (
         ver = 0; nu = 0; sw = 0; cu = 0; ck = 0;
-        file_var(0, ver); file_var(0, nu); file_var(0, sw); file_var(0, cu); file_var(0, ck);
-        (ver === 1 && nu === floor(nu) && nu >= 1 && nu <= tt_pb_nusr && sw === floor(sw) && sw >= 1 && sw <= tt_pb_wps) ? (   // P22: Alt-Chunk mit weniger Anwender-Slots bleibt ladbar (Rest = leer)
+        head > 0 ? ( ver = head[1]; nu = head[2]; sw = head[3]; )
+                 : ( file_var(0, ver); file_var(0, nu); file_var(0, sw); );
+        file_var(0, cu); file_var(0, ck);
+        (tt_pb_id(ver, 1) && nu === floor(nu) && nu >= 1 && nu <= tt_pb_nusr && sw === floor(sw) && sw >= 1 && sw <= tt_pb_wps && (need === 0 || sw === need)) ? (   // An older chunk with fewer user slots stays loadable (rest = empty)
           // P24: Slots, die der Chunk nicht mitbringt (nu < tt_pb_nusr), ausdruecklich leeren - sonst blieben die
           // Presets der bisherigen Instanz in den hinteren Slots stehen.
-          ok = 1; j = nu;
+          // Only AFTER reading everything (below, on ok), so a broken chunk does not
+          // take them with it.
+          ok = 1;
+          j = 0;
+          while (ok && j < nu) (
+            ok = tt_pb_rdone(j, sw);
+            j += 1;
+            ok ? ( jj = j; );
+          );
+          // 1.5.1 (B4): if slot j failed to read, a mix of chunk data (0..j-1) and the old bank used to remain.
+          // Now the rest (from the faulty slot on) is emptied, the selection removed and BANK DAMAGED reported.
+          // Emptying also wiped, when reading into an occupied instance (Ctrl+Z, preset, chunk),
+          // the existing user presets from the broken slot on. Now the broken slot and all behind it stay unchanged
+          // (tt_pb_rdone does not touch a broken slot); the slots before it come completely from the chunk. A
+          // full scratch copy of the whole bank would have cost up to 32 x wps words and
+          // shifted tt_pb_end in every product. Removing the selection and BANK DAMAGED stay.
+          // Historie: jj = max(0, j - 1); loop(max(0, tt_pb_nusr - jj), tt_pb_used[jj] = 0; memset(Namen); memset(Daten); jj += 1; );
+          !ok ? (
+            tt_pb_curKind = 0; tt_pb_cur = -1; tt_pb_reset = 1;
+            tt_pb_msgt = 90; strcpy(#tt_pb_msg, "BANK DAMAGED");
+          );
+          ok ? (
+            j = nu;
           loop(max(0, tt_pb_nusr - nu),
             tt_pb_used[j] = 0;
             memset(tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, 0, TTPB_NW);
             memset(tt_pb_data + j*tt_pb_wps, 0, tt_pb_wps);
             j += 1;
           );
-          j = 0;
-          while (ok && j < nu) (
-            ok = tt_pb_rdone(j, sw);
-            j += 1;
-          );
-          // 1.5.1 (B4): scheitert Slot j beim Lesen, blieb vorher eine Mischung aus Chunk (0..j-1) und alter Bank stehen.
-          // Jetzt wird der Rest (ab dem fehlerhaften Slot) geleert, die Auswahl entfernt und BANK DAMAGED gemeldet.
-          !ok ? (
-            jj = max(0, j - 1);
-            loop(max(0, tt_pb_nusr - jj),
-              tt_pb_used[jj] = 0;
-              memset(tt_pb_names + (tt_pb_nfac + jj)*TTPB_NW, 0, TTPB_NW);
-              memset(tt_pb_data + jj*tt_pb_wps, 0, tt_pb_wps);
-              jj += 1;
-            );
-            tt_pb_curKind = 0; tt_pb_cur = -1; tt_pb_reset = 1;
-            tt_pb_msgt = 90; strcpy(#tt_pb_msg, "BANK DAMAGED");
           );
           ok ? (
-            tt_pb_curKind = (ck == 1 || ck == 2) ? floor(ck) : 0;
+            tt_pb_curKind = (tt_pb_id(ck, 1) || tt_pb_id(ck, 2)) && cu === floor(cu) ? ck : 0;
             tt_pb_cur = tt_pb_curKind == 1 ? (cu >= 0 && cu < tt_pb_nfac ? floor(cu) : -1)
                       : tt_pb_curKind == 2 ? (cu >= 0 && cu < tt_pb_nusr && tt_pb_used[floor(cu)] > 0 ? floor(cu) : -1) : -1;
             tt_pb_cur < 0 ? tt_pb_curKind = 0;
@@ -1347,41 +1412,42 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
             tth_autooff = 0;                    // 10.10.2026: AUTO FIT an (Vorgabe; Chunks vor Stil-Block 4 kennen den Schalter nicht)
             file_avail(0) > 0 ? (
               m2 = 0; file_var(0, m2);
-              abs(m2 - TTPB_MAG2) < 256 ? (
+              tt_pb_id(m2, TTPB_MAG2) ? (
                 v2 = 0; file_var(0, v2);
                 // exakt v1: ein unbekannter Spaeter-Block wird nicht fehlinterpretiert
                 // (der Zeiger bleibt dann stehen - der Stil-Block ist der letzte im Chunk,
                 // beim naechsten Speichern wird er ohnehin neu geschrieben)
-                (v2 === 1 || v2 === 2 || v2 === 3 || v2 === 4) ? (       // P23: v2 = v1 + ein Wert dahinter (tth_tipoff); 10.10.2026: v4 = v3 + tth_autooff (Historie: v2 == 1 || v2 == 2 || v2 == 3)
-                  file_var(0, tth_f1sz); file_var(0, tth_f2sz);
-                  file_var(0, tth_f1on); file_var(0, tth_f1R); file_var(0, tth_f1G); file_var(0, tth_f1B);
-                  file_var(0, tth_f2on); file_var(0, tth_f2R); file_var(0, tth_f2G); file_var(0, tth_f2B);
-                  file_var(0, tth_bgon); file_var(0, tth_bgUR); file_var(0, tth_bgUG); file_var(0, tth_bgUB);
+                (v2 > 0 && (v2 === 1 || v2 === 2 || v2 === 3 || v2 === 4)) ? (       // v2 = v1 + one value after it (tth_tipoff); v4 = v3 + tth_autooff
+                  tth_f1sz = tt_pb_styleval(-4, 8, 0); tth_f2sz = tt_pb_styleval(-4, 8, 0);
+                  tth_f1on = tt_pb_styleval(0, 1, 0); tth_f1R = tt_pb_styleval(0, 1, 0.92); tth_f1G = tt_pb_styleval(0, 1, 0.95); tth_f1B = tt_pb_styleval(0, 1, 0.92);
+                  tth_f2on = tt_pb_styleval(0, 1, 0); tth_f2R = tt_pb_styleval(0, 1, 0.92); tth_f2G = tt_pb_styleval(0, 1, 0.95); tth_f2B = tt_pb_styleval(0, 1, 0.92);
+                  tth_bgon = tt_pb_styleval(0, 1, 0); tth_bgUR = tt_pb_styleval(0, 1, 0.05); tth_bgUG = tt_pb_styleval(0, 1, 0.054); tth_bgUB = tt_pb_styleval(0, 1, 0.05);
                   tth_f1sz = max(-4, min(8, floor(tth_f1sz + 0.5)));
                   tth_f2sz = max(-4, min(8, floor(tth_f2sz + 0.5)));
                   tth_f1on = tth_f1on > 0.5; tth_f2on = tth_f2on > 0.5; tth_bgon = tth_bgon > 0.5;
-                  v2 >= 2 ? ( file_var(0, tth_tipoff); tth_tipoff = tth_tipoff > 0.5; );
+                  v2 >= 2 ? ( tth_tipoff = tt_pb_styleval(0, 1, 0) > 0.5; );
                   // Version 3: UI-Zoom, Scrollposition und Waehler-Ziel. v1/v2 bleiben lesbar.
                   v2 >= 3 ? (
-                    file_var(0,tth_uisize); file_var(0,tth_panx); file_var(0,tth_pany); file_var(0,tth_ctgt);
+                    tth_uisize = tt_pb_styleval(25, 400, 125); tth_panx = tt_pb_styleval(0, 1000000000000, 0); tth_pany = tt_pb_styleval(0, 1000000000000, 0); tth_ctgt = tt_pb_styleval(0, 2, 0);
                     // 10.10.2026: Untergrenze 25 (AUTO FIT); Historie: max(50, ...)
                     tth_uisize=max(25,min(400,floor(tth_uisize+0.5)));
                     tth_panx=max(0,tth_panx); tth_pany=max(0,tth_pany); tth_ctgt=max(0,min(2,floor(tth_ctgt+0.5)));
                   );
                   // Version 4 (10.10.2026): AUTO FIT-Schalter.
-                  v2 >= 4 ? ( file_var(0, tth_autooff); tth_autooff = tth_autooff > 0.5; );
+                  v2 >= 4 ? ( tth_autooff = tt_pb_styleval(0, 1, 0) > 0.5; );
                   // 1.5.1 (B3): Stern-Block (alte Chunks enden vorher: file_avail = 0, der Stern bleibt aus)
                   file_avail(0) > 0 ? (
                     m3 = 0; file_var(0, m3);
-                    abs(m3 - TTPB_MAG3) < 256 ? (
+                    tt_pb_id(m3, TTPB_MAG3) ? (
                       v3 = 0; mk = 0; file_var(0, v3); file_var(0, mk);
-                      tt_pb_stk = (v3 === 1 && mk > 0.5) ? 1 : 0;
+                      tt_pb_stk = (tt_pb_id(v3, 1) && tt_pb_id(mk, 1)) ? 1 : 0;
                     );
                   );
                   tth_edit=0; tth_cdrag=0; tth_sdrag=0; tth_stini=0;
                 );
               );
             );
+            tt_pb_mod = tt_pb_stk;  // saving again before the first @gfx must write the same edit star
             // Schema (+ eigenen Grund) neu anwenden; tth_cur < 0 heisst noch nie synchronisiert
             // (FX noch nie gezeichnet) - dann uebernimmt das erste tth_sync das Slider-Schema.
             tth_cur >= 0 ? ( tth_apply(tth_cur); tth_tgtcol(); tth_rgb2hsv(tth_tr,tth_tg,tth_tb); );
@@ -1412,7 +1478,9 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
     m3 = TTPB_MAG3; v3 = 1; mk = (tt_pb_curKind > 0 && tt_pb_mod) ? 1 : 0;
     file_var(0, m3); file_var(0, v3); file_var(0, mk);
   );
+  jj;
 );
+function tt_pb_serialize() ( tt_pb_xfer(0, 0); );
 
 // Am Anfang von @gfx (nach tth_pre): rohe Maus merken; solange ein Overlay offen ist (und danach bis zum Loslassen), sieht das
 // Produkt keine Maus. Die Leiste selbst maskiert ebenfalls. Waehrend eines Overlays ist auch der OPTIONS-Button taub.
@@ -3867,8 +3935,10 @@ M_FAC  = 4100;    // Werks-Presets [n*8 + 0..7]: Klasse, Vorlage, Intensitaet, G
 // ---- 0.8.0 Runde 2 (14.10.2026): MOVE je Spur und SCREAM (Speicher liegt frei zwischen M_FAC-Ende 4611 und M_SEGA 5000) ----
 M_MOVE = 4700;    // MOVE-Faktor je Lane (0..2 aus Slider 13..17; Lane 5 Volume immer 1, schwingt nicht), 6 Worte
 M_MOVE1 = 4710;   // feste Einsen je Lane fuer die Preset-Vorschau (kg_MOVE, die Vorschau ignoriert MOVE), 6 Worte
+M_REARM = 4720;   // Send once again after an inactive tick; M_OUT stays the last CC for DESK/gmem. 6 words
 // Historie: M_PLOT = 5000;    // Kurvenkarte: 5 Lanes * KM_PLOTW (nur GFX), bis 8839  (0.8.0: sechs Lanes, liegt jetzt ab 15200)
 M_HELD = 9000;    // Notenzustand [Kanal*128 + Note]: 0 frei, 1 durchgereicht, 2 verworfen (PASS NOTES)
+M_KM_SKIP = 27000; // Note-offs still to swallow per channel*128 + note, 2048 words, 27000..29047; MIDI runtime only
 M_EVQ  = 11100;   // CC-Warteschlange des Blocks: 1024 * 4 Worte (Offset, Status, Daten1, Daten2), bis 15195
 // ---- 0.8.0: atomare Uebergabe Front -> Audio-Thread (Codex-Befund 2 vom 09.10.2026) ----
 // Der Audio-Thread rechnet nie mehr auf M_SEG/M_ES/M_EE/M_CUM/M_LIM (die Front schreibt dort), sondern auf einem eigenen Abzug
@@ -4484,7 +4554,7 @@ function km_unrel(i) local(sg, k, es, ee) (
 
 // ---------- LFO je Lane (0.9.6): Hilfen der Front ----------
 // Tiefe und Rate an der Stelle x (0..1) der Lane k (lineare Zwischenwerte zwischen den Knoten); Ergebnis in km_xa / km_xr. Front-Thread.
-function km_lfoAt(sg, k, x) local(n, pp, pa, pr, j, xa, xb, aa, ab, ra, rb, u, done) (
+function km_lfoAt(sg, k, x) local(n, pp, pa, pr, j, xa, xb, aa, ab, ra, rb, u, done, fq, lo, hi) (
   n = kg_lN(sg, k);
   pp = sg + KF_PT + k*KM_PTS*2;  pa = sg + KF_PA + k*KM_PTS;  pr = sg + KF_PR + k*KM_PTS;
   xa = 0;  aa = kg_lA0(sg, k);  ra = kg_lR0(sg, k);
@@ -4494,7 +4564,13 @@ function km_lfoAt(sg, k, x) local(n, pp, pa, pr, j, xa, xb, aa, ab, ra, rb, u, d
       j < n ? ( xb = pp[j*2];  ab = pa[j];  rb = pr[j]; ) : ( xb = 1;  ab = kg_lA1(sg, k);  rb = kg_lR1(sg, k); );
       (j >= n || x <= xb) ? (
         u = min(1, max(0, (x - xa)/max(0.000001, xb - xa)));
-        km_xa = aa + (ab - aa)*u;  km_xr = ra + (rb - ra)*u;
+        km_xa = aa + (ab - aa)*u;
+        kg_lMd(sg, k) > 0.5 ? ( km_xr = ra + (rb - ra)*u; ) : (
+          // SYNC: interpolate the frequency as in the LFO. Of two whole periods pick the closer frequency.
+          fq = (1 - u)*kg_fq(ra, 0) + u*kg_fq(rb, 0);
+          lo = max(1, min(64, floor(1/fq)));  hi = min(64, lo + 1);
+          km_xr = fq > (kg_fq(lo, 0) + kg_fq(hi, 0))*0.5 ? lo : hi;
+        );
         done = 1;
       ) : ( xa = xb;  aa = ab;  ra = rb;  j += 1; );
     );
@@ -5451,6 +5527,7 @@ function km_readSliders() local(nc, k) (
   km_ch = nc;
   km_rate = km_nn(slider6, 0, 3, 1);
   km_pass = slider7 > 0.5;
+  km_cc7 != (slider8 > 0.5) ? ( M_REARM[5] = 1; );  // also off/on between two grid points
   km_cc7 = slider8 > 0.5;
   km_intens = km_nf(slider9, 0, 200, 100)*0.01;
   km_smooth = km_nf(slider10, 0, 100, 0);
@@ -5543,33 +5620,33 @@ function km_qflush(upto) local(p) (
 );
 
 // Eingang durchreichen, die CCs in Zeitfolge dazwischen mischen (CC vor einer Note auf demselben Sample)
-function km_midiEvent() (
+function km_midiEvent() local(km_note_trg) (
   km_qflush(bk_offs);
   bk_st = bk_m1 & 240;
   bk_ix = (bk_m1 & 15)*128 + bk_m2;
-  // 0.8.0 Runde 2 (NOTE TRIGGER): Noten BASE..BASE+15 auf dem Trigger-Kanal waehlen Abschnitt 1..16 wie die Pads und laufen
-  // nicht weiter; ein Note-Off, dessen On vor dem Einschalten durchging (M_HELD = 1), wird durchgereicht - keine haengende Note.
-  (km_ntOn && (bk_st == 144 || bk_st == 128) && (bk_m1 & 15) == km_ntCh - 1 && bk_m2 >= km_ntBase && bk_m2 < km_ntBase + 16) ? (
+  km_note_trg = km_ntOn && (bk_m1 & 15) == km_ntCh - 1 && bk_m2 >= km_ntBase && bk_m2 < km_ntBase + 16;
     (bk_st == 144 && bk_m3 > 0) ? (
+    km_note_trg ? (
       bk_n2 = bk_m2 - km_ntBase;
       (bk_n2 < ke_nseg && bk_n2 < km_nseg) ? ( bk_notePend = bk_n2;  bk_noteOff = bk_offs; );
       // Runde 2 (Review Devin, 14.10.2026): ging ein frueherer On dieser Taste durch (M_HELD = 1), das Off nachsenden, sonst haengt die Note
-      M_HELD[bk_ix] == 1 ? ( midisend(bk_offs, 128 + (bk_m1 & 15), bk_m2, 0); );
-      M_HELD[bk_ix] = 2;  km_ntCnt += 1;  km_ntLast = bk_n2;      // verworfen
+      M_HELD[bk_ix] > 0 ? (
+        midisend(bk_offs, 128 + (bk_m1 & 15), bk_m2, 0);
+        M_HELD[bk_ix] -= 1;  M_KM_SKIP[bk_ix] += 1;
+      );
+      M_KM_SKIP[bk_ix] += 1;  km_ntCnt += 1;  km_ntLast = bk_n2;
+    ) : km_pass ? (
+      M_HELD[bk_ix] += 1;  midisend(bk_offs, bk_m1, bk_m2, bk_m3);
+    ) : ( M_KM_SKIP[bk_ix] += 1; );
+  ) : (bk_st == 128 || bk_st == 144) ? (
+    // MIDI 1.0: same key without voice ID. Note-offs for passed-through note-ons still take priority.
+    M_HELD[bk_ix] > 0 ? (
+      M_HELD[bk_ix] -= 1;  midisend(bk_offs, bk_m1, bk_m2, bk_m3);
+    ) : M_KM_SKIP[bk_ix] > 0 ? ( M_KM_SKIP[bk_ix] -= 1; )
+    : (km_pass && !km_note_trg) ? midisend(bk_offs, bk_m1, bk_m2, bk_m3);
     ) : (
-      M_HELD[bk_ix] == 1 ? ( midisend(bk_offs, bk_m1, bk_m2, bk_m3); );
-      M_HELD[bk_ix] = 0;
-    );
-  ) : (bk_st == 144 && bk_m3 > 0) ? (
     // M_HELD: 1 = Note-On wurde durchgereicht, 2 = Note-On wurde verworfen (PASS NOTES aus); Codex-Review (6)
     // Review 17.10.2026 (R002): ein ueberlappendes verworfenes On darf ein durchgereichtes (1) nicht auf 2 setzen, sonst bekommt dessen Off nie ein Ende.
-    // Historie: km_pass ? ( ... ) : ( M_HELD[bk_ix] = 2; );
-    km_pass ? ( M_HELD[bk_ix] = 1;  midisend(bk_offs, bk_m1, bk_m2, bk_m3); ) : ( M_HELD[bk_ix] != 1 ? ( M_HELD[bk_ix] = 2; ); );
-  ) : (bk_st == 128 || bk_st == 144) ? (
-    // Note-Off passiert auch bei PASS NOTES aus, wenn die Note vorher durchging (keine haengenden Noten)
-    M_HELD[bk_ix] == 2 ? ( M_HELD[bk_ix] = 0; )      // dessen Note-On wurde verworfen: das Off auch
-    : (km_pass || M_HELD[bk_ix] == 1) ? ( M_HELD[bk_ix] = 0;  midisend(bk_offs, bk_m1, bk_m2, bk_m3); );
-  ) : (
     midisend(bk_offs, bk_m1, bk_m2, bk_m3);
   );
 );
@@ -5602,7 +5679,10 @@ function km_emit(off, tb, dts) local(p, i, sg, k, tgt, al, v127, act, st) (
     // Historie: M_NOW[k] += (tgt - M_NOW[k])*al;
     v127 = floor(M_NOW[k]*127/100 + 0.5);
     act = sg[KF_ON + k] > 0.5 && (k < 5 || km_cc7);
-    (act && v127 != M_OUT[k]) ? ( km_qpush(off, st, M_CCN[k], v127);  M_OUT[k] = v127; );
+    !act ? ( M_REARM[k] = 1; )
+    : (M_REARM[k] || v127 != M_OUT[k]) ? (
+      km_qpush(off, st, M_CCN[k], v127);  M_OUT[k] = v127;  M_REARM[k] = 0;
+    );
     k += 1;
   );
   km_smok = 1;
@@ -5624,7 +5704,8 @@ KM_SER_H = 40;
 // When writing, the point count per lane is noted ONCE (M_SERO) and used for the length word and the data: if the front changes a model while writing,
 // the structure stays consistent (only the values can still tear, B2).
 km_serCnt = 0;
-function km_serWrite() local(i, k, sg, n, ns, ln, m, ver, sl) (
+function km_serWrite() local(i, k, sg, n, ns, ln, m, ver, sl, hdr) (
+  hdr = M_SERO + KM_MAXSEG*KM_NL;  // 40 words after the 384 point counts, 260384..260423
   ns = km_nn(km_nseg, 1, KM_MAXSEG, 1);
   ln = 0;  i = 0;
   loop(ns,
@@ -5646,7 +5727,9 @@ function km_serWrite() local(i, k, sg, n, ns, ln, m, ver, sl) (
   i = 0;
   loop(ns,
     sg = M_SEG + i*KM_SS;
-    file_mem(0, sg, KM_SER_H);
+    memcpy(hdr, sg, KM_SER_H);
+    memcpy(hdr + KF_NP, M_SERO + i*KM_NL, KM_NL);
+    file_mem(0, hdr, KM_SER_H);
     k = 0;
     loop(KM_NL,
       n = M_SERO[i*KM_NL + k];
@@ -7029,7 +7112,7 @@ function kv_mapBar(y) local(nv, mid, rc) (
 
 // ==================== Erst-Init, Preset-Bank, Version ====================
 // @init laeuft bei jedem Transportstart erneut: Bedien- und Nutzerzustand nur beim ersten Lauf (km_ini1).
-strcpy(#tt_ver, "v1.1.5");
+strcpy(#tt_ver, "v1.1.6");
 uk_fsmax = 2;
 tt_pb_init(KM_NFAC, 32, KM_BANK, KM_PSW);
 km_facAll();      // Werks-Presets (generiert in 25_templates): Daten in M_FAC und Namen fuer die Preset-Leiste
@@ -7051,7 +7134,7 @@ km_ini1 != 1 ? (
   km_nseg = 0;  km_loadTemplate(0, 0);
   km_k = 0;
   loop(KM_NL, M_OVR[km_k] = 0 - 1;  M_OUT[km_k] = 0 - 1;  M_NOW[km_k] = 0;  M_MOVE1[km_k] = 1;  km_k += 1; );
-  memset(M_HELD, 0, 2048);
+  memset(M_HELD, 0, 2048);  memset(M_KM_SKIP, 0, 2048);  memset(M_REARM, 0, KM_NL);
   km_lastPos = 0 - 1000000;  km_smok = 0;  km_prevPlay = 0;  km_clipOK = 0;  km_expPos = 0;
   km_sel = 0;  km_curSeg = 0;  km_uiPos = 0;  km_msgt = 0;
   km_view = 0;  kv_zoom = 1;  kv_b0 = 0;  kv_lane = 0;  kv_lmax = 0;  kv_pv = 0;  kv_pvBuilt = -1;  km_selQ = 0 - 1;  km_selReq = 0;  km_selSeen = 0;  km_quant = 1;
@@ -7146,7 +7229,7 @@ km_serRead ? ( km_serRead = 0;  bk_k = 0;  loop(KM_NL, M_OUT[bk_k] = 0 - 1;  bk_
 km_panic ? (
   km_panic = 0;
   bk_c = 0;  loop(16, km_qpush(0, 176 + bk_c, 123, 0);  bk_c += 1; );
-  memset(M_HELD, 0, 2048);
+  memset(M_HELD, 0, 2048);  memset(M_KM_SKIP, 0, 2048);
   bk_k = 0;  loop(KM_NL, M_OUT[bk_k] = 0 - 1;  bk_k += 1; );
   km_force = 1;
 );
@@ -7969,18 +8052,24 @@ km_nseg > kv_rows ? (
 kv_trTop = max(0, min(max(0, km_nseg - kv_rows), kv_trTop));
 
 // Vorschau des gewaehlten Abschnitts (alle sechs Lanes ueber seine Laenge), nur bei Aenderung neu gerechnet
-(kg_bseq != kv_spk || km_sel != kv_sps || km_barBeats != kv_spb || km_tempo != kv_spt) ? (
-  kv_spk = kg_bseq;  kv_sps = km_sel;  kv_spb = km_barBeats;  kv_spt = km_tempo;
+// Use the main model also when leaving the preset preview. After the row clicks
+// read exactly one selection for header, cache and all 96 samples (also with NOTE TRIGGER).
+kv_gdirty ? ( kv_gdirty = 0;  kv_bakeMain(); ) : kv_useMain();
+kv_spidx = km_nn(km_sel, 0, kg_nseg - 1, 0);
+kv_sg = kg_SEG + kv_spidx*KM_SS;  kv_ty = kv_sg[KF_TYPE];
+(kg_bseq != kv_spk || kv_spidx != kv_sps || km_barBeats != kv_spb || km_tempo != kv_spt) ? (
+  kv_spk = kg_bseq;  kv_sps = kv_spidx;  kv_spb = km_barBeats;  kv_spt = km_tempo;
+  kv_spstart = kg_CUM[kv_spidx];  kv_spend = kg_CUM[kv_spidx + 1];
   kv_j = 0;
   loop(96,
-    kv_pb = min((kg_tot - 0.0001)*km_barBeats, (kg_CUM[km_sel] + kv_j/95*kv_sg[KF_LEN])*km_barBeats);
+    kv_pb = min(kv_spend - 0.0001, kv_spstart + kv_j/95*(kv_spend - kv_spstart))*kv_spb;
     kg_eval(kv_pb, M_TMPG);
     kv_k = 0;  loop(KM_NL, M_SPRV[kv_k*96 + kv_j] = M_TMPG[kv_k];  kv_k += 1; );
     kv_j += 1;
   );
 );
 kv_tname(kv_ty);
-sprintf(#kv_s, "SECTION %d %s - %d BARS", km_sel + 1, #kv_tn, kv_sg[KF_LEN]);
+sprintf(#kv_s, "SECTION %d %s - %d BARS", kv_spidx + 1, #kv_tn, kv_sg[KF_LEN]);
 colInk(0.92);  xstr(28, 634, #kv_s);
 kv_k = 0;
 loop(KM_NL,
@@ -8014,7 +8103,7 @@ colDim(1);  xstr(160, 876, "RATE");
 km_rate == 0 ? strcpy(#cmb_txt, "1/32") : km_rate == 1 ? strcpy(#cmb_txt, "1/64") : km_rate == 2 ? strcpy(#cmb_txt, "1/128") : strcpy(#cmb_txt, "1/256");
 kv_nv = combo(56, 196, 864, 90, 24, km_rate, 4);
 kv_nv != km_rate ? ( tt_slset(6, kv_nv); );
-tt_hov(160, 864, 126, 24, "How often a lane is looked at (note value). A CC is only sent when its value changed.");
+tt_hov(160, 864, 126, 24, "How often a lane is looked at (note value). A CC is sent on a value change or when the lane becomes active again.");
 gfx_setfont(5);
 toggle(296, 864, 112, 24, km_pass, "PASS NOTES") ? ( tt_slset(7, km_pass ? 0 : 1); );
 tt_hov(296, 864, 112, 24, "On: incoming notes pass through unchanged. Off: notes are dropped (a note already sounding is still released).");

@@ -6,8 +6,8 @@
 <title>TT-REESER Manual – Reese, Neuro and Formant Bass Synth for REAPER</title>
 <meta name="description" content="Reference manual for TT-REESER, a free bass synth JSFX for REAPER: detuned unison oscillators, mono-legato or 4-voice poly, a 4-pole ladder filter, a vowel formant filter, two LFOs, drive, phaser, chorus, bass mono, a stereo delay with ping-pong and a reverb, and 215 factory presets for Reese, Hoover, neuro, DnB and speed garage basses.">
 <meta name="tt-doc-name" content="TT-REESER">
-<meta name="tt-doc-version" content="1.0.3">
-<meta name="tt-doc-date" content="2026-12-10">
+<meta name="tt-doc-version" content="1.0.4">
+<meta name="tt-doc-date" content="2026-12-17">
 <link rel="canonical" href="https://timtechlor.de/docs/tt-reeser-manual.html">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="author" content="Tim Techlor">
@@ -26,7 +26,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="TT-REESER — User Manual">
-<meta property="article:modified_time" content="2026-12-10">
+<meta property="article:modified_time" content="2026-12-17">
 <meta property="article:author" content="Tim Techlor">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="TT-REESER Manual – Reese, Neuro and Formant Bass Synth for REAPER">
@@ -45,8 +45,8 @@
    "description": "Reference manual for TT-REESER, a free bass synth JSFX for REAPER: detuned unison oscillators, mono-legato or 4-voice poly, a 4-pole ladder filter, a vowel formant filter, two LFOs, drive, phaser, chorus, bass mono, a stereo delay with ping-pong and a reverb, and 215 factory presets for Reese, Hoover, neuro, DnB and speed garage basses.",
    "url": "https://timtechlor.de/docs/tt-reeser-manual.html",
    "mainEntityOfPage": "https://timtechlor.de/docs/tt-reeser-manual.html",
-   "datePublished": "2026-12-10",
-   "dateModified": "2026-12-10",
+   "datePublished": "2026-12-17",
+   "dateModified": "2026-12-17",
    "inLanguage": "en",
    "image": "https://timtechlor.de/docs/img/og-tt-reeser.png",
    "author": { "@id": "https://timtechlor.de/#artist" },
@@ -54,7 +54,7 @@
    "keywords": "REAPER bass synth, reese bass, neuro bass, formant filter synth, DnB bass, speed garage bass, JSFX synthesizer, vowel filter, detuned saw bass",
    "isPartOf": { "@id": "https://timtechlor.de/docs/#collection" },
    "about": { "@id": "https://timtechlor.de/docs/tt-reeser-manual.html#software" },
-   "version": "1.0.3"
+   "version": "1.0.4"
   },
   {
    "@type": "SoftwareApplication",
@@ -62,7 +62,7 @@
    "name": "TT-REESER",
    "applicationCategory": "MultimediaApplication",
    "operatingSystem": "Windows, macOS, Linux (REAPER 6 or newer)",
-   "softwareVersion": "1.0.3",
+   "softwareVersion": "1.0.4",
    "description": "Bass synthesizer JSFX for REAPER: two unison oscillators with drift, sub and noise, mono-legato or 4-voice poly, 4-pole ladder filter, vowel formant filter, two LFOs, drive, phaser, chorus, bass mono, stereo ping-pong delay, reverb and 215 factory presets and a 32-slot user preset bar.",
    "author": { "@id": "https://timtechlor.de/#artist" },
    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
@@ -497,8 +497,9 @@ h3 .ctl, th .ctl, .ttp .ctl { border: 0; color: inherit !important; background: 
       <div class="stage"><div class="wordmark" style="--wm-n:9" role="img" aria-label="TT-REESER">TT-REESER</div></div>
       <div class="intro">
         <h1>TT-REESER — User Manual</h1>
-        <div class="meta">JSFX instrument for REAPER // Version 1.0.3 // TimTechlor</div>
+        <div class="meta">JSFX instrument for REAPER // Version 1.0.4 // TimTechlor</div>
         <p class="lead">Two detuned saws are all a Reese needs — TT-REESER adds everything that makes it move: <em>unison and drift, a vowel formant filter, wobble LFOs, phaser and a bass-safe stereo image.</em> One instrument for Reese, neuro, DnB, jungle, speed garage and dark techno basses. No samples.</p>
+        <a class="tvbtn" href="#teaser"><i class="tri" aria-hidden="true"></i>Watch the teaser</a>
       </div>
     </div>
     <div class="shotbox"><button type="button" class="hero-shot" data-full="img/tt-ui-options/reeser-front.png" aria-label="Enlarge screenshot of the TT-REESER user interface" title="Click to enlarge"><img src="img/tt-ui-options/reeser-front.png" width="1294" height="917" alt="TT-REESER user interface: the current front" fetchpriority="high" decoding="async"><span class="zoom">CLICK TO ENLARGE</span></button></div>
@@ -531,6 +532,21 @@ h3 .ctl, th .ctl, .ttp .ctl { border: 0; color: inherit !important; background: 
     <span class="lay" role="group" aria-label="Page layout"><button type="button" data-l="b" aria-pressed="false" title="Dark layout for reading on a computer">Screen</button><button type="button" data-l="c" aria-pressed="false" title="Light layout for phones and for printing">Paper</button></span>
   </nav>
   <main>
+<style>.tv{display:grid;grid-template-columns:272px minmax(0,1fr);gap:36px;align-items:center}.tv video{display:block;width:100%;height:auto;aspect-ratio:9/16;background:#000;border:4px solid var(--edge,#35452f)}.chb .tv p{max-width:46ch;margin:0 0 14px}.tv-b{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}a.tvbtn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:4px 18px 0;font:20px/1.1 var(--px);text-decoration:none;background:var(--ac);color:#000;border:2px solid var(--ac)}a.tvbtn.sec{background:transparent;color:var(--text);border-color:var(--line-bright)}a.tvbtn:hover,a.tvbtn:focus-visible{outline:3px solid var(--ac);outline-offset:2px}.tri{display:inline-block;width:14px;height:16px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%);margin-top:-4px}h2 .num .tri{width:22px;height:26px;background:#000;margin:0}.intro a.tvbtn{margin-top:18px;background:#000;color:#39FF14;border-color:#39FF14}#teaser{scroll-margin-top:60px}@media (max-width:760px){.tv{grid-template-columns:minmax(0,1fr);justify-items:center;gap:22px}.tv .tv-v{width:min(100%,320px)}.tv-t{justify-self:stretch}}@media print{#teaser,.intro a.tvbtn{display:none}}</style>
+<section class="ch" id="teaser" aria-label="30-second teaser">
+<h2><span class="num"><i class="tri" aria-hidden="true"></i></span><span class="t">30-second teaser</span></h2>
+<div class="chb"><div class="tv">
+<div class="tv-v"><video controls preload="none" playsinline width="1080" height="1920" poster="video/tt-reeser-teaser.jpg?v=566368449" aria-label="30-second teaser video">
+<source src="video/tt-reeser-teaser.mp4?v=566368449" type="video/mp4">
+<a href="video/tt-reeser-teaser.mp4?v=566368449">Download the teaser (MP4)</a>
+</video></div>
+<div class="tv-t">
+<p>See it move and hear it work: the real plug-in front, recorded in REAPER, in half a minute.</p>
+<p>Turn the sound on. A short voice-over names what you are looking at.</p>
+<div class="tv-b"><a class="tvbtn" href="#quickstart">Quick start</a><a class="tvbtn sec" href="video/tt-reeser-teaser.mp4?v=566368449" download>Download MP4</a></div>
+</div>
+</div></div>
+</section>
 <section class="ch">
 <h2 id="concept"><span class="num">01</span><span class="t">The concept</span></h2>
 <div class="chb">
@@ -549,7 +565,7 @@ TT-REESER puts all of that in one JSFX instrument:</p>
   <li><b>Drive, phaser, chorus, bass mono</b> and width, then a tempo-synced <b>ping-pong delay</b> and a <b>reverb</b>, then a soft limiter.</li>
   <li><b>215 factory presets</b> in 20 families, randomize with lockable groups.</li>
 </ul>
-<figure class="shot"><img src="img/tt-ui-options/reeser-front.png" alt="Current suite front at 125% UI size, version 1.0.3"><figcaption>Current front in v1.0.3, at the default UI size of 125%.</figcaption></figure>
+<figure class="shot"><img src="img/tt-ui-options/reeser-front.png" alt="Current suite front at 125% UI size, version 1.0.4"><figcaption>Current front in v1.0.4, at the default UI size of 125%.</figcaption></figure>
 
 </div>
 </section>
@@ -1354,7 +1370,7 @@ or click the percentage field and enter a whole number from <b>25 to 400</b>.
 <b>Enter</b> or a click outside the field applies it; <b>Escape</b> cancels the edit.
 Values outside the range are limited to the nearest supported value.</p>
 <figure class="shot"><img src="img/tt-ui-options/reeser-options.png" alt="OPTIONS with UI size buttons and the custom percentage field" loading="lazy"><figcaption>The shared OPTIONS box, including the UI size controls.</figcaption></figure>
-<p><b class="ctl">AUTO FIT.</b> When you drag the edge of the FX window, the front rescales to the new window size (the largest whole percentage that shows the whole front, 25 to 400&nbsp;%) and the scrollbars disappear. The UI SIZE buttons and the percentage field still set a fixed size, which stays until you change the window again. <b class="ctl">AUTO FIT ON / OFF</b> in the UI SIZE row of OPTIONS switches the rescaling off for this instance; the setting is saved with the project. Switching it on fits the front to the current window at once.</p>
+<p><b class="ctl">AUTO FIT.</b> When you drag the edge of the FX window, the front rescales to the new window size (the largest whole percentage that shows the whole front, 25 to 400&nbsp;%) and the scrollbars disappear. The UI SIZE buttons and the percentage field still set a fixed size, which stays until you change the window again. <b class="ctl">AUTO FIT ON / OFF</b> in the UI SIZE row of OPTIONS switches the rescaling off for this instance; the setting is saved with the project. Switching it on fits the front to the current window at once.</p><p><b>Window follows the zoom (optional helper).</b> A JSFX cannot resize its own window, so a zoom button normally only changes the front. To let the floating window follow, install the free package <b>TT-WindowFit</b> with ReaPack (it needs the js_ReaScriptAPI extension) and run <code>TT-WindowFit.lua</code> from the Action List. It resizes the window to the zoomed front, never larger than the work area of your screen, and the OPTIONS box shows <b>FIT HELPER: ON</b> while it runs. A second start switches it off. On its first manual start it offers to start with REAPER; TT-Reapermanager can set this too.</p>
 <p>If the enlarged front exceeds the host window, use the horizontal and vertical scrollbars to reach every control.
 The mouse wheel over a scrollbar moves that view. OPTIONS stays visible at the upper right.
 You can also enlarge the REAPER FX window to show more of the front.</p>
@@ -1370,7 +1386,7 @@ Older projects and style blocks remain readable; projects that predate UI SIZE u
 <section class="ch">
 <h2 id="changelog"><span class="num">17</span><span class="t">Changelog</span></h2>
 <div class="chb">
-<h3>1.0.3 — Smoother waveforms</h3>
+<h3>1.0.4 — FIT HELPER and fixes</h3><ul><li>NEW: with AUTO FIT on, choosing a UI size also resizes the floating window when the free helper TT-WindowFit (ReaPack, Helper Tools) is running; OPTIONS shows FIT HELPER: ON or OFF. Without the helper nothing changes.</li><li>FIX: repeated notes are counted correctly; CC 120 silences the synth and clears the effects.</li><li>FIX: velocity gain is independent of the sample rate; delay, chorus and reverb start clean; the saved state is read more robustly.</li><li>FIX: a damaged or truncated user preset bank no longer removes or half-overwrites intact user presets; BANK DAMAGED is still reported.</li></ul><h3>1.0.3 — Smoother waveforms</h3>
 <ul><li>SOUND FIX: TRIANGLE and REESE-SAW alias less (the corner correction was twice too strong; 9 to 29 dB less aliasing, high notes keep their level). SAW and SQUARE get both edge corrections at extreme pitches (only reachable in DRAFT quality). Low and middle notes sound as before.</li><li>Shared UI-kit corrections: loading the user preset bank no longer overwrites a preset name that is being typed, and the dark shading at the right edge of the front is drawn as intended again. No parameter or saved-data changes.</li></ul>
 <h3>1.0.0 — First stable release</h3>
 <ul><li>124 new factory presets (Reese, Hoover, speed garage and more; 215 plus INIT in total), appended after the existing ones so that projects keep their sounds.</li><li>Two new oscillator waveforms for A and B: <b class="ctl">FOLD</b> and <b class="ctl">HOLLOW</b>. The existing waveforms and all earlier projects are unchanged.</li><li>The PRESET parameter range grows from 127 to 255 (automation of the preset number scales accordingly).</li><li>Filter, effects and interface as in 0.10.6.</li><li>TT-REESER is MIT-licensed and free. It is no longer actively developed: bug fixes will follow, feature requests will be considered.</li></ul>
@@ -1385,7 +1401,7 @@ Older projects and style blocks remain readable; projects that predate UI SIZE u
 </div>
 <canvas class="px-wave" aria-hidden="true"></canvas>
 <footer>
-  <div class="wrap"><div><b>TT-REESER v1.0.3</b> — JSFX instrument for REAPER · Tim Techlor design series<br> Manual revision 1.0.3 · Free JSFX, installable via the TimTechlor ReaPack repository · License: MIT</div><a class="totop" href="#top">Back to top</a></div>
+  <div class="wrap"><div><b>TT-REESER v1.0.4</b> — JSFX instrument for REAPER · Tim Techlor design series<br> Manual revision 1.0.4 · Free JSFX, installable via the TimTechlor ReaPack repository · License: MIT</div><a class="totop" href="#top">Back to top</a></div>
 </footer>
 <dialog class="shot-modal" aria-label="Screenshot">
   <button type="button" class="close" aria-label="Close" title="Close (Esc)">&times;</button>

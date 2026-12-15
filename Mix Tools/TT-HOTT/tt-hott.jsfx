@@ -1,7 +1,47 @@
-desc:TT-HOTT Multiband Up/Down Compressor 1.0.3
+desc:TT-HOTT Multiband Up/Down Compressor 1.0.4
 // @description TT-HOTT - OTT-style 3-band upward/downward compressor with a glass-box front: live transfer curves, per-band numbers and meters
 // @author TimTechlor
-// @version 1.0.3
+// @version 1.0.4
+// @link Manual https://timtechlor.de/docs/tt-hott-manual.html
+// @license MIT
+// @tags compressor multiband upward downward ott dynamics loud edm dubstep
+// @provides
+//   [nomain] img/tt-ui-options/hott-front.png
+//   [nomain] img/tt-ui-options/hott-options.png
+//   tt-hott-manual.html
+//   img/tt-hott/tt-hott-macros.png
+//   img/tt-hott/tt-hott-expert.png
+//   img/tt-hott/tt-hott-presets.png
+//   img/tt-hott/tt-hott-start.png
+//   img/tt-hott/tt-hott-start-shape.png
+//   img/tt-hott/tt-hott-start-compare.png
+// @about
+//   # TT-HOTT
+//   Over-the-top multiband dynamics: three bands, each with upward compression (quiet parts louder) and downward compression (loud parts tamed).
+//   CLASSIC mode is a measured model of the well-known OTT setting (depth, time, up, down, per-band threshold and gain);
+//   EXPERT mode shows and edits the real numbers behind it: thresholds, ratios, attack, release, make-up, crossover frequencies.
+//
+//   Optional window resizing: Install TT-WindowFit and js_ReaScriptAPI via ReaPack.
+//   Restart REAPER and run TT-WindowFit.lua from the Action List. With AUTO FIT on,
+//   UI SIZE resizes the floating window. The plug-in and zoom also work without the helper.
+// @changelog
+//   1.0.4
+//     - NEW: with AUTO FIT on, choosing a UI size also resizes the floating window when the free helper TT-WindowFit (ReaPack, Helper Tools) is running; OPTIONS shows FIT HELPER: ON or OFF. Without the helper nothing changes.
+//     - FIX: below 100 % MIX the dry signal now runs through the same crossover as the wet signal, which removes comb filtering.
+//     - FIX: the POST RMS line and the AUTO GAIN display; AUTO GAIN measures its input in time with the lookahead.
+//     - FIX: a damaged or truncated user preset bank no longer removes or half-overwrites intact user presets; BANK DAMAGED is still reported.
+//   1.0.3 - FIX: values from damaged project data (KNEE, MAKEUP, DEPTH, MIX) are kept in their ranges; the mouse wheel on selector fields steps at most once every 0.15 s; switching BYPASS on while the output limiter is still reducing no longer makes the level jump. Shared UI-kit corrections: loading the user preset bank no longer overwrites a preset name that is being typed, and the dark shading at the right edge of the front is drawn as intended again. No parameter or saved-data changes.
+//   1.0.2 - Shared UI-kit corrections and one fix, no sound or parameter changes: the mouse wheel on stepped knobs (UP, DOWN, MAKEUP, CEILING) now collects the wheel remainder, so a fast spin moves several steps and a touchpad no longer jumps a full step per tiny value; image buffer number inside the documented range, value bars and drawn curves guarded against division by zero, a double-click that ends a drag resets the drag state, curve data and the stored preset-bank header checked more strictly when a state is loaded, theme command word compared exactly. Saved data is unchanged.
+//   1.0.1 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
+//   1.0.0 - First stable release (Drop 07 of Acid Season), together with TT-HOTTER 1.0.0. No sound change from 0.9.12: comments match the code, the snapshot path does not call the expert band solver, the floor runs from -96 to 0.
+//   0.9.11 - NEW: six techno factory presets (Techno Kick Bus, Techno Rumble, Hypnotic Tops, Warehouse Smash, Dub Techno Space, Techno Master). FIX: a damaged user preset with an absurd gain value can no longer turn the output silent until the plug-in is reloaded (gains capped at +-96 dB, the wet sum is cleaned before AUTO GAIN and the limiter).
+//   0.9.10 - FIX: switching SIDECHAIN off and on again no longer breaks the sidechain crossover. Since 0.9.9 the reset also cleared the filter coefficients, so the low and mid detectors saw silence and the high detector the full band.
+//   - FIX: a ratio below 1:1 or a crossover below 1 Hz from a damaged user preset can no longer reach the gain computer; a user preset with a non-finite value is rejected as a whole.
+//   - FIX: CLASSIC to EXPERT says so in HINT when an upward ratio above 20:1 had to be capped.
+//   0.9.9 - FIX: factory preset Bass Mid Push is EXPERT, so the 800 Hz and 3 kHz crossovers are heard. The band curve is the resolved CLASSIC setting of DEPTH 70, UP 150, DOWN 70 and MAKEUP 100; low and high upward stay off, mid gain is +3 dB, mix is 40 %.
+// @description TT-HOTT - OTT-style 3-band upward/downward compressor with a glass-box front: live transfer curves, per-band numbers and meters
+// @author TimTechlor
+// @version 1.0.4
 // @link Manual https://timtechlor.de/docs/tt-hott-manual.html
 // @license MIT
 // @tags compressor multiband upward downward ott dynamics loud edm dubstep
@@ -299,6 +339,20 @@ function tth_view(w, h) local(vw, vh, cw, ch) (
   // Historie: tth_vbar = ch > vh; tth_hbar = cw > vw - 14*tth_vbar; tth_vbar = ch > vh - 14*tth_hbar;
   tth_vbar = ch > vh + 0.01; tth_hbar = cw > vw - 14*tth_vbar + 0.01;
   tth_vbar = ch > vh - 14*tth_hbar + 0.01;
+  // Window request after a zoom choice (tth_size). gmem[tth_gmb + 38/39] = wanted change of the window width/height in
+  // pixels (front at this zoom + 1 pixel spare minus current gfx_w/gfx_h, so the window snaps back to exactly this zoom
+  // after resizing and no scrollbar appears), gmem[tth_gmb + 45] = sequence number (rises per request). Without the
+  // running helper (TT-WindowFit.lua) nothing else happens: the zoom stays until the next window change.
+  tth_winreq ? (
+    gmem[tth_gmb + 38] = ceil(cw) + 1 - gfx_w; gmem[tth_gmb + 39] = ceil(ch) + 1 - gfx_h;
+    gmem[tth_gmb + 45] = gmem[tth_gmb + 45] + 1;
+    tth_winreq = 0;
+  );
+  // Heartbeat of the window helper TT-WindowFit.lua (gmem[tth_gmb + 46] counts up every ~0.4 s). If the value changes
+  // within 1.5 s, the helper counts as running (display in the OPTIONS box only, no function depends on it).
+  tth_hbn = gmem[tth_gmb + 46];
+  tth_hbn != tth_hbv ? ( tth_hbv = tth_hbn; tth_hbt = time_precise(); );
+  tth_hbon = tth_hbt > 0 && time_precise() - tth_hbt < 1.5;
   tth_visw = max(1, vw - 14*tth_vbar); tth_vish = max(1, vh - 14*tth_hbar);
   tth_maxx = max(0, cw - tth_visw); tth_maxy = max(0, ch - tth_vish);
   tth_panx = max(0, min(tth_maxx, tth_panx)); tth_pany = max(0, min(tth_maxy, tth_pany));
@@ -315,6 +369,10 @@ function tth_size(v) (
   // 10.10.2026: Untergrenze 25 statt 50 (AUTO FIT darf ein kleines Fenster ausfuellen; Historie: max(50, ...)).
   v = max(25, min(400, floor(v + 0.5)));
   v != tth_uisize ? ( tth_uisize = v; tth_panx = 0; tth_pany = 0; tt_undoreq = 1; );
+  // A chosen zoom step should also resize the window while AUTO FIT is ON. JSFX cannot change the
+  // window itself (assigning gfx_w/gfx_h has no effect, measured), so the request goes to
+  // the window helper TT-WindowFit.lua (see tth_view). Also sent for an unchanged zoom: the window may differ.
+  !tth_autooff ? tth_winreq = 1;
 );
 function tth_sizekey(k) local(v) (
 k==13 ? ( v=tth_parsepercent(#tth_szinput); v>0 ? tth_size(v); tth_edit=0; )
@@ -456,6 +514,7 @@ function tth_testcmd() (
       gmem[tth_gmb + 28] = tth_ctgt; gmem[tth_gmb + 29] = SC; gmem[tth_gmb + 30] = tth_cur;
       gmem[tth_gmb + 33] = tth_autooff;      // 10.10.2026 (31/32 belegt S3 PRE)
       gmem[tth_gmb + 35] = gfx_w; gmem[tth_gmb + 36] = gfx_h; gmem[tth_gmb + 37] = tth_vbar + 2*tth_hbar;   // 10.10.2026: Fenstermass und Scrollleisten (Test)
+      gmem[tth_gmb + 47] = tth_hbon;      // 14.12.2026: Fenster-Helfer laeuft (Test, OPTIONS-Anzeige)
       gmem[tth_gmb] = 0;
     )
   : tth_gm === 5 ? (
@@ -608,6 +667,10 @@ function tth_post(px, py, sc) local(bw, bh, pw, ph, x0, y0, i, sx, sy, sw, sh, c
     tth_sbtn(bx1, y0 + 110*sc, 92*sc, 16*sc, tth_autooff ? "AUTO FIT OFF" : "AUTO FIT ON", tth_inbox(bx1, y0 + 110*sc, 92*sc, 16*sc), !tth_autooff);
     (click && tth_cdrag == 0 && tth_inbox(bx1, y0 + 110*sc, 92*sc, 16*sc)) ? ( tth_autooff = !tth_autooff; !tth_autooff ? tth_afreq = 1; );
     tth_hint(bx1,y0+110*sc,92*sc,16*sc,"When on, resizing the window rescales the UI to fit it; the zoom buttons still work. Off keeps the chosen zoom.");
+    // Status of the window helper (heartbeat from gmem). Off: hint at the action; the tooltip explains the purpose.
+    gfx_set(tth_hbon ? tth_ikR : tth_dmR, tth_hbon ? tth_ikG : tth_dmG, tth_hbon ? tth_ikB : tth_dmB, 1);
+    gfx_x = x0 + 62*sc; gfx_y = y0 + 113*sc; gfx_drawstr(tth_hbon ? "FIT HELPER: ON" : "FIT HELPER: OFF");
+    tth_hint(x0+62*sc,y0+110*sc,(bx1-x0-66*sc),16*sc,tth_hbon ? "TT-WindowFit is running. With AUTO FIT on, zoom resizes floating windows." : "Auto-resize needs TT-WindowFit from ReaPack and js_ReaScriptAPI.");
     i=0;
     loop(5,
       v=i==0 ? 100 : i==1 ? 125 : i==2 ? 150 : i==3 ? 200 : 300;
@@ -1189,13 +1252,36 @@ function tt_pb_run(a, i, n) local(z, j) (
   j;
 );
 
-// Lesen: ein Slot-Datensatz (RLE) in den Puffer, danach in Slot j uebernehmen. Liefert 1 = ok.
-function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
+// Read one slot record (RLE) into the buffer, then copy it into slot j. Returns 1 = ok.
+function tt_pb_id(x, want) ( x > -1 && x < 65536 && x === want; );
+
+// Missing or invalid style values must not bring in NaN/Inf or the previous colour.
+function tt_pb_styleval(lo, hi, df) local(v) (
+  v = df; file_var(0, v);
+  (v > lo - 0.000001 && v < hi + 0.000001) ? min(hi, max(lo, v)) : df;
+);
+
+// Read one slot record (RLE) into the buffer, then copy it into slot j. Returns 1 = ok.
+// Slot j is only touched once its record has been read completely (name into the string
+// #tt_pb_nr, data into tt_pb_buf). A broken slot leaves name, data and occupancy of slot j unchanged; before, the name
+// reached the slot before the check and the error branch emptied it. A string instead of a memory buffer, so tt_pb_end
+// and therefore the memory map of all products stay the same.
+function tt_pb_rdone(j, sw) local(u, i, i0, k, ok, c, z) (
   u = 0; ok = 1;
   // Review zcode 17.10.2026: Chunk endet vor dem Slot-Wort (abgeschnitten) = Fehler (BANK DAMAGED) statt still leerer Slot. Historie: u = 0; file_var(0, u); ok = 1;
-  file_avail(0) > 0 ? ( file_var(0, u); ) : ( ok = 0; );
+  file_avail(0) > 0 ? ( file_var(0, u); ok = tt_pb_id(u, 0) || tt_pb_id(u, 1); ) : ( ok = 0; );
   u > 0 && ok ? (
-    ok = file_mem(0, tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, TTPB_NW) == TTPB_NW;   // The return value is the number of words read; a truncated file counts as an error. 09.12.2026: the name goes straight into the slot (on error tt_pb_serialize empties the slot); tt_pb_ebuf stays the edit buffer of an open SAVE/RENAME field (loading used to overwrite the typed name).
+    // History: a truncated read counted as ok; the name now goes through a separate string so an open SAVE/RENAME field keeps its text.
+    // Read the 25 name words one by one (a missing one = truncated = error); characters up to the first zero as in tt_pb_wstr.
+    // tt_pb_ebuf bleibt weiter unberuehrt (Ember).
+    strcpy(#tt_pb_nr, ""); z = 0; i = 0;
+    while (ok && i < TTPB_NW) (
+      i += 1;                                     // i = word number (1..25); ?: as the last statement in the while body
+      file_avail(0) > 0 ? (
+        c = 0; file_var(0, c);
+        (z === 0 && c > 0 && i <= TTPB_NMAX) ? ( sprintf(#tt_pb_nc, "%c", c); strcat(#tt_pb_nr, #tt_pb_nc); ) : ( z = 1; );
+      ) : ( ok = 0; );
+    );
     memset(tt_pb_buf, 0, tt_pb_wps);
     i = 0;
     while (ok && i < sw) (
@@ -1206,9 +1292,10 @@ function tt_pb_rdone(j, sw) local(u, i, i0, k, ok) (
     );
     ok ? (
       memcpy(tt_pb_data + j*tt_pb_wps, tt_pb_buf, tt_pb_wps);
+      tt_pb_setname(tt_pb_nfac + j, #tt_pb_nr);   // 12.12.2026: Name erst jetzt in den Slot
       tt_pb_used[j] = 1;
     );
-  ) : (
+  ) : ok ? (                                      // Only a read "empty" empties the slot.
     tt_pb_used[j] = 0;
     memset(tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, 0, TTPB_NW);
     memset(tt_pb_data + j*tt_pb_wps, 0, tt_pb_wps);
@@ -1243,46 +1330,55 @@ function tt_pb_wrone(j) local(u, a, i, i0, jj, k, z) (
 // f2on+f2RGB, bgon+bgURGB). Rueckwaertskompatibel: alte Chunks enden vor dem Block (file_avail = 0
 // -> nichts gelesen), alte Modul-Staende lesen neue Chunks bis zum Bank-Ende und lassen den Rest liegen.
 // Die Stil-Werte sind KEINE Preset-Leisten-Daten: sie gelten pro Instanz, nicht pro Preset.
-function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, v3, mk, jj) (
+// head > 0: the four header words already read (MAGIC, version, count, width).
+// need > 0: feste Slotbreite des aufrufenden Formats. Rueckgabe: Zahl vollstaendig gelesener Slots.
+function tt_pb_xfer(head, need) local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, v3, mk, jj) (
   rd = file_avail(0) >= 0;
   jj = 0;
   rd ? tt_pb_stk = 0;      // 1.5.1 (B3): vor dem Lesen immer zurueck; nur ein gueltiger Stern-Block setzt ihn wieder
   rd ? (
     file_avail(0) > 0 ? (
-      m = 0; file_var(0, m);
-      abs(m - TTPB_MAGIC) < 256 ? (
+      m = 0; head > 0 ? ( m = head[0]; ) : file_var(0, m);
+      tt_pb_id(m, TTPB_MAGIC) ? (
         ver = 0; nu = 0; sw = 0; cu = 0; ck = 0;
-        file_var(0, ver); file_var(0, nu); file_var(0, sw); file_var(0, cu); file_var(0, ck);
-        (ver === 1 && nu === floor(nu) && nu >= 1 && nu <= tt_pb_nusr && sw === floor(sw) && sw >= 1 && sw <= tt_pb_wps) ? (   // P22: an old chunk with fewer user slots stays loadable (rest = empty)
+        head > 0 ? ( ver = head[1]; nu = head[2]; sw = head[3]; )
+                 : ( file_var(0, ver); file_var(0, nu); file_var(0, sw); );
+        file_var(0, cu); file_var(0, ck);
+        (tt_pb_id(ver, 1) && nu === floor(nu) && nu >= 1 && nu <= tt_pb_nusr && sw === floor(sw) && sw >= 1 && sw <= tt_pb_wps && (need === 0 || sw === need)) ? (   // An older chunk with fewer user slots stays loadable (rest = empty)
           // P24: Slots, die der Chunk nicht mitbringt (nu < tt_pb_nusr), ausdruecklich leeren - sonst blieben die
           // Presets der bisherigen Instanz in den hinteren Slots stehen.
-          ok = 1; j = nu;
+          // Only AFTER reading everything (below, on ok), so a broken chunk does not
+          // take them with it.
+          ok = 1;
+          j = 0;
+          while (ok && j < nu) (
+            ok = tt_pb_rdone(j, sw);
+            j += 1;
+            ok ? ( jj = j; );
+          );
+          // 1.5.1 (B4): if slot j failed to read, a mix of chunk data (0..j-1) and the old bank used to remain.
+          // Now the rest (from the faulty slot on) is emptied, the selection removed and BANK DAMAGED reported.
+          // Emptying also wiped, when reading into an occupied instance (Ctrl+Z, preset, chunk),
+          // the existing user presets from the broken slot on. Now the broken slot and all behind it stay unchanged
+          // (tt_pb_rdone does not touch a broken slot); the slots before it come completely from the chunk. A
+          // full scratch copy of the whole bank would have cost up to 32 x wps words and
+          // shifted tt_pb_end in every product. Removing the selection and BANK DAMAGED stay.
+          // Historie: jj = max(0, j - 1); loop(max(0, tt_pb_nusr - jj), tt_pb_used[jj] = 0; memset(Namen); memset(Daten); jj += 1; );
+          !ok ? (
+            tt_pb_curKind = 0; tt_pb_cur = -1; tt_pb_reset = 1;
+            tt_pb_msgt = 90; strcpy(#tt_pb_msg, "BANK DAMAGED");
+          );
+          ok ? (
+            j = nu;
           loop(max(0, tt_pb_nusr - nu),
             tt_pb_used[j] = 0;
             memset(tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, 0, TTPB_NW);
             memset(tt_pb_data + j*tt_pb_wps, 0, tt_pb_wps);
             j += 1;
           );
-          j = 0;
-          while (ok && j < nu) (
-            ok = tt_pb_rdone(j, sw);
-            j += 1;
-          );
-          // 1.5.1 (B4): scheitert Slot j beim Lesen, blieb vorher eine Mischung aus Chunk (0..j-1) und alter Bank stehen.
-          // Jetzt wird der Rest (ab dem fehlerhaften Slot) geleert, die Auswahl entfernt und BANK DAMAGED gemeldet.
-          !ok ? (
-            jj = max(0, j - 1);
-            loop(max(0, tt_pb_nusr - jj),
-              tt_pb_used[jj] = 0;
-              memset(tt_pb_names + (tt_pb_nfac + jj)*TTPB_NW, 0, TTPB_NW);
-              memset(tt_pb_data + jj*tt_pb_wps, 0, tt_pb_wps);
-              jj += 1;
-            );
-            tt_pb_curKind = 0; tt_pb_cur = -1; tt_pb_reset = 1;
-            tt_pb_msgt = 90; strcpy(#tt_pb_msg, "BANK DAMAGED");
           );
           ok ? (
-            tt_pb_curKind = (ck == 1 || ck == 2) ? floor(ck) : 0;
+            tt_pb_curKind = (tt_pb_id(ck, 1) || tt_pb_id(ck, 2)) && cu === floor(cu) ? ck : 0;
             tt_pb_cur = tt_pb_curKind == 1 ? (cu >= 0 && cu < tt_pb_nfac ? floor(cu) : -1)
                       : tt_pb_curKind == 2 ? (cu >= 0 && cu < tt_pb_nusr && tt_pb_used[floor(cu)] > 0 ? floor(cu) : -1) : -1;
             tt_pb_cur < 0 ? tt_pb_curKind = 0;
@@ -1297,41 +1393,42 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
             tth_autooff = 0;                    // 10.10.2026: AUTO FIT an (Vorgabe; Chunks vor Stil-Block 4 kennen den Schalter nicht)
             file_avail(0) > 0 ? (
               m2 = 0; file_var(0, m2);
-              abs(m2 - TTPB_MAG2) < 256 ? (
+              tt_pb_id(m2, TTPB_MAG2) ? (
                 v2 = 0; file_var(0, v2);
                 // exakt v1: ein unbekannter Spaeter-Block wird nicht fehlinterpretiert
                 // (der Zeiger bleibt dann stehen - der Stil-Block ist der letzte im Chunk,
                 // beim naechsten Speichern wird er ohnehin neu geschrieben)
-                (v2 === 1 || v2 === 2 || v2 === 3 || v2 === 4) ? (       // P23: v2 = v1 + one value behind it (tth_tipoff); 10.10.2026: v4 = v3 + tth_autooff (history: v2 == 1 || v2 == 2 || v2 == 3)
-                  file_var(0, tth_f1sz); file_var(0, tth_f2sz);
-                  file_var(0, tth_f1on); file_var(0, tth_f1R); file_var(0, tth_f1G); file_var(0, tth_f1B);
-                  file_var(0, tth_f2on); file_var(0, tth_f2R); file_var(0, tth_f2G); file_var(0, tth_f2B);
-                  file_var(0, tth_bgon); file_var(0, tth_bgUR); file_var(0, tth_bgUG); file_var(0, tth_bgUB);
+                (v2 > 0 && (v2 === 1 || v2 === 2 || v2 === 3 || v2 === 4)) ? (       // v2 = v1 + one value after it (tth_tipoff); v4 = v3 + tth_autooff
+                  tth_f1sz = tt_pb_styleval(-4, 8, 0); tth_f2sz = tt_pb_styleval(-4, 8, 0);
+                  tth_f1on = tt_pb_styleval(0, 1, 0); tth_f1R = tt_pb_styleval(0, 1, 0.92); tth_f1G = tt_pb_styleval(0, 1, 0.95); tth_f1B = tt_pb_styleval(0, 1, 0.92);
+                  tth_f2on = tt_pb_styleval(0, 1, 0); tth_f2R = tt_pb_styleval(0, 1, 0.92); tth_f2G = tt_pb_styleval(0, 1, 0.95); tth_f2B = tt_pb_styleval(0, 1, 0.92);
+                  tth_bgon = tt_pb_styleval(0, 1, 0); tth_bgUR = tt_pb_styleval(0, 1, 0.05); tth_bgUG = tt_pb_styleval(0, 1, 0.054); tth_bgUB = tt_pb_styleval(0, 1, 0.05);
                   tth_f1sz = max(-4, min(8, floor(tth_f1sz + 0.5)));
                   tth_f2sz = max(-4, min(8, floor(tth_f2sz + 0.5)));
                   tth_f1on = tth_f1on > 0.5; tth_f2on = tth_f2on > 0.5; tth_bgon = tth_bgon > 0.5;
-                  v2 >= 2 ? ( file_var(0, tth_tipoff); tth_tipoff = tth_tipoff > 0.5; );
+                  v2 >= 2 ? ( tth_tipoff = tt_pb_styleval(0, 1, 0) > 0.5; );
                   // Version 3: UI-Zoom, Scrollposition und Waehler-Ziel. v1/v2 bleiben lesbar.
                   v2 >= 3 ? (
-                    file_var(0,tth_uisize); file_var(0,tth_panx); file_var(0,tth_pany); file_var(0,tth_ctgt);
+                    tth_uisize = tt_pb_styleval(25, 400, 125); tth_panx = tt_pb_styleval(0, 1000000000000, 0); tth_pany = tt_pb_styleval(0, 1000000000000, 0); tth_ctgt = tt_pb_styleval(0, 2, 0);
                     // 10.10.2026: Untergrenze 25 (AUTO FIT); Historie: max(50, ...)
                     tth_uisize=max(25,min(400,floor(tth_uisize+0.5)));
                     tth_panx=max(0,tth_panx); tth_pany=max(0,tth_pany); tth_ctgt=max(0,min(2,floor(tth_ctgt+0.5)));
                   );
                   // Version 4 (10.10.2026): AUTO FIT-Schalter.
-                  v2 >= 4 ? ( file_var(0, tth_autooff); tth_autooff = tth_autooff > 0.5; );
+                  v2 >= 4 ? ( tth_autooff = tt_pb_styleval(0, 1, 0) > 0.5; );
                   // 1.5.1 (B3): Stern-Block (alte Chunks enden vorher: file_avail = 0, der Stern bleibt aus)
                   file_avail(0) > 0 ? (
                     m3 = 0; file_var(0, m3);
-                    abs(m3 - TTPB_MAG3) < 256 ? (
+                    tt_pb_id(m3, TTPB_MAG3) ? (
                       v3 = 0; mk = 0; file_var(0, v3); file_var(0, mk);
-                      tt_pb_stk = (v3 === 1 && mk > 0.5) ? 1 : 0;
+                      tt_pb_stk = (tt_pb_id(v3, 1) && tt_pb_id(mk, 1)) ? 1 : 0;
                     );
                   );
                   tth_edit=0; tth_cdrag=0; tth_sdrag=0; tth_stini=0;
                 );
               );
             );
+            tt_pb_mod = tt_pb_stk;  // saving again before the first @gfx must write the same edit star
             // Schema (+ eigenen Grund) neu anwenden; tth_cur < 0 heisst noch nie synchronisiert
             // (FX noch nie gezeichnet) - dann uebernimmt das erste tth_sync das Slider-Schema.
             tth_cur >= 0 ? ( tth_apply(tth_cur); tth_tgtcol(); tth_rgb2hsv(tth_tr,tth_tg,tth_tb); );
@@ -1362,7 +1459,9 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
     m3 = TTPB_MAG3; v3 = 1; mk = (tt_pb_curKind > 0 && tt_pb_mod) ? 1 : 0;
     file_var(0, m3); file_var(0, v3); file_var(0, mk);
   );
+  jj;
 );
+function tt_pb_serialize() ( tt_pb_xfer(0, 0); );
 
 // Am Anfang von @gfx (nach tth_pre): rohe Maus merken; solange ein Overlay offen ist (und danach bis zum Loslassen), sieht das
 // Produkt keine Maus. Die Leiste selbst maskiert ebenfalls. Waehrend eines Overlays ist auch der OPTIONS-Button taub.
@@ -3811,7 +3910,7 @@ HT_MG_OUTR    = 3;   // global: HT_MET + HT_NB*HT_METW + HT_MG_*
 HT_MG_AG      = 4;   // global: HT_MET + HT_NB*HT_METW + HT_MG_*
 HT_MG_LAT     = 5;   // global: HT_MET + HT_NB*HT_METW + HT_MG_*
 HT_MG_LIM     = 6;   // global: HT_MET + HT_NB*HT_METW + HT_MG_*
-strcpy(#tt_ver, "v1.0.3");   // ONE version place in the code (tt_version_check.py)
+strcpy(#tt_ver, "v1.0.4");   // ONE version place in the code (tt_version_check.py)
 // ht10_mem.jsfx — Speicherkarte des Klangkerns ab HT_MEM0 (256).
 // Vertrag: auftraege/P29_TT-HOTT.md Abschnitt 5.1. Benannte Offsets, keine Ueberlappung.
 // HT_END = erste freie Adresse nach dem Klangkern (die Front legt dort u. a. HT_BANK an).
@@ -4302,7 +4401,7 @@ function ht_metwrite() local(k, lb, mb, gb, msq, w0, w1, nw) (
   gb[HT_MG_INR]  = ht_hI1 > 0 ? 20*log10(ht_hI1) : -120;
   gb[HT_MG_OUTL] = ht_hO0 > 0 ? 20*log10(ht_hO0) : -120;
   gb[HT_MG_OUTR] = ht_hO1 > 0 ? 20*log10(ht_hO1) : -120;
-  gb[HT_MG_AG]   = ht_agon ? ht_agG : 0;           // Auto-Gain in dB (0 wenn aus)
+  gb[HT_MG_AG]   = ht_agAm;                        // tatsaechlich eingeblendete Korrektur in dB
   gb[HT_MG_LAT]  = ht_pdcP*1000/srate;             // Latenz in ms (Lookahead + Begrenzer)
   gb[HT_MG_LIM]  = ht_hLm < 1 ? 20*log10(max(ht_hLm, 0.00001)) : 0;   // Begrenzer-Reduktion (<= 0 dB, kleinster Gewinn seit der Quittung)
   ht_ns = 0;
@@ -4405,7 +4504,8 @@ function ht_params() local(k, b, rb) (
   // Lookahead + pdc_delay zuletzt (schreibt pdc_delay nur bei Aenderung)
   ht_pdc();
 );
-// ht20_ui_funcs.jsfx — Front-Helfer von TT-HOTT (P29-03-D).
+// ht20_ui_funcs.jsfx - front helpers of TT-HOTT.
+// ht20_ui_funcs.jsfx - front helpers of TT-HOTT.
 // Laueft im @init-Block (nach ht14_engine, vor ht24/ht26/ht28/ht29): hier nur Funktionsdefinitionen
 // und Pseudo-Konstanten. Alles was ht_fdefaults/ht_fload/ht_fnames braucht, liegt in ht29_init_ui.jsfx
 // (Reihenfolge: diese Funktionen sind erst ab ht24 definiert).
@@ -5057,6 +5157,9 @@ function ht_msmooth() local(k, mb, st, gb, t, dt, a1, a2) (
                : ( st[5] -= dt; st[5] <= 0 ? ( st[3] = max(st[1], st[3] - 8*dt); ); );
     st[6] += (mb[HT_M_IN] - st[6])*a1;
     st[7] += (mb[HT_M_TOT] - st[7])*a1;
+    t = mb[HT_M_OUT];
+    t = t > 0 - 120 ? min(0, t) : 0 - 120;    // display only: do not track DNRM below the idle level
+    HT_UST[37 + k] += (t - HT_UST[37 + k])*a1;
     k += 1;
   );
   gb = HT_MET + HT_NB*HT_METW;
@@ -5164,7 +5267,6 @@ function ht_spectrum() local(x1p, x2p, i, e, xa, xb, st, yb, yt, yo, n) (
   gfx_set(1, 1, 1, 0.12); xrrect(ht_spX - 4, ht_spY - 3, ht_spW + 8, ht_spH + 5, 4, 0);
   yb = ht_spY + ht_spH;
   // Bandflaechen: Tint je Band, dazu der geglaettete Eingangspegel des Bands als Flaeche (Kein FFT-Pfad im Klangkern: ein Wert je Band) und der
-  // Pegel nach dem Band-Gain als weisse Linie
   i = 0;
   loop(3,
     st = HT_UST + i*8;
@@ -5176,9 +5278,10 @@ function ht_spectrum() local(x1p, x2p, i, e, xa, xb, st, yb, yt, yo, n) (
     e > -79.9 ? (
       ht_zc(i, 0, 0.34); xrect(xa, yt, xb - xa, yb - yt);
       ht_zc(i, 0.12, 1); xrect(xa, yt - 0.75, xb - xa, 1.5);
-      yo = yb - (min(0, max(0 - 80, e + st[7])) + 80)/80*ht_spH;
-      abs(st[7]) > 0.2 ? ( colWhite(0.85); xrect(xa + 6, yo - 0.5, max(2, xb - xa - 12), 1); );
     );
+    n = min(0, max(0 - 80, HT_UST[37 + i]));
+    yo = yb - (n + 80)/80*ht_spH;
+    n > -79.9 && abs(n - e) > 0.2 ? ( colWhite(0.85); xrect(xa + 6, yo - 0.5, max(2, xb - xa - 12), 1); );
     gfx_setfont(5); ht_zc(i, 0.1, ht_hz == i ? 1 : 0.7);
     (xb - xa > 46) ? ( i == 0 ? xstr(xa + 6, ht_spY + 2, "LOW") : i == 1 ? xstr(xa + 6, ht_spY + 2, "MID") : xstr(xa + 6, ht_spY + 2, "HIGH"); );
     i += 1;
@@ -5190,7 +5293,7 @@ function ht_spectrum() local(x1p, x2p, i, e, xa, xb, st, yb, yt, yo, n) (
   ht_ct(ht_fx(1000), ht_spY + ht_spH + 4, "1k");
   ht_ct(ht_fx(10000), ht_spY + ht_spH + 4, "10k");
   tt_hov(ht_spX, ht_spY - 2, ht_spW, ht_spH + 4,
-    "Band levels with the two crossovers: each area shows the band's input level, the white line the level after the band gain. The crossover tabs are draggable in EXPERT, visible but locked in CLASSIC.");
+    "Each area shows the detector level. A separate white line shows band output RMS after GAIN and solo/mute when the levels differ. Drag crossover tabs in EXPERT; they are locked in CLASSIC.");
   ht_xh(430, x1p, HT_S_X1, 40, 800, 0.1, 88.3, ht_md ? 0 : 1,
     ht_md ? "Sets the LOW/MID crossover in Hz, 40-800 (log scale); in CLASSIC it is locked to the factory 88.3 Hz."
           : "Marks the crossover handle as fixed in CLASSIC mode; switch to EXPERT to drag the crossover freely.");
@@ -5979,6 +6082,7 @@ ht_ui1 != 1 ? (
   HT_UST[6] = 0 - 120;                   // smE unter den Boden -> Anzeige startet leer
   HT_UST[14] = 0 - 120;
   HT_UST[22] = 0 - 120;
+  memset(HT_UST + 37, 0 - 120, 3);
   ht_uk = 24;
   loop(12, HT_UST[ht_uk] = 0 - 120; ht_uk += 1; );   // IN/OUT-Pegel und Halte-Marken starten bei stumm, nicht bei 0 dBFS
   memset(HT_CRV, 0, 384);
@@ -6069,6 +6173,8 @@ function ht_pbSum() local(s, n) (
 // seit dem letzten Klick auf das Feld im IN/OUT-Panel (dBFS, beide Kanaele); [2] gehaltene
 // Begrenzer-Reduktion LIM in dB (<= 0, Abfall 10 dB/s in ht_msmooth). Kein Preset-Inhalt.
 HT_PKU = HT_HSH + 42;
+HT_AGP = HT_PKU + 3;   // HT_DLW words after the end of the displays: input power before the crossover, delayed with LOOK
+ht_rst ? memset(HT_AGP, 0, HT_DLW);
 ht_ui2 != 1 ? (
   ht_ui2 = 1;
   memset(HT_PKU, 0 - 120, 2);     // starten stumm -> Anzeige "-inf"
@@ -6650,6 +6756,7 @@ ht_p = HT_DLY + ht_wp;
 ht_p[0] = HT_BND[0]; ht_p[HT_DLW] = HT_BND[1]; ht_p[2*HT_DLW] = HT_BND[2];
 ht_p[3*HT_DLW] = HT_BND[3]; ht_p[4*HT_DLW] = HT_BND[4]; ht_p[5*HT_DLW] = HT_BND[5];
 ht_p[6*HT_DLW] = ht_x0; ht_p[7*HT_DLW] = ht_x1;
+HT_AGP[ht_wp] = 0.5*(ht_xw0*ht_xw0 + ht_xw1*ht_xw1);
 ht_rp = ht_wp - ht_laN;
 ht_rp < 0 ? ( ht_rp += HT_DLW; );
 ht_q = HT_DLY + ht_rp;
@@ -6662,16 +6769,6 @@ HT_SCRING[ht_wp] = ht_s2; HT_SCRING[HT_DLW + ht_wp] = ht_s3;
 ht_sd0 = HT_SCRING[ht_rp]; ht_sd1 = HT_SCRING[HT_DLW + ht_rp];
 ht_wp += 1;
 ht_wp >= HT_DLW ? ( ht_wp = 0; );
-
-// ---- TROCKENER PFAD ueber dieselbe Weiche (Nutzerbefund 08.10.2026: Phasing beim MIX-Regler) ----
-// Der Nasspfad ist die Summe der LR4-Baender = ein Allpass mit Phasendrehung. Der rohe Eingang daneben ergibt beim Mischen
-// Kammfilter. Darum geht der laufzeitgleiche trockene Eingang durch dieselbe Weiche (eigene Zustaende HT_SVD, gleiche
-// Koeffizienten, kein IN_GAIN) und wird mit den Band-Masken (Solo/Mute) summiert. Nur bei MIX = 0 (ohne Solo/Mute) und BYPASS
-// bleibt er der unveraenderte Eingang (bitgenau); dazwischen blendet w ueber MIX 0..5 % ein.
-ht_split(HT_SVD, ht_dry0);
-ht_dq0 = ht_b0*HT_BONS[0] + ht_b1*HT_BONS[1] + ht_b2*HT_BONS[2];
-ht_split(HT_SVD + 56, ht_dry1);
-ht_dq1 = ht_b0*HT_BONS[0] + ht_b1*HT_BONS[1] + ht_b2*HT_BONS[2];
 
 // ---- M/S je Band, nach der Weiche und nach dem Ring (0.9.9) ----
 // Die LR4 ist linear und je Kanal gleich, im eingeschwungenen Zustand also gleichwertig zum Kodieren vor der Weiche.
@@ -6771,7 +6868,16 @@ ht_msm ? (
 );
 
 // ---- Trockenanteil fuer MIX/DELTA: ausgerichteter (Allpass) Trockenpfad mit Solo/Mute-Maske ----
-// SOLO/MUTE gelten IMMER, auch bei MIX < 100 % (Nutzerbefund 07.10.2026). w = 1 bei Solo/Mute, DELTA und MIX >= 5 %.
+// SOLO/MUTE ALWAYS apply, also at MIX < 100 %. w = 1 with solo/mute, DELTA and MIX >= 5 %.
+// comb filter. So the time-aligned dry input runs through the same crossover (own states HT_SVD, same
+// coefficients, no IN_GAIN) and is summed with the band masks (solo/mute). Only at MIX = 0 (without solo/mute) and BYPASS
+// it stays the unchanged input (bit-exact); in between w fades in over MIX 0..5 %.
+// Only after the wet sum: use the same updated solo/mute mask for both paths.
+ht_split(HT_SVD, ht_dry0);
+ht_dq0 = ht_b0*HT_BONS[0] + ht_b1*HT_BONS[1] + ht_b2*HT_BONS[2];
+ht_split(HT_SVD + 56, ht_dry1);
+ht_dq1 = ht_b0*HT_BONS[0] + ht_b1*HT_BONS[1] + ht_b2*HT_BONS[2];
+// SOLO/MUTE ALWAYS apply, also at MIX < 100 %. w = 1 with solo/mute, DELTA and MIX >= 5 %.
 ht_mskT = (HT_BON[0] + HT_BON[1] + HT_BON[2] < 2.5) ? 1 : 0;
 ht_msk += (ht_mskT - ht_msk)*ht_smc;
 abs(ht_mskT - ht_msk) < 0.000001 ? ( ht_msk = ht_mskT; );
@@ -6783,7 +6889,7 @@ ht_de1 = ht_dry1 + ht_dyw*(ht_dq1 - ht_dry1);
 // Leistungsmittel 1,5 s laufen immer mit; der dB-Wert (begrenzt +-24, geglaettet 200 ms) wird nur
 // nachgefuehrt, wenn nicht eingefroren: bei Stille (beide Mittel < -90 dB = 1e-9), bei Solo und wenn alle
 // Baender stumm sind (sonst laeuft AUTO GAIN davon, Opus-Befund). Ein/Aus blendet 5 ms (keine Spruenge).
-ht_pin = 0.5*(ht_xw0*ht_xw0 + ht_xw1*ht_xw1);                    // x*IN_GAIN, M/S-invariant
+ht_pin = HT_AGP[ht_rp];                                         // same timing as the wet sum
 ht_pwe = 0.5*(ht_w0*ht_w0 + ht_w1*ht_w1);                        // y-Summe vor AG
 ht_agI += ht_aga*(ht_pin - ht_agI);
 ht_agW += ht_aga*(ht_pwe - ht_agW);
