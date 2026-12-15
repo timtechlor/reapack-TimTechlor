@@ -1,7 +1,7 @@
 desc:TT-FREIRAUM SEND (sidechain sender)
 // @description TT-FREIRAUM SEND - Sidechain sender for the GMEM link of TT-FREIRAUM
 // @author TimTechlor
-// @version 1.0.5
+// @version 1.0.7
 // @license MIT
 // @tags sidechain sender utility spectral ducking
 // @noindex
@@ -19,6 +19,9 @@ desc:TT-FREIRAUM SEND (sidechain sender)
 //   then arrives late during playback, offline renders stay aligned).
 //   Channels 3/4 on TT-FREIRAUM stay the recommended path.
 // @changelog
+//   1.0.7
+//     - TT-FREIRAUM, TT-FREIRAUM SEND and TT-FREIRAUM MINI now share one version number.
+//     - CHANGED: additional guards against invalid samples and invalid SEND and ALIGN values. No change to the sound.
 //   1.0.5
 //     - NEW: with AUTO FIT on, choosing a UI size also resizes the floating window when the free helper TT-WindowFit (ReaPack, Helper Tools) is running; OPTIONS shows FIT HELPER: ON or OFF. Without the helper nothing changes.
 //     - FIX: band handles, tabs and the zone display in 1 BAND mode.
@@ -3830,13 +3833,14 @@ FSD_DLN = 16384;               // Laenge der Verzoegerungsstrecke je Kanal (> FS
 FSD_DLB = 8192;                // Lokalspeicher: L ab FSD_DLB, R ab FSD_DLB + FSD_DLN (das Preset-Modul belegt 1000..1052)
 // Bei jedem @init (Laden, Transportstart, Sprung): Strecke leeren und die Latenz sofort melden (REAPER setzt pdc_delay beim
 // @init zurueck; ohne das kaeme je Transportstart erst im ersten Block eine Aenderung der Latenz).
+!(slider4 > -1000000 && slider4 < 1000000) ? ( slider4 = 1; );
 fsd_al = slider4 >= 0.5 ? FSD_LAT : 0;
 fsd_dw = 0; fsd_onp = 0;
 memset(FSD_DLB, 0, 2 * FSD_DLN);
 pdc_delay = fsd_al; pdc_bot_ch = 0; pdc_top_ch = 2;
 
 // ---------- Front (nach den Modulen; kein DSP) ----------
-strcpy(#tt_ver, "v1.0.5");     // the ONE version place in the code, always the version of TT-FREIRAUM (tt_version_check.py), drawn via tt_vertag
+strcpy(#tt_ver, "v1.0.7");     // the ONE version place in the code, always the version of TT-FREIRAUM (tt_version_check.py), drawn via tt_vertag
 uk_fsmax = 2;                  // Schriftstufen der Front hoechstens +2 (OPTIONS zeigt weiter die gewaehlte Stufe)
 uk_f1max = 0.5;                // FONT 1 (Wortmarke) bleibt auf Stufe 0: sie reicht bis kurz vor den OPTIONS-Knopf
 // Preset-Modul nur fuer den Stil-Block im @serialize: keine Werks-Presets, ein Anwender-Slot zu einem Wort, keine Leiste.
@@ -3854,6 +3858,9 @@ function fsd_meter(x, y, w, h, v) local(t) (
 @block
 // Samplerate-Wechsel: mit ext_noinit laeuft @init dann nicht sicher erneut. Koeffizienten neu, Meterzustaende leer.
 srate != fsd_sr ? ( fsd_kinit(srate); fsd_kclear(); );
+// Damaged switch: no unintended sending, keep ALIGN while running.
+!(slider1 > -1000000 && slider1 < 1000000) ? ( slider1 = 0; );
+!(slider4 > -1000000 && slider4 < 1000000) ? ( slider4 = fsd_al > 0; );
 fsd_on = slider1 >= 0.5;
 // ALIGN: Latenz melden (nur bei Wertaenderung schreiben). Beim Umschalten die Strecke leeren; bei Transportstart und Sprung
 // tut es @init.
@@ -3909,10 +3916,11 @@ fsd_cy1 = fsd_fz(fsd_cy1); fsd_cy2 = fsd_fz(fsd_cy2); fsd_dy1 = fsd_fz(fsd_dy1);
 fsd_lu = fsd_fz(fsd_lu);
 
 @sample
-// Messung und Ring nur aus endlichen Werten; der Ton selbst bleibt unberuehrt (ohne ALIGN werden spl0/spl1 nie geschrieben,
-// mit ALIGN kommt genau das Eingangssample von vor fsd_al Samples heraus).
-fsd_m0 = (spl0 > -1000000 && spl0 < 1000000) ? spl0 : 0;
-fsd_m1 = (spl1 > -1000000 && spl1 < 1000000) ? spl1 : 0;
+// The existing error limit also applies to the pass-through. Valid samples are not rewritten.
+!(spl0 > -1000000 && spl0 < 1000000) ? ( spl0 = 0; );
+!(spl1 > -1000000 && spl1 < 1000000) ? ( spl1 = 0; );
+fsd_m0 = spl0;
+fsd_m1 = spl1;
 fsd_al > 0 ? (
   FSD_DLB[fsd_dw] = spl0;
   FSD_DLB[FSD_DLN + fsd_dw] = spl1;

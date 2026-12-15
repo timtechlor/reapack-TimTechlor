@@ -6,7 +6,7 @@
 <title>TT-FREIRAUM Manual – Surgical Spectral Ducking for REAPER</title>
 <meta name="description" content="Reference manual for TT-FREIRAUM, a free surgical spectral ducking JSFX for REAPER: frequency-precise sidechain ducking with three attack/release zones, per-band trims, SC pre-EQ, lookahead, learn snapshot, delta/solo audition and a live spectral display — sidechain via channels 3/4 or cross-track over shared memory with the included TT-FREIRAUM SEND.">
 <meta name="tt-doc-name" content="TT-FREIRAUM">
-<meta name="tt-doc-version" content="1.0.5">
+<meta name="tt-doc-version" content="1.0.7">
 <meta name="tt-doc-date" content="2026-12-17">
 <link rel="canonical" href="https://timtechlor.de/docs/tt-freiraum-manual.html">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
@@ -54,7 +54,7 @@
    "keywords": "REAPER spectral ducking, spectral ducking per frequency band, sidechain EQ ducking, frequency carving plugin, JSFX, dynamic EQ sidechain, cross track ducking REAPER, gmem sidechain",
    "isPartOf": { "@id": "https://timtechlor.de/docs/#collection" },
    "about": { "@id": "https://timtechlor.de/docs/tt-freiraum-manual.html#software" },
-   "version": "1.0.5"
+   "version": "1.0.7"
   },
   {
    "@type": "SoftwareApplication",
@@ -62,7 +62,7 @@
    "name": "TT-FREIRAUM",
    "applicationCategory": "MultimediaApplication",
    "operatingSystem": "Windows, macOS, Linux (REAPER 6 or newer)",
-   "softwareVersion": "1.0.5",
+   "softwareVersion": "1.0.7",
    "description": "JSFX plug-in for REAPER that carves space in the spectrum of the main signal wherever the sidechain has energy: three attack/release zones, surgical trims, SC pre-EQ, lookahead, learn snapshot and delta/zone-solo audition — sidechain via channels 3/4 or a shared-memory link fed by the included TT-FREIRAUM SEND.",
    "author": { "@id": "https://timtechlor.de/#artist" },
    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
@@ -497,7 +497,7 @@ h3 .ctl, th .ctl, .ttp .ctl { border: 0; color: inherit !important; background: 
       <div class="stage"><div class="wordmark" style="--wm-n:11" role="img" aria-label="TT-FREIRAUM">TT-FREIRAUM</div></div>
       <div class="intro">
         <h1>TT-FREIRAUM — User Manual</h1>
-        <div class="meta">JSFX plug-in for REAPER // Version 1.0.5 // TimTechlor</div>
+        <div class="meta">JSFX plug-in for REAPER // Version 1.0.7 // TimTechlor</div>
         <p class="lead">TT-FREIRAUM ducks the main signal <em>per frequency bin</em>: wherever the sidechain has energy, exactly that spectral region is carved out — and nothing else. Three zones with their own attack/release, surgical trims, a pre-EQ on the sidechain and a hybrid ballistics model that ducks faster than the analysis frame go well beyond a broadband ducker.</p>
         <a class="tvbtn" href="#teaser"><i class="tri" aria-hidden="true"></i>Watch the teaser</a>
       </div>
@@ -561,7 +561,7 @@ weights (updated per hop) and analogue-style envelopes (updated per sample).
 A kick ducking a bass removes only the kick's bins; the bass's own harmonics
 in between keep playing. And because the <em>removed</em> part exists as a
 real signal, DELTA audition and ZONE SOLO come free, without phase errors.</p>
-<figure class="shot"><img src="img/tt-ui-options/freiraum-front.png" alt="Current suite front at 125% UI size, version 1.0.5"><figcaption>Current front in v1.0.5, at the default UI size of 125%.</figcaption></figure>
+<figure class="shot"><img src="img/tt-ui-options/freiraum-front.png" alt="Current suite front at 125% UI size, version 1.0.7"><figcaption>Current front in v1.0.7, at the default UI size of 125%.</figcaption></figure>
 
 </div>
 </section>
@@ -1125,6 +1125,7 @@ nothing else — then pin the behaviour.</p>
 <section class="ch">
 <h2 id="changelog"><span class="num">15</span><span class="t">Changelog</span></h2>
 <div class="chb">
+<h3>1.0.7 — one version number, fixes</h3><ul><li>TT-FREIRAUM, TT-FREIRAUM SEND and TT-FREIRAUM MINI now share one version number.</li><li>FIX: the GMEM link ignores a sender that runs at another sample rate, instead of reading the sidechain at the wrong pitch. It reconnects once the rates match.</li><li>FIX: saving a project while LEARN is running stores a snapshot of the learned profile, instead of reading it while it changes.</li><li>CHANGED: additional guards against invalid parameter values.</li><li>FIX: switching quickly between NORM, DELTA and SC LISTEN no longer causes a short drop in level.</li><li>CHANGED: slightly lower CPU load. Otherwise no change to the sound.</li><li>TT-FREIRAUM SEND: CHANGED: additional guards against invalid samples and invalid SEND and ALIGN values. No change to the sound.</li></ul>
 <h3>1.0.5 — FIT HELPER and fixes</h3><ul><li>NEW: with AUTO FIT on, choosing a UI size also resizes the floating window when the free helper TT-WindowFit (ReaPack, Helper Tools) is running; OPTIONS shows FIT HELPER: ON or OFF. Without the helper nothing changes.</li><li>FIX: band handles, tabs and the zone display in 1 BAND mode.</li><li>FIX: the GMEM link is detected correctly when the sender or its header stands still; TT-FREIRAUM SEND handles colliding senders and shows its state with SEND OFF.</li><li>FIX: a damaged or truncated user preset bank no longer removes or half-overwrites intact user presets; BANK DAMAGED is still reported.</li></ul><h3>1.0.4 — UI-kit corrections</h3><ul><li>New tooltip on the band tabs (LO / HI): drag sideways to move the band edges.</li><li>Shared UI-kit corrections: loading the user preset bank no longer overwrites a preset name that is being typed, and the dark shading at the right edge of the front is drawn as intended again.</li></ul>
 <h3>1.0.3 — UI-kit corrections</h3><ul><li>FIX: the LEARN average and the three band activity values snap to zero below a tiny threshold, so they cannot linger as denormal numbers after a long silence.</li><li>Shared UI-kit corrections (drag reset after a double-click, guarded bars and curves, stricter checks of stored curve and preset data). No sound or parameter changes; saved data is unchanged.</li></ul>
 <h3>1.0.1 — Detector follows a mid-hop edit</h3><ul>
@@ -1233,7 +1234,7 @@ Older projects and style blocks remain readable; projects that predate UI SIZE u
 </div>
 <canvas class="px-wave" aria-hidden="true"></canvas>
 <footer>
-  <div class="wrap"><div><b>TT-FREIRAUM v1.0.5</b> — JSFX plug-in for REAPER · Tim Techlor design series<br> Manual revision 1.0.5 · Free JSFX, installable via the TimTechlor ReaPack repository · License: MIT</div><a class="totop" href="#top">Back to top</a></div>
+  <div class="wrap"><div><b>TT-FREIRAUM v1.0.7</b> — JSFX plug-in for REAPER · Tim Techlor design series<br> Manual revision 1.0.7 · Free JSFX, installable via the TimTechlor ReaPack repository · License: MIT</div><a class="totop" href="#top">Back to top</a></div>
 </footer>
 <dialog class="shot-modal" aria-label="Screenshot">
   <button type="button" class="close" aria-label="Close" title="Close (Esc)">&times;</button>

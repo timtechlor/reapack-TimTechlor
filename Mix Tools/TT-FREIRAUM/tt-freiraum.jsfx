@@ -1,10 +1,7 @@
 desc:TT-FREIRAUM (spectral ducking)
 // @description TT-FREIRAUM - Spectral sidechain ducking
 // @author TimTechlor
-// @version 1.0.5
-// @description TT-FREIRAUM - Spectral sidechain ducking
-// @author TimTechlor
-// @version 1.0.5
+// @version 1.0.7
 // Historie: Manual und Screenshots dieser Version nachgezogen (2026-11-22).
 // @link Manual https://timtechlor.de/docs/tt-freiraum-manual.html
 // @license MIT
@@ -35,6 +32,13 @@ desc:TT-FREIRAUM (spectral ducking)
 //   delta / SC listen / zone solo audition. Sidechain via channels 3/4 or
 //   gmem link (TT-FREIRAUM SEND on the other track, included in this package; shared-memory namespace ttab).
 // @changelog
+//   1.0.7
+//     - TT-FREIRAUM, TT-FREIRAUM SEND and TT-FREIRAUM MINI now share one version number.
+//     - FIX: the GMEM link ignores a sender that runs at another sample rate, instead of reading the sidechain at the wrong pitch. It reconnects once the rates match.
+//     - FIX: saving a project while LEARN is running stores a snapshot of the learned profile, instead of reading it while it changes.
+//     - CHANGED: additional guards against invalid parameter values.
+//     - FIX: switching quickly between NORM, DELTA and SC LISTEN no longer causes a short drop in level.
+//     - CHANGED: slightly lower CPU load. Otherwise no change to the sound.
 //   1.0.5
 //     - NEW: with AUTO FIT on, choosing a UI size also resizes the floating window when the free helper TT-WindowFit (ReaPack, Helper Tools) is running; OPTIONS shows FIT HELPER: ON or OFF. Without the helper nothing changes.
 //     - FIX: band handles, tabs and the zone display in 1 BAND mode.
@@ -2367,7 +2371,47 @@ function fr_bandclamp() (
   fr_bhi = min(fr_bhi, 0.45 * srate);
   fr_bhi < fr_blo * 1.41421356237 ? ( fr_blo = max(20, fr_bhi / 1.41421356237); );
 );
+// Damaged slider values (NaN, Inf, absurdly large) fall back to the default before filters, PDC and gain are computed, not per sample.
+// Deliberately NOT the slider limits: REAPER passes finite out-of-range values from saved projects through
+// (measured, e.g. OUTPUT 18); those keep sounding as before.
+// Only the two differing defaults LOOK and MODE are read from the table each plug-in fills.
 function fr_slider() (
+  !(slider1 > -1000000 && slider1 < 1000000) ? ( slider1 = 0; );
+  !(slider2 > -1000000 && slider2 < 1000000) ? ( slider2 = 50; );
+  !(slider3 > -1000000 && slider3 < 1000000) ? ( slider3 = 0; );
+  !(slider4 > -1000000 && slider4 < 1000000) ? ( slider4 = 0; );
+  !(slider5 > -1000000 && slider5 < 1000000) ? ( slider5 = 0; );
+  !(slider6 > -1000000 && slider6 < 1000000) ? ( slider6 = 140; );
+  !(slider7 > -1000000 && slider7 < 1000000) ? ( slider7 = 3500; );
+  !(slider8 > -1000000 && slider8 < 1000000) ? ( slider8 = 2; );
+  !(slider9 > -1000000 && slider9 < 1000000) ? ( slider9 = 20; );
+  !(slider10 > -1000000 && slider10 < 1000000) ? ( slider10 = 10; );
+  !(slider11 > -1000000 && slider11 < 1000000) ? ( slider11 = 150; );
+  !(slider12 > -1000000 && slider12 < 1000000) ? ( slider12 = 5; );
+  !(slider13 > -1000000 && slider13 < 1000000) ? ( slider13 = 100; );
+  !(slider14 > -1000000 && slider14 < 1000000) ? ( slider14 = 20; );
+  !(slider15 > -1000000 && slider15 < 1000000) ? ( slider15 = 20000; );
+  !(slider16 > -1000000 && slider16 < 1000000) ? ( slider16 = 1000; );
+  !(slider17 > -1000000 && slider17 < 1000000) ? ( slider17 = 1; );
+  !(slider18 > -1000000 && slider18 < 1000000) ? ( slider18 = 0; );
+  !(slider19 > -1000000 && slider19 < 1000000) ? ( slider19 = FR_PST[17 * 4 + 3]; );
+  !(slider20 > -1000000 && slider20 < 1000000) ? ( slider20 = 100; );
+  !(slider21 > -1000000 && slider21 < 1000000) ? ( slider21 = 0; );
+  !(slider22 > -1000000 && slider22 < 1000000) ? ( slider22 = 0; );
+  !(slider23 > -1000000 && slider23 < 1000000) ? ( slider23 = 0; );
+  !(slider24 > -1000000 && slider24 < 1000000) ? ( slider24 = 0; );
+  !(slider25 > -1000000 && slider25 < 1000000) ? ( slider25 = -40; );
+  !(slider26 > -1000000 && slider26 < 1000000) ? ( slider26 = 20; );
+  !(slider41 > -1000000 && slider41 < 1000000) ? ( slider41 = 0; );
+  !(slider42 > -1000000 && slider42 < 1000000) ? ( slider42 = FR_PST[21 * 4 + 3]; );
+  !(slider43 > -1000000 && slider43 < 1000000) ? ( slider43 = 250; );
+  !(slider44 > -1000000 && slider44 < 1000000) ? ( slider44 = 4000; );
+  !(slider45 > -1000000 && slider45 < 1000000) ? ( slider45 = 100; );
+  !(slider46 > -1000000 && slider46 < 1000000) ? ( slider46 = 0; );
+  !(slider47 > -1000000 && slider47 < 1000000) ? ( slider47 = 10; );
+  !(slider48 > -1000000 && slider48 < 1000000) ? ( slider48 = 150; );
+  !(slider57 > -1000000 && slider57 < 1000000) ? ( slider57 = 0; );
+  !(slider58 > -1000000 && slider58 < 1000000) ? ( slider58 = 2; );
   fr_src = slider1 >= 0.5;
   fr_amt = slider2 * 0.01;
   fr_tlo = 10 ^ (slider3 / 20);
@@ -2431,6 +2475,8 @@ function fr_slider() (
   fr_tgN = fr_aud == 0;
   fr_tgD = fr_aud == 1;
   fr_tgS = fr_aud == 2;
+  // Third target before the crossfade has finished: fade both remainders together (the weights keep adding up to 1).
+  fr_aud3 = (fr_tgN && fr_gD > 0 && fr_gS > 0) || (fr_tgD && fr_gN > 0 && fr_gS > 0) || (fr_tgS && fr_gN > 0 && fr_gD > 0);
 
   // Trennfrequenzen: Masken + Detektorfilter nur bei Aenderung neu rechnen
   // 1.5.3 (Review F03): laeuft gerade ein verteilter Hop (fr_hst >= 0), bleiben die Masken stehen - SOLO L (Versatz 252) und
@@ -2579,11 +2625,17 @@ function fr_hop_sc() (
 function fr_hop_weights() (
   // --- Gewicht je Bin: Level in dB (Sinus-kalibriert) -> 0..1 ueber RANGE oberhalb THRESH ---
   fr_lm = fr_lmix;
-  fr_b = 0;
-  while (fr_b < TTSP_BINS) (
-    fr_m = TTSP_MS[fr_b] * (1 - fr_lm) + FM_SNAP[fr_b] * fr_lm;
+  // Find the peaks in the same pass. DC/Nyquist count for the level, never for the weight.
+  fr_pk = max(TTSP_MS[0], TTSP_MS[TTSP_BINS - 1]); fr_wpk = 0;
+  fr_b = 2;
+  while (fr_b < TTSP_BINS - 1) (
+    fr_scbin = TTSP_MS[fr_b];
+    fr_pk = max(fr_pk, fr_scbin);
+    fr_m = fr_scbin * (1 - fr_lm) + FM_SNAP[fr_b] * fr_lm;
     fr_w = (20 * log10(fr_m * fr_refInv + 0.0000000001) - fr_thrDb) * fr_rngInv;
-    FM_WB[fr_b] = min(1, max(0, fr_w));
+    fr_w = min(1, max(0, fr_w));
+    FM_WB[fr_b] = fr_w;
+    fr_wpk = max(fr_wpk, fr_w);
     fr_b += 2;                       // nur gerade Eintraege sind echte Bins
   );
   FM_WB[0] = 0;
@@ -2597,18 +2649,17 @@ function fr_hop_weights() (
   // nach der 1-2-1-Glaettung hoechstens 75 %, Eintrag 2 (11,7 Hz) 25 %, oben symmetrisch. Jetzt Eintrag 4 voll, Eintrag 2
   // 75 % (FM_WS[0] bleibt 0: DC wird nie geduckt). Innen (Eintraege 4..4092) bitgleich.
   // Historie: fr_b = 4; while (fr_b < TTSP_BINS - 4) ( FM_WS[fr_b] = max(max(max(FM_WB[fr_b - 4], FM_WB[fr_b - 2]), ...
+  // Slide the window by one bin: read only the cell that enters.
+  // Both ends are 0 outside; the last step has no right neighbour.
+  fr_wa0 = 0; fr_wa1 = 0; fr_wa2 = FM_WB[2]; fr_wa3 = FM_WB[4];
   fr_b = 2;
-  while (fr_b < TTSP_BINS - 2) (
-    FM_WS[fr_b] = max(max(max(FM_WB[max(0, fr_b - 4)], FM_WB[fr_b - 2]), max(FM_WB[fr_b], FM_WB[fr_b + 2])), FM_WB[min(TTSP_BINS - 1, fr_b + 4)]);
+  while (fr_b < TTSP_BINS - 4) (
+    fr_wa4 = FM_WB[fr_b + 4];
+    FM_WS[fr_b] = max(max(max(fr_wa0, fr_wa1), max(fr_wa2, fr_wa3)), fr_wa4);
+    fr_wa0 = fr_wa1; fr_wa1 = fr_wa2; fr_wa2 = fr_wa3; fr_wa3 = fr_wa4;
     fr_b += 2;
   );
-  fr_pk = 0; fr_wpk = 0;
-  fr_b = 0;
-  while (fr_b < TTSP_BINS) (
-    fr_pk = max(fr_pk, TTSP_MS[fr_b]);
-    fr_wpk = max(fr_wpk, FM_WB[fr_b]);
-    fr_b += 2;
-  );
+  FM_WS[TTSP_BINS - 3] = max(max(fr_wa0, fr_wa1), max(fr_wa2, fr_wa3));
   fr_pkDb = 20 * log10(fr_pk * fr_refInv + 0.0000000001);
   fr_wmax = fr_wpk;
 );
@@ -2674,8 +2725,10 @@ function fr_hop_bandg() (
   fr_gmt = 0;
   FM_GR[0] = 0;
   FM_GR[TTSP_BINS - 1] = 0;
-  FM_GZ[0] = 0; FM_GZ[FM_ST] = 0; FM_GZ[2 * FM_ST] = 0;
-  FM_GZ[TTSP_BINS - 1] = 0; FM_GZ[FM_ST + TTSP_BINS - 1] = 0; FM_GZ[2 * FM_ST + TTSP_BINS - 1] = 0;
+  // Clear the two unused zones in one go each instead of even/odd entries one by one.
+  memset(FM_GZ, 0, TTSP_BINS);
+  memset(FM_GZ + 2 * FM_ST, 0, TTSP_BINS);
+  FM_GZ[FM_ST] = 0; FM_GZ[FM_ST + TTSP_BINS - 1] = 0;
   fr_bcap = min(1, fr_amt * fr_bamt * fr_btr);
   fr_b = 2;
   while (fr_b < TTSP_BINS - 1) (
@@ -2685,9 +2738,7 @@ function fr_hop_bandg() (
     fr_bm = fr_bm * (1 - fr_sstep((log(fr_f / fr_bhi) * 1.4426950408889634 + 0.25) * 2));
     fr_g1 = max(min(1, fr_amt * fr_bamt * fr_ws * fr_btr) * fr_bm, FM_GZ[FM_ST + fr_b] * fr_hd1);
     fr_g1 = min(fr_g1, fr_bcap * fr_bm);
-    FM_GZ[fr_b] = 0;
     FM_GZ[FM_ST + fr_b] = fr_g1;
-    FM_GZ[2 * FM_ST + fr_b] = 0;
     fr_gm1 = max(fr_gm1, fr_g1);
     FM_GR[fr_b] = fr_g1 * fr_ae1;
     fr_gmt = max(fr_gmt, FM_GR[fr_b]);
@@ -2699,9 +2750,7 @@ function fr_hop_bandg() (
   fr_gmax = fr_gmt;
   fr_b = 1;
   while (fr_b < TTSP_BINS - 1) (
-    FM_GZ[fr_b] = 0;
     FM_GZ[FM_ST + fr_b] = 0.5 * (FM_GZ[FM_ST + fr_b - 1] + FM_GZ[FM_ST + fr_b + 1]);
-    FM_GZ[2 * FM_ST + fr_b] = 0;
     fr_b += 2;
   );
 );
@@ -5681,10 +5730,11 @@ function fg_spec() local(c, cw, x0p, x1p, yb0, yt, xa, xp, ya, yv, ym, ys, yo, g
     x0p = floor(OX + (fg_px + c * cw) * SC); x1p = floor(OX + (fg_px + (c + 1) * cw) * SC);
     // 1.7.0: keine Flaeche unter der SC-Linie (eine Rechteckreihe weniger je Frame; Historie: gfx_set(0.92, 0.95, 1, 0.055) + gfx_rect je Spalte)
     yt = OY + fg_ydb(FM_DM[c]) * SC;
-    gfx_set(0.80, 0.80, 0.84, 0.14); gfx_rect(x0p, yt, x1p - x0p, max(0, yb0 - yt), 1);
+    // Do not draw silent columns and areas that shrank to 0 pixels.
+    yt < yb0 && x1p > x0p ? ( gfx_set(0.80, 0.80, 0.84, 0.14); gfx_rect(x0p, yt, x1p - x0p, yb0 - yt, 1); );
     g = FM_DGR[c];
-    g > 0.15 ? (
-      ya = OY + fg_ydb(FM_DM[c]) * SC; yv = OY + fg_ydb(FM_DM[c] - g) * SC;
+    g > 0.15 && x1p > x0p ? (
+      ya = yt; yv = OY + fg_ydb(FM_DM[c] - g) * SC;
       yv - ya > 0.4 ? ( fg_zc(fg_zof(fg_px + (c + 0.5) * cw), 0.05, 0.52); gfx_rect(x0p, ya, x1p - x0p, yv - ya, 1); );
     );
     c += 1;
@@ -6226,6 +6276,7 @@ fr_hst = -1;
   fr_txarm = 1; gmem[tth_gmb + 60] = 0; gmem[tth_gmb + 73] = 0;
 );
 fr_slider();
+fr_hbm = fr_mode;   // Use the checked mode from sample 1 on, also after a damaged start value.
 // Start mit den gespeicherten Polen; spaetere Sliderwechsel setzen keine Zustaende.
 fr_smo_p0 = fr_smo_t0; fr_smo_p1 = fr_smo_t1; fr_smo_p2 = fr_smo_t2;
 fr_lmix = fr_learn;
@@ -6234,8 +6285,8 @@ fr_lmix = fr_learn;
 fr_learnPrev = fr_snapok == 1 ? fr_learn : 0;
 fr_lhold = 0;
 tth_sync(slider36);   // P14: Farbschema aus dem versteckten Slider
-strcpy(#tt_ver, "v1.0.5");   // P25: einzige Versionsstelle im Code (Front: tt_vertag in fg_header)
-fr_gN = fr_tgN; fr_gD = fr_tgD; fr_gS = fr_tgS;
+strcpy(#tt_ver, "v1.0.7");   // P25: einzige Versionsstelle im Code (Front: tt_vertag in fg_header)
+fr_gN = fr_tgN; fr_gD = fr_tgD; fr_gS = fr_tgS; fr_aud3 = 0;
 fr_zs = fr_zsT;              // P25 (A3): beim Init gleich die Zielzone (Ringe leer, nichts auszublenden)
 fr_sm = fr_solo > 0;
 // P26 (A10): OUT/MIX-Glaettung (Einpol 10 ms), beim Start auf dem Zielwert.
@@ -6332,6 +6383,12 @@ fr_src ? (
     fr_gqmarked = fr_gqmark >= 848402 && fr_gqmark <= 848402;
     // Start within the exact integer range of a double, end positive and matching the start.
     fr_gok = fr_gqmarked ? (fr_gq7 >= 0 && fr_gq7 < 9007199254740992 && fr_gq8 >= 1 && fr_gq8 <= fr_gq7 + 262144) : (fr_gq7 > 0);
+    // Only the marked SEND reports its rate reliably. A ring on another time grid
+    // (e.g. after a rate change) is no valid link without resampling. Old senders unchanged.
+    (fr_gok && fr_gqmarked && gmem[12] === 848403 && gmem[15] === 848404) ? (
+      fr_gqsr = gmem[1];
+      fr_gok = fr_gqsr >= srate && fr_gqsr <= srate;
+    );
   );
   // 1.7.5 (15.11.2026, Lauf q4406): fr_gstale zaehlt die EIGENEN Samples seit dem letzten Commit des Senders. Beim Wiedergabestart
   // rechnet REAPER die Spuren schubweise vor: der Sender (mit ALIGN voraus) hatte seinen Schub schon hinter sich, der Empfaenger
@@ -6659,9 +6716,18 @@ fr_w1 = (fr_d1 - fr_r1) + ((fr_sd1 - fr_rs1) - (fr_d1 - fr_r1)) * fr_sm;
 fr_x0 = fr_r0 + (fr_rs0 - fr_r0) * fr_sm;                                     // entfernt (Delta)
 fr_x1 = fr_r1 + (fr_rs1 - fr_r1) * fr_sm;
 
-fr_gN = fr_slew(fr_gN, fr_tgN, fr_ramp);
-fr_gD = fr_slew(fr_gD, fr_tgD, fr_ramp);
-fr_gS = fr_slew(fr_gS, fr_tgS, fr_ramp);
+fr_aud3 ? (
+  fr_gleft = 1 - (fr_tgN ? fr_gN : fr_tgD ? fr_gD : fr_gS);
+  fr_gkeep = fr_gleft > fr_ramp ? 1 - fr_ramp / fr_gleft : 0;
+  fr_gN = fr_tgN ? min(1, fr_gN + fr_ramp) : fr_gN * fr_gkeep;
+  fr_gD = fr_tgD ? min(1, fr_gD + fr_ramp) : fr_gD * fr_gkeep;
+  fr_gS = fr_tgS ? min(1, fr_gS + fr_ramp) : fr_gS * fr_gkeep;
+  fr_gkeep <= 0 ? ( fr_aud3 = 0; );
+) : (
+  fr_gN = fr_slew(fr_gN, fr_tgN, fr_ramp);
+  fr_gD = fr_slew(fr_gD, fr_tgD, fr_ramp);
+  fr_gS = fr_slew(fr_gS, fr_tgS, fr_ramp);
+);
 
 spl0 = (fr_w0 * fr_gN + fr_x0 * fr_gD + TTSP_ISL[fr_p] * fr_gS) * fr_ogS;
 spl1 = (fr_w1 * fr_gN + fr_x1 * fr_gD + TTSP_ISR[fr_p] * fr_gS) * fr_ogS;
@@ -6751,10 +6817,14 @@ file_avail(0) >= 0 ? (
   );
 ) : (
   fr_lm0 = FR_LMAG; fr_lv0 = 1; fr_lok = fr_snapok == 1 && slider24 >= 0.5; fr_lsr = fr_snapsr; fr_ln = fr_lok ? 2049 : 0;
+  // Use the read buffer, which only this section uses, as a snapshot while writing.
+  // A new LEARN snapshot during the 2049 file_var calls then cannot mix two profiles.
+  // The short copy itself is not atomic; the audio thread does not wait.
+  fr_lok ? ( memcpy(FM_SSC, FM_SNAP, TTSP_BINS); );
   file_var(0, fr_lm0); file_var(0, fr_lv0); file_var(0, fr_lok); file_var(0, fr_lsr); file_var(0, fr_ln);
   fr_lok ? (
     fr_lk = 0;
-    loop(2049, fr_lv = FM_SNAP[2 * fr_lk]; file_var(0, fr_lv); fr_lk += 1; );
+    loop(2049, fr_lv = FM_SSC[2 * fr_lk]; file_var(0, fr_lv); fr_lk += 1; );
   );
 );
 
