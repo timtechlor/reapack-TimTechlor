@@ -568,6 +568,16 @@ real signal, DELTA audition and ZONE SOLO come free, without phase errors.</p>
 <section class="ch">
 <h2 id="quickstart"><span class="num">02</span><span class="t">Quick start</span></h2>
 <div class="chb">
+<h3>Install</h3>
+<p><strong>Recommended: <a href="https://timtechlor.de/reapermanager/">TT-REAPERMANAGER</a></strong></p>
+<ol>
+  <li>Download and start TT-REAPERMANAGER (free, Windows, macOS, Linux).</li>
+  <li>Open <b>Tim Techlor&rsquo;s Scripts</b> on the left and find <b>TT-FREIRAUM</b>. The repository is built in, there is no address to enter.</li>
+  <li>Close REAPER, click <b>Install</b>, then <b>Apply plan</b>. REAPER must stay closed while the plan runs.</li>
+</ol>
+<p>Later updates: <b>Update all</b>.</p>
+<p><strong>Plan B: ReaPack inside REAPER.</strong> Choose <b>Extensions &rarr; ReaPack &rarr; Import repositories&hellip;</b>, add<br><code>https://raw.githubusercontent.com/timtechlor/reapack-TimTechlor/main/index.xml</code><br>then open <b>Browse packages</b>, install <b>TT-FREIRAUM</b> and apply.</p>
+<h3>First steps</h3>
 <ol>
   <li>Insert <code>TT-FREIRAUM</code> on the track that should make room
       (e.g. pads, guitars, a busy bus). The <a href="#presets">preset bar</a> in the header offers factory starting points.</li>
@@ -1216,7 +1226,7 @@ or click the percentage field and enter a whole number from <b>25 to 400</b>.
 <b>Enter</b> or a click outside the field applies it; <b>Escape</b> cancels the edit.
 Values outside the range are limited to the nearest supported value.</p>
 <figure class="shot"><img src="img/tt-ui-options/freiraum-options.png" alt="OPTIONS with UI size buttons and the custom percentage field" loading="lazy"><figcaption>The shared OPTIONS box, including the UI size controls.</figcaption></figure>
-<p><b class="ctl">AUTO FIT.</b> When you drag the edge of the FX window, the front rescales to the new window size (the largest whole percentage that shows the whole front, 25 to 400&nbsp;%) and the scrollbars disappear. The UI SIZE buttons and the percentage field still set a fixed size, which stays until you change the window again. <b class="ctl">AUTO FIT ON / OFF</b> in the UI SIZE row of OPTIONS switches the rescaling off for this instance; the setting is saved with the project. Switching it on fits the front to the current window at once.</p><p><b>Window follows the zoom (optional helper).</b> A JSFX cannot resize its own window, so a zoom button normally only changes the front. To let the floating window follow, install the free package <b>TT-WindowFit</b> with ReaPack (it needs the js_ReaScriptAPI extension) and run <code>TT-WindowFit.lua</code> from the Action List. It resizes the window to the zoomed front, never larger than the work area of your screen, and the OPTIONS box shows <b>FIT HELPER: ON</b> while it runs. A second start switches it off. On its first manual start it offers to start with REAPER; TT-Reapermanager can set this too.</p>
+<p><b class="ctl">AUTO FIT.</b> When you drag the edge of the FX window, the front rescales to the new window size (the largest whole percentage that shows the whole front, 25 to 400&nbsp;%) and the scrollbars disappear. The UI SIZE buttons and the percentage field still set a fixed size, which stays until you change the window again. <b class="ctl">AUTO FIT ON / OFF</b> in the UI SIZE row of OPTIONS switches the rescaling off for this instance; the setting is saved with the project. Switching it on fits the front to the current window at once.</p><p><b>Window follows the zoom (optional helper).</b> A JSFX cannot resize its own window, so a zoom button normally only changes the front. To let the floating window follow, install the free package <b>TT-WindowFit</b> with TT-REAPERMANAGER (or ReaPack) (it needs the js_ReaScriptAPI extension) and run <code>TT-WindowFit.lua</code> from the Action List. It resizes the window to the zoomed front, never larger than the work area of your screen, and the OPTIONS box shows <b>FIT HELPER: ON</b> while it runs. A second start switches it off. On its first manual start it offers to start with REAPER; TT-Reapermanager can set this too.</p>
 <p>If the enlarged front exceeds the host window, use the horizontal and vertical scrollbars to reach every control.
 The mouse wheel over a scrollbar moves that view. OPTIONS stays visible at the upper right.
 You can also enlarge the REAPER FX window to show more of the front.</p>
@@ -1234,7 +1244,7 @@ Older projects and style blocks remain readable; projects that predate UI SIZE u
 </div>
 <canvas class="px-wave" aria-hidden="true"></canvas>
 <footer>
-  <div class="wrap"><div><b>TT-FREIRAUM v1.0.7</b> — JSFX plug-in for REAPER · Tim Techlor design series<br> Manual revision 1.0.7 · Free JSFX, installable via the TimTechlor ReaPack repository · License: MIT</div><a class="totop" href="#top">Back to top</a></div>
+  <div class="wrap"><div><b>TT-FREIRAUM v1.0.7</b> — JSFX plug-in for REAPER · Tim Techlor design series<br> Manual revision 1.0.7 · Free JSFX, install it with TT-REAPERMANAGER or ReaPack · License: MIT</div><a class="totop" href="#top">Back to top</a></div>
 </footer>
 <dialog class="shot-modal" aria-label="Screenshot">
   <button type="button" class="close" aria-label="Close" title="Close (Esc)">&times;</button>

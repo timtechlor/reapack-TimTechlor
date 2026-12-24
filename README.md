@@ -27,7 +27,7 @@ One repository, one URL, automatic updates through ReaPack.
 ## 🔥 ACID SEASON 2026
 
 A new tool **every Thursday, 18:00 Berlin time** – free, MIT-licensed, no samples, no subscription.
-Every drop lands here through ReaPack the moment it goes live, so one *Synchronize packages* is all it takes.
+Every drop lands here the moment it goes live: get it with **Update all** in TT-REAPERMANAGER, or *Synchronize packages* in ReaPack.
 
 **Season 1 is complete: 10 drops, all free.** Season 2 starts in the new year.
 
@@ -40,6 +40,16 @@ Every drop lands here through ReaPack the moment it goes live, so one *Synchroni
 ---
 
 ## ⚡ Install in 60 seconds
+
+**Recommended: [TT-REAPERMANAGER](https://timtechlor.de/reapermanager/)**
+
+1. Download and start TT-REAPERMANAGER (free, Windows, macOS, Linux).
+2. Open **Tim Techlor's Scripts** on the left and find the package you want. The repository is built in, there is no address to enter.
+3. Close REAPER, click **Install**, then **Apply plan**. REAPER must stay closed while the plan runs.
+
+Later updates: **Update all**.
+
+### Plan B: ReaPack inside REAPER
 
 1. Get **[ReaPack](https://reapack.com/)** if you don't have it yet (put the file in REAPER's `UserPlugins` folder, restart REAPER).
 2. In REAPER: **Extensions → ReaPack → Import repositories…**

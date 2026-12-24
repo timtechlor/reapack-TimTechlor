@@ -299,9 +299,9 @@ What the script does with your theme is unchanged.</p>
 <ul>
 <li><strong>REAPER 6.x or newer.</strong> The picker relies on <code>GetThingFromPoint</code>, which
   older versions do not have.</li>
-<li><strong>ReaImGui 0.10 or newer</strong>, installed via ReaPack. If it is missing, the
+<li><strong>ReaImGui 0.10 or newer</strong>, installed with TT-REAPERMANAGER (or ReaPack). If it is missing, the
   script shows &ldquo;ReaImGui is missing (install it via ReaPack).&rdquo; and exits.</li>
-<li><strong>js_ReaScriptAPI</strong> (the &ldquo;js_ReaScript API&rdquo; extension, also via ReaPack).
+<li><strong>js_ReaScriptAPI</strong> (the &ldquo;js_ReaScript API&rdquo; extension, also with TT-REAPERMANAGER or ReaPack).
   It is required for zipped themes (<code>.ReaperThemeZip</code>) and for the mouse
   tracking the picker uses to lock a spot. Without it, a zipped theme
   produces &ldquo;js_ReaScriptAPI missing - cannot read zip&rdquo;.</li>
@@ -310,7 +310,14 @@ What the script does with your theme is unchanged.</p>
   the mouse context and still offer the matching ini font (timeline/ruler or
   item/take names).</li>
 </ul>
-<p>Installation:</p>
+<p><strong>Recommended: <a href="https://timtechlor.de/reapermanager/">TT-REAPERMANAGER</a></strong></p>
+<ol>
+  <li>Download and start TT-REAPERMANAGER (free, Windows, macOS, Linux).</li>
+  <li>Open <b>Tim Techlor&rsquo;s Scripts</b> on the left and find <b>TT-THEMEFONTEDITOR</b>. The repository is built in, there is no address to enter.</li>
+  <li>Close REAPER, click <b>Install</b>, then <b>Apply plan</b>. REAPER must stay closed while the plan runs.</li>
+</ol>
+<p>Later updates: <b>Update all</b>.</p>
+<h3>Plan B: ReaPack inside REAPER</h3>
 <ol>
 <li>Install it from the TimTechlor ReaPack repository, or copy <code>TT_ThemeFontEditor.lua</code> into your
    REAPER Scripts folder (or any folder you keep ReaScripts in).</li>
@@ -789,9 +796,9 @@ Either no theme is loaded or its file could not be read. Pick a theme from
 the list shown &mdash; it will be loaded and opened for editing.</p>
 <p><strong>&ldquo;js_ReaScriptAPI missing - cannot read zip&rdquo;</strong>
 The active theme is a <code>.ReaperThemeZip</code> and the js_ReaScriptAPI extension
-is not installed. Install it via ReaPack and restart the script.</p>
+is not installed. Install it with TT-REAPERMANAGER (or ReaPack) and restart the script.</p>
 <p><strong>&ldquo;ReaImGui is missing (install it via ReaPack).&rdquo;</strong>
-Install ReaImGui via ReaPack (it must be version 0.10 or newer).</p>
+Install ReaImGui with TT-REAPERMANAGER (or ReaPack); it must be version 0.10 or newer.</p>
 <p><strong>The picker does nothing / reports &ldquo;The picker needs REAPER 6.x+&rdquo;.</strong>
 The picker needs <code>GetThingFromPoint</code> (REAPER 6.x+) and, for locking,
 js_ReaScriptAPI. Without the latter the hover label may still appear but

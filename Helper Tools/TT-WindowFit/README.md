@@ -9,10 +9,21 @@ Your plug-ins work without it. You then resize the window by hand.
 ## Requirements
 
 - REAPER
-- [ReaPack](https://reapack.com)
-- js_ReaScriptAPI (install it with ReaPack)
+- [TT-REAPERMANAGER](https://timtechlor.de/reapermanager/) or [ReaPack](https://reapack.com)
+
+- js_ReaScriptAPI (install it with TT-REAPERMANAGER or ReaPack)
 
 ## Install
+
+**Recommended: [TT-REAPERMANAGER](https://timtechlor.de/reapermanager/)**
+
+1. Download and start TT-REAPERMANAGER (free, Windows, macOS, Linux).
+2. Open **Tim Techlor's Scripts** on the left and find **TT-WindowFit**. The repository is built in, there is no address to enter.
+3. Close REAPER, click **Install**, then **Apply plan**. REAPER must stay closed while the plan runs.
+
+Later updates: **Update all**.
+
+### Plan B: ReaPack inside REAPER
 
 1. Install ReaPack and restart REAPER.
 2. **Extensions > ReaPack > Browse packages**. Search `js_ReaScriptAPI`, right-click, **Install**, **Apply**.
@@ -65,7 +76,7 @@ Backup files named `__startup.lua.bak-ttwf-...` stay in `Scripts/`. You can dele
 
 | Problem | What to do |
 |---|---|
-| Message "needs the extension js_ReaScriptAPI" | Install it with ReaPack, restart REAPER, run TT-WindowFit again. |
+| Message "needs the extension js_ReaScriptAPI" | Install it with TT-REAPERMANAGER (or ReaPack), restart REAPER, run TT-WindowFit again. |
 | FIT HELPER: OFF | Run TT-WindowFit. Wait two seconds. |
 | ON, but the window does not resize | Float the window. Set AUTO FIT ON. Pick the UI SIZE again. |
 | First click after loading a plug-in does nothing | Wait a second and pick the size again. |

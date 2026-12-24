@@ -73,9 +73,22 @@ survives REAPER restarts.
 
 - REAPER (any recent version)
 - **Dear ImGui bindings (ReaImGui) v0.10 or newer** by cfillion — install
-  via ReaPack: Extensions -> ReaPack -> Browse Packages -> "Dear ImGui" -> Install
+  with TT-REAPERMANAGER (or ReaPack: Extensions -> ReaPack -> Browse Packages -> "Dear ImGui" -> Install)
 
 ### Installation
+
+**Recommended: [TT-REAPERMANAGER](https://timtechlor.de/reapermanager/)**
+
+1. Download and start TT-REAPERMANAGER (free, Windows, macOS, Linux).
+2. Open **Tim Techlor's Scripts** on the left and find **TT-BPM2MS2HZ**. The repository is built in, there is no address to enter.
+3. Close REAPER, click **Install**, then **Apply plan**. REAPER must stay closed while the plan runs.
+
+Later updates: **Update all**.
+
+**Plan B: ReaPack inside REAPER.** Import the repository under Extensions -> ReaPack -> Import repositories
+(`https://raw.githubusercontent.com/timtechlor/reapack-TimTechlor/main/index.xml`), then install TT-BPM2MS2HZ via Browse packages and Apply.
+
+Or copy the files by hand:
 
 1. Make sure ReaImGui is installed (see above).
 2. Copy the folder — `TT_BPM_Calculator.lua` and `TT_Wordmark.png` together —
@@ -178,10 +191,23 @@ Jede Option (und die gewählte Taktart) wird dauerhaft gespeichert und
 
 - REAPER (eine aktuelle Version)
 - **Dear ImGui bindings (ReaImGui) v0.10 oder neuer** von cfillion —
-  Installation über ReaPack: Extensions -> ReaPack -> Browse Packages ->
-  "Dear ImGui" -> Install
+  Installation mit TT-REAPERMANAGER (oder ReaPack: Extensions -> ReaPack -> Browse Packages ->
+  "Dear ImGui" -> Install)
 
 ### Installation
+
+**Empfohlen: [TT-REAPERMANAGER](https://timtechlor.de/reapermanager/)**
+
+1. TT-REAPERMANAGER herunterladen und starten (kostenlos, Windows, macOS, Linux).
+2. Links **Tim Techlor's Scripts** öffnen und **TT-BPM2MS2HZ** suchen. Das Repository ist eingebaut, es muss keine Adresse eingetragen werden.
+3. REAPER schließen, **Install** und dann **Apply plan** klicken. REAPER muss geschlossen bleiben, solange der Plan läuft.
+
+Spätere Updates: **Update all**.
+
+**Plan B: ReaPack in REAPER.** Unter Extensions -> ReaPack -> Import repositories das Repository eintragen
+(`https://raw.githubusercontent.com/timtechlor/reapack-TimTechlor/main/index.xml`), dann TT-BPM2MS2HZ über Browse packages installieren und Apply wählen.
+
+Oder die Dateien von Hand kopieren:
 
 1. Sicherstellen, dass ReaImGui installiert ist (siehe oben).
 2. Den Ordner — `TT_BPM_Calculator.lua` und `TT_Wordmark.png` zusammen — in
