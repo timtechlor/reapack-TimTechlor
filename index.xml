@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <index version="1" name="TimTechlor ReaScripts" commit="0e9cef0dc378a89e572cd1e045590fc83665767f">
   <category name="Drum Tools/TT-DRUMCLUTCH">
-    <reapack name="tt-drumclutch.jsfx" type="effect" desc="TT-DRUMCLUTCH Sampler v1.1.2">
+    <reapack name="tt-drumclutch.jsfx" type="effect" desc="TT-DRUMCLUTCH – 16-pad drum and loop sampler with two layers per pad">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
 \widowctrl\hyphauto
 
-{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 TT-DRUMCLUTCH Sampler v1.1.2\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 TT-DRUMCLUTCH Sampler\par}
 {\pard \ql \f0 \sa180 \li0 \fi0 16-pad drum sampler for Reaper with two phase-aligned layers (A/B) per pad, in the Tim-Techlor design (sibling of the TT-303 Acid Machine). Triggering is MIDI only - no internal sequencer. Drop audio files straight onto the pads; four views (WAVE, GRID, CARDS, CLASSIC) show the same instrument in different layouts.\par}
 {\pard \ql \f0 \sa180 \li0 \fi0 == THE FRONT == (Layout of the CLASSIC view; the other views arrange the same controls differently.) Top: 16 slim pads. Click selects the pad and plays it once (audition), M = mute, S = solo, the fader sets the pad volume, the LED shows active voices. Center: the full panel of the selected pad. A/B chooses the slot the two knob rows act on (transpose, fine, gain, start, rnd offset, delay, LPF/HPF/LoFi/Spike). A -> B copies slot A to slot B, PHASE inverts, REV plays backwards, SCR arms the scratcher. The fader below mixes A and B (crossfade). Right: the INPUT box - KIT note (kit mode, channel 1) or MIDI channel 1-16 (multitrack, tonal with keytrack - base = ROOT), killnote (choke), choke group (hitting a pad cuts the other pads of the same group, OFF or 1-32), voices, one-shot vs sustain, envelopes -> init, PB range.\par}
 {\pard \ql \f0 \sa180 \li0 \fi0 == TOOLTIPS == Every control of the front has a tooltip: rest the mouse on it for a moment (not while dragging). OPTIONS > TOOLTIPS ON / OFF switches them off per instance; the choice is saved with the project.\par}
@@ -24,6 +24,7 @@
 {\pard \ql \f0 \sa180 \li0 \fi0 == LIMITS == stereo main output plus one stereo pair per pad (34 channels), 64 voices global (1-16 per pad), no convolution reverbs, bank saving via Lua (JSFX file access is read-only), undo is one level per pad.\par}
 }
 ]]></description>
+        <link rel="website" href="https://timtechlor.de/docs/tt-drumclutch-manual.html">Manual</link>
       </metadata>
       <version name="1.0.0" author="TimTechlor" time="2026-12-10T16:58:21Z">
         <changelog><![CDATA[1.0.0
@@ -316,7 +317,7 @@
     </reapack>
   </category>
   <category name="Helper Tools/TT-WindowFit">
-    <reapack name="TT-WindowFit.lua" type="script" desc="TT-WindowFit - Resize compatible floating JSFX windows">
+    <reapack name="TT-WindowFit.lua" type="script" desc="TT-WindowFit – Fits floating plug-in windows to the UI size you pick">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
@@ -326,6 +327,7 @@
 {\pard \ql \f0 \sa180 \li0 \fi0 {\b Developers:} Use a unique gmem namespace and declare WindowFit protocol 1 in your main JSFX. See README-DEVELOPERS.md and the stand-alone JSFX example in the source repository: https://github.com/timtechlor/reapack-TimTechlor No TT UI code or package is required by your JSFX. Floating track and master FX only; docked windows and take FX are not resized.\par}
 }
 ]]></description>
+        <link rel="website" href="https://timtechlor.de/docs/tt-windowfit-manual.html">Manual</link>
       </metadata>
       <version name="1.0.0" author="TimTechlor" time="2026-12-14T23:52:43Z">
         <changelog><![CDATA[Fit floating JSFX windows to UI SIZE, with optional startup.
@@ -336,7 +338,7 @@ Documented protocol-1 opt-in for third-party JSFX; legacy TT effects still work.
     </reapack>
   </category>
   <category name="MIDI Tools/TT-303PATGEN">
-    <reapack name="TT-303PATGEN Print Song Chain.lua" type="script" desc="TT-303PATGEN Print Song Chain">
+    <reapack name="TT-303PATGEN Print Song Chain.lua" type="script" desc="TT-303PATGEN Print Song Chain – Prints the whole song chain as one MIDI item">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
@@ -345,12 +347,13 @@ Documented protocol-1 opt-in for third-party JSFX; legacy TT effects still work.
 {\pard \ql \f0 \sa180 \li0 \fi0 Prints the whole SONG chain of a TT-303PATGEN instance (all cells, with their repeats) as one real MIDI item, so a finished arrangement of the eight slots becomes a fixed track. Turn on SEQ LINK in TT-303PATGEN first, select the target track, put the edit cursor where the item should start and run the script. It asks how many times the chain is printed in a row (1 = one pass). Slides are written as overlapping notes, ties as longer notes, accent and normal velocities as set in the plug-in (same rules as "TT-303PATGEN Print to MIDI Item", which must be installed next to this script). PROB and HUMANIZE are not printed.\par}
 }
 ]]></description>
+        <link rel="website" href="https://timtechlor.de/docs/tt-303patgen-manual.html">Manual</link>
       </metadata>
       <version name="0.1.0" author="TimTechlor" time="2026-10-15T15:58:11Z">
         <source main="main" hash="122096f9193ffd3e55cf54ac0704ac6a8bab2b270af65480fdc5fb8778c9d0aece3e">https://timtechlor.de/rp/3725ba234ba808a3afa7def8923bf79deb88ee7a/MIDI%20Tools/TT-303PATGEN/TT-303PATGEN%20Print%20Song%20Chain.lua</source>
       </version>
     </reapack>
-    <reapack name="TT-303PATGEN Print to MIDI Item.lua" type="script" desc="TT-303PATGEN Print to MIDI Item">
+    <reapack name="TT-303PATGEN Print to MIDI Item.lua" type="script" desc="TT-303PATGEN Print to MIDI Item – Prints the current pattern as a MIDI item">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
@@ -359,12 +362,13 @@ Documented protocol-1 opt-in for third-party JSFX; legacy TT effects still work.
 {\pard \ql \f0 \sa180 \li0 \fi0 Prints the pattern of a TT-303PATGEN instance as a real MIDI item, so the live generator becomes a fixed track. Turn on SEQ LINK in TT-303PATGEN first (the script reads the pattern from the gmem namespace tt303pg), select the target track, put the edit cursor where the item should start, run the script and enter the number of bars. Slide is written as overlapping notes, ties as longer notes, accent and normal velocities as set in the plug-in. PROB and HUMANIZE are not printed (the item contains the pattern as written).\par}
 }
 ]]></description>
+        <link rel="website" href="https://timtechlor.de/docs/tt-303patgen-manual.html">Manual</link>
       </metadata>
       <version name="0.1.1" author="TimTechlor" time="2026-10-15T15:58:11Z">
         <source main="main" hash="12205a52d30911dfc59fa5dca8d3bc419a846eb4dc1a9fb7233363981d2ef227f681">https://timtechlor.de/rp/3725ba234ba808a3afa7def8923bf79deb88ee7a/MIDI%20Tools/TT-303PATGEN/TT-303PATGEN%20Print%20to%20MIDI%20Item.lua</source>
       </version>
     </reapack>
-    <reapack name="TT-303PATGEN.jsfx" type="effect" desc="TT-303PATGEN v1.2.6 (acid pattern generator, MIDI) [Tim Techlor]">
+    <reapack name="TT-303PATGEN.jsfx" type="effect" desc="TT-303PATGEN – Acid pattern generator with MIDI output">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
@@ -509,7 +513,7 @@ Documented protocol-1 opt-in for third-party JSFX; legacy TT effects still work.
     </reapack>
   </category>
   <category name="MIDI Tools/TT-GHOSTSEQ">
-    <reapack name="tt-ghostseq.jsfx" type="effect" desc="TT-GHOSTSEQ Step Sequencer v1.0.4 [Tim Techlor]">
+    <reapack name="tt-ghostseq.jsfx" type="effect" desc="TT-GHOSTSEQ – 16-track step sequencer with a separate length per track">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
@@ -690,7 +694,7 @@ Documented protocol-1 opt-in for third-party JSFX; legacy TT effects still work.
     </reapack>
   </category>
   <category name="MIDI Tools/TT-KNOBMOVER">
-    <reapack name="TT-KNOBMOVER Import Regions.lua" type="script" desc="TT-KNOBMOVER: import regions (or markers) as sections">
+    <reapack name="TT-KNOBMOVER Import Regions.lua" type="script" desc="TT-KNOBMOVER Import Regions – Turns project regions or markers into sections">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
@@ -699,13 +703,14 @@ Documented protocol-1 opt-in for third-party JSFX; legacy TT effects still work.
 {\pard \ql \f0 \sa180 \li0 \fi0 Takes the regions of the project (or, if there are none, the markers) and turns them into the sections of a TT-KNOBMOVER: one section per region / marker, length in whole bars, section type guessed from the name (intro, verse, build, pre, drop, fill, break, outro ...), START BAR set to the bar of the first region. Works on the TT-KNOBMOVER of the first selected track, otherwise the first one in the project. A time selection limits the import to the regions / markers inside it. Undo with Ctrl+Z.\par}
 }
 ]]></description>
+        <link rel="website" href="https://timtechlor.de/docs/tt-knobmover-manual.html">Manual</link>
       </metadata>
       <version name="1.0.0" author="TimTechlor" time="2026-10-29T16:42:25Z">
         <changelog><![CDATA[1.0.0 - First version (TT-KNOBMOVER 0.9.0).]]></changelog>
         <source main="main" hash="1220a7fb455695382406a1ca6d233e3e5de33414f8ddc8864fe7d6c1d64b9a623406">https://timtechlor.de/rp/7b2cb25c99b2c39473aebd732273184e3235a278/MIDI%20Tools/TT-KNOBMOVER/TT-KNOBMOVER%20Import%20Regions.lua</source>
       </version>
     </reapack>
-    <reapack name="TT-KNOBMOVER Import Service.lua" type="script" desc="TT-KNOBMOVER: import service (makes the REGIONS button in the plug-in work)">
+    <reapack name="TT-KNOBMOVER Import Service.lua" type="script" desc="TT-KNOBMOVER Import Service – Makes the REGIONS button in the plug-in work">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
@@ -714,13 +719,14 @@ Documented protocol-1 opt-in for third-party JSFX; legacy TT effects still work.
 {\pard \ql \f0 \sa180 \li0 \fi0 Start this action once (it keeps running in the background, also via a startup action). While it runs, the REGIONS button in the TT-KNOBMOVER header imports the project's regions / markers as sections - the plug-in cannot read project markers itself, this script does it for the instance whose button was pressed. Without the service, run "TT-KNOBMOVER: import regions (or markers) as sections" from the Action list instead. Stop it from the Action list (terminate instances) or by closing REAPER.\par}
 }
 ]]></description>
+        <link rel="website" href="https://timtechlor.de/docs/tt-knobmover-manual.html">Manual</link>
       </metadata>
       <version name="1.0.0" author="TimTechlor" time="2026-10-29T16:42:25Z">
         <changelog><![CDATA[1.0.0 - First version (TT-KNOBMOVER 0.9.0).]]></changelog>
         <source main="main" hash="12209f544e83a9890d6606a91349b2affaadd848cc5e2ebfd1e2d6f39f58709770f1">https://timtechlor.de/rp/7b2cb25c99b2c39473aebd732273184e3235a278/MIDI%20Tools/TT-KNOBMOVER/TT-KNOBMOVER%20Import%20Service.lua</source>
       </version>
     </reapack>
-    <reapack name="tt-knobmover.jsfx" type="effect" desc="TT-KNOBMOVER (MIDI CC ride for the TT-303) [Tim Techlor]">
+    <reapack name="tt-knobmover.jsfx" type="effect" desc="TT-KNOBMOVER – Rides the knobs of the TT-303 through your track by MIDI CC">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
@@ -730,6 +736,7 @@ Documented protocol-1 opt-in for third-party JSFX; legacy TT effects still work.
 {\pard \ql \f0 \sa180 \li0 \fi0 Rides the knobs of a TT-303 (HOST mode) through a whole track by MIDI CC: cutoff (CC 74), resonance (71), env mod (73), decay (75) and accent (16), optionally volume (7). The song is an arrangement of sections (TEASE, ROLL, BUILD, PRE-DROP, DROP, FILL, BREAK, RESET); every section draws a line from START to END per knob, the cutoff swings on top. Class limits (DRIVER, MELODIC, SCREAM, LOW) act as a guide (green sweet-spot band): untouched sections follow the class table, edited sections and live overrides use the full 0-100 range. Each lane has its own LFO. Notes pass through unchanged. Operated entirely from the drawn front panel.\par}
 }
 ]]></description>
+        <link rel="website" href="https://timtechlor.de/docs/tt-knobmover-manual.html">Manual</link>
       </metadata>
       <version name="1.1.1" author="TimTechlor" time="2026-10-29T16:42:25Z">
         <changelog><![CDATA[1.1.1 - FIX: a class change request that was taken back before it ran no longer stays pending.
@@ -1383,7 +1390,7 @@ Documented protocol-1 opt-in for third-party JSFX; legacy TT effects still work.
     </reapack>
   </category>
   <category name="MIDI Tools/TT-LuckyMidiChance">
-    <reapack name="tt-luckymidichance.jsfx" type="effect" desc="TT-LuckyMidiChance (probability + generative MIDI processor) [Tim Techlor]">
+    <reapack name="tt-luckymidichance.jsfx" type="effect" desc="TT-LuckyMidiChance – Controlled chance for MIDI: probability, ratchets, strum and Euclid">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
@@ -1615,7 +1622,7 @@ Documented protocol-1 opt-in for third-party JSFX; legacy TT effects still work.
     </reapack>
   </category>
   <category name="MIDI Tools/TT-MICROTUNE">
-    <reapack name="tt-microtune.jsfx" type="effect" desc="TT-MICROTUNE (Scala .scl/.kbm polyphonic retuner, MPE-style)">
+    <reapack name="tt-microtune.jsfx" type="effect" desc="TT-MICROTUNE – Polyphonic microtuning with Scala scales">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
@@ -1657,7 +1664,7 @@ Documented protocol-1 opt-in for third-party JSFX; legacy TT effects still work.
     </reapack>
   </category>
   <category name="Mix Tools/TT-FREIRAUM">
-    <reapack name="tt-freiraum.jsfx" type="effect" desc="TT-FREIRAUM (spectral ducking)">
+    <reapack name="tt-freiraum.jsfx" type="effect" desc="TT-FREIRAUM – Spectral sidechain ducking in three zones">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
@@ -2119,7 +2126,7 @@ Historie: Earlier first release: spectral ducking, 3 zones, SC pre-EQ, lookahead
     </reapack>
   </category>
   <category name="Mix Tools/TT-FREIRAUM-MINI">
-    <reapack name="tt-freiraum-mini.jsfx" type="effect" desc="TT-FREIRAUM MINI (spectral ducking)">
+    <reapack name="tt-freiraum-mini.jsfx" type="effect" desc="TT-FREIRAUM MINI – Spectral sidechain ducking in one band">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
@@ -2241,7 +2248,7 @@ Historie: Earlier first release: spectral ducking, 3 zones, SC pre-EQ, lookahead
     </reapack>
   </category>
   <category name="Mix Tools/TT-HOTT">
-    <reapack name="tt-hott.jsfx" type="effect" desc="TT-HOTT Multiband Up/Down Compressor 1.0.4">
+    <reapack name="tt-hott.jsfx" type="effect" desc="TT-HOTT – Three-band upward and downward compressor, OTT style">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
@@ -2354,7 +2361,7 @@ Historie: Earlier first release: spectral ducking, 3 zones, SC pre-EQ, lookahead
     </reapack>
   </category>
   <category name="Mix Tools/TT-HOTTER">
-    <reapack name="tt-hotter.jsfx" type="effect" desc="TT-HOTTER Five-Band Linear-Phase Compressor 1.0.4">
+    <reapack name="tt-hotter.jsfx" type="effect" desc="TT-HOTTER – Five-band linear-phase compressor with true-peak ceiling">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
@@ -2454,7 +2461,7 @@ Historie: Earlier first release: spectral ducking, 3 zones, SC pre-EQ, lookahead
     </reapack>
   </category>
   <category name="Mix Tools/TT-KICKSHAPE">
-    <reapack name="tt-kickshape.jsfx" type="effect" desc="TT-KICKSHAPE Volume Shaper 1.0.6">
+    <reapack name="tt-kickshape.jsfx" type="effect" desc="TT-KICKSHAPE – Volume and sidechain shaper with a curve you draw">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
@@ -2889,7 +2896,7 @@ Historie: Earlier first release: spectral ducking, 3 zones, SC pre-EQ, lookahead
     </reapack>
   </category>
   <category name="Spectral Tools/TT-SPECTRAL">
-    <reapack name="tt-spectral.jsfx" type="effect" desc="TT-SPECTRAL (resonance suppressor)">
+    <reapack name="tt-spectral.jsfx" type="effect" desc="TT-SPECTRAL – Resonance suppressor that follows the signal">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
@@ -2921,7 +2928,7 @@ Historie: Earlier first release: spectral ducking, 3 zones, SC pre-EQ, lookahead
     </reapack>
   </category>
   <category name="Synths">
-    <reapack name="TT-303 Acid Machine.jsfx" type="effect" desc="TimTechlor/TT-303 Acid Machine (v2.1.8)">
+    <reapack name="TT-303 Acid Machine.jsfx" type="effect" desc="TT-303 Acid Machine – Acid bass synth with 16-step sequencer">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
@@ -2950,6 +2957,7 @@ Historie: Earlier first release: spectral ducking, 3 zones, SC pre-EQ, lookahead
 {\pard \ql \f0 \sa180 \li0 \fi0 SURFACE after the Tim Techlor design kit: Core Black, Core White, Acid Green #39FF14, traces at a 45 degree angle with solder pads. Wordmark in Zilap Orion, if installed. Labels sans-serif (Segoe UI / Helvetica Neue / DejaVu Sans / Arial), numeric values monospaced (Consolas / DejaVu Sans Mono / Menlo / Courier New). Which of these is present the script measures itself. The front computes in a fixed design grid and scales to the window size \u8212- to enlarge, just drag the FX window open. HiDPI is honoured via gfx_ext_retina. All internal JSFX sliders are hidden ("-" before the name), operation is exclusively via the device front.\par}
 }
 ]]></description>
+        <link rel="website" href="https://timtechlor.de/docs/tt-303-jsfx-manual.html">Manual</link>
       </metadata>
       <version name="1.0" author="TimTechlor" time="2026-09-07T18:35:08Z">
         <changelog><![CDATA[1.0
@@ -3338,13 +3346,13 @@ Historie: Earlier first release: spectral ducking, 3 zones, SC pre-EQ, lookahead
     </reapack>
   </category>
   <category name="Synths/TT-KICK">
-    <reapack name="tt-kick.jsfx" type="effect" desc="TT-KICK Kick Machine v1.1.6">
+    <reapack name="tt-kick.jsfx" type="effect" desc="TT-KICK – Kick designer built from attack, body and tail">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
 \widowctrl\hyphauto
 
-{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 TT-KICK Kick Machine v1.1.6\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 TT-KICK Kick Machine\par}
 {\pard \ql \f0 \sa180 \li0 \fi0 Kick designer for techno. One kick, three sequential segments on the time axis (TRANSIENT / BODY / TAIL), joined by equal-power crossfades - crossfading instead of layering. Each segment is either SYNTHESIZED or a loaded or captured SAMPLE; the synth path carries its phase across the segment boundaries - phase-coherent by construction, not by offset knobs. The factory state is pure SYNTH on all lanes: a fresh instance plays a complete kick with no kit loaded.\par}
 {\pard \ql \f0 \sa180 \li0 \fi0 == PLAYING == MIDI: a note-on fires the whole kick chain - TRANSIENT into BODY into TAIL, sequenced on the time axis with equal-power crossfades at the boundaries. Slots left empty drop out of the chain without a click. The note sets the pitch (keytrack base = ROOT, default C2), velocity sets the gain. Note-off is ignored (one-shot). KEYTRACK OFF pins every note to ROOT - factor 1 on any key. DETECT ROOT (player panel) analyzes the BODY segment - loaded sample or rendered synth - and writes ROOT one-shot with the detected note, cent offset and confidence on display. PLAYER: built-in 4/4 player, rate 1/1..1/8, constant velocity; SYNC follows the project timeline (plays while the transport runs), FREE RUN ignores it. SWING delays the off-grid eighths by SWING/200 of an eighth (66.7 % lands on the triplet point). Clicking a lane's waveform auditions that segment - on SYNTH lanes you hear the engine itself. 24 voices; a stolen voice fades out.\par}
 {\pard \ql \f0 \sa180 \li0 \fi0 == SYNTH ENGINES == Each lane's SYNTH|SAMPLE switch is live. TRANSIENT renders a click oscillator + noise burst, BODY a pitch-envelope oscillator (f0 -> f1, curve-shaped), TAIL a sine with drift and a room component. Chained synth segments share one phase trajectory: a successor starts at the exact phase its predecessor holds at the boundary - no phase jump inside or across the crossfade. The chain's phase starts at 0; a synth segment following a SAMPLE segment also starts at phase 0. Lane length sets the synth window duration (per-type maximum); PITCH and the played note scale the engine frequencies.\par}
@@ -3626,7 +3634,7 @@ Review 30.10.2026: FIX sample rebuild slot publication, truncated state rejectio
     </reapack>
   </category>
   <category name="Synths/TT-REESER">
-    <reapack name="tt-reeser.jsfx" type="effect" desc="TT-REESER Reese Bass Synth v1.0.4">
+    <reapack name="tt-reeser.jsfx" type="effect" desc="TT-REESER – Reese and neuro bass synth with formant filter">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
@@ -3859,13 +3867,13 @@ Review 30.10.2026: FIX sample rebuild slot publication, truncated state rejectio
     </reapack>
   </category>
   <category name="Synths/TT-RUMBLER">
-    <reapack name="tt-rumbler.jsfx" type="effect" desc="TT-RUMBLER Rumble Machine v1.1.5">
+    <reapack name="tt-rumbler.jsfx" type="effect" desc="TT-RUMBLER – Turns your kick into a techno rumble">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
 \widowctrl\hyphauto
 
-{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 TT-RUMBLER Rumble Machine v1.1.1\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 \outlinelevel0 \b \fs36 TT-RUMBLER Rumble Machine\par}
 {\pard \ql \f0 \sa180 \li0 \fi0 Techno rumble machine - part of the TimTechlor line (TT-303 Acid Machine = bass, Kick = the kick, TT-RUMBLER = the rumble under it). It builds the pumping sub-bass layer from the kick signal sitting right before it in the FX chain (e.g. Kick) - Kikzilla-Lite-style chain, fully open parameters, plus a PITCH engine no Kikzilla has.\par}
 {\pard \ql \f0 \sa180 \li0 \fi0 == SIGNAL FLOW == In -> trigger detect -> [DRY: KICK fader] + [ENGINE (VERB | NOISE | PITCH) -> AHDR gate -> LOW CUT -> DRIVE -> HIGH CUT + ENV DEPTH -> auto gain -> RUMBLE fader] -> sum -> clipper -> OUT. The engines run on the mono mid signal; the rumble output is mono duplicated to L/R, the dry kick stays stereo.\par}
 {\pard \ql \f0 \sa180 \li0 \fi0 == TRIGGER == AUDIO follows the input peak (0.5 ms attack / 50 ms release) with ~3 dB hysteresis and a 30 ms debounce. TRIGGER = AUDIO / AUDIO+MIDI / MIDI: note-ons can fire the envelope as well (sample-accurate via block queue).\par}
@@ -4369,7 +4377,7 @@ M4/M5: 24 factory presets, lab-QA green; PITCH window phase-locks per kick.]]></
     </reapack>
   </category>
   <category name="Tempo Tools">
-    <reapack name="TT_BPM_Calculator.lua" type="script" desc="TT-BPM2MS2HZ (note values to milliseconds and Hertz)">
+    <reapack name="TT_BPM_Calculator.lua" type="script" desc="TT-BPM2MS2HZ – Tempo calculator: note values in milliseconds and Hertz">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
@@ -4385,6 +4393,7 @@ M4/M5: 24 factory presets, lab-QA green; PITCH window phase-locks per kick.]]></
 {\pard \ql \f0 \sa180 \li0 \fi0 Requires the ReaPack extension "ReaImGui: ReaScript binding for Dear ImGui" (cfillion, repository "ReaTeam Extensions").\par}
 }
 ]]></description>
+        <link rel="website" href="https://timtechlor.de/docs/bpm2ms2hz-manual.html">Manual</link>
       </metadata>
       <version name="1.0.0" author="Tim Techlor" time="2026-09-07T18:35:08Z">
         <changelog><![CDATA[Erste Veroeffentlichung ueber ReaPack.]]></changelog>
@@ -4454,7 +4463,7 @@ v1.5.0
     </reapack>
   </category>
   <category name="Theme Tools">
-    <reapack name="TT_ThemeFontEditor.lua" type="script" desc="TT-THEMEFONTEDITOR">
+    <reapack name="TT_ThemeFontEditor.lua" type="script" desc="TT-THEMEFONTEDITOR – Finds and changes the fonts of your REAPER theme">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
@@ -4468,6 +4477,7 @@ v1.5.0
 {\pard \ql \f0 \sa180 \li0 \fi0 Requires ReaImGui (0.10+) and js_ReaScriptAPI (both in ReaTeam Extensions). Manual: TT_ThemeFontEditor_Manual.html next to the script.\par}
 }
 ]]></description>
+        <link rel="website" href="https://timtechlor.de/docs/TT_ThemeFontEditor_Manual.html">Manual</link>
       </metadata>
       <version name="1.3" author="TimTechlor" time="2026-09-28T14:31:28Z">
         <changelog><![CDATA[First release via ReaPack.
@@ -4573,7 +4583,7 @@ v1.5.0
     </reapack>
   </category>
   <category name="Themes">
-    <reapack name="Clean &amp; Flat Acid by Tim Techlor.theme" type="theme" desc="Clean &amp; Flat Acid by Tim Techlor">
+    <reapack name="Clean &amp; Flat Acid by Tim Techlor.theme" type="theme" desc="Clean &amp; Flat Acid – Dark REAPER theme with one acid-green accent">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
@@ -4583,7 +4593,8 @@ v1.5.0
 {\pard \ql \f0 \sa180 \li0 \fi0 A REAPER theme: dark graphite panels, one acid-green accent, flat square buttons. The theme runs on its own. The adjuster window needs ReaImGui 0.10+. Baking fonts, the selection frame and the logo watermark need js_ReaScriptAPI. TT_Splash.png is a splash screen in the theme style: Preferences > General > Splash screen image. The UI-scale buttons and the silent startup action need the SWS extension. All three are in the ReaTeam Extensions repository. ReaPack installs the scripts next to each other under Scripts/TimTechlor ReaScripts/Themes/. Load "Tim Techlor Theme Adjuster" once. After that, Options > Themes > Theme Adjuster opens it while this theme is selected.\par}
 }
 ]]></description>
-        <link rel="website" href="https://paypal.me/timtechlor">Tip</link>
+        <link rel="website" href="https://timtechlor.de/docs/clean-flat-acid-manual.html">Manual</link>
+        <link rel="donation" href="https://paypal.me/timtechlor">Tip</link>
       </metadata>
       <version name="1.0.0" author="Tim Techlor" time="2026-11-06T02:14:46Z">
         <changelog><![CDATA[1.0.0
