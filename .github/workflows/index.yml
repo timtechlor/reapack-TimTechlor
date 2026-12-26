@@ -47,6 +47,11 @@ jobs:
             --url-template 'https://timtechlor.de/rp/$commit/$path' \
             --rebuild --amend --no-commit
 
+      - name: Einheitliche Namen und Kurztexte eintragen
+        # Texte je Paket stehen in .github/package_texts.json (26.12.2026). Neues Paket: dort einen Eintrag ergaenzen,
+        # sonst bleibt die desc-Zeile der Datei stehen und der Lauf zeigt eine Warnung.
+        run: python3 .github/set_texts.py index.xml
+
       - name: SHA-256 je Datei eintragen
         # reapack-index schreibt keine Pruefsummen; ohne sie melden ReaPack und TT-Reapermanager
         # "file(s) have no published checksum" (14.12.2026). Gehasht wird der ausgelieferte Git-Blob <commit>:<pfad>.

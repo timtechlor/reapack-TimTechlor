@@ -1,0 +1,122 @@
+{
+  "Drum Tools/TT-DRUMCLUTCH/tt-drumclutch.jsfx": {
+    "name": "TT-DRUMCLUTCH",
+    "text": "16-pad drum and loop sampler with two layers per pad",
+    "website": "https://timtechlor.de/docs/tt-drumclutch-manual.html"
+  },
+  "Helper Tools/TT-WindowFit/TT-WindowFit.lua": {
+    "name": "TT-WindowFit",
+    "text": "Fits floating plug-in windows to the UI size you pick",
+    "website": "https://timtechlor.de/docs/tt-windowfit-manual.html"
+  },
+  "MIDI Tools/TT-303PATGEN/TT-303PATGEN.jsfx": {
+    "name": "TT-303PATGEN",
+    "text": "Acid pattern generator with MIDI output",
+    "website": "https://timtechlor.de/docs/tt-303patgen-manual.html"
+  },
+  "MIDI Tools/TT-303PATGEN/TT-303PATGEN Print Song Chain.lua": {
+    "name": "TT-303PATGEN Print Song Chain",
+    "text": "Prints the whole song chain as one MIDI item",
+    "website": "https://timtechlor.de/docs/tt-303patgen-manual.html"
+  },
+  "MIDI Tools/TT-303PATGEN/TT-303PATGEN Print to MIDI Item.lua": {
+    "name": "TT-303PATGEN Print to MIDI Item",
+    "text": "Prints the current pattern as a MIDI item",
+    "website": "https://timtechlor.de/docs/tt-303patgen-manual.html"
+  },
+  "MIDI Tools/TT-GHOSTSEQ/tt-ghostseq.jsfx": {
+    "name": "TT-GHOSTSEQ",
+    "text": "16-track step sequencer with a separate length per track",
+    "website": "https://timtechlor.de/docs/tt-ghostseq-manual.html"
+  },
+  "MIDI Tools/TT-KNOBMOVER/tt-knobmover.jsfx": {
+    "name": "TT-KNOBMOVER",
+    "text": "Rides the knobs of the TT-303 through your track by MIDI CC",
+    "website": "https://timtechlor.de/docs/tt-knobmover-manual.html"
+  },
+  "MIDI Tools/TT-KNOBMOVER/TT-KNOBMOVER Import Regions.lua": {
+    "name": "TT-KNOBMOVER Import Regions",
+    "text": "Turns project regions or markers into sections",
+    "website": "https://timtechlor.de/docs/tt-knobmover-manual.html"
+  },
+  "MIDI Tools/TT-KNOBMOVER/TT-KNOBMOVER Import Service.lua": {
+    "name": "TT-KNOBMOVER Import Service",
+    "text": "Makes the REGIONS button in the plug-in work",
+    "website": "https://timtechlor.de/docs/tt-knobmover-manual.html"
+  },
+  "MIDI Tools/TT-LuckyMidiChance/tt-luckymidichance.jsfx": {
+    "name": "TT-LuckyMidiChance",
+    "text": "Controlled chance for MIDI: probability, ratchets, strum and Euclid",
+    "website": "https://timtechlor.de/docs/tt-luckymidichance-manual.html"
+  },
+  "MIDI Tools/TT-MICROTUNE/tt-microtune.jsfx": {
+    "name": "TT-MICROTUNE",
+    "text": "Polyphonic microtuning with Scala scales",
+    "website": "https://timtechlor.de/docs/tt-microtune-manual.html"
+  },
+  "Mix Tools/TT-FREIRAUM/tt-freiraum.jsfx": {
+    "name": "TT-FREIRAUM",
+    "text": "Spectral sidechain ducking in three zones",
+    "website": "https://timtechlor.de/docs/tt-freiraum-manual.html"
+  },
+  "Mix Tools/TT-FREIRAUM-MINI/tt-freiraum-mini.jsfx": {
+    "name": "TT-FREIRAUM MINI",
+    "text": "Spectral sidechain ducking in one band",
+    "website": "https://timtechlor.de/docs/tt-freiraum-mini-manual.html"
+  },
+  "Mix Tools/TT-HOTT/tt-hott.jsfx": {
+    "name": "TT-HOTT",
+    "text": "Three-band upward and downward compressor, OTT style",
+    "website": "https://timtechlor.de/docs/tt-hott-manual.html"
+  },
+  "Mix Tools/TT-HOTTER/tt-hotter.jsfx": {
+    "name": "TT-HOTTER",
+    "text": "Five-band linear-phase compressor with true-peak ceiling",
+    "website": "https://timtechlor.de/docs/tt-hotter-manual.html"
+  },
+  "Mix Tools/TT-KICKSHAPE/tt-kickshape.jsfx": {
+    "name": "TT-KICKSHAPE",
+    "text": "Volume and sidechain shaper with a curve you draw",
+    "website": "https://timtechlor.de/docs/tt-kickshape-manual.html"
+  },
+  "Spectral Tools/TT-SPECTRAL/tt-spectral.jsfx": {
+    "name": "TT-SPECTRAL",
+    "text": "Resonance suppressor that follows the signal",
+    "website": "https://timtechlor.de/docs/tt-spectral-manual.html"
+  },
+  "Synths/TT-303 Acid Machine.jsfx": {
+    "name": "TT-303 Acid Machine",
+    "text": "Acid bass synth with 16-step sequencer",
+    "website": "https://timtechlor.de/docs/tt-303-jsfx-manual.html"
+  },
+  "Synths/TT-KICK/tt-kick.jsfx": {
+    "name": "TT-KICK",
+    "text": "Kick designer built from attack, body and tail",
+    "website": "https://timtechlor.de/docs/tt-kick-manual.html"
+  },
+  "Synths/TT-REESER/tt-reeser.jsfx": {
+    "name": "TT-REESER",
+    "text": "Reese and neuro bass synth with formant filter",
+    "website": "https://timtechlor.de/docs/tt-reeser-manual.html"
+  },
+  "Synths/TT-RUMBLER/tt-rumbler.jsfx": {
+    "name": "TT-RUMBLER",
+    "text": "Turns your kick into a techno rumble",
+    "website": "https://timtechlor.de/docs/tt-rumbler-manual.html"
+  },
+  "Tempo Tools/TT_BPM_Calculator.lua": {
+    "name": "TT-BPM2MS2HZ",
+    "text": "Tempo calculator: note values in milliseconds and Hertz",
+    "website": "https://timtechlor.de/docs/bpm2ms2hz-manual.html"
+  },
+  "Theme Tools/TT_ThemeFontEditor.lua": {
+    "name": "TT-THEMEFONTEDITOR",
+    "text": "Finds and changes the fonts of your REAPER theme",
+    "website": "https://timtechlor.de/docs/TT_ThemeFontEditor_Manual.html"
+  },
+  "Themes/Clean & Flat Acid by Tim Techlor.theme": {
+    "name": "Clean & Flat Acid",
+    "text": "Dark REAPER theme with one acid-green accent",
+    "website": "https://timtechlor.de/docs/clean-flat-acid-manual.html"
+  }
+}
