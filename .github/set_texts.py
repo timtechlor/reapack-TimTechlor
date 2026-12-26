@@ -7,12 +7,14 @@ unveraendert, und die Texte fuer ReaPack und TT-Reapermanager stehen in package_
 
 Form: "NAME – Kurztext" (Halbgeviertstrich mit Leerzeichen; TT-Reapermanager trennt daran Ueberschrift und Text).
 Nur veroeffentlichte Pakete eintragen: das Repo ist oeffentlich.
+"changelog": "kopf" liest das Aenderungsprotokoll je Version neu aus dem ersten @changelog-Block der Datei. Noetig, wenn weiter
+unten in einem Kommentar noch einmal "@changelog" steht: reapack-index nimmt den letzten Treffer.
 
 Aufruf (im Repo, nach reapack-index):  python .github/set_texts.py index.xml
 Ein Paket ohne Eintrag behaelt seinen Text und gibt eine Warnung aus; ein Drop scheitert daran nicht.
 Exit 1 nur bei kaputter Tabelle oder kaputtem Ergebnis (dann bleibt index.xml unveraendert).
 """
-import html, json, os, re, sys
+import html, json, os, re, subprocess, sys, urllib.parse
 import xml.etree.ElementTree as ET
 
 STRICH = " \u2013 "
@@ -22,6 +24,30 @@ PAKET_RE = re.compile(r'(<reapack\b[^>]*>)(.*?)(</reapack>)', re.S)
 LINK_RE = re.compile(r'<link rel="website"[^>]*>[^<]*</link>|<link rel="website"[^>]*/>')
 # Versionsnummer in der Ueberschrift des Info-Texts: veraltet dort, die Version steht ohnehin daneben.
 KOPF_RE = re.compile(r'(\\outlinelevel0 \\b \\fs36 [^\\{}]*?) v\d+(?:\.\d+)+(\\par)')
+
+
+VERSION_RE = re.compile(r'(<version name="[^"]*"[^>]*>\s*<changelog><!\[CDATA\[)(.*?)(\]\]></changelog>.*?</version>)', re.S)
+QUELLE_RE = re.compile(r'<source[^>]*>\s*https://timtechlor\.de/rp/([0-9a-f]{7,40})/([^<\s]+)')
+
+
+def kopf_changelog(commit, pfad):
+    """Text des ersten @changelog-Blocks der ausgelieferten Datei, ohne Kommentarzeichen; None, wenn es keinen gibt."""
+    r = subprocess.run(["git", "show", f"{commit}:{pfad}"], capture_output=True)
+    if r.returncode != 0:
+        return None
+    zeilen = r.stdout.decode("utf-8", "replace").replace("\r\n", "\n").split("\n")
+    start = next((i for i, z in enumerate(zeilen) if re.fullmatch(r"(?://|--) @changelog\s*", z)), None)
+    if start is None:
+        return None
+    out = []
+    for z in zeilen[start + 1:]:
+        m = re.match(r"(?://|--)  (\s*\S.*)$", z)
+        if not m:
+            break
+        out.append(m.group(1).rstrip())
+    rand = min((len(z) - len(z.lstrip()) for z in out), default=0)
+    text = "\n".join(z[rand:] for z in out).strip()
+    return text if text and "]]>" not in text else None
 
 
 def attr(text):
@@ -61,6 +87,12 @@ def setze(xml, tabelle):
             kopf = re.sub(r'\bdesc="[^"]*"', lambda _: desc, kopf) if ' desc="' in kopf else kopf[:-1] + f" {desc}>"
             inhalt = KOPF_RE.sub(r"\1\2", inhalt, count=1)
             link = f'<link rel="website" href="{attr(e["website"])}">Manual</link>'
+            if e.get("changelog") == "kopf":
+                def version(v):
+                    q = next((x for x in QUELLE_RE.findall(v.group(3)) if urllib.parse.unquote(html.unescape(x[1])) == key), None)
+                    neu = kopf_changelog(q[0], key) if q else None
+                    return v.group(1) + neu + v.group(3) if neu else v.group(0)
+                inhalt = VERSION_RE.sub(version, inhalt)
             alt = LINK_RE.search(inhalt)
             if alt and "paypal.me" in alt.group(0):
                 spende = alt.group(0).replace('rel="website"', 'rel="donation"')
@@ -80,12 +112,13 @@ def setze(xml, tabelle):
 
 
 def versionen(xml):
-    """Alles, was installiert wird: Pakete, Versionen, Quellen. Muss vor und nach dem Lauf gleich sein."""
+    """Alles, was installiert wird: Pakete, Versionen, Dateien. Muss vor und nach dem Lauf gleich sein."""
     out = []
     for kat in ET.fromstring(xml.encode("utf-8")).findall("category"):
         for p in kat.findall("reapack"):
             for v in p.findall("version"):
-                out.append((kat.get("name"), p.get("name"), p.get("type"), ET.tostring(v)))
+                dateien = [ET.tostring(q).strip() for q in v.findall("source")]
+                out.append((kat.get("name"), p.get("name"), p.get("type"), sorted(v.attrib.items()), dateien))
     return out
 
 

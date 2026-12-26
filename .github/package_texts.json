@@ -12,7 +12,8 @@
   "MIDI Tools/TT-303PATGEN/TT-303PATGEN.jsfx": {
     "name": "TT-303PATGEN",
     "text": "Acid pattern generator with MIDI output",
-    "website": "https://timtechlor.de/docs/tt-303patgen-manual.html"
+    "website": "https://timtechlor.de/docs/tt-303patgen-manual.html",
+    "changelog": "kopf"
   },
   "MIDI Tools/TT-303PATGEN/TT-303PATGEN Print Song Chain.lua": {
     "name": "TT-303PATGEN Print Song Chain",
