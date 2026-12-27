@@ -1,5 +1,5 @@
 -- @description TT Theme Adjuster (Tim Techlor REAPER theme: background, accent, items, contrast - live)
--- @version 1.0.3
+-- @version 1.1.0
 -- @author Tim Techlor
 -- @about
 --   Live adjuster for the Tim Techlor REAPER theme: background lift, tint, panel steps, grid,
@@ -14,6 +14,18 @@
 --   SWS for the UI scale buttons and the startup action. UNDO ALL returns the theme defaults.
 --   GENERATED FILE: edit TT_ThemeAdjuster.lua.tpl and run gen_adjuster.py.
 -- @changelog
+--   1.1.0 Theme: track names are now light with a hint of the track colour and stay readable on blue, violet, grey and selected
+--         tracks. Selected items keep their colour (no white veil), with a crisp frame and dark notes and peaks. FX parameters in
+--         the track panel show name and value in full. About 130 buttons and icons that were still default relief graphics are
+--         redrawn flat: TRIM and automation modes, MONO, record mode, item buttons, Media Explorer, Track Manager, fixed lanes,
+--         inline MIDI. Dark notation editor. Markers are steel blue, red is reserved for recording. Monitoring and "not soloed"
+--         no longer shout in green. New colour keys of REAPER 7.8x. Click the TIM TECHLOR wordmark to open this adjuster.
+--         Adjuster: smoother dragging on big projects, the contrast check tests the worst track name, the selection frame scales
+--         with the UI, contrast correction picks the right direction on mid greys,
+--         live colours are correct on Linux and macOS (red and blue were swapped), uncoloured items look the same on
+--         every track, the selection frame sits exactly on the item, font sizes can be changed repeatedly, and UNDO ALL
+--         returns to the original theme file from the adjusted theme.
+--         Grid lines are graded again: bar strongest, then beat, then the lines in between (arrange and MIDI editor).
 --   1.0.3 Theme package: ships the TT_Splash.png splash image. No adjuster changes.
 --   1.0.2 Theme: FX parameters, embedded FX UIs and lists placed in the bottom section of the track panel
 --         now start below the input row instead of covering pan and input. No adjuster changes.
@@ -23,7 +35,7 @@
 --         With the startup action, a selection frame or logo watermark that was switched on stays drawn.
 
 local R = reaper
-local VERSION = "1.0.3"
+local VERSION = "1.1.0"
 local NS = "TT_ThemeAdjuster"
 local APPLY_ONLY = rawget(_G, "TT_ADJ_APPLY_ONLY") == true
 
@@ -49,12 +61,12 @@ local SCHEMES = {
   { "ACID DARK", "#24B810", "#FFB35C" },
 }
 local OVERLAYS = {
-  ["col_gridlines"] = { "col_gridlines1dm", 26 },
-  ["col_gridlines2"] = { "col_gridlines2dm", 56 },
-  ["col_gridlines3"] = { "col_gridlines3dm", 22 },
+  ["col_gridlines"] = { "col_gridlines1dm", 18 },
+  ["col_gridlines2"] = { "col_gridlines2dm", 54 },
+  ["col_gridlines3"] = { "col_gridlines3dm", 36 },
   ["midi_grid1"] = { "midi_griddm1", 18 },
-  ["midi_grid2"] = { "midi_griddm2", 34 },
-  ["midi_grid3"] = { "midi_griddm3", 60 },
+  ["midi_grid2"] = { "midi_griddm2", 54 },
+  ["midi_grid3"] = { "midi_griddm3", 36 },
   ["midi_gridh"] = { "midi_gridhdm", 22 },
   ["midi_gridhc"] = { "midi_gridhcdm", 48 },
   ["tcp_list_scrollbar"] = { "tcp_list_scrollbar_mode", 30 },
@@ -70,6 +82,18 @@ local SKIP_LIVE = {
   ["col_seltrack2"] = true,
   ["col_tr1_ps2"] = true,
 }
+local NEW_KEYS = {
+  ["genlist_hilite_dark"] = true,
+  ["genlist_hilite_dark_sel"] = true,
+  ["col_repos"] = true,
+  ["col_mi_leftsel"] = true,
+  ["lpffadecol"] = true,
+  ["ruler_header_text"] = true,
+  ["col_explorer_playtext"] = true,
+  ["col_explorer_playtext_dark"] = true,
+  ["tcp_pinned_track_gap"] = true,
+}
+local MARKER = { 42, 118, 136 }
 
 -- ---------------------------------------------------------------- Helfer (handgeschrieben, wie tt_theme_palette.py)
 local function clamp(x, lo, hi) lo = lo or 0; hi = hi or 255; if x < lo then return lo elseif x > hi then return hi end return x end
@@ -83,7 +107,7 @@ local function contrast(a, b)
   return (la + 0.05) / (lb + 0.05)
 end
 local function lift_to_contrast(fg, bg, target)
-  local toward = (luminance(bg) < 0.4) and { 255, 255, 255 } or { 0, 0, 0 }
+  local toward = contrast({ 255, 255, 255 }, bg) >= contrast({ 0, 0, 0 }, bg) and { 255, 255, 255 } or { 0, 0, 0 }
   for i = 0, 40 do
     local c = mix(fg, toward, i / 40.0)
     if contrast(c, bg) >= target then return c end
@@ -139,7 +163,7 @@ local function build_overrides(p)
   local gk = p.grid
   local P = S(4)
   o["col_main_bg2"] = P
-  o["col_main_text2"] = lift_to_contrast(ink2, P, 4.5)
+  o["col_main_text2"] = lift_to_contrast(ink2, P, 4.7)
   o["col_main_textshadow"] = P
   o["col_main_3dhl"] = P
   o["col_main_3dsh"] = P
@@ -157,13 +181,16 @@ local function build_overrides(p)
   o["io_3dsh"] = S((-1))
   o["genlist_bg"] = S(1.5)
   o["genlist_fg"] = ink
-  o["genlist_grid"] = S(4)
+  o["genlist_grid"] = S(6)
   o["genlist_selbg"] = deep
   o["genlist_selfg"] = pick_text(deep)
   o["genlist_seliabg"] = S(6)
   o["genlist_seliafg"] = ink
   o["genlist_hilite"] = A
   o["genlist_hilite_sel"] = mix(A, { 255, 255, 255 }, 0.5)
+  o["genlist_hilite_dark"] = A
+  o["genlist_hilite_dark_sel"] = mix(A, { 255, 255, 255 }, 0.5)
+  o["col_repos"] = A
   o["col_buttonbg"] = S(0)
   o["col_tcp_text"] = ink
   o["col_tcp_textsel"] = { 255, 255, 255 }
@@ -177,11 +204,12 @@ local function build_overrides(p)
   o["col_tr2_bg"] = S(2.2)
   o["selcol_tr1_bg"] = mix(S(5), A, 0.1)
   o["selcol_tr2_bg"] = mix(S(4), A, 0.1)
-  o["col_tr1_divline"] = S(0)
-  o["col_tr2_divline"] = S(0)
+  o["col_tr1_divline"] = S((3.5 + (3 * gk)))
+  o["col_tr2_divline"] = S((3.5 + (3 * gk)))
   o["col_envlane1_divline"] = S((6 * gk))
   o["col_envlane2_divline"] = S((6 * gk))
   o["track_lane_tabcol"] = S(8)
+  o["track_lanesolo_tabcol"] = deep
   o["track_lane_gutter"] = S(4)
   o["col_tl_fg"] = lift_to_contrast(ink, S(4), 7.0)
   o["col_tl_fg2"] = lift_to_contrast(ink2, S(4), 4.5)
@@ -198,11 +226,13 @@ local function build_overrides(p)
   local it_s = p.item_sel
   local selbg1 = mix(S(5), A, 0.1)
   local unsel_body = lift_to_contrast(scale(mix(S(10), { 150, 175, 150 }, 0.55), it_u), selbg1, 3.0)
-  local sel_body = lift_to_contrast(scale(mix(unsel_body, { 255, 255, 255 }, 0.42), it_s), selbg1, 4.5)
+  local sel_body = lift_to_contrast(scale(mix(unsel_body, { 255, 255, 255 }, 0.2), it_s), selbg1, 4.5)
   o["col_tr1_itembgsel"] = sel_body
   o["col_tr2_itembgsel"] = sel_body
   o["col_tr1_peaks"] = { 12, 16, 12 }
   o["col_tr2_peaks"] = { 12, 16, 12 }
+  o["col_tr1_ps2"] = { 8, 12, 8 }
+  o["col_tr2_ps2"] = { 8, 12, 8 }
   o["col_peaksedge"] = S((-1))
   o["col_peaksedge2"] = S((-1))
   o["col_peaksedgesel"] = { 255, 255, 255 }
@@ -212,20 +242,29 @@ local function build_overrides(p)
   o["col_mi_label_float"] = ink
   o["col_mi_label_float_sel"] = { 255, 255, 255 }
   o["col_mi_bg"] = unsel_body
-  o["col_mi_bg2"] = sel_body
+  o["col_mi_bg2"] = unsel_body
   o["selitem_dot"] = A
   o["selitem_tag"] = A
+  o["col_mi_leftsel"] = A
   o["item_grouphl"] = A
   o["activetake_tag"] = ALT
   o["col_offlinetext"] = lift_to_contrast(ink2, S(2), 3.0)
+  o["col_stretchmarker_text"] = { 12, 16, 12 }
+  o["lpffadecol"] = A
   o["mute_overlay_col"] = S(2)
   o["inactive_take_overlay_col"] = S(0)
   o["region_lane_bg"] = S(3)
   o["region_lane_text"] = lift_to_contrast(ink, S(3), 7.0)
   o["marker_lane_bg"] = S(3)
-  o["marker_lane_text"] = lift_to_contrast(ink2, S(3), 4.5)
+  o["marker_lane_text"] = mix(ink, { 255, 255, 255 }, 0.45)
   o["ts_lane_bg"] = S(3)
   o["ts_lane_text"] = lift_to_contrast(ink2, S(3), 4.5)
+  o["ruler_header_text"] = lift_to_contrast(ink2, S(3), 4.5)
+  o["marker"] = MARKER
+  o["marker_edge"] = mix(MARKER, { 255, 255, 255 }, 0.35)
+  o["marker_edge_sel"] = mix(MARKER, { 255, 255, 255 }, 0.8)
+  o["col_tsigmark"] = lift_to_contrast(ink2, S(3), 4.5)
+  o["timesig_sel_bg"] = dim
   o["docker_shadow"] = S(0)
   o["docker_selface"] = S(7)
   o["docker_unselface"] = S(3)
@@ -233,7 +272,7 @@ local function build_overrides(p)
   o["docker_text_sel"] = { 255, 255, 255 }
   o["docker_bg"] = S(2)
   o["windowtab_bg"] = S(2)
-  o["auto_item_unsel"] = S(8)
+  o["auto_item_unsel"] = S(13)
   o["midi_rulerbg"] = S(4)
   o["midi_rulerfg"] = lift_to_contrast(ink2, S(4), 4.5)
   local lane1 = L:cap(S(1.6), 40.0)
@@ -280,16 +319,26 @@ local function build_overrides(p)
   o["col_explorer_sel"] = A
   o["explorer_grid"] = S(6)
   o["explorer_pitchtext"] = ink
+  o["col_explorer_playtext"] = A
+  o["col_explorer_playtext_dark"] = A
+  o["score_bg"] = S(1.6)
+  o["score_fg"] = lift_to_contrast(mix(ink, { 255, 255, 255 }, 0.35), S(1.6), 7.2)
+  o["score_sel"] = A
+  o["score_timesel"] = mix(S(5), A, 0.1)
+  o["score_loop"] = ALT
   o["mcp_sends_normal"] = mix(ink, { 255, 255, 255 }, 0.6)
   o["mcp_sends_muted"] = lift_to_contrast(ink2, P, 4.0)
   o["mcp_fx_normal"] = mix(ink, { 255, 255, 255 }, 0.6)
   o["mcp_fx_bypassed"] = ALT
   o["mcp_fx_offlined"] = lift_to_contrast(ink2, P, 4.0)
   o["mcp_fxparm_normal"] = mix(ink, { 255, 255, 255 }, 0.5)
-  o["mcp_fxparm_bypassed"] = scale(ALT, 0.7)
-  o["mcp_fxparm_offlined"] = lift_to_contrast(scale(ink2, 0.7), P, 3.0)
+  o["mcp_fxparm_bypassed"] = lift_to_contrast(scale(ALT, 0.85), P, 4.5)
+  o["mcp_fxparm_offlined"] = lift_to_contrast(scale(ink2, 0.7), P, 4.5)
   o["tcp_list_scrollbar_mouseover"] = dim
   o["mcp_list_scrollbar_mouseover"] = dim
+  o["col_fadearm"] = { 214, 58, 58 }
+  o["col_fadearm2"] = lift_to_contrast(scale(A, 0.48), { 16, 19, 16 }, 3.0)
+  o["col_fadearm3"] = scale(ALT, 0.66)
   o["wiring_grid2"] = S(3)
   o["wiring_grid"] = S(2)
   o["wiring_border"] = S(9)
@@ -315,6 +364,7 @@ local function build_overrides(p)
   o["col_vuclip"] = { 245, 64, 72 }
   o["col_vuind1"] = S(2)
   o["pinned_track_gap"] = S(0)
+  o["tcp_pinned_track_gap"] = S(0)
   o["track_lanesolo_text"] = ink
   o["arrange_vgrid"] = S((3.5 + (2 * gk)))
   o["midioct"] = S((7 + (3 * gk)))
@@ -480,8 +530,14 @@ local function apply(p, quick)
   local set, miss = 0, 0
   for k, c in pairs(ov) do
     if not SKIP_LIVE[k] then
-      local rv = R.SetThemeColor(k, native(c), 0)
-      if rv == -1 then miss = miss + 1 else set = set + 1 end
+      -- SetThemeColor will die Farbe im Format des Systems: Windows BGR, Linux/macOS RGB (w9491: dort waren Rot und Blau vertauscht).
+      -- native() bleibt fuer die Theme-Datei, die ist ueberall BGR.
+      -- math.floor ausschreiben: das lokale floor steht erst weiter unten (1.1.0 vor Veroeffentlichung: Apply brach hier ab).
+      local fl = math.floor
+      local cn = R.ColorToNative and R.ColorToNative(fl(clamp(c[1]) + 0.5), fl(clamp(c[2]) + 0.5), fl(clamp(c[3]) + 0.5)) or native(c)
+      local rv = R.SetThemeColor(k, cn, 0)
+      -- NEW_KEYS: Schluessel neuerer REAPER-Versionen; ein aelteres REAPER kennt sie nicht, das ist kein Fehler
+      if rv == -1 then if not NEW_KEYS[k] then miss = miss + 1 end else set = set + 1 end
     end
   end
   for k, v in pairs(modes) do
@@ -490,11 +546,15 @@ local function apply(p, quick)
   end
   -- GRID: die Staerke steckt in der Linienfarbe (live); der Drawmode-Alpha ist konstant -> keine Rueckkontrolle noetig
   local np = LAST_APPLY.params or 0
-  if not quick then np = set_layout_params(p) end
-  if R.ThemeLayout_RefreshAll then R.ThemeLayout_RefreshAll() end
+  -- Beim Ziehen (quick, alle 60 ms) kein RefreshAll: das rechnet saemtliche Spur- und Mixer-Panels neu und ruckelt bei vielen
+  -- Spuren. Die Panels ziehen 0,4 s nach der letzten Bewegung nach (pending_params in loop).
+  if not quick then
+    np = set_layout_params(p)
+    if R.ThemeLayout_RefreshAll then R.ThemeLayout_RefreshAll() end
+    R.TrackList_AdjustWindows(false)
+  end
   R.UpdateArrange()
   if R.UpdateTimeline then R.UpdateTimeline() end
-  R.TrackList_AdjustWindows(false)
   LAST_APPLY = { miss = miss, set = set, params = np }
   return set, miss, np
 end
@@ -510,7 +570,16 @@ local function contrast_report(p)
   row("TRACK TEXT / PANEL", ov["col_tcp_text"], ov["col_tracklistbg"], 4.5)
   row("RULER TEXT / RULER", ov["col_tl_fg"], ov["col_tl_bg"], 4.5)
   row("MENU TEXT / MENU", ov["col_main_text"], ov["col_main_bg"], 4.5)
-  row("TRACK BG / ARRANGE BG", ov["col_tr1_bg"], ov["col_arrangebg"], 1.02)
+  -- Spurname auf seiner Namensplatte, schlechtester Fall ueber die Palettenfarben (Formeln wie rtconfig: cColorTextOnDark, ttTrackCol).
+  -- Ersetzt "TRACK BG / ARRANGE BG" (Ziel 1,02:1), das immer gruen war und nichts pruefte.
+  local wt = 99
+  for _, s in ipairs(SCHEMES) do
+    local c = hex2rgb(s[2])
+    local fg = { 150 + 0.41 * c[1], 150 + 0.41 * c[2], 150 + 0.41 * c[3] }
+    for i = 1, 3 do fg[i] = math.min(255, fg[i]) end
+    wt = math.min(wt, contrast(fg, { 0.32 * c[1], 0.32 * c[2], 0.32 * c[3] }))
+  end
+  rows[#rows + 1] = { name = "WORST TRACK NAME / PLATE", c = wt, need = 4.5 }
   row("MIDI LANE LIGHT / DARK", ov["midi_trackbg1"], ov["midi_trackbg2"], 1.1)
   local worst, wi = 99, 0
   for i, hx in ipairs(NOTE_CHANNELS) do
@@ -599,9 +668,23 @@ local function locate_original(path)
   local dir, base = path:match("^(.*[/\\])([^/\\]+)$")
   if not dir then return path end
   local stem = base:gsub("%.[Rr]eaper[Tt]heme$", ""):gsub("%s*%([Aa]djusted%)$", "")
-  local zp = dir .. stem .. ".ReaperThemeZip"
-  local f = R.JS_Zip_Open and io.open(zp, "rb")
-  if f then f:close() return zp end
+  if not R.JS_Zip_Open then return path end
+  -- Historie: bis 1.0.3 nur "<stem>.ReaperThemeZip". Die Adjusted-Datei heisst aber "Clean & Flat Acid (Adjusted)", das ZIP
+  -- "Clean & Flat Acid by Tim Techlor": ab der zweiten Schriftaenderung war das Original nicht zu finden, UNDO ALL lud die
+  -- angepasste Datei. Erste Quelle ist jetzt ui_img in der Datei selbst (dort steht das ZIP, aus dem sie entstand).
+  local cands = {}
+  local tf = io.open(path, "rb")
+  if tf then
+    local img = (tf:read("*a") or ""):match("\nui_img=([^\r\n]+)")
+    tf:close()
+    if img then cands[#cands + 1] = img:gsub("%.[Rr]eaper[Tt]heme[Zz]ip$", "") .. ".ReaperThemeZip" end
+  end
+  cands[#cands + 1] = stem .. ".ReaperThemeZip"
+  if THEME_META and THEME_META.list then cands[#cands + 1] = THEME_META.list .. ".ReaperThemeZip" end
+  for _, n in ipairs(cands) do
+    local f = io.open(dir .. n, "rb")
+    if f then f:close() return dir .. n end
+  end
   return path
 end
 
@@ -1209,7 +1292,9 @@ SF.tick = function()
   if w < 2 or h < 2 then return end
   local t0, t1 = R.GetSet_ArrangeView2(0, false, 0, 0)
   if not t0 or not t1 or t1 <= t0 then return end
-  local pps = w / (t1 - t0)
+  -- Pixel je Sekunde direkt von REAPER. Historie: w / (t1 - t0); der Zeitbereich von GetSet_ArrangeView2 reicht aber unter den
+  -- senkrechten Scrollbalken, w nicht: der Rahmen lag bis 1,2 % neben dem Item (13 px am rechten Rand, Handbuchbild 26.12.2026).
+  local pps = R.GetHZoomLevel and R.GetHZoomLevel() or w / (t1 - t0)
   local ac = accent_of(S)
   local cols = { [0] = 0xFF000000 | (floor(ac[1] + 0.5) << 16) | (floor(ac[2] + 0.5) << 8) | floor(ac[3] + 0.5), 0xFFFFB35C, 0xFF4DA3FF, 0xFFB08CFF }
   local rects, sg = {}, { string.format("%d,%d,%.4f,%.4f,%x", w, h, t0, t1, cols[0]) }
@@ -1244,8 +1329,9 @@ SF.tick = function()
   end
   R.JS_LICE_Clear(SF.bm, 0)
   for _, r in ipairs(rects) do
-    SF.rect(r[1], r[2], r[3], r[4], 2, cols[r[5]])
-    if r[5] == 1 and (r[3] - r[1]) > 12 and (r[4] - r[2]) > 12 then SF.rect(r[1] + 4, r[2] + 4, r[3] - 4, r[4] - 4, 2, cols[1]) end
+    local th = math.max(2, floor(2 * UI_SCALE))    -- 2 px bei 100/125 %, 3 bei 150 %, 4 bei 200 %
+    SF.rect(r[1], r[2], r[3], r[4], th, cols[r[5]])
+    if r[5] == 1 and (r[3] - r[1]) > 6 * th and (r[4] - r[2]) > 6 * th then SF.rect(r[1] + 2 * th, r[2] + 2 * th, r[3] - 2 * th, r[4] - 2 * th, th, cols[1]) end
   end
   local rvc = R.JS_Composite(hwnd, 0, 0, w, h, SF.bm, 0, 0, w, h, true)
   if rvc ~= 1 then
@@ -1607,7 +1693,7 @@ local function p_preview(x, y, w, h)
   local iwd = (iw - hw - 40) / 2
   rfill(ix2 + 12, iy, iwd, la - 8, rgbc(ov["col_mi_bg"], 1))
   rline(ix2 + 12, iy, iwd, la - 8, C(0, 0, 0, 0.55), 0)
-  rfill(ix2 + 28 + iwd, iy, iwd, la - 8, rgbc(ov["col_mi_bg2"], 1))
+  rfill(ix2 + 28 + iwd, iy, iwd, la - 8, rgbc(ov["col_tr1_itembgsel"], 1))
   frame_sel(ix2 + 28 + iwd, iy, iwd, la - 8)
   local pk = rgbc(ov["col_tr1_peaks"], 0.9)
   for i = 0, floor(iwd / 2) - 3 do
@@ -1619,7 +1705,7 @@ local function p_preview(x, y, w, h)
   local my0 = cy + la
   lane(my0, lb, ov["col_tr2_bg"], "SYNTH")
   local function midi_item(mx0, sel)
-    rfill(mx0, my0 + 4, iwd, lb - 8, rgbc(sel and ov["col_mi_bg2"] or ov["col_mi_bg"], 1))
+    rfill(mx0, my0 + 4, iwd, lb - 8, rgbc(sel and ov["col_tr1_itembgsel"] or ov["col_mi_bg"], 1))
     if sel then frame_sel(mx0, my0 + 4, iwd, lb - 8) else rline(mx0, my0 + 4, iwd, lb - 8, C(0, 0, 0, 0.55), 0) end
     for i = 0, floor(iwd / 11) - 1 do
       local nx = mx0 + 6 + i * 11
@@ -1635,7 +1721,7 @@ local function p_preview(x, y, w, h)
   rfill(ix2 + 12, mu0 + 4, iwd, lb - 8, rgbc(ov["col_mi_bg"], 0.45))
   rline(ix2 + 12, mu0 + 4, iwd, lb - 8, mc, 0)
   ptext(ix2 + 18, mu0 + 4 + (lb - 8) / 2 - 6, "muted", mc, 10)
-  rfill(ix2 + 28 + iwd, mu0 + 4, iwd, lb - 8, rgbc(ov["col_mi_bg2"], 1))
+  rfill(ix2 + 28 + iwd, mu0 + 4, iwd, lb - 8, rgbc(ov["col_tr1_itembgsel"], 1))
   frame_sel(ix2 + 28 + iwd, mu0 + 4, iwd, lb - 8)
   rline(ix2 + 29 + iwd, mu0 + 5, iwd - 2, lb - 10, acid(1), 0)
   ptext(ix2 + 34 + iwd, mu0 + 4 + (lb - 8) / 2 - 6, "selected", C(1, 1, 1, 0.8), 10)
@@ -1907,6 +1993,7 @@ local function footer(W, y, loaded)
   -- Fenster-Skalierung des Adjusters selbst (nicht die REAPER-UI-Skalierung): setzt die Fenstergroesse auf Designmass x Faktor
   local wx0, wy0 = narrow and (tx - 4 * 44 - 8) or (tx - 4 * 44 - 8), narrow and y + 34 or ty
   if narrow then wx0, wy0 = W - MARG - 4 * 44 + 4, y + 34 end
+  if not narrow then ptext_r(wx0 - 8, wy0 + 5, "WINDOW", dimt, 11) end    -- sonst mit UI SCALE zu verwechseln
   for i, f in ipairs({ 1.0, 1.25, 1.5, 2.0 }) do
     if btn("w_" .. i, wx0 + (i - 1) * 44, wy0, 40, 22, pc_fmt(f), math.abs(UK.sc - f) < 0.03, false,
         "Resize this window to " .. pc_fmt(f) .. " (the adjuster's own size; REAPER's UI scale is in FONT SIZES AND UI SCALE).") then
@@ -2274,6 +2361,7 @@ local function loop()
       local okp, np = pcall(set_layout_params, S)
       if okp then LAST_APPLY.params = np end
       if R.ThemeLayout_RefreshAll then R.ThemeLayout_RefreshAll() end
+      R.TrackList_AdjustWindows(false)
     end
   end
   -- Schriften: Aenderung erkennen (Schieber, RESET, Preset), 1,2 s nach der letzten Aenderung (Maus losgelassen) schreiben + neu laden

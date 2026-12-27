@@ -1,5 +1,5 @@
 @description Clean & Flat Acid by Tim Techlor
-@version 1.0.3
+@version 1.1.0
 @author Tim Techlor
 @metapackage
 @provides
@@ -26,6 +26,16 @@
   ReaPack installs the scripts next to each other under Scripts/TimTechlor ReaScripts/Themes/.
   Load "Tim Techlor Theme Adjuster" once. After that, Options > Themes > Theme Adjuster opens it while this theme is selected.
 @changelog
+  1.1.0
+  - Track names are light with a hint of the track colour and stay readable on every track.
+  - Selected items keep their colour: no white veil, a crisp frame, dark notes and peaks.
+  - FX parameters in the track panel show name and value in full.
+  - About 130 leftover default buttons and icons redrawn flat, dark notation editor, steel blue markers.
+  - Grid lines are graded: bar, then beat, then the lines in between.
+  - Uncoloured items look the same on every track.
+  - Adjuster: smoother dragging, font sizes can be changed repeatedly, UNDO ALL returns to the original theme.
+  - Adjuster: the selection frame sits on the item, live colours are correct on Linux and macOS.
+  - Click the TIM TECHLOR wordmark in the transport bar to open the adjuster.
   1.0.3
   - Ships TT_Splash.png, a splash screen in the theme style (ColorThemes folder). Set it under Preferences > General.
   - No changes to the theme itself or the adjuster.
