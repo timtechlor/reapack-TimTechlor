@@ -573,6 +573,30 @@ local function pjoin(...)
   return r
 end
 
+-- computer and share of a network or device path ("//computer/share", lower case), "" for local paths
+local function net_root(p)
+  local q = p:gsub("\\", "/"):lower()
+  if q:sub(1, 4) == "/??/" then return "/??/" end                    -- NT notation, leads to the network as well
+  if q:sub(1, 2) ~= "//" then return "" end
+  local s = {}
+  for seg in q:gmatch("[^/]+") do s[#s + 1] = seg end
+  local n = (s[1] == "?" or s[1] == ".") and s[2] == "unc" and 4 or 2
+  return "//" .. table.concat(s, "/", 1, min(n, #s))
+end
+
+-- may a path from a kit file be touched? base = folder of the kit. Even asking whether \\computer\share\file exists makes Windows log on there,
+-- so network paths only count on the share the kit itself is on
+local function path_ok(p, base)
+  local r = net_root(p)
+  return r == "" or (r ~= "/??/" and r == net_root(base))
+end
+M.path_ok = path_ok
+-- norm_path for a path from an .sfz: on Windows "//computer/share" is a network path as well (path_ok decides whether it may be touched)
+function M.sfz_norm(p)                              -- in M: the main chunk is at Lua's limit of 200 local variables
+  if SEP == "\\" and p:match("^//[^/]") then p = "\\\\" .. p:sub(3) end
+  return norm_path(p, SEP)
+end
+
 local function read_text(path)
   local raw = fs.read(path)
   if not raw then return nil end
@@ -719,9 +743,9 @@ local function sfz_load(path, depth, text)
     -- #include "file"
     local a, b, inc = sfind(line, '^[ \t]*#include[ \t]+"([^"]+)"')
     if a then
-      local f = pjoin(base, (inc:gsub("\\", "/")))
+      local f = M.sfz_norm(pjoin(base, (inc:gsub("\\", "/"))))
       local rep = " "
-      if depth < 4 and fs.exists(norm_path(f, SEP)) then rep = sfz_load(f, depth + 1) end
+      if depth < 4 and path_ok(f, base) and fs.exists(f) then rep = sfz_load(f, depth + 1) end
       line = rep .. ssub(line, b + 1)
     end
     lines[#lines + 1] = line
@@ -741,18 +765,26 @@ local function sfz_load(path, depth, text)
   return text
 end
 
+-- sample relative to the .sfz (with default_path); a leading slash or backslash still means "relative" (Translator writes sample=\Folder\File.wav).
+-- Only when that finds nothing, the path counts as written: absolute on macOS/Linux, a full network path on the share the kit is on
 local function sfz_find_sample(sfzdir, default_path, sample)
   sample = sample:gsub("\\", "/")
   local dp = (default_path or ""):gsub("\\", "/")
   local cands = {}
-  if dp ~= "" then cands[#cands + 1] = pjoin(sfzdir, dp, sample) end
-  cands[#cands + 1] = pjoin(sfzdir, sample)
-  for _, c in ipairs(cands) do
-    c = norm_path(c, SEP)
-    if fs.exists(c) then return c end
+  local function add(d, s)
+    if d ~= "" then cands[#cands + 1] = pjoin(sfzdir, d, s) end
+    cands[#cands + 1] = pjoin(sfzdir, s)
+  end
+  local rel, rdp = sample:match("^/*(.*)$"), dp:match("^/*(.*)$")
+  add(rdp, rel)
+  if rel ~= sample or rdp ~= dp then add(dp, sample) end
+  for i, c in ipairs(cands) do
+    c = M.sfz_norm(c)
+    cands[i] = c
+    if path_ok(c, sfzdir) and fs.exists(c) then return c end
   end
   for _, c in ipairs(cands) do
-    c = case_resolve(c)
+    c = path_ok(c, sfzdir) and case_resolve(c) or ""
     if c ~= "" and fs.exists(c) then return c end
   end
   return ""
@@ -1130,7 +1162,8 @@ local function adg_find_sample(adg_path, fileref, rep, search_budget_s)
   cands[#cands + 1] = pjoin(adg_dir, table.concat(rel, SEP), name)
   cands[#cands + 1] = pjoin(adg_dir, name)
   for _, c in ipairs(cands) do
-    if fs.exists(norm_path(c, SEP)) then return norm_path(c, SEP) end
+    c = norm_path(c, SEP)
+    if path_ok(c, adg_dir) and fs.exists(c) then return c end
   end
   -- file search: folder of the .adg and its parents, up to 4 levels
   local roots = {}
@@ -1138,7 +1171,7 @@ local function adg_find_sample(adg_path, fileref, rep, search_budget_s)
   for _ = 1, 5 do
     roots[#roots + 1] = cur
     local up = dir_of(cur)
-    if up == cur or up == "" or up:match("^%a:$") or up:match("^%a:[/\\]$") then break end
+    if up == cur or up == "" or up:match("^%a:$") or up:match("^%a:[/\\]$") or not path_ok(up, adg_dir) then break end
     cur = up
   end
   local deadline = now() + search_budget_s
@@ -1161,7 +1194,9 @@ local function adg_find_sample(adg_path, fileref, rep, search_budget_s)
     if #hits > 1 then rep[#rep + 1] = string.format("Sample %s found more than once (%d), using: %s", name, #hits, hits[1]) end
     return norm_path(hits[1], SEP)
   end
-  if orig ~= "" and fs.exists(orig) then return norm_path(orig, SEP) end
+  if orig ~= "" and not path_ok(orig, adg_dir) then
+    rep[#rep + 1] = string.format("Sample %s: the kit points to a network folder, it was not opened (copy the samples next to the kit)", name)
+  elseif orig ~= "" and fs.exists(orig) then return norm_path(orig, SEP) end
   if trunc then rep[#rep + 1] = string.format("Sample %s: file search stopped early", name) end
   return ""
 end
@@ -1555,7 +1590,9 @@ local function latin1_to_utf8(s)
 end
 
 -- does the file exist? Windows ignores case anyway; otherwise fall back to case_resolve
-local function isfile_ci(path)
+-- base = folder of the kit: network paths only on its share (path_ok)
+local function isfile_ci(path, base)
+  if not path_ok(path, base) then return "" end
   if fs.exists(path) then return path end
   if SEP == "\\" then return "" end
   local r = case_resolve(path)
@@ -1585,7 +1622,7 @@ local function rel_sample_uncached(kt3dir, ups, dirs, fname)
     for _ = 1, ups do parts[#parts + 1] = ".." end
     for _, d in ipairs(dirs) do parts[#parts + 1] = d end
     parts[#parts + 1] = fname
-    local hit = isfile_ci(norm_path(pjoin(table.unpack(parts)), SEP))
+    local hit = isfile_ci(norm_path(pjoin(table.unpack(parts)), SEP), kt3dir)
     if hit ~= "" then return hit end
   end
   local base = norm_path(kt3dir, SEP)
@@ -1603,7 +1640,7 @@ local function rel_sample_uncached(kt3dir, ups, dirs, fname)
         local parts = { a }
         for j = k + 1, #dirs do parts[#parts + 1] = dirs[j] end
         parts[#parts + 1] = fname
-        local hit = isfile_ci(norm_path(pjoin(table.unpack(parts)), SEP))
+        local hit = isfile_ci(norm_path(pjoin(table.unpack(parts)), SEP), kt3dir)
         if hit ~= "" then return hit end
       end
     end

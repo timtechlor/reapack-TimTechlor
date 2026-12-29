@@ -1,4 +1,4 @@
-desc:TimTechlor/TT-303 Acid Machine (v2.1.8)
+desc:TimTechlor/TT-303 Acid Machine (v2.1.9)
 // @provides
 //   [script main] tt303_pattern_to_midi.lua
 //   [nomain] TT-303/tt-303-jsfx-manual.html
@@ -22,8 +22,14 @@ desc:TimTechlor/TT-303 Acid Machine (v2.1.8)
 //   [nomain] TT-303/img/tt-303-jsfx/tt-303-jsfx-synth-fx.png
 //   [nomain] TT-303/img/tt-303-acid-machine/tt-303-acid-machine-host-mode-keyboard-panel-with-the-playable-keyboard.webp
 //   [nomain] TT-303/TT-303_manual.html
-// @version 2.1.8
+// @version 2.1.9
 // @changelog
+//   2.1.9
+//     - NEW: with AUTO FIT on, choosing a UI size also resizes the floating window when the free helper TT-WindowFit (ReaPack, Helper Tools) is running; OPTIONS shows FIT HELPER: ON or OFF. Without the helper nothing changes.
+//     - FIX: a damaged or truncated user preset bank no longer removes or half-overwrites intact user presets, and damaged style values fall back to their defaults.
+//     - FIX: the preset list scrolls three rows per mouse wheel notch. Fast turns no longer lose steps, and touchpads no longer race through the list.
+//     - CHANGED: new button look across the TT series. Active buttons are dark with a coloured edge and bar instead of a solid colour.
+//     - No sound, parameter or saved-data changes.
 //   2.1.8 - FIX: changing the delay division or the tempo crossfades the echo for 20 ms instead of clicking. A note-off still reaches the next
 //           instrument after MIDI THRU was switched off. Switching SEQ OUT off and on during a tie no longer loses or hangs the outgoing note.
 //           A 17th held transpose key has no effect. The compressor switch fades over 5 ms. Reverb times stay the same below 44.1 kHz.
@@ -142,7 +148,6 @@ desc:TimTechlor/TT-303 Acid Machine (v2.1.8)
 // HiDPI is honoured via gfx_ext_retina. All internal
 // JSFX sliders are hidden ("-" before the name), operation is
 // exclusively via the device front.
-
 in_pin:none
 // Stereo instrument. REAPER routes these two pins; higher track channels follow the host pin mapper.
 // The decimator uses the current sample. There is no lookahead or whole-sample processing delay.
@@ -395,6 +400,20 @@ function tth_view(w, h) local(vw, vh, cw, ch) (
   // Historie: tth_vbar = ch > vh; tth_hbar = cw > vw - 14*tth_vbar; tth_vbar = ch > vh - 14*tth_hbar;
   tth_vbar = ch > vh + 0.01; tth_hbar = cw > vw - 14*tth_vbar + 0.01;
   tth_vbar = ch > vh - 14*tth_hbar + 0.01;
+  // 14.12.2026: window request after a zoom choice (tth_size). gmem[tth_gmb + 38/39] = wanted change of the window width/height in
+  // pixels (front at this zoom + 1 pixel spare minus the current gfx_w/gfx_h, so that the window snaps to exactly
+  // this zoom again and no scroll bar appears), gmem[tth_gmb + 45] = sequence number (rises per request). Without
+  // the running helper (TT-WindowFit.lua) nothing else happens: the zoom holds until the next window change, as before.
+  tth_winreq ? (
+    gmem[tth_gmb + 38] = ceil(cw) + 1 - gfx_w; gmem[tth_gmb + 39] = ceil(ch) + 1 - gfx_h;
+    gmem[tth_gmb + 45] = gmem[tth_gmb + 45] + 1;
+    tth_winreq = 0;
+  );
+  // 14.12.2026: heartbeat of the window helper TT-WindowFit.lua (gmem[tth_gmb + 46] counts up every ~0.4 s). If the value changes
+  // within 1.5 s, the helper counts as running (display in the OPTIONS box only, no function depends on it).
+  tth_hbn = gmem[tth_gmb + 46];
+  tth_hbn != tth_hbv ? ( tth_hbv = tth_hbn; tth_hbt = time_precise(); );
+  tth_hbon = tth_hbt > 0 && time_precise() - tth_hbt < 1.5;
   tth_visw = max(1, vw - 14*tth_vbar); tth_vish = max(1, vh - 14*tth_hbar);
   tth_maxx = max(0, cw - tth_visw); tth_maxy = max(0, ch - tth_vish);
   tth_panx = max(0, min(tth_maxx, tth_panx)); tth_pany = max(0, min(tth_maxy, tth_pany));
@@ -411,6 +430,10 @@ function tth_size(v) (
   // 10.10.2026: Untergrenze 25 statt 50 (AUTO FIT darf ein kleines Fenster ausfuellen; Historie: max(50, ...)).
   v = max(25, min(400, floor(v + 0.5)));
   v != tth_uisize ? ( tth_uisize = v; tth_panx = 0; tth_pany = 0; tt_undoreq = 1; );
+  // 14.12.2026: with AUTO FIT ON a chosen zoom step should take the window along. JSFX cannot change its
+  // window itself (assigning gfx_w/gfx_h has no effect, measured); the request therefore goes
+  // to the window helper TT-WindowFit.lua (see tth_view). Also with an unchanged zoom: the window may differ.
+  !tth_autooff ? tth_winreq = 1;
 );
 function tth_sizekey(k) local(v) (
 k==13 ? ( v=tth_parsepercent(#tth_szinput); v>0 ? tth_size(v); tth_edit=0; )
@@ -552,6 +575,7 @@ function tth_testcmd() (
       gmem[tth_gmb + 28] = tth_ctgt; gmem[tth_gmb + 29] = SC; gmem[tth_gmb + 30] = tth_cur;
       gmem[tth_gmb + 33] = tth_autooff;      // 10.10.2026 (31/32 used elsewhere)
       gmem[tth_gmb + 35] = gfx_w; gmem[tth_gmb + 36] = gfx_h; gmem[tth_gmb + 37] = tth_vbar + 2*tth_hbar;   // 10.10.2026: Fenstermass und Scrollleisten (Test)
+      gmem[tth_gmb + 47] = tth_hbon;      // 14.12.2026: Fenster-Helfer laeuft (Test, OPTIONS-Anzeige)
       gmem[tth_gmb] = 0;
     )
   : tth_gm === 5 ? (
@@ -704,6 +728,10 @@ function tth_post(px, py, sc) local(bw, bh, pw, ph, x0, y0, i, sx, sy, sw, sh, c
     tth_sbtn(bx1, y0 + 110*sc, 92*sc, 16*sc, tth_autooff ? "AUTO FIT OFF" : "AUTO FIT ON", tth_inbox(bx1, y0 + 110*sc, 92*sc, 16*sc), !tth_autooff);
     (click && tth_cdrag == 0 && tth_inbox(bx1, y0 + 110*sc, 92*sc, 16*sc)) ? ( tth_autooff = !tth_autooff; !tth_autooff ? tth_afreq = 1; );
     tth_hint(bx1,y0+110*sc,92*sc,16*sc,"When on, resizing the window rescales the UI to fit it; the zoom buttons still work. Off keeps the chosen zoom.");
+    // 14.12.2026: state of the window helper (heartbeat from gmem). Off: points to the action; the tooltip explains the purpose.
+    gfx_set(tth_hbon ? tth_ikR : tth_dmR, tth_hbon ? tth_ikG : tth_dmG, tth_hbon ? tth_ikB : tth_dmB, 1);
+    gfx_x = x0 + 62*sc; gfx_y = y0 + 113*sc; gfx_drawstr(tth_hbon ? "FIT HELPER: ON" : "FIT HELPER: OFF");
+    tth_hint(x0+62*sc,y0+110*sc,(bx1-x0-66*sc),16*sc,tth_hbon ? "TT-WindowFit is running. With AUTO FIT on, zoom resizes floating windows." : "Auto-resize needs TT-WindowFit from ReaPack and js_ReaScriptAPI.");
     i=0;
     loop(5,
       v=i==0 ? 100 : i==1 ? 125 : i==2 ? 150 : i==3 ? 200 : 300;
@@ -1093,7 +1121,13 @@ function tt_pb_dropdown(x, y, w, sc, click) local(rh, nr, vis, room, h, x0, y0, 
   sbw = 7*sc; sbx = x0 + w - sbw - 2*sc; lw = w - sbw - 4*sc;
   tt_pb_scr = max(0, min(nr - vis, tt_pb_scr));
   hot = tt_pb_in(x0, y0, w, h);
-  (hot && tt_pb_rwh != 0) ? ( tt_pb_scr = max(0, min(nr - vis, tt_pb_scr - (tt_pb_rwh > 0 ? 3 : -3))); );
+  // 28.12.2026: collect wheel remainders (tt_pb_wacc) as in the kit: 3 rows per full notch (120), a touchpad sends many small values.
+  (hot && tt_pb_rwh != 0) ? (
+    tt_pb_wacc += tt_pb_rwh;
+    rr = tt_pb_wacc > 0 ? floor(tt_pb_wacc/120) : 0 - floor((0 - tt_pb_wacc)/120);
+    tt_pb_wacc -= rr*120;
+    tt_pb_scr = max(0, min(nr - vis, tt_pb_scr - rr*3));
+  );
   // Zeile unter dem Zeiger
   hov = -1;
   ry = y0 + 2*sc;
@@ -1285,6 +1319,15 @@ function tt_pb_run(a, i, n) local(z, j) (
   j;
 );
 
+// Small identifiers are stored exactly in the chunk; a positive range test keeps NaN out, also with ===.
+function tt_pb_id(x, want) ( x > -1 && x < 65536 && x === want; );
+
+// Missing or invalid style values must bring in neither NaN/Inf nor the previous colour.
+function tt_pb_styleval(lo, hi, df) local(v) (
+  v = df; file_var(0, v);
+  (v > lo - 0.000001 && v < hi + 0.000001) ? min(hi, max(lo, v)) : df;
+);
+
 // Lesen: ein Slot-Datensatz (RLE) in den Puffer, danach in Slot j uebernehmen. Liefert 1 = ok.
 // 12.12.2026 (Review M3lty, Fund 3): Slot j wird erst angefasst, wenn sein Datensatz vollstaendig gelesen ist (Name in den String
 // #tt_pb_nr, Daten in tt_pb_buf). Ein defekter Slot laesst Name, Daten und Belegung von Slot j unveraendert; vorher landete der Name
@@ -1292,8 +1335,8 @@ function tt_pb_run(a, i, n) local(z, j) (
 // die Speicherkarte aller Produkte gleich bleiben.
 function tt_pb_rdone(j, sw) local(u, i, i0, k, ok, c, z) (
   u = 0; ok = 1;
-  // Review zcode 17.10.2026: Chunk endet vor dem Slot-Wort (abgeschnitten) = Fehler (BANK DAMAGED) statt still leerer Slot. Historie: u = 0; file_var(0, u); ok = 1;
-  file_avail(0) > 0 ? ( file_var(0, u); ) : ( ok = 0; );
+  // 17.10.2026: a chunk that ends before the slot word (truncated) is an error (BANK DAMAGED), not a silently empty slot.
+  file_avail(0) > 0 ? ( file_var(0, u); ok = tt_pb_id(u, 0) || tt_pb_id(u, 1); ) : ( ok = 0; );
   u > 0 && ok ? (
     // Historie: ok = file_mem(0, tt_pb_names + (tt_pb_nfac + j)*TTPB_NW, TTPB_NW) == TTPB_NW;   // Review 11.10.2026: Rueckgabe = gelesene Worte; abgeschnittene Datei = Fehler. 09.12.2026 (Review Ember): Name direkt in den Slot (bei Fehler leert tt_pb_serialize den Slot), tt_pb_ebuf bleibt der Editierpuffer eines offenen SAVE/RENAME-Felds (Undo ueberschrieb den getippten Namen). Historie: file_mem(0, tt_pb_ebuf, TTPB_NW) und memcpy nach tt_pb_names bei ok
     // 12.12.2026: die 25 Namensworte einzeln lesen (fehlt eins = abgeschnitten = Fehler); Zeichen bis zur ersten Null wie tt_pb_wstr.
@@ -1346,25 +1389,29 @@ function tt_pb_wrone(j) local(u, a, i, i0, jj, k, z) (
   );
 );
 
-// Serialisierung (am ENDE des @serialize des Plugins aufrufen; Lesen und Schreiben)
-// Format: MAGIC, VER, nUser, wps, cur, curKind, dann je Slot: used [, Name (25 Worte), Daten RLE-gepackt].
-// RLE je Slot: Wort k < 0 = |k| Nullen; k > 0 = k Literalworte folgen.
-// Lesen: fehlt der Block (altes Projekt) oder passt Magic/Version/nUser/wps nicht, bleibt die Bank unveraendert.
-// P20 (v2): dahinter der Stil-Block TTPB_MAG2, Stilversion, 14 Werte (tth_f1sz/f2sz, f1on+f1RGB,
-// f2on+f2RGB, bgon+bgURGB). Rueckwaertskompatibel: alte Chunks enden vor dem Block (file_avail = 0
-// -> nichts gelesen), alte Modul-Staende lesen neue Chunks bis zum Bank-Ende und lassen den Rest liegen.
-// Die Stil-Werte sind KEINE Preset-Leisten-Daten: sie gelten pro Instanz, nicht pro Preset.
-function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, v3, mk, jj) (
+// Serialization (call at the END of the plug-in's @serialize; reading and writing)
+// Format: MAGIC, VER, nUser, wps, cur, curKind, then per slot: used [, name (25 words), data RLE packed].
+// RLE per slot: word k < 0 = |k| zeros; k > 0 = k literal words follow.
+// Reading: if the block is missing (old project) or magic/version/nUser/wps do not match, the bank stays unchanged.
+// v2: followed by the style block TTPB_MAG2, style version, 14 values (tth_f1sz/f2sz, f1on+f1RGB,
+// f2on+f2RGB, bgon+bgURGB). Backwards compatible: old chunks end before the block (file_avail = 0
+// -> nothing read), older module versions read new chunks up to the end of the bank and leave the rest.
+// The style values are NOT preset bar data: they apply per instance, not per preset.
+// head > 0: bereits eingelesene vier Kopfworte (MAGIC, Version, Anzahl, Breite).
+// need > 0: feste Slotbreite des aufrufenden Formats. Rueckgabe: Zahl vollstaendig gelesener Slots.
+function tt_pb_xfer(head, need) local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, v3, mk, jj) (
   rd = file_avail(0) >= 0;
   jj = 0;
   rd ? tt_pb_stk = 0;      // 1.5.1 (B3): vor dem Lesen immer zurueck; nur ein gueltiger Stern-Block setzt ihn wieder
   rd ? (
     file_avail(0) > 0 ? (
-      m = 0; file_var(0, m);
-      abs(m - TTPB_MAGIC) < 256 ? (
+      m = 0; head > 0 ? ( m = head[0]; ) : file_var(0, m);
+      tt_pb_id(m, TTPB_MAGIC) ? (
         ver = 0; nu = 0; sw = 0; cu = 0; ck = 0;
-        file_var(0, ver); file_var(0, nu); file_var(0, sw); file_var(0, cu); file_var(0, ck);
-        (ver === 1 && nu === floor(nu) && nu >= 1 && nu <= tt_pb_nusr && sw === floor(sw) && sw >= 1 && sw <= tt_pb_wps) ? (   // P22: Alt-Chunk mit weniger Anwender-Slots bleibt ladbar (Rest = leer)
+        head > 0 ? ( ver = head[1]; nu = head[2]; sw = head[3]; )
+                 : ( file_var(0, ver); file_var(0, nu); file_var(0, sw); );
+        file_var(0, cu); file_var(0, ck);
+        (tt_pb_id(ver, 1) && nu === floor(nu) && nu >= 1 && nu <= tt_pb_nusr && sw === floor(sw) && sw >= 1 && sw <= tt_pb_wps && (need === 0 || sw === need)) ? (   // an older chunk with fewer user slots stays loadable (rest = empty)
           // P24: Slots, die der Chunk nicht mitbringt (nu < tt_pb_nusr), ausdruecklich leeren - sonst blieben die
           // Presets der bisherigen Instanz in den hinteren Slots stehen.
           // 12.12.2026 (Review M3lty, Fund 3): erst NACH dem vollstaendigen Lesen (unten bei ok), damit ein defekter Chunk sie nicht
@@ -1374,6 +1421,7 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
           while (ok && j < nu) (
             ok = tt_pb_rdone(j, sw);
             j += 1;
+            ok ? ( jj = j; );
           );
           // 1.5.1 (B4): scheitert Slot j beim Lesen, blieb vorher eine Mischung aus Chunk (0..j-1) und alter Bank stehen.
           // Jetzt wird der Rest (ab dem fehlerhaften Slot) geleert, die Auswahl entfernt und BANK DAMAGED gemeldet.
@@ -1397,7 +1445,7 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
             );
           );
           ok ? (
-            tt_pb_curKind = (ck == 1 || ck == 2) ? floor(ck) : 0;
+            tt_pb_curKind = (tt_pb_id(ck, 1) || tt_pb_id(ck, 2)) && cu === floor(cu) ? ck : 0;
             tt_pb_cur = tt_pb_curKind == 1 ? (cu >= 0 && cu < tt_pb_nfac ? floor(cu) : -1)
                       : tt_pb_curKind == 2 ? (cu >= 0 && cu < tt_pb_nusr && tt_pb_used[floor(cu)] > 0 ? floor(cu) : -1) : -1;
             tt_pb_cur < 0 ? tt_pb_curKind = 0;
@@ -1412,41 +1460,42 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
             tth_autooff = 0;                    // 10.10.2026: AUTO FIT an (Vorgabe; Chunks vor Stil-Block 4 kennen den Schalter nicht)
             file_avail(0) > 0 ? (
               m2 = 0; file_var(0, m2);
-              abs(m2 - TTPB_MAG2) < 256 ? (
+              tt_pb_id(m2, TTPB_MAG2) ? (
                 v2 = 0; file_var(0, v2);
-                // exakt v1: ein unbekannter Spaeter-Block wird nicht fehlinterpretiert
-                // (der Zeiger bleibt dann stehen - der Stil-Block ist der letzte im Chunk,
-                // beim naechsten Speichern wird er ohnehin neu geschrieben)
-                (v2 === 1 || v2 === 2 || v2 === 3 || v2 === 4) ? (       // P23: v2 = v1 + ein Wert dahinter (tth_tipoff); 10.10.2026: v4 = v3 + tth_autooff (Historie: v2 == 1 || v2 == 2 || v2 == 3)
-                  file_var(0, tth_f1sz); file_var(0, tth_f2sz);
-                  file_var(0, tth_f1on); file_var(0, tth_f1R); file_var(0, tth_f1G); file_var(0, tth_f1B);
-                  file_var(0, tth_f2on); file_var(0, tth_f2R); file_var(0, tth_f2G); file_var(0, tth_f2B);
-                  file_var(0, tth_bgon); file_var(0, tth_bgUR); file_var(0, tth_bgUG); file_var(0, tth_bgUB);
+                // exactly v1: an unknown later block is not misread
+                // (the pointer then stays where it is - the style block is the last one in the chunk,
+                // and the next save writes it again anyway)
+                (v2 > 0 && (v2 === 1 || v2 === 2 || v2 === 3 || v2 === 4)) ? (       // v2 = v1 + one value after it (tth_tipoff); v4 = v3 + tth_autooff
+                  tth_f1sz = tt_pb_styleval(-4, 8, 0); tth_f2sz = tt_pb_styleval(-4, 8, 0);
+                  tth_f1on = tt_pb_styleval(0, 1, 0); tth_f1R = tt_pb_styleval(0, 1, 0.92); tth_f1G = tt_pb_styleval(0, 1, 0.95); tth_f1B = tt_pb_styleval(0, 1, 0.92);
+                  tth_f2on = tt_pb_styleval(0, 1, 0); tth_f2R = tt_pb_styleval(0, 1, 0.92); tth_f2G = tt_pb_styleval(0, 1, 0.95); tth_f2B = tt_pb_styleval(0, 1, 0.92);
+                  tth_bgon = tt_pb_styleval(0, 1, 0); tth_bgUR = tt_pb_styleval(0, 1, 0.05); tth_bgUG = tt_pb_styleval(0, 1, 0.054); tth_bgUB = tt_pb_styleval(0, 1, 0.05);
                   tth_f1sz = max(-4, min(8, floor(tth_f1sz + 0.5)));
                   tth_f2sz = max(-4, min(8, floor(tth_f2sz + 0.5)));
                   tth_f1on = tth_f1on > 0.5; tth_f2on = tth_f2on > 0.5; tth_bgon = tth_bgon > 0.5;
-                  v2 >= 2 ? ( file_var(0, tth_tipoff); tth_tipoff = tth_tipoff > 0.5; );
+                  v2 >= 2 ? ( tth_tipoff = tt_pb_styleval(0, 1, 0) > 0.5; );
                   // Version 3: UI-Zoom, Scrollposition und Waehler-Ziel. v1/v2 bleiben lesbar.
                   v2 >= 3 ? (
-                    file_var(0,tth_uisize); file_var(0,tth_panx); file_var(0,tth_pany); file_var(0,tth_ctgt);
+                    tth_uisize = tt_pb_styleval(25, 400, 125); tth_panx = tt_pb_styleval(0, 1000000000000, 0); tth_pany = tt_pb_styleval(0, 1000000000000, 0); tth_ctgt = tt_pb_styleval(0, 2, 0);
                     // 10.10.2026: Untergrenze 25 (AUTO FIT); Historie: max(50, ...)
                     tth_uisize=max(25,min(400,floor(tth_uisize+0.5)));
                     tth_panx=max(0,tth_panx); tth_pany=max(0,tth_pany); tth_ctgt=max(0,min(2,floor(tth_ctgt+0.5)));
                   );
                   // Version 4 (10.10.2026): AUTO FIT-Schalter.
-                  v2 >= 4 ? ( file_var(0, tth_autooff); tth_autooff = tth_autooff > 0.5; );
+                  v2 >= 4 ? ( tth_autooff = tt_pb_styleval(0, 1, 0) > 0.5; );
                   // 1.5.1 (B3): Stern-Block (alte Chunks enden vorher: file_avail = 0, der Stern bleibt aus)
                   file_avail(0) > 0 ? (
                     m3 = 0; file_var(0, m3);
-                    abs(m3 - TTPB_MAG3) < 256 ? (
+                    tt_pb_id(m3, TTPB_MAG3) ? (
                       v3 = 0; mk = 0; file_var(0, v3); file_var(0, mk);
-                      tt_pb_stk = (v3 === 1 && mk > 0.5) ? 1 : 0;
+                      tt_pb_stk = (tt_pb_id(v3, 1) && tt_pb_id(mk, 1)) ? 1 : 0;
                     );
                   );
                   tth_edit=0; tth_cdrag=0; tth_sdrag=0; tth_stini=0;
                 );
               );
             );
+            tt_pb_mod = tt_pb_stk;  // saving again before the first @gfx must write the same edit star
             // Schema (+ eigenen Grund) neu anwenden; tth_cur < 0 heisst noch nie synchronisiert
             // (FX noch nie gezeichnet) - dann uebernimmt das erste tth_sync das Slider-Schema.
             tth_cur >= 0 ? ( tth_apply(tth_cur); tth_tgtcol(); tth_rgb2hsv(tth_tr,tth_tg,tth_tb); );
@@ -1477,7 +1526,9 @@ function tt_pb_serialize() local(rd, m, ver, nu, sw, cu, ck, j, ok, m2, v2, m3, 
     m3 = TTPB_MAG3; v3 = 1; mk = (tt_pb_curKind > 0 && tt_pb_mod) ? 1 : 0;
     file_var(0, m3); file_var(0, v3); file_var(0, mk);
   );
+  jj;
 );
+function tt_pb_serialize() ( tt_pb_xfer(0, 0); );
 
 // Am Anfang von @gfx (nach tth_pre): rohe Maus merken; solange ein Overlay offen ist (und danach bis zum Loslassen), sieht das
 // Produkt keine Maus. Die Leiste selbst maskiert ebenfalls. Waehrend eines Overlays ist auch der OPTIONS-Button taub.
@@ -1583,7 +1634,7 @@ function tt_pb_post(px, py, sc)
     hl ? ( a = tt_pb_step(-1); )
     : hr ? ( a = tt_pb_step(1); )
     : hn ? (
-        tt_pb_open = 1; tt_pb_scr = 0;
+        tt_pb_open = 1; tt_pb_scr = 0; tt_pb_wacc = 0;
         tt_pb_curKind == 1 ? ( tt_pb_scr = max(0, tt_pb_hf + tt_pb_cur - 5); )
         : tt_pb_curKind == 2 ? ( tt_pb_scr = max(0, tt_pb_hf + tt_pb_nfac + 1 + tt_pb_cur - 5); );
       )
@@ -1638,16 +1689,15 @@ function tt_pb_post(px, py, sc)
 // ==========================  Ende TT-Presets  ==========================
 // __PRESETS_END__
 
-// Historie: tth_test = 1;   // P20: gmem-Testhaken des Theme-Moduls (gmem[5190], nur bei gesetztem Flag)
-// P25: tth_test entfaellt. Theme-Testhaken und die Test-Kommandos (Slider 37..40) laufen nur noch mit der
-// Test-Freigabe tt_testok() (Kennung 20261001 in gmem[tth_gmb - 1] = gmem[5189], Namespace tt303_acid;
-// schreiben nur die Test-Skripte). Der Pattern-Export gmem[0..71] liegt weit darunter.
 
-// P25: die EINE Versionsstelle im Code (Front misst und zeichnet #tt_ver; tt_version_check.py prueft sie).
-// Historie: strcpy(#tt_ver, "v1.5.0"); bis 05.10.2026 (fuer ReaPack auf 2.0.0 umnummeriert, 1.07 > 1.5.0 dort).
-// Historie: strcpy(#tt_ver, "v2.1.1");
-// Historie: strcpy(#tt_ver, "v2.1.3");
-strcpy(#tt_ver, "v2.1.8");
+// Test-Freigabe tt_testok() (Kennung 20261001 in gmem[tth_gmb - 1] = gmem[5189], Namespace tt303_acid;
+
+
+// the ONE version string in the code (the front measures and draws #tt_ver)
+
+
+
+strcpy(#tt_ver, "v2.1.9");
 
 // ---------- Memory map ----------
 // Note: M_SEQ deliberately lies in a gap that the memset skips.
@@ -2612,12 +2662,77 @@ function panelBox(x, y, w, h) (
 );
 
 // Switch. Returns 1 if it was clicked in this frame.
+// TT UIKit V2 · Peak Light buttons, drawing only.
+// Pixel rectangle. Caller selects font. scale scales insets (1 = nominal).
+// Role: secondary=0, primary=1, toggle=2, hold=3, segment=4, nav=5.
+// State bitmask: hover=1, pressed=2, selected=4, disabled=8, focus=16.
+function tt_v2_button(x,y,w,h,label,role,state,ar,ag,ab,scale)
+local(r0,g0,b0,a0,x0,y0,edge,hover,down,on,off,focus,primary,base,shade,ink,pad,mark,dy,tw,th,active,sr,sg,sb) (
+  w>=6 && h>=6 ? (
+    r0=gfx_r; g0=gfx_g; b0=gfx_b; a0=gfx_a; x0=gfx_x; y0=gfx_y;
+    edge=min(max(1,floor(scale+0.5)),max(1,floor(min(w,h)/6)));
+    off=state&8; hover=!off && (state&1); down=!off && (state&2);
+    on=state&4; focus=!off && (state&16); primary=role==1;
+    base=off ? 0.086 : down ? 0.112 : hover ? 0.174 : 0.132;
+    shade=off ? 0 : (down ? -0.024 : 0.034);
+    // Selected is persistent and must be distinguishable from a primary action.
+    // The neutral base keeps labels legible even with user-selected dark accents.
+    active=on && !off;
+    sr=base+0.025+0.18*max(0,min(1,ar));
+    sg=base+0.025+0.18*max(0,min(1,ag));
+    sb=base+0.025+0.18*max(0,min(1,ab));
+    gfx_gradrect(x,y,w,h,active?sr:base,active?sg:base+0.007,active?sb:base+0.004,
+                 1,0,0,0,0,shade/h,shade/h,shade/h,0);
+    gfx_set(0.39,0.42,0.40,off ? 0.36 : 0.67); gfx_rect(x,y,w,h,0);
+    (primary || focus || on || down) && !off ? (
+      gfx_set(ar,ag,ab,focus ? 0.93 : down ? 0.77 : on ? 0.88 : 0.51);
+      gfx_rect(x,y,w,h,0);
+    );
+    // Selected segments use a bottom track; toggles use the same left LED as actions.
+    role==4 && on && !off && w>6*edge ? (
+      gfx_set(ar,ag,ab,0.93); gfx_rect(x+2*edge,y+h-3*edge,w-4*edge,2*edge);
+      gfx_set(0.94,0.97,0.95,0.72);
+      gfx_rect(x+2*edge,y+h-2*edge,w-4*edge,edge);
+    );
+    mark=primary || (on && role!=4) || (role==3 && down);
+    mark && !off && h>4*edge ? (
+      gfx_set(ar,ag,ab,on || down ? 0.93 : 0.65);
+      gfx_rect(x+edge,y+2*edge,active?2*edge:edge,h-4*edge);
+      active && w>7*edge ? (
+        gfx_set(0.94,0.97,0.95,0.72);
+        gfx_rect(x+edge,y+2*edge,edge,h-4*edge);
+      );
+    );
+    focus && w>6*edge && h>6*edge ? (
+      gfx_set(0.93,0.97,0.95,0.80);
+      gfx_line(x+2*edge,y+2*edge,x+4*edge,y+2*edge);
+      gfx_line(x+w-4*edge,y+h-2*edge,x+w-2*edge,y+h-2*edge);
+    );
+    // A held audition control also gets a double lower rail: not a color-only state.
+    role==3 && down && w>8*edge && h>8*edge ? (
+      gfx_set(0.94,0.97,0.95,0.82);
+      gfx_rect(x+w-7*edge,y+h-3*edge,2*edge,edge);
+      gfx_rect(x+w-4*edge,y+h-3*edge,2*edge,edge);
+    );
+    ink=off ? 0.59 : 0.94; dy=down ? edge : 0;
+    pad=max(3,3*edge);
+    gfx_measurestr(label,tw,th);
+    tw>0 && tw<=w-2*pad && th+2*edge+dy<=h ? (
+      gfx_set(ink,ink+0.019,ink+0.005,1);
+      gfx_x=x+pad; gfx_y=y+dy;
+      gfx_drawstr(label,5,x+w-pad,y+h);
+    );
+    gfx_r=r0; gfx_g=g0; gfx_b=b0; gfx_a=a0; gfx_x=x0; gfx_y=y0;
+  );
+);
+
+// Switch. Returns 1 if it was clicked in this frame.
 function btn(x, y, w, h, on, s) local(hit, hov, fb, tw, th) (
   hov = inBox(x, y, w, h);
   hit = uiClick && hov;
   on ? (
-    colAcid(0.88); xrect(x, y, w, h);
-    gfx_set(0, 0, 0, 1);
+    tt_v2_button(OX+x*SC,OY+y*SC,w*SC,h*SC,"",2,(hov ? 1 : 0)+(hit ? 2 : 0)+4,accR,accG,accB,SC);
+    gfx_set(0.94, 0.959, 0.945, 1);
   ) : (
     tth_tn(0.098, 0.103, 0.098, 1); xrect(x, y, w, h);
     hov ? tth_tn(0.30, 0.46, 0.26, 1) : tth_tn(0.15, 0.20, 0.14, 1);

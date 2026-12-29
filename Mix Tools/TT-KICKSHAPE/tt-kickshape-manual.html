@@ -6,8 +6,8 @@
 <title>TT-KICKSHAPE Manual – Drawable Volume &amp; Sidechain Shaper for REAPER</title>
 <meta name="description" content="Reference manual for TT-KICKSHAPE, a free drawable volume and sidechain shaper JSFX for REAPER: a curve editor with 8 slots, 22 presets and one-click ducking shapes the volume, triggered by host beat, MIDI note, audio transient or a free clock. Includes a 3-band Linkwitz-Riley split, a low-pass target and the curve as MIDI CC output.">
 <meta name="tt-doc-name" content="TT-KICKSHAPE">
-<meta name="tt-doc-version" content="1.0.6">
-<meta name="tt-doc-date" content="2026-12-17">
+<meta name="tt-doc-version" content="1.0.7">
+<meta name="tt-doc-date" content="2026-12-29">
 <link rel="canonical" href="https://timtechlor.de/docs/tt-kickshape-manual.html">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="author" content="Tim Techlor">
@@ -26,7 +26,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="TT-KICKSHAPE — User Manual">
-<meta property="article:modified_time" content="2026-12-17">
+<meta property="article:modified_time" content="2026-12-29">
 <meta property="article:author" content="Tim Techlor">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="TT-KICKSHAPE Manual – Drawable Volume &amp; Sidechain Shaper for REAPER">
@@ -45,8 +45,8 @@
    "description": "Reference manual for TT-KICKSHAPE, a free drawable volume and sidechain shaper JSFX for REAPER: a curve editor with 8 slots, 22 presets and one-click ducking shapes the volume, triggered by host beat, MIDI note, audio transient or a free clock. Includes a 3-band Linkwitz-Riley split, a low-pass target and the curve as MIDI CC output.",
    "url": "https://timtechlor.de/docs/tt-kickshape-manual.html",
    "mainEntityOfPage": "https://timtechlor.de/docs/tt-kickshape-manual.html",
-   "datePublished": "2026-12-17",
-   "dateModified": "2026-12-17",
+   "datePublished": "2026-12-29",
+   "dateModified": "2026-12-29",
    "inLanguage": "en",
    "image": "https://timtechlor.de/docs/img/og-tt-kickshape.png",
    "author": { "@id": "https://timtechlor.de/#artist" },
@@ -54,7 +54,7 @@
    "keywords": "REAPER volume shaper, sidechain without compressor, kickstart alternative, LFOTool alternative, trance gate JSFX, drawable curve ducking, MIDI CC LFO REAPER, JSFX",
    "isPartOf": { "@id": "https://timtechlor.de/docs/#collection" },
    "about": { "@id": "https://timtechlor.de/docs/tt-kickshape-manual.html#software" },
-   "version": "1.0.6"
+   "version": "1.0.7"
   },
   {
    "@type": "SoftwareApplication",
@@ -62,7 +62,7 @@
    "name": "TT-KICKSHAPE",
    "applicationCategory": "MultimediaApplication",
    "operatingSystem": "Windows, macOS, Linux (REAPER 6 or newer)",
-   "softwareVersion": "1.0.6",
+   "softwareVersion": "1.0.7",
    "description": "JSFX plug-in for REAPER that shapes the volume with a drawable curve: sidechain pumping without a compressor, trance gates and tremolos, triggered by host beat, MIDI note, audio transient or a free clock, with a 3-band split, a low-pass target and the curve as MIDI CC.",
    "author": { "@id": "https://timtechlor.de/#artist" },
    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
@@ -497,7 +497,7 @@ h3 .ctl, th .ctl, .ttp .ctl { border: 0; color: inherit !important; background: 
       <div class="stage"><div class="wordmark" style="--wm-n:12" role="img" aria-label="TT-KICKSHAPE">TT-KICKSHAPE</div></div>
       <div class="intro">
         <h1>TT-KICKSHAPE — User Manual</h1>
-        <div class="meta">JSFX plug-in for REAPER // Version 1.0.6 // TimTechlor</div>
+        <div class="meta">JSFX plug-in for REAPER // Version 1.0.7 // TimTechlor</div>
         <p class="lead">TT-KICKSHAPE draws the volume. A curve you edit with the mouse is played back on every trigger — by the host beat, a MIDI note, an audio transient or a free clock — and multiplies the signal. That is sidechain pumping without a compressor, a trance gate, a tremolo or a swell, sample-accurate for beat and MIDI triggers, with a separate depth per frequency band and the curve available as MIDI CC.</p>
         <a class="tvbtn" href="#teaser"><i class="tri" aria-hidden="true"></i>Watch the teaser</a>
       </div>
@@ -558,7 +558,7 @@ exact timing and no detector in the way.</p>
 <pre><code>trigger  →  curve phase 0..1  →  c = curve(phase)
 gain = max( 1 − DEPTH · (1 − c'), floor )     c' = c, or 1 − c with INVERT
 gain → 1-pole SMOOTH → multiplies the signal (or one band, or a low-pass cutoff)</code></pre>
-<figure class="shot"><img src="img/tt-ui-options/kickshape-front.png" alt="Current suite front at 125% UI size, version 1.0.6"><figcaption>Current front in v1.0.6, at the default UI size of 125%.</figcaption></figure>
+<figure class="shot"><img src="img/tt-ui-options/kickshape-front.png" alt="Current suite front at 125% UI size, version 1.0.7"><figcaption>Current front in v1.0.7, at the default UI size of 125%.</figcaption></figure>
 
 </div>
 </section>
@@ -913,7 +913,7 @@ Older projects and style blocks remain readable; projects that predate UI SIZE u
 </section>
 <section class="ch">
 <h2 id="changelog"><span class="num">16</span><span class="t">Changelog</span></h2>
-<div class="chb">
+<div class="chb"><h3>1.0.7 — Preset list and new buttons</h3><ul><li>FIX: the preset list scrolls three rows per mouse wheel notch. Fast turns no longer lose steps, and touchpads no longer race through the list.</li><li>CHANGED: new button look across the TT series. Active buttons are dark with a coloured edge and bar instead of a solid colour.</li><li>No sound, parameter or saved-data changes.</li></ul><h3>1.0.6</h3><ul><li>NEW: with AUTO FIT on, choosing a UI size also resizes the floating window when the free helper TT-WindowFit (ReaPack, Helper Tools) is running; OPTIONS shows FIT HELPER: ON or OFF. Without the helper nothing changes.</li><li>FIX: band state when switching LINK, one fixed curve copy per curve update, phase wrap for the CC output and the scope peak reset.</li><li>FIX: a damaged or truncated user preset bank no longer removes or half-overwrites intact user presets; BANK DAMAGED is still reported.</li></ul><h3>1.0.5</h3><ul><li>FIX: switching TRIG MODE to AUDIO starts the follower from rest, so no stale envelope or trigger carries over; loading a user preset switches SC SOLO off; the LOOKAHEAD tooltip now says that a change applies with the next audio block. Shared UI-kit corrections: loading the user preset bank no longer overwrites a preset name that is being typed, and the dark shading at the right edge of the front is drawn as intended again. No parameter or saved-data changes.</li></ul>
 <h3>1.0.4 — Review fixes</h3>
 <ul><li>SC SOLO is switched off whenever a project state, a REAPER preset or an undo step is loaded into a running instance.</li><li>The transient detector no longer fires at once when the sidechain source is taken over at start or when AUTO falls back from SC 3/4 to the main input.</li><li>Switching TRIGGER MODE also stops a curve run that is still going.</li><li>The segment buttons show the rounded value for fractional automation; WAVE closes its last column while only the ducked output rings; the GAIN tooltip no longer covers the IN label; the WAVE and DUCKED tooltips say CURVE view only.</li></ul>
 <h3>1.0.3 — Name as image</h3>
@@ -927,7 +927,7 @@ Older projects and style blocks remain readable; projects that predate UI SIZE u
 </div>
 <canvas class="px-wave" aria-hidden="true"></canvas>
 <footer>
-  <div class="wrap"><div><b>TT-KICKSHAPE v1.0.6</b> — JSFX plug-in for REAPER · Tim Techlor design series<br> Manual revision 1.0.6 · Free JSFX, install it with TT-REAPERMANAGER or ReaPack · License: MIT</div><a class="totop" href="#top">Back to top</a></div>
+  <div class="wrap"><div><b>TT-KICKSHAPE v1.0.7</b> — JSFX plug-in for REAPER · Tim Techlor design series<br> Manual revision 1.0.7 · Free JSFX, install it with TT-REAPERMANAGER or ReaPack · License: MIT</div><a class="totop" href="#top">Back to top</a></div>
 </footer>
 <dialog class="shot-modal" aria-label="Screenshot">
   <button type="button" class="close" aria-label="Close" title="Close (Esc)">&times;</button>

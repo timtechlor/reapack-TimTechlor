@@ -1,11 +1,11 @@
 desc:TT-LuckyMidiChance (probability + generative MIDI processor) [Tim Techlor]
 // @description TT-LuckyMidiChance - Probability and generative MIDI processor
 // @author TimTechlor
-// @version 1.6.5
+// @version 1.6.6
 // @license MIT
 // @description TT-LuckyMidiChance - Probability and generative MIDI processor
 // @author TimTechlor
-// @version 1.6.5
+// @version 1.6.6
 // @license MIT
 // @tags midi probability generative chance euclidean ratchet strum humanize
 // @link Manual https://timtechlor.de/docs/tt-luckymidichance-manual.html
@@ -32,6 +32,11 @@ desc:TT-LuckyMidiChance (probability + generative MIDI processor) [Tim Techlor]
 //   randomness is reproducible. Operated entirely from the drawn front
 //   panel — parameters stay automatable.
 // @changelog
+//   1.6.6
+//     - FIX: Shift with the mouse wheel works again (SEED moves in steps of ten).
+//     - FIX: the preset list scrolls three rows per mouse wheel notch. Fast turns no longer lose steps, and touchpads no longer race through the list.
+//     - CHANGED: new button look across the TT series. Active buttons are dark with a coloured edge and bar instead of a solid colour.
+//     - No MIDI, parameter or saved-data changes.
 //   1.6.5
 //     - NEW: with AUTO FIT on, choosing a UI size also resizes the floating window when the free helper TT-WindowFit (ReaPack, Helper Tools) is running; OPTIONS shows FIT HELPER: ON or OFF. Without the helper nothing changes.
 //     - FIX: PANIC sends its note-offs at once; CC 120 and CC 123 are handled in bypass too.
@@ -59,7 +64,6 @@ desc:TT-LuckyMidiChance (probability + generative MIDI processor) [Tim Techlor]
 //   1.0.0 - Initial release: probability engine, condition modes, strum,
 //           ratchet, velocity/time deviation, euclidean patterns, mutation,
 //           deterministic XorShift32 PRNG, UIKit front panel
-
 slider1:1<0,1,1{OFF,ON}>-ENABLE
 slider2:0<0,9999,1>-SEED (0=free)
 slider3:100<0,100,1>-CHANCE %
@@ -1033,7 +1037,13 @@ function tt_pb_dropdown(x, y, w, sc, click) local(rh, nr, vis, room, h, x0, y0, 
   sbw = 7*sc; sbx = x0 + w - sbw - 2*sc; lw = w - sbw - 4*sc;
   tt_pb_scr = max(0, min(nr - vis, tt_pb_scr));
   hot = tt_pb_in(x0, y0, w, h);
-  (hot && tt_pb_rwh != 0) ? ( tt_pb_scr = max(0, min(nr - vis, tt_pb_scr - (tt_pb_rwh > 0 ? 3 : -3))); );
+  // 28.12.2026: collect wheel remainders (tt_pb_wacc) as in the kit: 3 rows per full notch (120), a touchpad sends many small values.
+  (hot && tt_pb_rwh != 0) ? (
+    tt_pb_wacc += tt_pb_rwh;
+    rr = tt_pb_wacc > 0 ? floor(tt_pb_wacc/120) : 0 - floor((0 - tt_pb_wacc)/120);
+    tt_pb_wacc -= rr*120;
+    tt_pb_scr = max(0, min(nr - vis, tt_pb_scr - rr*3));
+  );
   // Zeile unter dem Zeiger
   hov = -1;
   ry = y0 + 2*sc;
@@ -1540,7 +1550,7 @@ function tt_pb_post(px, py, sc)
     hl ? ( a = tt_pb_step(-1); )
     : hr ? ( a = tt_pb_step(1); )
     : hn ? (
-        tt_pb_open = 1; tt_pb_scr = 0;
+        tt_pb_open = 1; tt_pb_scr = 0; tt_pb_wacc = 0;
         tt_pb_curKind == 1 ? ( tt_pb_scr = max(0, tt_pb_hf + tt_pb_cur - 5); )
         : tt_pb_curKind == 2 ? ( tt_pb_scr = max(0, tt_pb_hf + tt_pb_nfac + 1 + tt_pb_cur - 5); );
       )
@@ -2454,14 +2464,96 @@ function ukf_vsep(x, y, h) ( gfx_set(1, 1, 1, 0.06); xrect(x, y, 1, h); gfx_set(
 function ukf_hsep(x, y, w) ( gfx_set(1, 1, 1, 0.06); xrect(x, y, w, 1); gfx_set(0, 0, 0, 0.30); xrect(x, y + 1, w, 1); );
 
 // ---- Tasten ----
+// Key (press), on = lit. The caller sets the font (as with btn). Returns 1 on a click.
+// __TT_ACTIVE_SIGNAL_RAIL_BEGIN__
+// TT UIKit V2 · Peak Light buttons, drawing only.
+// Pixel rectangle. Caller selects font. scale scales insets (1 = nominal).
+// Role: secondary=0, primary=1, toggle=2, hold=3, segment=4, nav=5.
+// State bitmask: hover=1, pressed=2, selected=4, disabled=8, focus=16.
+function tt_v2_button(x,y,w,h,label,role,state,ar,ag,ab,scale)
+local(r0,g0,b0,a0,x0,y0,edge,hover,down,on,off,focus,primary,base,shade,ink,pad,mark,dy,tw,th,active,sr,sg,sb) (
+  w>=6 && h>=6 ? (
+    r0=gfx_r; g0=gfx_g; b0=gfx_b; a0=gfx_a; x0=gfx_x; y0=gfx_y;
+    edge=min(max(1,floor(scale+0.5)),max(1,floor(min(w,h)/6)));
+    off=state&8; hover=!off && (state&1); down=!off && (state&2);
+    on=state&4; focus=!off && (state&16); primary=role==1;
+    base=off ? 0.086 : down ? 0.112 : hover ? 0.174 : 0.132;
+    shade=off ? 0 : (down ? -0.024 : 0.034);
+    // Selected is persistent and must be distinguishable from a primary action.
+    // The neutral base keeps labels legible even with user-selected dark accents.
+    active=on && !off;
+    sr=base+0.025+0.18*max(0,min(1,ar));
+    sg=base+0.025+0.18*max(0,min(1,ag));
+    sb=base+0.025+0.18*max(0,min(1,ab));
+    gfx_gradrect(x,y,w,h,active?sr:base,active?sg:base+0.007,active?sb:base+0.004,
+                 1,0,0,0,0,shade/h,shade/h,shade/h,0);
+    gfx_set(0.39,0.42,0.40,off ? 0.36 : 0.67); gfx_rect(x,y,w,h,0);
+    (primary || focus || on || down) && !off ? (
+      gfx_set(ar,ag,ab,focus ? 0.93 : down ? 0.77 : on ? 0.88 : 0.51);
+      gfx_rect(x,y,w,h,0);
+    );
+    // Selected segments use a bottom track; toggles use the same left LED as actions.
+    role==4 && on && !off && w>6*edge ? (
+      gfx_set(ar,ag,ab,0.93); gfx_rect(x+2*edge,y+h-3*edge,w-4*edge,2*edge);
+      gfx_set(0.94,0.97,0.95,0.72);
+      gfx_rect(x+2*edge,y+h-2*edge,w-4*edge,edge);
+    );
+    mark=primary || (on && role!=4) || (role==3 && down);
+    mark && !off && h>4*edge ? (
+      gfx_set(ar,ag,ab,on || down ? 0.93 : 0.65);
+      gfx_rect(x+edge,y+2*edge,active?2*edge:edge,h-4*edge);
+      active && w>7*edge ? (
+        gfx_set(0.94,0.97,0.95,0.72);
+        gfx_rect(x+edge,y+2*edge,edge,h-4*edge);
+      );
+    );
+    focus && w>6*edge && h>6*edge ? (
+      gfx_set(0.93,0.97,0.95,0.80);
+      gfx_line(x+2*edge,y+2*edge,x+4*edge,y+2*edge);
+      gfx_line(x+w-4*edge,y+h-2*edge,x+w-2*edge,y+h-2*edge);
+    );
+    // A held audition control also gets a double lower rail: not a color-only state.
+    role==3 && down && w>8*edge && h>8*edge ? (
+      gfx_set(0.94,0.97,0.95,0.82);
+      gfx_rect(x+w-7*edge,y+h-3*edge,2*edge,edge);
+      gfx_rect(x+w-4*edge,y+h-3*edge,2*edge,edge);
+    );
+    ink=off ? 0.59 : 0.94; dy=down ? edge : 0;
+    pad=max(3,3*edge);
+    gfx_measurestr(label,tw,th);
+    tw>0 && tw<=w-2*pad && th+2*edge+dy<=h ? (
+      gfx_set(ink,ink+0.019,ink+0.005,1);
+      gfx_x=x+pad; gfx_y=y+dy;
+      gfx_drawstr(label,5,x+w-pad,y+h);
+    );
+    gfx_r=r0; gfx_g=g0; gfx_b=b0; gfx_a=a0; gfx_x=x0; gfx_y=y0;
+  );
+);
+
+// Legacy ukf_* inputs are design units. Preserve the existing inBox/uiClick contract,
+// text fitting, font/ink overrides and caller semantics. Only paints the button shell.
+function ukf_signal_rail(x,y,w,h,role,on,hov)
+local(px,py,pw,ph,r,g,b,state) (
+  px=floor(OX+x*SC+0.5); py=floor(OY+y*SC+0.5);
+  pw=floor(OX+(x+w)*SC+0.5)-px; ph=floor(OY+(y+h)*SC+0.5)-py;
+  r=ukf_ac?ukf_aR:ukf_c2?accB:accR;
+  g=ukf_ac?ukf_aG:ukf_c2?accR:accG;
+  b=ukf_ac?ukf_aB:ukf_c2?accG:accB;
+  state=(hov?1:0)+(hov&&uiLmb?2:0)+(on?4:0);
+  pw>=6 && ph>=6 ? tt_v2_button(px,py,pw,ph,"",role,state,r,g,b,SC) : (
+    // Below 6px, retain rounded toolkit drawing. Hit and text sizing never change.
+    on ? ukf_acc(0,0.55) : gfx_set(1,1,1,hov?0.10:0.05);
+    xrrect(x,y,w,h,3,1);
+  );
+);
+
+// ---- Tasten ----
 // Taste (Druck), on = leuchtet. Schrift setzt der Aufrufer (wie btn). Rueckgabe 1 bei Klick.
 function ukf_btn(x, y, w, h, on, s) local(hov, hit) (
   hov = inBox(x, y, w, h);
   hit = uiClick && hov;
-  on ? ( ukf_acc(0, 0.30); xrrect(x, y, w, h, 3, 1); ukf_acc(0.2, 0.9); xrrect(x, y, w, h, 3, 0); colWhite(1); )
-     : ( gfx_set(1, 1, 1, (hov && uiLmb) ? 0.16 : hov ? 0.10 : 0.05); xrrect(x, y, w, h, 3, 1);
-         gfx_set(1, 1, 1, hov ? 0.26 : 0.11); xrrect(x, y, w, h, 3, 0);
-         hov ? colWhite(0.95) : colInk(0.82); );
+  ukf_signal_rail(x,y,w,h,0,on,hov);
+  (on || hov) ? colWhite(0.96) : colInk(0.82);
   xctrfit(x, y, w, h, s);
   hit;
 );
@@ -2469,10 +2561,8 @@ function ukf_btn(x, y, w, h, on, s) local(hov, hit) (
 function ukf_seg(x, y, w, h, on, s) local(hov, hit) (
   hov = inBox(x, y, w, h);
   hit = uiClick && hov;
-  on ? ( ukf_acc(hov ? 0.12 : 0, 0.92); xrrect(x, y, w, h, 3, 1); ukf_onacc(); )
-     : ( gfx_set(1, 1, 1, hov ? 0.10 : 0.05); xrrect(x, y, w, h, 3, 1);
-         gfx_set(1, 1, 1, hov ? 0.24 : 0.10); xrrect(x, y, w, h, 3, 0);
-         hov ? colWhite(0.95) : colInk(0.80); );
+  ukf_signal_rail(x,y,w,h,4,on,hov);
+  (on || hov) ? colWhite(0.96) : colInk(0.82);
   xctrfit(x, y, w, h, s);
   hit;
 );
@@ -2480,13 +2570,10 @@ function ukf_seg(x, y, w, h, on, s) local(hov, hit) (
 function ukf_tg(x, y, w, h, on, s) local(hov, hit, lx) (
   hov = inBox(x, y, w, h);
   hit = uiClick && hov;
+  ukf_signal_rail(x,y,w,h,2,on,hov);
   lx = x + min(10, h*0.5 + 1);
-  gfx_set(1, 1, 1, hov ? 0.10 : 0.05); xrrect(x, y, w, h, 3, 1);
-  on ? ( ukf_acc(0, 0.16); xrrect(x, y, w, h, 3, 1); ukf_acc(0, 0.55); xrrect(x, y, w, h, 3, 0); )
-     : ( gfx_set(1, 1, 1, hov ? 0.24 : 0.10); xrrect(x, y, w, h, 3, 0); );
-  on ? ( ukf_acc(0, 0.28); xcirc(lx, y + h*0.5, min(5.6, h*0.32), 1); ukf_acc(0.3, 1); xcirc(lx, y + h*0.5, min(3.1, h*0.18), 1); )
-     : ( gfx_set(1, 1, 1, 0.16); xcirc(lx, y + h*0.5, min(3.1, h*0.18), 1); );
-  (on || hov) ? colWhite(0.96) : colInk(0.78);
+  !on ? (gfx_set(1,1,1,0.16); xcirc(lx,y+h*0.5,min(3.1,h*0.18),1););
+  (on || hov) ? colWhite(0.96) : colInk(0.82);
   xctrfit(lx + 6, y, x + w - lx - 8, h, s);
   hit;
 );
@@ -2512,8 +2599,7 @@ function ukf_mc(x, y, w, h, val, n, wrap) local(nv, hov, hl, hr, cy, aw) (
   uiRClk && hov ? ( nv = val - 1; );
   (hov && mouse_wheel != 0) ? ( nv = wrap ? val + (mouse_wheel > 0 ? 1 : 0 - 1) : min(n - 1, max(0, val + (mouse_wheel > 0 ? 1 : 0 - 1))); mouse_wheel = 0; );
   nv = nv < 0 ? n - 1 : nv >= n ? 0 : nv;
-  gfx_set(1, 1, 1, hov ? 0.09 : 0.05); xrrect(x, y, w, h, 3, 1);
-  gfx_set(1, 1, 1, hov ? 0.22 : 0.10); xrrect(x, y, w, h, 3, 0);
+  ukf_signal_rail(x,y,w,h,5,0,hov);
   cy = y + h*0.5;
   ukf_acc(hl ? 0.4 : 0, 1);
   gfx_triangle(OX + (x + aw*0.62)*SC, OY + (cy - 4)*SC, OX + (x + aw*0.62)*SC, OY + (cy + 4)*SC, OX + (x + aw*0.34)*SC, OY + cy*SC);
@@ -2628,16 +2714,8 @@ function btn(x, y, w, h, on, s) local(hit, hov) (
   uk_flat ? ukf_btn(x, y, w, h, on, s) : (
   hov = inBox(x, y, w, h);
   hit = uiClick && hov;
-  on ? (
-    colAcid(0.88); xrect(x, y, w, h);
-    gfx_set(0, 0, 0, 1);
-  ) : (
-    uk_gtn(0.098, 0.103, 0.098, 1); xrect(x, y, w, h);
-    hov ? tth_tn(0.30, 0.46, 0.26, 1) : tth_tn(0.15, 0.20, 0.14, 1);
-    xrect(x, y, w, 1); xrect(x, y + h - 1, w, 1);
-    xrect(x, y, 1, h); xrect(x + w - 1, y, 1, h);
-    hov ? tth_tn(0.85, 0.95, 0.82, 1) : tth_tn(0.78, 0.84, 0.76, 1);
-  );
+  ukf_signal_rail(x,y,w,h,0,on,hov);
+  on ? colWhite(1) : (hov ? tth_tn(0.85, 0.95, 0.82, 1) : tth_tn(0.78, 0.84, 0.76, 1));
   xctrfit(x, y, w, h, s);       // v6: bei Stufe > 0 nur so gross, wie der Text in den Knopf passt
   hit;
   );
@@ -2842,12 +2920,7 @@ function combo(id, x, y, w, h, val, n) local(nv, hov, aw, hl, hr) (
     nv = min(n - 1, max(0, val + (mouse_wheel > 0 ? 1 : -1)));
     mouse_wheel = 0;
   );
-  gfx_set(0, 0, 0, 0.4); xrrect(x, y + 1.5, w, h, 3, 1);
-  hov ? xgrad(x, y, w, h, 0.150, 0.160, 0.150, 0.085, 0.090, 0.085)
-      : xgrad(x, y, w, h, 0.125, 0.132, 0.125, 0.070, 0.075, 0.070);
-  hov ? tth_tn(0.30, 0.46, 0.26, 1) : tth_tn(0.16, 0.22, 0.15, 1);
-  xrrect(x, y, w, h, 3, 0);
-  gfx_set(1, 1, 1, 0.06); xrect(x + 2, y + 1, w - 4, 1);
+  ukf_signal_rail(x,y,w,h,5,0,hov);
   // Pfeile (Dreiecke)
   hl ? colAcid(1) : colDim(1);
   gfx_triangle(OX + (x + aw*0.62)*SC, OY + (y + h*0.28)*SC, OX + (x + aw*0.62)*SC, OY + (y + h*0.72)*SC, OX + (x + aw*0.34)*SC, OY + (y + h*0.5)*SC);
@@ -2865,17 +2938,7 @@ function toggle(x, y, w, h, on, s) local(hit, hov, lr) (
   hov = inBox(x, y, w, h);
   hit = uiClick && hov;
   lr = min(3.2, h*0.17);
-  gfx_set(0, 0, 0, 0.35); xrrect(x, y + 1.2, w, h, 3, 1);
-  on ? (
-    xgrad(x, y, w, h, 0.150, 0.170, 0.145, 0.085, 0.100, 0.082);
-    colAcid(0.75); xrrect(x, y, w, h, 3, 0);
-  ) : (
-    hov ? xgrad(x, y, w, h, 0.135, 0.142, 0.135, 0.075, 0.080, 0.075)
-        : xgrad(x, y, w, h, 0.115, 0.120, 0.115, 0.062, 0.066, 0.062);
-    hov ? tth_tn(0.30, 0.46, 0.26, 1) : tth_tn(0.15, 0.20, 0.14, 1);
-    xrrect(x, y, w, h, 3, 0);
-  );
-  gfx_set(1, 1, 1, 0.06); xrect(x + 2, y + 1, w - 4, 1);
+  ukf_signal_rail(x,y,w,h,2,on,hov);
   // LED-Punkt links
   on ? ( colAcid(0.25); xcirc(x + h*0.5, y + h*0.5, lr + 2.2, 1); colAcid(1); )
      : tth_tn(0.16, 0.18, 0.15, 1);
@@ -3380,9 +3443,8 @@ function tabbar(x, y, w, h, sel, n, names, tip) local(i, tw, nsel, hv) (
     loop(n,
       uk_nth(#uk_tn, names, i);
       hv = inBox(x + i*tw, y, tw, h);
-      i == sel ? ( ukf_acc(0, 0.08); xrect(x + i*tw, y, tw, h); ukf_acc(0, 1); xrect(x + i*tw, y + h - 2, tw, 2); )
-      : hv ? ( gfx_set(1, 1, 1, 0.04); xrect(x + i*tw, y, tw, h); );
-      i == sel ? ukf_acc(0, 1) : hv ? colWhite(0.95) : colInk(0.72);
+      ukf_signal_rail(x+i*tw,y,tw,h,4,i==sel,hv);
+      i == sel || hv ? colWhite(0.95) : colInk(0.72);
       xctrfit(x + i*tw, y, tw, h - 2, #uk_tn);
       uiClick && hv ? ( nsel = i; );
       i += 1;
@@ -3826,7 +3888,7 @@ strcat(#ttwm_f, ";;6D;;;;C4;;;;:1@8;;;3@3;;;9S8::::::::::::::::3@[K4Z;K[A8Z8Q;[5
 strcat(#ttwm_f, "Z;N4Z;N;Z4@4Z;A;g;2D[I4h8B4Z;K[A;Z<K;Z<A[H3>]4B8h5B8k;f4C5=d;3F7>d91C;Z4H1=Z>1F4Z;N4Z;N;Z4@4Z;A;e;5F[J3;d=5C4Z;K[@5[4K3[6@[I4]4C5=d;3C8k;444444444444441E244444444441J344444444431E34441I244442F14443N14443N34441@14443A34444444444431H4444L134444444442E14443K4444@34443M34443@4444J344441E244444444431E244444444444444444443");
 // __WORDMARK_END__
 tth_sync(slider40);   // P14: Farbschema aus dem versteckten Slider (nach Theme-Modul und Kit, vor dem ersten Zeichnen)
-strcpy(#tt_ver, "v1.6.5");   // P25 (harmonisation item 6): the ONE version place in the code; the front draws #tt_ver
+strcpy(#tt_ver, "v1.6.6");
 
 // ---------- Speicherkarte (flache JSFX-Arrays) ----------
 QCAP   = 512;      // Queue-Slots
@@ -5368,6 +5430,7 @@ tt_pb_serialize();
 // meterH, Schrauben, Untertitel). Bedienung schreibt direkt in die Slider (lm_set); die Slider sind versteckt.
 @gfx 875 575
 tth_pre(); tt_pb_pre(); tth_sync(slider40);   // P14: Options-Box maskiert die Maus, solange sie offen ist; P17: Preset-Leiste maskiert die Maus bei offenem Overlay
+gfx_getchar(65536);   // Shift/Ctrl with the wheel: without a pressed mouse button REAPER reports modifier keys only after a gfx_getchar; 65536 only asks for window states and takes no key away
 uikit_begin(700, 460);
 uikit_ground2();
 
