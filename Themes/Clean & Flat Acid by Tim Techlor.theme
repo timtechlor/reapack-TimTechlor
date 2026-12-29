@@ -1,10 +1,11 @@
 @description Clean & Flat Acid by Tim Techlor
-@version 1.1.0
+@version 1.1.1
 @author Tim Techlor
 @metapackage
 @provides
   [theme] Clean & Flat Acid by Tim Techlor.ReaperThemeZip
   [theme] Clean & Flat Acid by Tim Techlor note colors (colorblind).png
+  [theme] Clean & Flat Acid by Tim Techlor note colors (303).png
   [theme] TT_Splash.png
   [script main] Tim Techlor_theme_adjuster.lua
   [script] TT_ThemeAdjuster.lua
@@ -26,6 +27,13 @@
   ReaPack installs the scripts next to each other under Scripts/TimTechlor ReaScripts/Themes/.
   Load "Tim Techlor Theme Adjuster" once. After that, Options > Themes > Theme Adjuster opens it while this theme is selected.
 @changelog
+  1.1.1
+  - Track panel: tracks collapsed to one row had no volume control in a narrow panel. They now show a volume knob.
+  - Adjuster: VOLUME KNOB ON COLLAPSED TRACKS uses the knob at any width, so the track name gets the room. Idea: DocBob, Cockos forum.
+  - Muted MIDI notes are dull amber with a bright outline in the piano roll. They were acid green like a playing note.
+  - Adjuster: BY ROLE colours tracks by their names (kick, bass, acid, pads, vocals, buses and more), ROLE PALETTE does it by hand.
+  - New extra note map "303" for colouring notes by velocity: ghost, normal and accent in three clear steps.
+  - 19 new toolbar buttons for TT-KICK, TT-DRUMCLUTCH, TT-KNOBMOVER, TT-303, TT-303PATGEN, TT-WindowFit and the theme startup script.
   1.1.0
   - Track names are light with a hint of the track colour and stay readable on every track.
   - Selected items keep their colour: no white veil, a crisp frame, dark notes and peaks.

@@ -1,5 +1,5 @@
 -- @description TT Theme Adjuster (Tim Techlor REAPER theme: background, accent, items, contrast - live)
--- @version 1.1.0
+-- @version 1.1.1
 -- @author Tim Techlor
 -- @about
 --   Live adjuster for the Tim Techlor REAPER theme: background lift, tint, panel steps, grid,
@@ -14,6 +14,13 @@
 --   SWS for the UI scale buttons and the startup action. UNDO ALL returns the theme defaults.
 --   GENERATED FILE: edit TT_ThemeAdjuster.lua.tpl and run gen_adjuster.py.
 -- @changelog
+--   1.1.1 Theme: muted MIDI notes are dull amber with a bright outline in the piano roll. They were acid green like a playing note,
+--         because REAPER takes them from the note colour map. The switch MUTED NOTES AMBER never had an effect and is gone.
+--         New second note map "303" for colouring by velocity: ghost, normal and accent notes in three clear steps.
+--         Track panel: tracks collapsed to one row had no volume control in a narrow panel; they now show a knob.
+--         Adjuster: VOLUME KNOB ON COLLAPSED TRACKS uses the knob at any width (idea: DocBob, Cockos forum).
+--         Adjuster: BY ROLE colours tracks by their names (kick, bass, acid, pads, vocals, buses and so on, English and German),
+--         ROLE PALETTE gives the same sixteen colours by hand. They keep clear of the green, amber and red of the controls.
 --   1.1.0 Theme: track names are now light with a hint of the track colour and stay readable on blue, violet, grey and selected
 --         tracks. Selected items keep their colour (no white veil), with a crisp frame and dark notes and peaks. FX parameters in
 --         the track panel show name and value in full. About 130 buttons and icons that were still default relief graphics are
@@ -35,7 +42,7 @@
 --         With the startup action, a selection frame or logo watermark that was switched on stays drawn.
 
 local R = reaper
-local VERSION = "1.1.0"
+local VERSION = "1.1.1"
 local NS = "TT_ThemeAdjuster"
 local APPLY_ONLY = rawget(_G, "TT_ADJ_APPLY_ONLY") == true
 
@@ -77,6 +84,7 @@ local NOTE_TEXT_MODES = {
   ["mute_overlay_mode"] = 90,
 }
 local NOTE_CHANNELS = { "#39FF14", "#00E5FF", "#FF5CC8", "#FFD60A", "#FF7A1A", "#B388FF", "#6A9CFF", "#FF6670", "#2DE2A6", "#E6EDF5", "#C6FF00", "#FF9EC7", "#7FDBFF", "#FFA94D", "#9AA9FF", "#A0FFB0" }
+local NOTE_MUTE = { "#927147", "#FFB35C" }
 local SKIP_LIVE = {
   ["col_main_bg"] = true,
   ["col_seltrack2"] = true,
@@ -291,7 +299,7 @@ local function build_overrides(p)
   o["midi_endpt"] = A
   o["midi_notebg"] = { 0, 0, 0 }
   o["midi_notefg"] = { 255, 255, 255 }
-  o["midi_notemute"] = (p.mute_amber and ALT or { 255, 0, 0 })
+  o["midi_notemute"] = ALT
   o["midi_notemute_sel"] = mix(ALT, { 255, 255, 255 }, 0.5)
   o["midi_ofsn"] = dim
   o["midi_ofsnsel"] = A
@@ -390,10 +398,10 @@ end
 -- ---------------------------------------------------------------- Zustand
 local DEFAULTS = {
   scheme = 0, accent_hex = "", lift = 0.35, tint = 0.6, step = 1.0, grid = 1.0, text = 0.0,
-  item_unsel = 1.0, item_sel = 1.0, mute_amber = true, sel_frame = false, wm_on = false, wm_op = 0.08, wm_size = 0.55, wm_corner = false, tc_int = 1.0, tc_pick = 0,
+  item_unsel = 1.0, item_sel = 1.0, sel_frame = false, wm_on = false, wm_op = 0.08, wm_size = 0.55, wm_corner = false, vol_knob = false, tc_int = 1.0, tc_pick = 0,
   fs_names = 1.0, fs_values = 1.0, fs_master = 1.0, fs_trans = 1.0, fs_items = 1.0, fs_ruler = 1.0, fs_general = 1.0,
 }
-local ORDER = { "scheme", "accent_hex", "lift", "tint", "step", "grid", "text", "item_unsel", "item_sel", "mute_amber", "sel_frame", "wm_on", "wm_op", "wm_size", "wm_corner", "tc_int", "tc_pick",
+local ORDER = { "scheme", "accent_hex", "lift", "tint", "step", "grid", "text", "item_unsel", "item_sel", "sel_frame", "wm_on", "wm_op", "wm_size", "wm_corner", "vol_knob", "tc_int", "tc_pick",
   "fs_names", "fs_values", "fs_master", "fs_trans", "fs_items", "fs_ruler", "fs_general" }
 local FS_KEYS = { "fs_names", "fs_values", "fs_master", "fs_trans", "fs_items", "fs_ruler", "fs_general" }
 local FS_MIN, FS_MAX, FS_MINPX = 0.7, 2.0, 12
@@ -508,6 +516,13 @@ local function set_layout_params(p)
       R.ThemeLayout_SetParameter(i, math.floor(clamp(a[j]) + 0.5), true)
       n = n + 1
     end
+  end
+  -- Knopf statt Fader auf eingeklappten Spuren (29.12.2026), siehe TCP_MAIN in tt_layout.py
+  local i = idx["ttVolKnob"]
+  if i then
+    if ORIG_PARAMS[i] == nil then ORIG_PARAMS[i] = vals[i] end
+    R.ThemeLayout_SetParameter(i, p.vol_knob and 1 or 0, true)
+    n = n + 1
   end
   return n
 end
@@ -1557,6 +1572,82 @@ TC.act = {
   end,
 }
 
+-- TRACK ROLES: separate, fixed palette; legacy scheme lookup, picker, rainbow and ramp stay untouched.
+TC.roles = {
+  { "RETURN", "#AEE2FE", "return|returns|aux|send return|rueckweg|ruecklauf|effektrueckweg|reverb|verb|hall|delay|echo" },
+  { "BUS", "#8A857A", "bus|buss|busse|submix|summe|gruppe|gruppenbus|group|folder|drumbus|drumgruppe|sammelspur|drums" },
+  { "FX", "#08DECB", "fx|sfx|effekt|effekte|effect|effects|riser|sweep|sweeper|rauschen|noise|uebergang|impact|impacts|uplifter|downlifter" },
+  { "RUMBLE", "#9678B4", "rumble|subrumble|kickrumble|rollenbass|donnerbass" },
+  { "ACID", "#A162FD", "acid|acidline|acidbass|303|saeure|saeurebass" },
+  { "KICK", "#788C96", "kick|kicks|bd|kickdrum|bassdrum|bass drum|grosse trommel|basstrommel" },
+  { "SNARE", "#9EBCF7", "snare|snares|sd|snaredrum|kleine trommel|schnarrtrommel|wirbeltrommel" },
+  { "CLAP", "#EEAFC1", "clap|claps|handclap|handclaps|klatschen|klatscher|klatsch" },
+  { "HATS", "#EDF7FF", "hat|hats|hh|chh|ohh|hihat|hihats|hi hat|hi hats|charleston|fussbecken" },
+  { "CYMBALS", "#FCFFC4", "cymbal|cymbals|becken|crash|ride|splash|china|haengebecken" },
+  { "PERC", "#D3CBAC", "perc|percs|percusion|percussion|perkussion|schlagwerk|trommel|toms|tom|conga|bongo|shaker|rassel|tamburin|cowbell|rim|rims|rimshot|rimshots|drum loop|drumloop|breakbeat|top loop|tops" },
+  { "BASS", "#82AAA0", "bass|basses|bassline|basslinie|sub|subbass|tiefbass|e bass|kontrabass|reese|808|808s" },
+  { "PAD", "#C3FDE1", "pad|pads|flaeche|flaechen|klangflaeche|atmo|atmosphere|atmosphaere|drone|drones|strings|streicher" },
+  { "VOCALS", "#A0A0BE", "vox|vocal|vocals|voice|voices|gesang|stimme|stimmen|saenger|saengerin|sprechstimme|sprache|chor|choir" },
+  { "KEYS", "#A0AA8C", "keys|keyboards|keyboard|klavier|piano|rhodes|orgel|organ|akkord|akkorde|chord|chords|tasten|stab|stabs|e piano|epiano" },
+  { "LEAD", "#9892EB", "lead|leads|leadsynth|melody|melodie|hook|hauptstimme|arp|arps|arpeggio|pluck|plucks|synth|synths" },
+}
+TC.role_tip = "Fixed role palette (DE/EN track names). With two or more tracks selected: only those; otherwise all regular tracks. Unknown names keep their colour."
+TC.role_parse = function(name)
+  -- CamelCase, Kick01 / 01Kick, words and separators; never match 'hat' inside 'what'.
+  name = name:gsub("([a-z])([A-Z])","%1 %2"):gsub("([A-Z])([A-Z][a-z])","%1 %2")
+  for _, pair in ipairs({{"Ä","ae"},{"Ö","oe"},{"Ü","ue"},{"ä","ae"},{"ö","oe"},{"ü","ue"},{"ß","ss"},{"ẞ","ss"}}) do
+    name = name:gsub(pair[1], pair[2])
+  end
+  name = " " .. name:lower():gsub("(%a)(%d)","%1 %2"):gsub("(%d)(%a)","%1 %2"):gsub("[^a-z0-9]+"," ") .. " "
+  for i, role in ipairs(TC.roles) do
+    for word in role[3]:gmatch("[^|]+") do
+      if name:find(" " .. word .. " ", 1, true) then return i end
+    end
+  end
+end
+TC.role_apply = function(manual)
+  local tracks = TC.sel()
+  if #tracks == 0 or (#tracks == 1 and not manual) then -- eine Spur ist in REAPER fast immer gewaehlt: BY ROLE meint dann das Projekt
+    -- CountSelectedTracks excludes master. Master-only must not accidentally recolour the project.
+    if manual or (#tracks == 0 and R.IsTrackSelected(R.GetMasterTrack(0))) then set_status("Select regular tracks first"); return end
+    tracks = {}
+    for i = 0, R.CountTracks(0) - 1 do tracks[#tracks + 1] = R.GetTrack(0, i) end
+  end
+  local plan, unknown = {}, 0
+  for _, tr in ipairs(tracks) do
+    local k = manual
+    if not k then
+      local ok, name = R.GetSetMediaTrackInfo_String(tr, "P_NAME", "", false) -- GetTrackName nennt unbenannte Spuren "Track 303" (= ACID)
+      if ok and name ~= "" then k = TC.role_parse(name) end
+    end
+    if k then
+      local c = hex2rgb(TC.roles[k][2])
+      local wanted = R.ColorToNative(c[1],c[2],c[3]) | 0x1000000
+      if R.GetMediaTrackInfo_Value(tr,"I_CUSTOMCOLOR") ~= wanted then plan[#plan + 1] = {tr,wanted} end
+    else unknown = unknown + 1 end
+  end
+  if #plan == 0 then set_status(("No colours changed (%d unmatched)"):format(unknown)); return end
+  R.Undo_BeginBlock2(0)
+  R.PreventUIRefresh(1)
+  local ok, err = pcall(function()
+    for _, op in ipairs(plan) do assert(R.SetMediaTrackInfo_Value(op[1],"I_CUSTOMCOLOR",op[2]), "track colour write failed") end
+  end)
+  R.PreventUIRefresh(-1)
+  R.Undo_EndBlock2(0, manual and "TT: apply role colour" or "TT: colour tracks by role", 1)
+  R.TrackList_AdjustWindows(false)
+  R.UpdateArrange()
+  set_status(ok and ("Role colours: %d changed, %d unmatched"):format(#plan, unknown) or ("Role colours failed: " .. tostring(err)))
+end
+TC.role_menu = function()
+  if R.ImGui_BeginPopup(ctx, "tt_role_palette") then
+    for i, role in ipairs(TC.roles) do
+      if R.ImGui_Selectable(ctx, role[1] .. "  " .. role[2]) then TC.role_apply(i) end
+    end
+    R.ImGui_EndPopup(ctx)
+  end
+end
+-- END TRACK ROLES
+
 -- Zeile: Beschriftung links, Schieber, Wert rechts
 local function srow(key, label, y, ix, iw, mn, mx, tiptxt)
   ptext(ix, y + 4, label, C(INK[1], INK[2], INK[3], 0.92))
@@ -1583,7 +1674,7 @@ end
 
 local function h_presets(w) local _, uh = user_chips(w - 24); return 30 + 60 + 8 + (uh > 0 and uh + 6 or 0) + 26 + 12 end
 local H_BG, H_PRV, H_ACC, H_TXT, H_CON, H_ACT, H_ACT2 = 160, 282, 126, 330, 196, 102, 66
-local H_FNT, H_TRK = 360, 190
+local H_FNT, H_TRK = 360, 224
 
 local function same_preset(pr)
   for k, v in pairs(pr) do if math.abs((S[k] or 0) - v) > 0.004 then return false end end
@@ -1717,7 +1808,7 @@ local function p_preview(x, y, w, h)
   -- Spur mit gemutetem und selektiertem Item (Akzentrahmen 2 px)
   local mu0 = my0 + lb
   lane(mu0, lb, ov["col_tr1_bg"], "MUTED")
-  local mc = S.mute_amber and C(AMBER[1], AMBER[2], AMBER[3], 0.9) or C(1, 0.4, 0.44, 0.9)
+  local mc = C(AMBER[1], AMBER[2], AMBER[3], 0.9)
   rfill(ix2 + 12, mu0 + 4, iwd, lb - 8, rgbc(ov["col_mi_bg"], 0.45))
   rline(ix2 + 12, mu0 + 4, iwd, lb - 8, mc, 0)
   ptext(ix2 + 18, mu0 + 4 + (lb - 8) / 2 - 6, "muted", mc, 10)
@@ -1745,11 +1836,11 @@ local function p_preview(x, y, w, h)
     local muted = (i == 5)
     local sel = (i >= 7 and i <= 9)
     local col2
-    if muted then col2 = S.mute_amber and C(AMBER[1], AMBER[2], AMBER[3], 1) or hexc("#FF6670", 1)
+    if muted then col2 = hexc(NOTE_MUTE[1], 1)                    -- wie Spalte 140 der Farbkarte (make_midi_colormap.MUTE)
     elseif sel then col2 = hexc(hx, 1, 0.58)
     else col2 = hexc(hx, 1) end
     rfill(nx, ey + nr * 14 + 1, nw, 12, col2)
-    if sel then rline(nx, ey + nr * 14 + 1, nw, 12, C(1, 1, 1, 0.95), 0) end
+    if sel or muted then rline(nx, ey + nr * 14 + 1, nw, 12, muted and hexc(NOTE_MUTE[2], 1) or C(1, 1, 1, 0.95), 0) end
   end
   rline(ex, ey, ew, eh, C(0, 0, 0, 0.5), 0)
   -- Legende unter dem Notenfeld (ueberdeckt keine Noten)
@@ -1757,12 +1848,12 @@ local function p_preview(x, y, w, h)
   local lx = ex
   local function legend(txt, col, framed)
     rfill(lx, ly + 1, 12, 8, col)
-    if framed then rline(lx, ly + 1, 12, 8, C(1, 1, 1, 0.95), 0) end
+    if framed then rline(lx, ly + 1, 12, 8, framed, 0) end
     ptext(lx + 16, ly - 1, txt, C(INK[1], INK[2], INK[3], 0.75), 10)
     lx = lx + 16 + tw(txt, 10) + 14
   end
-  legend("selected", hexc(NOTE_CHANNELS[8] or "#39FF14", 1, 0.58), true)
-  legend("muted", S.mute_amber and C(AMBER[1], AMBER[2], AMBER[3], 1) or hexc("#FF6670", 1), false)
+  legend("selected", hexc(NOTE_CHANNELS[8] or "#39FF14", 1, 0.58), C(1, 1, 1, 0.95))
+  legend("muted", hexc(NOTE_MUTE[1], 1), hexc(NOTE_MUTE[2], 1))
   legend("channel colours", hexc(NOTE_CHANNELS[3] or "#39FF14", 1), false)
   local sy = ly + 18
   rfill(ix, sy, iw, 1, C(0, 0, 0, 0.35))
@@ -1812,22 +1903,21 @@ end
 
 local WM_TIP = "Lays the T logo (TT_Logo_T.png) at low opacity over the arrange stage via js_ReaScriptAPI while the adjuster is open. It sits above items, so keep the opacity low. Off by default."
 local SEL_TIP = "Frames selected items (amber = muted, blue = locked, violet = frozen track) via js_ReaScriptAPI while the adjuster is open; frames up to the first 400 selected items. Off by default."
+local VK_TIP = "Tracks collapsed to one row show a volume knob instead of the fader, and the name gets the room. Off: the fader stays where it fits; narrow track panels switch to the knob on their own."
 local function p_text(x, y, w, h)
-  panel(x, y, w, h, "TEXT AND ITEMS")
+  panel(x, y, w, h, "TEXT, ITEMS AND TRACKS")
   local ix, iw, cy = x + 12, w - 24, y + 32
   srow("text", "TEXT", cy, ix, iw, 0, 1, "Text brightness: 0 = brand ink, 100 = white.")
   srow("item_unsel", "ITEM UNSELECTED", cy + 32, ix, iw, 0.5, 1.5, "Brightness of the default item body (items without a track colour).")
   srow("item_sel", "ITEM SELECTED", cy + 64, ix, iw, 0.5, 1.5, "Brightness of the selected item body.")
-  if toggle("t_amber", ix, cy + 100, iw, 26, S.mute_amber, "MUTED NOTES AMBER", "Muted MIDI notes use amber (on) instead of red (off).") then
-    S.mute_amber = not S.mute_amber; dirty = true
-  end
-  if toggle("t_selframe", ix, cy + 132, iw, 26, S.sel_frame, "SELECTION FRAME", SEL_TIP) then SF.set(not S.sel_frame) end
-  if toggle("t_wm", ix, cy + 164, iw, 26, S.wm_on, "LOGO WATERMARK", WM_TIP) then WM.set(not S.wm_on) end
-  srow("wm_op", "LOGO OPACITY", cy + 196, ix, iw, 0.02, 0.4, "Opacity of the logo watermark on the arrange stage (2 to 40 percent).")
-  srow("wm_size", "LOGO SIZE", cy + 228, ix, iw, 0.2, 1.0, "Logo height as a share of the arrange height.")
-  if toggle("t_wmc", ix, cy + 262, iw, 26, S.wm_corner, "LOGO IN CORNER", "Off = centred, on = bottom right corner of the arrange.") then
+  if toggle("t_selframe", ix, cy + 100, iw, 26, S.sel_frame, "SELECTION FRAME", SEL_TIP) then SF.set(not S.sel_frame) end
+  if toggle("t_wm", ix, cy + 132, iw, 26, S.wm_on, "LOGO WATERMARK", WM_TIP) then WM.set(not S.wm_on) end
+  srow("wm_op", "LOGO OPACITY", cy + 164, ix, iw, 0.02, 0.4, "Opacity of the logo watermark on the arrange stage (2 to 40 percent).")
+  srow("wm_size", "LOGO SIZE", cy + 196, ix, iw, 0.2, 1.0, "Logo height as a share of the arrange height.")
+  if toggle("t_wmc", ix, cy + 230, iw, 26, S.wm_corner, "LOGO IN CORNER", "Off = centred, on = bottom right corner of the arrange.") then
     S.wm_corner = not S.wm_corner; dirty = true
   end
+  if toggle("t_volknob", ix, cy + 262, iw, 26, S.vol_knob, "VOLUME KNOB ON COLLAPSED TRACKS", VK_TIP) then S.vol_knob = not S.vol_knob; dirty = true end
 end
 
 local function p_trk(x, y, w, h)
@@ -1855,6 +1945,10 @@ local function p_trk(x, y, w, h)
   cy = cy + 34
   if btn("tc_ramp", ix, cy, bw, 26, "ACID RAMP", false, false, "Colour the selected tracks in a gradient from dark to light accent; with a grey or near-grey accent it falls back to Acid Green, since grey alone gives no gradient.") then TC.run(true, TC.act.ramp) end
   if btn("tc_clr", ix + bw + 8, cy, bw, 26, "CLEAR SELECTED", false, false, "Reset the colour of the selected tracks to the theme default.") then TC.run(true, TC.act.clear) end
+  cy = cy + 34
+  if btn("tc_role", ix, cy, bw, 26, "BY ROLE", false, false, TC.role_tip) then TC.role_apply() end
+  if btn("tc_role_menu", ix + bw + 8, cy, bw, 26, "ROLE PALETTE", false, false, "Choose one fixed role colour for selected tracks.") then R.ImGui_OpenPopup(ctx, "tt_role_palette") end
+  TC.role_menu()
 end
 
 -- Gruppen und Zuordnung: siehe font_group (user_font n % 5: 0 = VALUES, 1/2 = MASTER, 3/4 = NAMES; trans_font, mi_font, tl_font; Rest = GENERAL)
@@ -2153,9 +2247,6 @@ local function draw_ui_classic()
   slider_pct("TEXT", "text", 0, 100, "Text brightness: 0 = brand ink, 100 = white.")
   slider_pct("ITEM UNSELECTED", "item_unsel", 50, 150, "Brightness of the default item body (items without a track colour).")
   slider_pct("ITEM SELECTED", "item_sel", 50, 150, "Brightness of the selected item body.")
-  local rvm, mv = R.ImGui_Checkbox(ctx, "MUTED NOTES AMBER", S.mute_amber)
-  if rvm then S.mute_amber = mv; dirty = true end
-  tip("Muted MIDI notes use amber (on) instead of red (off).")
   local rvs, sv = R.ImGui_Checkbox(ctx, "SELECTION FRAME", S.sel_frame)
   if rvs then SF.set(sv) end
   tip(SEL_TIP)
@@ -2166,6 +2257,8 @@ local function draw_ui_classic()
   slider_pct("LOGO SIZE", "wm_size", 20, 100, "Logo height as a share of the arrange height.")
   local rvc2, cv = R.ImGui_Checkbox(ctx, "LOGO IN CORNER", S.wm_corner)
   if rvc2 then S.wm_corner = cv; dirty = true end
+  local rvk, kv = R.ImGui_Checkbox(ctx, "VOLUME KNOB ON COLLAPSED TRACKS", S.vol_knob)
+  if rvk then S.vol_knob = kv; dirty = true end
   tip("Off = centred, on = bottom right corner of the arrange.")
 
   section("TRACK COLOURS")
@@ -2188,6 +2281,12 @@ local function draw_ui_classic()
   R.ImGui_SameLine(ctx)
   if R.ImGui_Button(ctx, "CLEAR SELECTED") then TC.run(true, TC.act.clear) end
   tip("Reset the colour of the selected tracks to the theme default.")
+  if R.ImGui_Button(ctx, "BY ROLE") then TC.role_apply() end
+  tip(TC.role_tip)
+  R.ImGui_SameLine(ctx)
+  if R.ImGui_Button(ctx, "ROLE PALETTE") then R.ImGui_OpenPopup(ctx, "tt_role_palette") end
+  tip("Choose one fixed role colour for selected tracks.")
+  TC.role_menu()
 
   section("FONT SIZES AND UI SCALE")
   for _, r in ipairs(FS_ROWS) do slider_pct(r[2], r[1], 70, 200, r[3], 100) end
@@ -2250,7 +2349,7 @@ local function test_poll()
     elseif k == "selframe" then SF.set(v ~= "0")
     elseif k == "watermark" then WM.set(v ~= "0")
     elseif k == "tc" then
-      if TC.act[v] then TC.run(v ~= "rainbow", TC.act[v]) end
+      if v == "role" then TC.role_apply() elseif TC.act[v] then TC.run(v ~= "rainbow", TC.act[v]) end
     elseif k == "set" then
       local sk, sv = (v or ""):match("^([%w_]+)=(.*)$")
       if sk and DEFAULTS[sk] ~= nil then
