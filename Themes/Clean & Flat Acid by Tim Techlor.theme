@@ -1,5 +1,5 @@
 @description Clean & Flat Acid by Tim Techlor
-@version 1.1.1
+@version 1.1.2
 @author Tim Techlor
 @metapackage
 @provides
@@ -25,8 +25,12 @@
   The UI-scale buttons and the silent startup action need the SWS extension.
   All three are in the ReaTeam Extensions repository.
   ReaPack installs the scripts next to each other under Scripts/TimTechlor ReaScripts/Themes/.
-  Load "Tim Techlor Theme Adjuster" once. After that, Options > Themes > Theme Adjuster opens it while this theme is selected.
+  Click the TIM TECHLOR wordmark in the transport bar to open the adjuster, or run "Tim Techlor_theme_adjuster.lua" from the action list.
+  After the first start, Options > Themes > Theme Adjuster opens it too while this theme is selected.
 @changelog
+  1.1.2
+  - Fixed: after an install with ReaPack or TT-REAPERMANAGER, the TIM TECHLOR wordmark and Options > Themes > Theme Adjuster opened REAPER's own Theme Color Controls instead of the adjuster.
+  - The wordmark now opens the adjuster right away. The menu does too as soon as the adjuster has been opened once.
   1.1.1
   - Track panel: tracks collapsed to one row had no volume control in a narrow panel. They now show a volume knob.
   - Adjuster: VOLUME KNOB ON COLLAPSED TRACKS uses the knob at any width, so the track name gets the room. Idea: DocBob, Cockos forum.

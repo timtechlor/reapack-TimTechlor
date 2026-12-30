@@ -1,12 +1,13 @@
 -- @description TT Theme Adjuster (Tim Techlor REAPER theme: background, accent, items, contrast - live)
--- @version 1.1.1
+-- @version 1.1.2
 -- @author Tim Techlor
 -- @about
 --   Live adjuster for the Tim Techlor REAPER theme: background lift, tint, panel steps, grid,
 --   eleven accent schemes (including ACID DARK) or a custom colour, item brightness, track colours,
 --   font sizes, UI scale, a contrast check, and BAKE THEME.
---   Menu: load Scripts/Cockos/Tim Techlor_theme_adjuster.lua once. Options > Themes > Theme Adjuster
---   then opens this window while Clean & Flat Acid by Tim Techlor, or Clean & Flat Acid (Adjusted), is selected.
+--   First start: click the TIM TECHLOR wordmark in the transport, or run Tim Techlor_theme_adjuster.lua from the action
+--   list. From then on Options > Themes > Theme Adjuster opens this window too, while Clean & Flat Acid by Tim Techlor,
+--   or Clean & Flat Acid (Adjusted), is selected.
 --   Persist with BAKE THEME, or set TT_ThemeAdjuster_Apply.lua as the SWS startup action.
 --   The startup action restores colours without a window. If SELECTION FRAME or LOGO WATERMARK
 --   was on, it keeps drawing those overlays.
@@ -14,6 +15,9 @@
 --   SWS for the UI scale buttons and the startup action. UNDO ALL returns the theme defaults.
 --   GENERATED FILE: edit TT_ThemeAdjuster.lua.tpl and run gen_adjuster.py.
 -- @changelog
+--   1.1.2 Fixed: with a ReaPack or TT-REAPERMANAGER install, the TIM TECHLOR wordmark and Options > Themes > Theme Adjuster
+--         opened REAPER's own Theme Color Controls instead of the adjuster. The wordmark now opens the adjuster right away,
+--         and the menu does too once the adjuster has been opened.
 --   1.1.1 Theme: muted MIDI notes are dull amber with a bright outline in the piano roll. They were acid green like a playing note,
 --         because REAPER takes them from the note colour map. The switch MUTED NOTES AMBER never had an effect and is gone.
 --         New second note map "303" for colouring by velocity: ghost, normal and accent notes in three clear steps.
@@ -42,7 +46,7 @@
 --         With the startup action, a selection frame or logo watermark that was switched on stays drawn.
 
 local R = reaper
-local VERSION = "1.1.1"
+local VERSION = "1.1.2"
 local NS = "TT_ThemeAdjuster"
 local APPLY_ONLY = rawget(_G, "TT_ADJ_APPLY_ONLY") == true
 
@@ -912,6 +916,32 @@ local function set_uiscale(v)
   if math.abs(UI_SCALE - v) < 0.005 then set_status(("UI scale set to %d %%"):format(pc))
   else set_status(("UI scale set to %d %% (REAPER restart may be needed)"):format(pc)) end
 end
+
+-- ---------------------------------------------------------------- Menueeinstieg (1.1.2, Nutzermeldung 30.12.2026)
+-- Options > Themes > Theme Adjuster (Aktion 42234) startet nur Dateien aus Scripts/Cockos. ReaPack und TT-REAPERMANAGER
+-- legen alles nach Scripts/TimTechlor ReaScripts/Themes, das Menue zeigte darum nur REAPERs Theme Color Controls. Deshalb kopiert der Adjuster seinen
+-- Einstieg selbst dorthin (nur wenn er fehlt oder abweicht) und meldet die Aktion des Schriftzugs an, falls sie fehlt
+-- (Installation aus dem ZIP). Ein Fehler hier darf das Fenster nie verhindern.
+pcall(function()
+  local name = "Tim Techlor_theme_adjuster.lua"
+  local res = R.GetResourcePath():gsub("\\", "/")
+  local function rd(p) local f = io.open(p, "rb"); if not f then return nil end; local d = f:read("*a"); f:close(); return d end
+  local here = ((debug.getinfo(1, "S").source or ""):gsub("^@", ""):gsub("\\", "/")):match("^(.*/)") or ""
+  local themes = res .. "/Scripts/TimTechlor ReaScripts/Themes/"
+  local entry = rd(here .. name) or rd(themes .. name)
+  local dst = res .. "/Scripts/Cockos/" .. name
+  if entry and entry ~= "" and rd(dst) ~= entry then
+    R.RecursiveCreateDirectory(res .. "/Scripts/Cockos", 0)
+    local f = io.open(dst, "wb")
+    if f then f:write(entry); f:close() end
+  end
+  -- NamedCommandLookup liefert auch fuer nicht angemeldete _RS-IDs eine Nummer; angemeldet ist sie erst mit Aktionsnamen
+  local id = R.NamedCommandLookup("_RS77ff0b097cfc7eb8c6018fa9277fb3f429b09bc5")
+  local text = id ~= 0 and R.kbd_getTextFromCmd(id, R.SectionFromUniqueID(0)) or ""
+  if (text or "") == "" and rd(themes .. name) then
+    R.AddRemoveReaScript(true, 0, themes .. name, true)
+  end
+end)
 
 -- ---------------------------------------------------------------- nur anwenden (Startup-Modus)
 -- Farben sofort. Rahmen und Wasserzeichen erst weiter unten: die Zeichenfunktionen
