@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<index version="1" name="TimTechlor ReaScripts" commit="ddf623b683b9439cf13768175a6ac32a25cbf08e">
+<index version="1" name="TimTechlor ReaScripts" commit="098afe27217d829352c4ca414d92ef8aee600599">
   <category name="Drum Tools/TT-DRUMCLUTCH">
     <reapack name="tt-drumclutch.jsfx" type="effect" desc="TT-DRUMCLUTCH – 16-pad drum and loop sampler with two layers per pad">
       <metadata>
@@ -399,6 +399,95 @@
         <source file="img/tt-drumclutch/tt-drumclutch-view-cards.png" hash="12209bb35a6eb0bbf88dff98220cddbadf9746916a0ac5588f0071f8618f8575fa2a">https://timtechlor.de/rp/10f7487cf3c6d7ed069e297b5c34bf2759c3d5ab/Drum%20Tools/TT-DRUMCLUTCH/img/tt-drumclutch/tt-drumclutch-view-cards.png</source>
         <source file="img/tt-drumclutch/tt-drumclutch-view-classic.png" hash="1220a01b37c20ff9aee308812e8314c26067eef467d69c156c5351450a6c7f1195ae">https://timtechlor.de/rp/10f7487cf3c6d7ed069e297b5c34bf2759c3d5ab/Drum%20Tools/TT-DRUMCLUTCH/img/tt-drumclutch/tt-drumclutch-view-classic.png</source>
         <source file="img/tt-drumclutch/tt-drumclutch-wave-mix.png" hash="122018a4154fccf7ce50406e1c2205339be81768eb6c5cbffc0f3ff3ffa2a4f804b2">https://timtechlor.de/rp/10f7487cf3c6d7ed069e297b5c34bf2759c3d5ab/Drum%20Tools/TT-DRUMCLUTCH/img/tt-drumclutch/tt-drumclutch-wave-mix.png</source>
+      </version>
+      <version name="1.1.4" author="TimTechlor" time="2026-12-31T22:55:06Z">
+        <changelog><![CDATA[1.1.4
+  - FIX: the first hits of a render are no longer missing when the project sample rate differs from the audio device. The same goes for rendering or pressing play right after opening a project: samples that are still missing load completely before the first note.
+  - No sound, parameter or saved-data changes.
+1.1.3
+  - FIX (security): the Import Kit script no longer follows network paths written inside a kit file. Before, Windows could sign in to a foreign computer during an import. Kits stored on your own network share keep working.
+  - FIX: SFZ kits whose sample paths start with a backslash find their samples.
+  - FIX: the preset list scrolls three rows per mouse wheel notch. Fast turns no longer lose steps, and touchpads no longer race through the list.
+  - CHANGED: new button look across the TT series. Active buttons are dark with a coloured edge and bar instead of a solid colour.
+  - No sound, parameter or saved-data changes.
+1.1.2
+  - NEW: with AUTO FIT on, choosing a UI size also resizes the floating window when the free helper TT-WindowFit (ReaPack, Helper Tools) is running; OPTIONS shows FIT HELPER: ON or OFF. Without the helper nothing changes.
+  - FIX: a damaged or truncated user preset bank no longer removes or half-overwrites intact user presets; BANK DAMAGED is still reported.
+1.1.1
+  - CHANGE: the keys of the drum-kit matrix (MIDI/ARP tab) have a flat outline, no inset second frame; the outline of black keys is black instead of light grey. The number of the pad that owns a key is printed on the key.
+  - CHANGE: the output pairs are named by their channels (3/4, 5/6 ... 33/34, as in REAPER's routing) in the OUT fields and the pin names, instead of OUT 1 to OUT 16.
+  - NEW: pads can be renamed. Double-click (or right-click) the pad name in the header of the WAVE, GRID and CARDS views, type the name (16 characters), Enter. The name is saved with the project; an empty name brings back the default. Presets, banks, INIT and kit files leave the names alone.
+1.1.0
+  - NEW: multiple outputs. Besides the main output (1/2) there is one stereo pair per pad (3/4 to 33/34), chosen with OUT on each pad; ALL: OWN OUT and ALL: MAIN in the SYSTEM tab. Saved with the project; pairs that no pad uses are left untouched.
+  - NEW: script "TT-DRUMCLUTCH Setup Multi-Out" sets the track to 34 channels and adds one track per used pair, named after the pad.
+  - NEW: CHROMATIC and GM buttons in the MIDI/ARP tab put the pads on the notes 36-51 or back on the General MIDI map (default); root keys and kill notes follow.
+  - NEW: script "TT-DRUMCLUTCH Note Names" shows the sample names as note names in the piano roll.
+  - CHANGE: the keys of the piano display have outlines.
+  - FIX: a note-off after a change of transpose or pad mode releases the note it started, and a note-off during the attack releases too.
+  - FIX: with LEGATO, a new hit no longer glides into a voice that is already releasing or into an audition.
+  - FIX: arpeggiator shuffle and gate timing, also on the first step.
+  - FIX: loops with crossfade, and loops shorter than one playback step.
+  - FIX: pitch-bend smoothing and flanger tone no longer depend on the sample rate; PB RANGE 0 is shown as 0.
+  - FIX: a sample load that is retried after a restart of the plug-in no longer writes into the memory of another sample.
+  - FIX: a damaged preset bank in the project no longer renames or empties a slot that could not be read.
+1.0.0
+  - First public release. Version numbering restarts at 1.0.0 (development versions ran up to 2.6.4).
+  - NEW: insert effect PING-PONG (13th type): echoes alternate left and right, low cut and high cut in the feedback path, a time change crossfades instead of pitch-bending, tempo sync like DELAY. DELAY itself is unchanged.
+  - NEW: Load Kit reads an optional kit-settings.txt in the kit folder (GAIN A and choke group per pad); the TR-909 kit uses it for its mix balance (kicks up, hats down) and the hi-hat choke. Every Load Kit sets GAIN A and choke group of all 16 pads (from the file, else 100 % and off), so they do not carry over to the next kit.
+  - FIX: GAIN A/B and the crossfade weights were applied twice (50 % sounded like 25 %, -12 dB instead of -6 dB); a pad that plays a single sample at 100 % sounds exactly as before.
+  - NEW: ships a ready-made TR-909 kit in kits/TR909 (16 samples of the free set by Rob Roy Recordings; run Load Kit and pick any file of that folder).
+  - FIX: more than 256 MIDI events in one block keep their order (a note-off could overtake its note-on and leave a voice hanging).
+  - FIX: with ARP and LEGATO, a note that glides into the running voice gets its gate again.
+  - FIX: a truncated or damaged path block in the project state leaves the loaded sample paths untouched.
+  - FIX: Save Bank stops with a message when several instances exist but only one saved state is found.
+  - FIX: the ARP RATE display with tempo sync names the triplet rasters correctly (1/4T and 1/8T; before shown as 1/8T and 1/16T).]]></changelog>
+        <source hash="1220842f08a8d00400da71e9c50f1e61a4e5d7a30c69f2b8e2c90568c0b2311faca2">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/tt-drumclutch.jsfx</source>
+        <source file="img/tt-ui-options/drumclutch-front.png" hash="1220476ae8d8743062587bf255bfabd91ee16b8530aa2274e9cd68d9d53e240bdc34">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/img/tt-ui-options/drumclutch-front.png</source>
+        <source file="img/tt-ui-options/drumclutch-options.png" hash="1220d28b1a106f231be50e3c5d3e522a5ea9ae9dab64d38a8858d6c21472f4ff3240">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/img/tt-ui-options/drumclutch-options.png</source>
+        <source main="main" type="script" file="TT-DRUMCLUTCH Load Kit.lua" hash="12203debc718ce51877be37f63d065b648a6427144eff245f2287dfcc2edfd561680">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/TT-DRUMCLUTCH%20Load%20Kit.lua</source>
+        <source main="main" type="script" file="TT-DRUMCLUTCH Sample Browser.lua" hash="122046e49b28a79ba5debcd97db7326003c8872dc84f4d6afb4d042be064abb4748a">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/TT-DRUMCLUTCH%20Sample%20Browser.lua</source>
+        <source main="main" type="script" file="TT-DRUMCLUTCH Service.lua" hash="1220c230b41d54f2fdf24a9f16f5757390683d462af011ad29ab531c43c7d21a6d02">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/TT-DRUMCLUTCH%20Service.lua</source>
+        <source main="main" type="script" file="TT-DRUMCLUTCH Save Bank.lua" hash="1220a1e445ff1c76a7ea279cbc4e3132a302414533e757f520375af6ddc726db3f04">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/TT-DRUMCLUTCH%20Save%20Bank.lua</source>
+        <source main="main" type="script" file="TT-DRUMCLUTCH Import Kit.lua" hash="122072bf0694e55b0d5b82746f463421c6a0f9d921e2fcf37867b1f6653953c5cbc1">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/TT-DRUMCLUTCH%20Import%20Kit.lua</source>
+        <source main="main" type="script" file="TT-DRUMCLUTCH Note Names.lua" hash="12200e9d302221551b0b4db3dc66d6bf91877836e62a5607867dd100963527bdf386">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/TT-DRUMCLUTCH%20Note%20Names.lua</source>
+        <source main="main" type="script" file="TT-DRUMCLUTCH Setup Multi-Out.lua" hash="122099ba1a3dd9bf205ac18a0732bd6c2700e9cc09ec0becb5cd811125e7e96aa49d">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/TT-DRUMCLUTCH%20Setup%20Multi-Out.lua</source>
+        <source file="tt-drumclutch-manual.html" hash="1220b70468824ba3c8f05d82515be7cfb5c4f51f9df8e246103d715696aa654e9a0f">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/tt-drumclutch-manual.html</source>
+        <source file="kits/TR909/01_KICK_BT3A0D3.wav" hash="1220d20343b184e615e4c436e020d02efdd73848175cae1496b5c6d1655b9a122c9f">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/kits/TR909/01_KICK_BT3A0D3.wav</source>
+        <source file="kits/TR909/02_SNARE_ST3T3S7.wav" hash="122071ced2ac08638b44d1e7fc73dc6fceb2f7f71b9fd68855eb018d4781dee0d7ff">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/kits/TR909/02_SNARE_ST3T3S7.wav</source>
+        <source file="kits/TR909/03_HAT_CLOSED_HHCD4.wav" hash="1220f27a71c625175549aa747a9eacf4fb1c3674060d7ef2b0ea36e207680e2123d0">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/kits/TR909/03_HAT_CLOSED_HHCD4.wav</source>
+        <source file="kits/TR909/04_HAT_OPEN_HHOD4.wav" hash="12204c2614f2483fb176be721a5bc9328b6556282b1583dea16080daab817adae41f">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/kits/TR909/04_HAT_OPEN_HHOD4.wav</source>
+        <source file="kits/TR909/05_CLAP_HANDCLP1.wav" hash="1220e5d00e7fbb04ab43fb27921b960765a5ed223f7ec2f3e4cb0a0a5c08560fe281">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/kits/TR909/05_CLAP_HANDCLP1.wav</source>
+        <source file="kits/TR909/06_RIM_RIM127.wav" hash="1220022ba27ff872b1933e01ac4082151858bb5c69528f0f6b9f8ca98262e341f1d8">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/kits/TR909/06_RIM_RIM127.wav</source>
+        <source file="kits/TR909/07_RIDE_RIDED4.wav" hash="1220d631795c8ff1e57161e2f98315cf6f66711866a15aa85fb7dff03a8016061f10">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/kits/TR909/07_RIDE_RIDED4.wav</source>
+        <source file="kits/TR909/08_CRASH_CSHD4.wav" hash="1220fc2ee6e3911678fe9c3976cf698ac2cbcca3a536808b938d35517a55451f13e5">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/kits/TR909/08_CRASH_CSHD4.wav</source>
+        <source file="kits/TR909/09_TOM_LO_LT3D3.wav" hash="1220cef9dc2891aa782abccd02cfc0059b14e085bea7de94ec7a3768291c22364cdc">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/kits/TR909/09_TOM_LO_LT3D3.wav</source>
+        <source file="kits/TR909/10_TOM_MID_MT3D3.wav" hash="12204882684f37e4d9b14a5cd8e614f5a468f38aeecfd13ba79ae9a88781ee1ef6ff">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/kits/TR909/10_TOM_MID_MT3D3.wav</source>
+        <source file="kits/TR909/11_TOM_HI_HT3D3.wav" hash="1220630ea761b8000725d7c8dfe936a03a81775710e6c6bccf1ebbcc23c2721e1be8">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/kits/TR909/11_TOM_HI_HT3D3.wav</source>
+        <source file="kits/TR909/12_KICK_LONG_BT0A0DA.wav" hash="1220d1714a78e95d79149fbca2bbe3d6b1fe78dd7dbe87c8101464ff2cf90141dccf">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/kits/TR909/12_KICK_LONG_BT0A0DA.wav</source>
+        <source file="kits/TR909/13_SNARE_BRIGHT_ST7T7S3.wav" hash="122045eecbf6e1b52fdb02f0c24c67964634c642bc2dd485869b8269fa757d0f6db0">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/kits/TR909/13_SNARE_BRIGHT_ST7T7S3.wav</source>
+        <source file="kits/TR909/14_CLAP_2_HANDCLP2.wav" hash="1220f4eb3703e1201391a2a1571fc9f32a74b91a839433c6ed439368bee7dde072d1">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/kits/TR909/14_CLAP_2_HANDCLP2.wav</source>
+        <source file="kits/TR909/15_HAT_COMBO_CLOP1.wav" hash="1220a43c970285c969f4331dc82db9d39f7b2d2b457f109c62bc9b7bf9ca3ee14491">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/kits/TR909/15_HAT_COMBO_CLOP1.wav</source>
+        <source file="kits/TR909/16_RIM_SOFT_RIM63.wav" hash="122062a5ace55386968dd565b3ea30e331c7e7cebb81125b5b798cda69698a233e1c">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/kits/TR909/16_RIM_SOFT_RIM63.wav</source>
+        <source file="kits/TR909/TR909SET.TXT" hash="12205b2b1c4c024c75b4deed702f462cec044215203a70dc66d7641c5e303b3ebd03">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/kits/TR909/TR909SET.TXT</source>
+        <source file="kits/TR909/README.txt" hash="12201cff399605f8564c8ab83a73f0a825646f71eaa4569180e9cdea5c3e84be4d8b">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/kits/TR909/README.txt</source>
+        <source file="kits/TR909/kit-settings.txt" hash="1220a575e3dd1fd14f07a97a9c7355da205bcef6c08333816d04539d069761dc9197">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/kits/TR909/kit-settings.txt</source>
+        <source file="img/tt-drumclutch/tt-drumclutch-filter.png" hash="1220d785df4ed664f287679175ea9facdd033ebd2d266dbfadc64716c3c1cf35f99e">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/img/tt-drumclutch/tt-drumclutch-filter.png</source>
+        <source file="img/tt-drumclutch/tt-drumclutch-pitch.png" hash="12209b6e588aaae52c58f6482443fe63fbc322a82378ad0f9d5317b56538d70d0f4f">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/img/tt-drumclutch/tt-drumclutch-pitch.png</source>
+        <source file="img/tt-drumclutch/tt-drumclutch-fx.png" hash="1220e8aea441f44c3725b8d5ca615e163f75ab16383774bdcb4d56557f0ccdaa642d">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/img/tt-drumclutch/tt-drumclutch-fx.png</source>
+        <source file="img/tt-drumclutch/tt-drumclutch-loop.png" hash="1220051e7865dc20679d000bca56e9d226630bb34672ae18b7c7063b3a0b82513e6d">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/img/tt-drumclutch/tt-drumclutch-loop.png</source>
+        <source file="img/tt-drumclutch/tt-drumclutch-mod.png" hash="12209bf212d2e7ee9605c9ddb209c460ed86706d27ebc9c5490cd0f6b91d52584e40">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/img/tt-drumclutch/tt-drumclutch-mod.png</source>
+        <source file="img/tt-drumclutch/tt-drumclutch-midiarp.png" hash="12202f1dc5280fe0d76ea5d0106f43a7ca1c09d94406014be285bf9e35db5042f8cd">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/img/tt-drumclutch/tt-drumclutch-midiarp.png</source>
+        <source file="img/tt-drumclutch/tt-drumclutch-system.png" hash="12203ce2ff18c293d09b8db1662c2d34dedaf549a34711985e4e1085ea1a98a6e06a">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/img/tt-drumclutch/tt-drumclutch-system.png</source>
+        <source file="img/tt-drumclutch/tt-drumclutch-presets.png" hash="12201325d0cfe76b637e6b2c40b9e194b1a00b0890981b3aa9a6ad02c8af6ba6adca">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/img/tt-drumclutch/tt-drumclutch-presets.png</source>
+        <source file="img/tt-drumclutch/tt-drumclutch-save.png" hash="1220acc45c792a35f3cd53ff482287ed0de199d4b27774f5b1510167ab51f5358165">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/img/tt-drumclutch/tt-drumclutch-save.png</source>
+        <source file="img/tt-drumclutch/tt-drumclutch-slotlist.png" hash="122053c409b2d2e4e2721ad5428f6075211a63702c1d69b3692bf07a2b0360cd7c52">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/img/tt-drumclutch/tt-drumclutch-slotlist.png</source>
+        <source file="img/tt-drumclutch/tt-drumclutch-browser.png" hash="1220fb5232206fa2b4d6c6d7c7916f7cd7c5af0918e3021344fd9c7fc6b283d5f617">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/img/tt-drumclutch/tt-drumclutch-browser.png</source>
+        <source file="img/tt-drumclutch/tt-drumclutch-wave.png" hash="12208eaeb64601f2dc04635bf37fb38af7d4108993fc04aefd2fbdaa0dab2d62ddad">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/img/tt-drumclutch/tt-drumclutch-wave.png</source>
+        <source file="img/tt-drumclutch/tt-drumclutch-view-wave.png" hash="122085c929ab01763b8091e84cb88771284f27caa48126aadf04a82e9ce7190ae7a7">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/img/tt-drumclutch/tt-drumclutch-view-wave.png</source>
+        <source file="img/tt-drumclutch/tt-drumclutch-view-grid.png" hash="1220ac9ffbd437760a57d15fbb75c49172a4d6df37f8ce695c3d35cc6527385eaeae">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/img/tt-drumclutch/tt-drumclutch-view-grid.png</source>
+        <source file="img/tt-drumclutch/tt-drumclutch-view-cards.png" hash="12202342d04bad5eb1455ede066e379b6cad98dfe4dda61a7fc145dfaeec222a6229">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/img/tt-drumclutch/tt-drumclutch-view-cards.png</source>
+        <source file="img/tt-drumclutch/tt-drumclutch-view-classic.png" hash="1220ba450b96c6a27d21763aa95bd3bafe61c9920624c44f286a1329f0de19c5f35d">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/img/tt-drumclutch/tt-drumclutch-view-classic.png</source>
+        <source file="img/tt-drumclutch/tt-drumclutch-wave-mix.png" hash="122029837754e1bc2319274f97befbe887656815324a7a480faf8d1ed47c932aa8b7">https://timtechlor.de/rp/098afe27217d829352c4ca414d92ef8aee600599/Drum%20Tools/TT-DRUMCLUTCH/img/tt-drumclutch/tt-drumclutch-wave-mix.png</source>
       </version>
     </reapack>
   </category>
