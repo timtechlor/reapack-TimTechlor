@@ -1,11 +1,11 @@
-desc:TT-DRUMCLUTCH Sampler v1.1.3
+desc:TT-DRUMCLUTCH Sampler v1.1.4
 // @description TT-DRUMCLUTCH Sampler
 // @author TimTechlor
-// @version 1.1.3
+// @version 1.1.4
 // @license MIT
 // @description TT-DRUMCLUTCH Sampler
 // @author TimTechlor
-// @version 1.1.3
+// @version 1.1.4
 // @license MIT
 // @tags sampler instrument drums 16 pads layers techno
 // @provides
@@ -56,7 +56,7 @@ desc:TT-DRUMCLUTCH Sampler v1.1.3
 //   img/tt-drumclutch/tt-drumclutch-view-classic.png
 //   img/tt-drumclutch/tt-drumclutch-wave-mix.png
 // @about
-//   # TT-DRUMCLUTCH Sampler v1.1.3
+//   # TT-DRUMCLUTCH Sampler v1.1.4
 //
 //   16-pad drum sampler for Reaper with two phase-aligned layers (A/B)
 //   per pad, in the Tim-Techlor design (sibling of the TT-303 Acid
@@ -222,6 +222,9 @@ desc:TT-DRUMCLUTCH Sampler v1.1.3
 //   per pad.
 //
 // @changelog
+//   1.1.4
+//     - FIX: the first hits of a render are no longer missing when the project sample rate differs from the audio device. The same goes for rendering or pressing play right after opening a project: samples that are still missing load completely before the first note.
+//     - No sound, parameter or saved-data changes.
 //   1.1.3
 //     - FIX (security): the Import Kit script no longer follows network paths written inside a kit file. Before, Windows could sign in to a foreign computer during an import. Kits stored on your own network share keep working.
 //     - FIX: SFZ kits whose sample paths start with a backslash find their samples.
@@ -2086,7 +2089,7 @@ function tt_pb_post(px, py, sc)
 
 
 
-strcpy(#tt_ver, "v1.1.3");
+strcpy(#tt_ver, "v1.1.4");
 tth_sync(slider64);                  // Farbschema aus dem versteckten Slider (Theme-Modul, Options-Box)
 // __UIKIT_BEGIN__   // generiert aus _shared/tt-uikit.jsfx-inc
 // tt-uikit.jsfx-inc — Tim Techlor UI-Kit fuer JSFX-Geraetefronten
@@ -5551,11 +5554,13 @@ function sampleScan() local(s, h, need) (
       s += 1;
     );
     need ? (
-      scS = 0; scFh = 0; scPh = 1;
-      scOwn = (gfxAge < 90) ? 1 : 2;
+      // 31.12.2026: scPh last - @gfx must not see the scan before its owner is set
+      scS = 0; scFh = 0;
+      scOwn = (gfxAge < 90 && !scVoll) ? 1 : 2;
       // 26.10.2026 (Freeze-Kurztest: stumm): ohne je geoeffnetes Fenster (gfxSeen = 0: Offline-Render, Hintergrundprojekt) fehlten die Samples
       // in den ersten Sekunden, weil 4096 Frames je Block zu langsam sind. Dort groessere Scheiben; mit gesehenem @gfx bleibt es bei 4096.
       scN   = (scOwn == 1) ? 32768 : (gfxSeen ? 4096 : 16384);
+      scPh = 1;
     ) : ( filesDirty = 0; );
   ) : (
     // Scan laeuft: @gfx-Besitzer gestorben? Dann uebernimmt der Block den Rest
@@ -5567,6 +5572,15 @@ function sampleScan() local(s, h, need) (
     scOwn == 2 ? ( scN = (play_state & 1) ? (gfxSeen ? 4096 : 16384) : 262144; scanStep(); ) : 0;
     filesDirty = 1;
   );
+);
+
+// 31.12.2026: playback or a render starts and samples are still missing (project rate differs from the audio device: @init dropped them all;
+// or the project was only just opened): load everything in this one block. In slices the first hits stayed silent, for up to 2.1 s with a full kit.
+// Measured in one go (44.1 / 96 kHz): 16 slots 4 / 58 ms, 32 slots 55 / 199 ms, memory full 502 / 382 ms. Limit: 32 slots x (open + 15 slices) = 512 steps.
+function sampleScanVoll() local(n) (
+  sampleScan();
+  n = 0;
+  while (scPh == 1 && n < 1000) ( scN = 262144; scanStep(); n += 1; );
 );
 
 /* ---------- v1.6.0: Samples per Drag & Drop (Explorer -> Pad) ----------
@@ -8332,6 +8346,9 @@ phxFirst ? ( filesDirty = 1; kitT = 1; fxPollT = 1; kitOk = 0; kitLines = 0; kit
 scFh > 0 ? file_close(scFh);
 scPh == 1 ? ( i = 0; loop(32, M_SLI[i*10+SF] != 1 ? M_SLI[i*10+SH] = -1; i += 1; ); filesDirty = 1; );
 scPh = 0; scS = 0; scFh = 0; scOwn = 2; scN = 4096;
+// @init runs right before the first block of every playback and every render: load missing samples there in one go (sampleScanVoll). Not on the
+// first run of the instance: when it is inserted during playback it must not hold up the other tracks.
+scVoll = phxFirst ? 0 : 1;
 gfxBeat = 0; gfxSeen = 0; gfxAge = 9999;
 // needDefaults bewusst NICHT hier zuruecksetzen: @serialize kann vor
 // @init laufen (frische Instanz) und das Flag fuer @block vorbereitet haben.
@@ -11502,10 +11519,11 @@ loop(16, obq = padOut(obp); obq > 0 ? outMask |= 2^(obq - 1); obp += 1; );
 fxPollT += samplesblock/srate;
 (fxPollT >= 0.5 && phxDbg) ? ( fxPollT = 0; fxScan(); M_ST[2064] += 1; M_ST[2065] = M_FX[FXP_ON]; );
 
-// P25 (Review A4): Slots laden VOR dem Neu-Ableiten - beim ersten Block nach Laden/Projektstart rechnete loopRecalc sonst mit
-// Laenge 0, und ein gespeicherter Loop blieb aus, bis irgendein Regler paramsDirty setzte (loadSlot setzt es jetzt selbst).
-// Historie: der paramsDirty-Block stand vor sampleScan.
-filesDirty ? sampleScan();
+// P25 (review A4): load slots BEFORE re-deriving - otherwise loopRecalc used length 0 in the first block after loading or project start,
+// and a stored loop stayed off until some control set paramsDirty (loadSlot now sets it itself).
+scVoll = scVoll && (play_state & 1);              // 31.12.2026: only in the first block of a playback or a render
+filesDirty ? ( scVoll ? sampleScanVoll() : sampleScan(); );
+scVoll = 0;
 phxPlayReq > 0 ? phxPlayGo();   // v2.1.0: Vorhoeren per Klick
 // v1.6.0: nach < > das Pad einmal anschlagen. 25.10.2026: das Laden laeuft jetzt in Scheiben -
 // erst anschlagen, wenn der Scan ganz durch ist (vorher spielte das Pad stumm/teilgeladen).
