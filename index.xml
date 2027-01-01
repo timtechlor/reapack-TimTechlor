@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<index version="1" name="TimTechlor ReaScripts" commit="098afe27217d829352c4ca414d92ef8aee600599">
+<index version="1" name="TimTechlor ReaScripts" commit="ff8fd59835879b819e6ded69cbe9ddf1aa8a0090">
   <category name="Drum Tools/TT-DRUMCLUTCH">
     <reapack name="tt-drumclutch.jsfx" type="effect" desc="TT-DRUMCLUTCH – 16-pad drum and loop sampler with two layers per pad">
       <metadata>
@@ -4981,6 +4981,78 @@ Review 30.10.2026: FIX sample rebuild slot publication, truncated state rejectio
         <source file="img/tt-kick/gallery_minimal.png" hash="1220ccccc7511909ce91e3d1d61ab995b2648402f9fbc951c2e2c5d31d19b3df3b06">https://timtechlor.de/rp/10f7487cf3c6d7ed069e297b5c34bf2759c3d5ab/Synths/TT-KICK/img/tt-kick/gallery_minimal.png</source>
         <source file="img/tt-kick/gallery_roll.png" hash="1220f1e2dede033daa1091952afaae93dff01b3aa17388c4dd6f609d79b32fa26a60">https://timtechlor.de/rp/10f7487cf3c6d7ed069e297b5c34bf2759c3d5ab/Synths/TT-KICK/img/tt-kick/gallery_roll.png</source>
         <source file="img/tt-kick/gallery_rumble.png" hash="122066a83f6f1edd16e0adb590d3044ba5c57d234cc6f28ea613f877d8b369990a46">https://timtechlor.de/rp/10f7487cf3c6d7ed069e297b5c34bf2759c3d5ab/Synths/TT-KICK/img/tt-kick/gallery_rumble.png</source>
+      </version>
+      <version name="1.1.8" author="TimTechlor" time="2027-01-01T01:03:53Z">
+        <changelog><![CDATA[1.1.8
+  - FIX: the first kick of a render is no longer silent when the project sample rate differs from the audio device and the lanes play samples. The same goes for freeze, for TT-KICK Export Kick and for rendering or pressing play right after opening a project: samples that are still missing load completely before the first note.
+  - No sound, parameter or saved-data changes.
+1.1.7
+  - FIX: Shift and Ctrl with the mouse wheel work again (SKEW, scrolling).
+  - FIX: the preset list scrolls three rows per mouse wheel notch. Fast turns no longer lose steps, and touchpads no longer race through the list.
+  - CHANGED: new button look across the TT series. Active buttons are dark with a coloured edge and bar instead of a solid colour.
+  - No sound, parameter or saved-data changes.
+1.1.6
+  - NEW: with AUTO FIT on, choosing a UI size also resizes the floating window when the free helper TT-WindowFit (ReaPack, Helper Tools) is running; OPTIONS shows FIT HELPER: ON or OFF. Without the helper nothing changes.
+  - FIX: a note no longer goes missing when many CC messages arrive in the same audio block.
+  - FIX: swing stays in step after a jump or loop, pitch detection and very high synth frequencies are bounded correctly.
+  - FIX: a damaged or truncated user preset bank no longer removes or half-overwrites intact user presets; BANK DAMAGED is still reported.
+1.1.5 - FIX: invalid numbers (NaN, Inf) in loaded kit data are set to 0; a very short sample keeps a valid end point. Shared UI-kit corrections: loading the user preset bank no longer overwrites a preset name that is being typed, and the dark shading at the right edge of the front is drawn as intended again. No parameter or saved-data changes.
+1.1.4 - Code review fixes (04.12.2026).
+  - FIX: CAPTURE ignores a value that is not finite from the host input (NaN / Inf no longer ends up in the recorded sample).
+  - FIX: the EXPERT knobs F0 and F1 of the SYNTH lanes cover the range the lane presets use (F0 up to 6000 Hz, F1 up to 3000 Hz); before, a preset value above the knob range jumped down on the first touch.
+  - FIX: a NaN in the shared kit request word can no longer be taken as a kit request.
+  - FIX: RAND on a lane shows the edit star in the lane preset browser (the rolled sound is not a bank entry).
+  - FIX: the wave preview no longer counts a lane that starts after the 10 s window past the 10 s limit.
+  - FIX: the footer hint on the SYS page describes that page, not the MAIN page.
+  - Export Kick: the render range is now 4 bars from the edit cursor (TimeMap call fixed), a failed render removes its temporary MIDI item again; the Load Kit actions check the shared-memory attach; Recent Kits only lists a folder whose kit file was written.
+  - Comments corrected (names, formulas, memory map). No saved-data changes.
+1.1.3 - Product name on the front is now drawn from an embedded image, so it looks the same on every computer without the Zilap Orion font. No parameter, sound or saved-data changes.
+1.1.2 - FIX: comments and tooltips match the code. Tail drift is 5 to 14 Hz, the crossfade defaults are the current times, and the user bank stores the lane view. Sound unchanged.
+1.1.1 - NEW: INV per lane, next to REV: flips the polarity of that lane's sample (SAMPLE mode only). The switch stays put on lane presets and RAND, resets with INIT and CTRL+click, and is saved with the project. Older projects load with INV off. Synth lanes are unchanged.
+1.1.0 - NEW: OFFSET per lane (EXPERT knob row and a start grip in the WAVE page / FUSION EXPAND): moves the start of a lane on the time axis, -100..+100 ms (S1: 0..+100 ms), 0.1 ms steps - positive = later (a gap), negative = earlier (more overlap); the lanes after it move with it. Default 0 = the kick sounds exactly as in 1.0.1. FIT LENGTH TO and the WAVE preview include it. Saved with the project and in user presets (older projects load with 0). Lane import: one more value per lane.
+Review 30.10.2026: FIX sample rebuild slot publication, truncated state rejection, preset undo snapshots and delta-based XF dragging (format/version unchanged).
+1.0.1 - NEW: hidden parameter 'Lane request (Lua)' - a ReaScript can write lane sounds (the 16 sound parameters of up to three lanes, like a lane preset) into exactly one TT-KICK instance; values are range-checked, one undo step, old values are never applied again.
+1.0.0 - NEW: first release. Three sequential lanes (TRANSIENT / BODY / TAIL) with equal-power crossfades, each SYNTH (phase-coherent engines) or SAMPLE (loaded via Lua actions or captured live); EXPERT knobs (F0 / F1 with note names), lane filter, mute / solo, RAND and lane preset browsers; per-lane zoom with - / + / ZOOM FIT and scroll bar, stored in presets; FUSION row with SUM / STACK / EXPAND, FIT LENGTH TO and AUTO; WAVE view of the real waveform with the WAVE page; master rack (filter, drive, clip, output); built-in 4/4 player with SYNC / FREE RUN and swing; INIT + 44 factory kicks and a 32-slot user bank; 20-step undo; OPTIONS with ten colour schemes, UI SIZE, AUTO FIT and tooltips; sample loaders per instance and an export action.]]></changelog>
+        <source hash="1220504557b935114137422609765ad3165f61c781103365d659eeb2eb2b3462a78c">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/tt-kick.jsfx</source>
+        <source file="img/tt-ui-options/kick-front.png" hash="1220394b0ced7aa55c59110745158208351e39bca7a8a0f0a01b1b3e672aafb58f4f">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-ui-options/kick-front.png</source>
+        <source file="img/tt-ui-options/kick-options.png" hash="122018b5ca87d16239674fd525feb535c51014b0d31132bcb49e27c862412f967679">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-ui-options/kick-options.png</source>
+        <source file="TT-KICK Load Kit.lua" hash="122057626b46214ead15ff5a4db2ee0dd40874b2a5197577f778743d7efa0f3250fe">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/TT-KICK%20Load%20Kit.lua</source>
+        <source file="TT-KICK Load Kit (Folder).lua" hash="1220233f63f327bc57fb97fcf57525b932bf05935673843a9118d28f52bf2fba55ab">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/TT-KICK%20Load%20Kit%20(Folder).lua</source>
+        <source file="TT-KICK Load Kit (from Items).lua" hash="1220ae75024652a7fbd3c00575d1809f3ac824dee7988a653df9e2e158c5029d8f99">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/TT-KICK%20Load%20Kit%20(from%20Items).lua</source>
+        <source file="TT-KICK Export Kick.lua" hash="1220cf4788a72945db5fa1033ed45f859fbc61ae24f45086d119df3de3ae8fa3f8b4">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/TT-KICK%20Export%20Kick.lua</source>
+        <source file="TT-KICK Recent Kits.lua" hash="1220bed190298d878599c73fc54b0ec5809558a67e2f17a7a3843ac99f609aa115e2">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/TT-KICK%20Recent%20Kits.lua</source>
+        <source file="tt-kick-manual.html" hash="1220222c34420606dcbca432f30b46bc70199787e1b4716b12cd36a2a4eab4d1c79e">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/tt-kick-manual.html</source>
+        <source file="img/tt-kick/header.png" hash="12201e5bbd1f54b76299a617a14ed3abceb71dbab151ca6d847f3298117b6861fe22">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/header.png</source>
+        <source file="img/tt-kick/lanes.png" hash="12202fe85c32208954d5db8840501b472e734ebc117557a136f13dc91d8b9ac93fbb">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/lanes.png</source>
+        <source file="img/tt-kick/fusion.png" hash="1220b1f424ed20b182de829f2e9f89b701d2adb7755a14efcbf77e79ef73c37a0529">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/fusion.png</source>
+        <source file="img/tt-kick/lane_transient.png" hash="1220062a40ea2d010e77339c05b9f110a3c84cbc2f1cdea5886511e1cc8b194420f7">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/lane_transient.png</source>
+        <source file="img/tt-kick/lane_body.png" hash="1220e6b4ddca398f69660f9e706ded8337309fd5da51897a2f98a637222dd018451b">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/lane_body.png</source>
+        <source file="img/tt-kick/lane_tail.png" hash="1220e1cc64cef1449202400c11e2c574866b739f44901e14531ea92731f69f124004">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/lane_tail.png</source>
+        <source file="img/tt-kick/lane_browser.png" hash="12205b8679260ae5f7c2f604dc6e49f9d72dc7a520f72c6156fee9621cb83e63dc18">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/lane_browser.png</source>
+        <source file="img/tt-kick/lane_menu.png" hash="12207d3bac20e4e726c50f5deb8ed90304afb0791c70e195b562ce7214454a146305">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/lane_menu.png</source>
+        <source file="img/tt-kick/player.png" hash="1220e2a2202ff84f00e2326299f6ddb082cd464e26e3bc3824a55912e5225e2b161e">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/player.png</source>
+        <source file="img/tt-kick/master.png" hash="1220b67b5a7acb57e80b992711ad6f23fc9b6a0198f52a35f1221647ae5ac6ca8b38">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/master.png</source>
+        <source file="img/tt-kick/scope.png" hash="12203057dca94fc05821dbf093a79131e5993c3113673775b7b2e00a7ab8e17eefd4">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/scope.png</source>
+        <source file="img/tt-kick/wave_page.png" hash="1220ad326c24ede96e26577ddaf4ad741b4080ee9a16fc07638624d960b02ce21a25">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/wave_page.png</source>
+        <source file="img/tt-kick/wave_layers.png" hash="1220188cfa484b198232ffedf0e337d833dfeb0c2a7e6ae8fe915802651b7515d963">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/wave_layers.png</source>
+        <source file="img/tt-kick/fusion_stack.png" hash="1220a6de01139308bb3acf3d97549af8dbcc9f7e905736057725bec8b45944751fe3">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/fusion_stack.png</source>
+        <source file="img/tt-kick/fusion_expand.png" hash="1220a1a2d0001cbc1adbeac358bdad31b1ba480e1dffe599e797e2465cfcff93a062">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/fusion_expand.png</source>
+        <source file="img/tt-kick/lanes_wave.png" hash="12207c61c117fb3f940edd60ae1bf28e3f7d6543ab04ad66b7a1574ee851723ef8ac">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/lanes_wave.png</source>
+        <source file="img/tt-kick/tt-kick-presets.png" hash="1220d03060d7e87e7c027731a95df42821d6d19aaf817889d3d3c316f5b4f56caf41">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/tt-kick-presets.png</source>
+        <source file="img/tt-kick/tt-kick-presets-entry.png" hash="1220f693ad79345ac392526f97c13ce56795a561f64a6ca183cc6c38c55897e74c04">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/tt-kick-presets-entry.png</source>
+        <source file="img/tt-kick/anatomy_808_sub.png" hash="12200b7a28fb10b37e9edbd77e156878e2253f13617061bcfd9b13090f3eb6e203a8">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/anatomy_808_sub.png</source>
+        <source file="img/tt-kick/anatomy_909_tight.png" hash="1220ed3677b15094eb4b9d4ee0c3e4a3baa7319b8032983a9e1383388bc9ab7f5c44">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/anatomy_909_tight.png</source>
+        <source file="img/tt-kick/anatomy_reverse_bloom.png" hash="12208cbafd38f47e08cf63d422b127498977dfb6605143580e040b41131185f67e9b">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/anatomy_reverse_bloom.png</source>
+        <source file="img/tt-kick/anatomy_roll_tight.png" hash="122039c0ffa45ea9516a29b9c16c620e2b512f38558169cf96cd26f3afdfc6991ade">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/anatomy_roll_tight.png</source>
+        <source file="img/tt-kick/anatomy_rumble_deep.png" hash="12200b887941558db23cee17a6baaefd5426adf63c2662d0660ee705279d1e2745f8">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/anatomy_rumble_deep.png</source>
+        <source file="img/tt-kick/gallery_808.png" hash="12206390c9db17e0b85e4973fd9c393e5a727b314781a9630719cc1c3da709641607">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/gallery_808.png</source>
+        <source file="img/tt-kick/gallery_909.png" hash="1220e8389c58a8fd633c679321d2ff466af6a23bae79f0e96a44c2222c9319813bdc">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/gallery_909.png</source>
+        <source file="img/tt-kick/gallery_char.png" hash="1220f76a12229e0f2e67c67a7d4ac2685d52487b982c17ea505636ba5d25a05fa205">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/gallery_char.png</source>
+        <source file="img/tt-kick/gallery_deep.png" hash="1220abef781e01445de9751e3dd6d5a5fa16bdbecc1f8265dccfdffcc25d607e2963">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/gallery_deep.png</source>
+        <source file="img/tt-kick/gallery_hard.png" hash="122075140836938d71cbe6b6614b1a849449b72631db8cdb477d28c7f74c870f1f03">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/gallery_hard.png</source>
+        <source file="img/tt-kick/gallery_minimal.png" hash="1220ccccc7511909ce91e3d1d61ab995b2648402f9fbc951c2e2c5d31d19b3df3b06">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/gallery_minimal.png</source>
+        <source file="img/tt-kick/gallery_roll.png" hash="1220f1e2dede033daa1091952afaae93dff01b3aa17388c4dd6f609d79b32fa26a60">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/gallery_roll.png</source>
+        <source file="img/tt-kick/gallery_rumble.png" hash="122066a83f6f1edd16e0adb590d3044ba5c57d234cc6f28ea613f877d8b369990a46">https://timtechlor.de/rp/ff8fd59835879b819e6ded69cbe9ddf1aa8a0090/Synths/TT-KICK/img/tt-kick/gallery_rumble.png</source>
       </version>
     </reapack>
   </category>
