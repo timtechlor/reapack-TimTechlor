@@ -1,11 +1,11 @@
-desc:TT-KICK Kick Machine v1.1.7
+desc:TT-KICK Kick Machine v1.1.8
 // @description TT-KICK Kick Machine
 // @author TimTechlor
-// @version 1.1.7
+// @version 1.1.8
 // @license MIT
 // @description TT-KICK Kick Machine
 // @author TimTechlor
-// @version 1.1.7
+// @version 1.1.8
 // @license MIT
 // @tags instrument drums kick techno synthesis sample hybrid
 // @link Manual https://timtechlor.de/docs/tt-kick-manual.html
@@ -50,7 +50,7 @@ desc:TT-KICK Kick Machine v1.1.7
 //   img/tt-kick/gallery_roll.png
 //   img/tt-kick/gallery_rumble.png
 // @about
-//   # TT-KICK Kick Machine v1.1.7
+//   # TT-KICK Kick Machine v1.1.8
 //
 //   Kick designer for techno. One kick, three sequential segments on
 //   the time axis (TRANSIENT / BODY / TAIL), joined by equal-power
@@ -246,6 +246,9 @@ desc:TT-KICK Kick Machine v1.1.7
 //   never touch it.
 //
 // @changelog
+//   1.1.8
+//     - FIX: the first kick of a render is no longer silent when the project sample rate differs from the audio device and the lanes play samples. The same goes for freeze, for TT-KICK Export Kick and for rendering or pressing play right after opening a project: samples that are still missing load completely before the first note.
+//     - No sound, parameter or saved-data changes.
 //   1.1.7
 //     - FIX: Shift and Ctrl with the mouse wheel work again (SKEW, scrolling).
 //     - FIX: the preset list scrolls three rows per mouse wheel notch. Fast turns no longer lose steps, and touchpads no longer race through the list.
@@ -4124,7 +4127,7 @@ function kkInvStrip(x, y, sm) local(ivTw, ivTh, ivX) (
 APP_NAME = "TT-KICK";
 // ONE version string in the code: #tt_ver.
 // Header, SYS page (BUILD) and footer draw #tt_ver.
-strcpy(#tt_ver, "v1.1.7");
+strcpy(#tt_ver, "v1.1.8");
 
 // ----------------------------------------------------------------------
 // SPEICHERKARTE v1 - FIXED ab v0.2, Regel 5 (PLAN.md, Abschnitt 4.1):
@@ -4692,9 +4695,11 @@ function sampleScan() local(s, h, need, mt) (
           mt[SM_CAP] > 0.5 ? 0 : ( mt[SM_FLAG] = 0; mt[SM_LEN] = 0; );
           s += 1;
         );
-        scS = 0; scFh = 0; scPh = 1;
-        scOwn = (gfxAge < 90) ? 1 : 2;
+        // 01.01.2027: scPh last - @gfx must not see the scan before its owner is set
+        scS = 0; scFh = 0;
+        scOwn = (gfxAge < 90 && !scVoll) ? 1 : 2;
         scN   = (scOwn == 1) ? 32768 : 4096;
+        scPh = 1;
       ) : ( filesDirty = 0; );
     ) : (
       // Scan laeuft (scPh == 1): @gfx-Besitzer gestorben? Dann uebernimmt der
@@ -4705,6 +4710,15 @@ function sampleScan() local(s, h, need, mt) (
       filesDirty = 1;     // haelt den Scan aktiv (detect-Handshake) und erzwingt die Neupruefung nach dem Ende
     );
   );
+);
+// 01.01.2027: playback or a render starts and samples are still missing (project rate differs from the audio device: @init dropped them all;
+// or the project was only just opened): load everything in this one block. In slices the first kick stayed silent or incomplete.
+// Measured in one go (44.1 / 96 kHz): a short kit (1.2 s) 4 / 9 ms, 3 x 5 s 67 / 104 ms, 3 x 19.5 s 284 / 409 ms.
+// Limit: 3 slots x (open + 15 slices) = 48 steps. While DETECT holds the loader (detHold), loading stays in slices.
+function sampleScanVoll() local(n) (
+  sampleScan();
+  n = 0;
+  while (scPh == 1 && n < 200) ( scN = 262144; scanStep(); n += 1; );
 );
 
 // ----------------------------------------------------------------------
@@ -8818,6 +8832,9 @@ scPh == 1 ? (
   filesDirty = 1;
 );
 scPh = 0; scS = 0; scFh = 0; scOwn = 2; scN = 4096;
+// @init runs right before the first block of every playback and every render: load missing samples there in one go (sampleScanVoll). Not on the
+// first run of the instance: when it is inserted during playback it must not hold up the other tracks.
+scVoll = kkFirst ? 0 : 1;
 gfxBeat = 0; gfxSeen = 0; gfxAge = 9999;
 scopePos = 0; scopeDiv = 0;
 
@@ -9093,7 +9110,9 @@ srate != lastSrate ? (
   filesDirty = 1;
 );
 
-filesDirty ? sampleScan();
+scVoll = scVoll && (play_state & 1);              // 01.01.2027: only in the first block of a playback or a render
+filesDirty ? ( scVoll ? sampleScanVoll() : sampleScan(); );
+scVoll = 0;
 
 // Kit-Anfragen kommen ueber slider70 + gmem an genau diese Instanz (kitReq, auch in @slider); kein Datei-I/O im
 // Audio-Thread fuer die Kit-Zuweisung.
